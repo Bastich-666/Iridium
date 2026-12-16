@@ -69,6 +69,13 @@ namespace Iridium.EditorTools
 						continue;
 					}
 
+					// JEng tool / backup folders are not game data
+					if( rel.Contains( "/_bin/" ) || rel.Contains( "/_backup/" ) )
+					{
+						skipped++;
+						continue;
+					}
+
 					string ext = Path.GetExtension( src );
 
 					if( string.Equals( ext, ".dds", StringComparison.OrdinalIgnoreCase ) )

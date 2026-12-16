@@ -119,6 +119,132 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &102758658
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 102758660}
+  - component: {fileID: 102758659}
+  m_Layer: 0
+  m_Name: App
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &102758659
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 102758658}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c75fe2f0a5418aa4aae8b2d6f079e469, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Iridium.App
+  m_full: 0
+  m_vsync: 0
+  m_borderless: 0
+  m_device: 0
+  m_display: 0
+  m_hz: 0
+  m_splash_frame: 0
+  m_gmode: 0
+  m_shake_screen: 0
+  m_dynamic_smoke: 0
+  m_redefine: 0
+  m_proximity: 0
+  m_charged_notification_type: 0
+  m_logo_pos:
+    x: 0
+    y: 0
+  m_logo_v1:
+    x: 0
+    y: 0
+  m_logo_v2:
+    x: 0
+    y: 0
+  m_logo_v3:
+    x: 0
+    y: 0
+  m_logo_sz:
+    x: 0
+    y: 0
+  m_sfx_volume_scale: 0
+  m_vfx_volume_scale: 0
+  m_sfx_volume: 0
+  m_vfx_volume: 0
+  m_music_delayed: 0
+  m_mode: 0
+  m_lmode: 0
+  m_fade_state: 0
+  m_game_count: 0
+  m_continue_gid: 0
+  m_pos:
+    x: 0
+    y: 0
+  m_last_pos:
+    x: 0
+    y: 0
+  m_vec:
+    x: 0
+    y: 0
+  m_turbo_cell: 0
+  m_top_edge: 0
+  m_bottom_edge: 0
+  m_right_edge: 0
+  m_shake:
+    x: 0
+    y: 0
+  m_pause: 0
+  m_disable: 0
+  m_cheats: 0
+  m_hisc_index: 0
+  m_hisc_col: 0
+  m_hisc_y: 0
+  m_hisc_spd: 0
+  m_hisc_name: 
+  m_hisc_idx: 0
+  m_menu_index: 0
+  m_menu_item: 0
+  m_ref_axis: []
+  m_awarded: 0
+  m_last_shield: 0
+  m_last_health: 0
+  m_last_2nd: 0
+  m_last_overload: 0
+  m_no_hiscore: 0
+  m_shop_sel: 0
+  m_shop_offset: 0
+  m_task_pos: 0
+  m_task_buffer: 
+  m_task_cursor: 0
+  m_last_input: 0
+  m_explosion_volume: 0
+  m_tutorials_finished: 0
+  m_tutorial: 0
+  m_last_voice: 0
+--- !u!4 &102758660
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 102758658}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &807853426
 GameObject:
   m_ObjectHideFlags: 0
@@ -252,3 +378,4 @@ SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 807853429}
+  - {fileID: 102758660}

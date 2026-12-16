@@ -422,6 +422,17 @@ namespace Iridium
 		}
 
 		// Convenience overload for C string sources (string + strlen)
+		public static uint Get_Str( string source, uint length, int index, out string buf, uint size, bool use_quotes = true )
+		{
+			buf = "";
+
+			if( source == null )
+				return( 0 );
+
+			return( Get_Str( s_enc.GetBytes( source ), 0, length, index, out buf, size, use_quotes ) );
+		}
+
+		// Convenience overload for C string sources (string + strlen)
 		public static uint Get_String( string source, uint length, int index, out string buf, uint size, CF_Mode mode = CF_Mode.CFM_Standard )
 		{
 			buf = "";
@@ -862,6 +873,11 @@ namespace Iridium
 		}
 
 		// atoi: skip white space, optional sign, decimal digits, stop at first non digit, 0 if none
+		public static int _strcmpi( string a, string b )
+		{
+			return( string.Compare( a ?? "", b ?? "", System.StringComparison.OrdinalIgnoreCase ) );
+		}
+
 		public static int atoi( string s )
 		{
 			if( s == null )

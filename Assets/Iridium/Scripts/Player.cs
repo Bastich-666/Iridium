@@ -14,6 +14,7 @@ using static Iridium.IMode;
 using static Iridium.GMode;
 using static Iridium.GFX_Types;
 using static Iridium.ZType;
+using static Iridium.ZMode;
 using static Iridium.UTypes;
 using static Iridium.SFX_Types;
 using static Iridium.VFX_Types;
@@ -190,7 +191,36 @@ namespace Iridium
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public void Fire( ZType weapon, float damage, float duration, float speed, float vec, v2d size )
 		{
-			// STUB: Phase 2 (needs Zap / Weapons / Upgrades)
+			App     app = App.app;
+			uint    i;
+			Zap     z;
+
+			UOption op = app.m_player.m_upgrades.Get_Option( UT_Orb );
+
+			if( op != null )
+			{
+				for( i=0; i<op.m_lvl; i++ )
+				{
+					z = app.m_weapons.Get();
+
+					if( z != null )
+					{
+						z.m_mode     = Z_Player;
+						z.m_type     = weapon;
+						z.m_gfx      = app.m_gfx[ (int)GFX_Player_Blaster+(int)weapon ];
+						z.m_damage   = damage * 0.7f;
+						z.m_clr      = RGBA.WHITE;
+						z.m_frame    = 0;
+						z.m_duration = duration;
+						z.m_timer.Set_Seconds( z.m_duration );
+
+						z.m_pos   = m_pos[i];
+						z.m_size  = size * 0.75f;
+						z.m_rot   = (speed < 0.0f ) ? D180 : 0.0f;
+						z.m_vec   = new v2d(vec + speed, 0.0f );
+					}
+				}
+			}
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -372,7 +402,102 @@ namespace Iridium
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public void Fire( uint level )
 		{
-			// STUB: Phase 2 (needs Zap / Weapons)
+			App    app = App.app;
+			Zap    z;
+			Player p;
+
+			p = app.m_player;
+
+			m_timer.Set_Seconds( m_fire_rate );
+
+			float dam;
+			v2d   sz = new v2d(0,0), spd, vec;	// sz uninitialised in the C++ (only x is set for rockets / missiles)
+
+			switch( m_type )
+			{
+				case ORT_Beam:
+					z = app.m_weapons.Get();
+
+					if( z != null )
+					{
+						app.Play( SFX_Player_Shot_3_Cannon, 0.8f );
+
+						dam  = (float)level * 0.6f + 1.0f;
+						sz   = new v2d( 0.3f, (float)level * 0.04f + 0.06f );
+						spd = new v2d(0.035f, 0.0f);
+
+						z.m_mode     = Z_Player;
+						z.m_type     = Z_Beam;
+						z.m_gfx      = app.m_gfx[ GFX_Player_Beam ];
+						z.m_damage   = dam;
+						z.m_clr      = RGBA.WHITE;
+						z.m_frame    = 0;
+						z.m_duration = 0.75f;
+						z.m_pos      = m_pos;
+						z.m_size     = sz;
+						z.m_rot      = p.m_facing_left ? D180 : 0.0f;
+						z.m_vec      = p.m_facing_left ? -spd : spd;
+						z.m_timer.Set_Seconds( z.m_duration );
+					}
+					break;
+
+				case ORT_Rocket:
+					z = app.m_weapons.Get();
+
+					if( z != null )
+					{
+						app.Play( SFX_Player_Rockets, 0.8f, 0 );
+						dam  = (float)level * 0.1f + 0.1f;
+						sz.x = (float)level * 0.0025f + 0.0125f;
+						spd  = new v2d(0.003f, 0.0f);
+
+						vec = p.m_vec * 0.9f;
+						vec.y += frand( -0.001f, 0.001f );
+
+						z.m_mode     = Z_Player;
+						z.m_type     = Z_Rocket;
+						z.m_gfx      = app.m_gfx[ GFX_Player_Rocket ];
+						z.m_damage   = dam;
+						z.m_clr      = RGBA.WHITE;
+						z.m_frame    = 0;
+						z.m_duration = 2.5f;
+						z.m_pos      = m_pos;
+						z.m_size     = sz;
+						z.m_rot      = p.m_facing_left ? D180 : 0.0f;
+						z.m_in       = vec;
+						z.m_vec      = p.m_facing_left ? -spd : spd;
+						z.m_timer.Set_Seconds( z.m_duration );
+					}
+					break;
+
+				case ORT_Missile:
+					z = app.m_weapons.Get();
+
+					if( z != null )
+					{
+						app.Play( SFX_Player_Missiles, 0.8f, 0 );
+						dam  = (float)level * 0.15f + 0.15f;
+						sz.x = (float)level * 0.0025f + 0.0125f;
+						spd  = new v2d(0.003f, 0.0f);
+
+						z.m_mode     = Z_Player;
+						z.m_type     = Z_Missile;
+						z.m_pos      = m_pos;
+						z.m_gfx      = app.m_gfx[ GFX_Player_Rocket ];
+						z.m_target   = null;
+						z.m_damage   = dam;
+						z.m_clr      = RGBA.WHITE;
+						z.m_frame    = 1;
+						z.m_duration = 5.0f;
+						z.m_size     = sz;
+						z.m_rot      = p.m_facing_left ? D180 : 0.0f;
+						z.m_in       = m_vec;
+						z.m_vec      = m_vec;
+						z.m_ltime    = 0.0f;
+						z.m_timer.Set_Seconds( z.m_duration );
+					}
+					break;
+			}
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -583,19 +708,221 @@ namespace Iridium
 		// Standard forward fire
 		public void Main_Gun( bool overload )
 		{
-			// STUB: Phase 2 (needs Zap / Weapons / Upgrades)
+			App   app = App.app;
+			float damage = 0, speed = 0, duration = 0;	// uninitialised in the C++, set by Weapon_Type
+			v2d   size = new v2d(0,0), zp, off;
+			Zap   z;
+			uint  sid = (uint)SFX_Player_Shot_1 + (uint)m_weapon;
+
+			if( m_fire.Expired() )
+			{
+				Weapon_Type( ref damage, ref speed, ref duration, ref size );
+
+				z   = app.m_weapons.Get();
+				off = m_pos - app.m_pos;
+				zp  = m_pos;
+
+				if( z != null )
+				{
+					m_fire.Set_Seconds( overload ? 0.0f : m_fire_rate );
+
+					z.m_mode     = Z_Player;
+					z.m_type     = m_weapon;
+					z.m_gfx      = app.m_gfx[ (int)GFX_Player_Blaster+(int)m_weapon ];
+					z.m_damage   = damage * 0.5f;
+					z.m_clr      = RGBA.WHITE;
+					z.m_frame    = 0;
+					z.m_duration = duration;
+					z.m_timer.Set_Seconds( z.m_duration );
+
+					// Applya bit of vertical scalling according to players ship tilt
+					float pct = 1.0f - (Math.Abs(m_vec.y) / m_limit.y);
+
+					pct *= 0.4f;
+					pct += 0.6f;
+
+					zp.y -= 0.005f * pct;
+
+					z.m_pos   = zp;
+					z.m_size  = size;
+					z.m_rot   = m_facing_left ? D180 : 0.0f;
+					z.m_vec   = new v2d(m_vec.x + (m_facing_left ? -speed : speed), 0.0f );
+
+					if( overload )
+						app.Play( (SFX_Types)sid, 0.8f );
+					else
+						app.Play( (SFX_Types)sid, 0.8f, 0 );
+				}
+
+				z   = app.m_weapons.Get();
+				off = m_pos - app.m_pos;
+				zp  = m_pos;
+
+				if( z != null )
+				{
+					m_fire.Set_Seconds( overload ? 0.0f : m_fire_rate );
+
+					z.m_mode     = Z_Player;
+					z.m_type     = m_weapon;
+					z.m_gfx      = app.m_gfx[ (int)GFX_Player_Blaster+(int)m_weapon ];
+					z.m_damage   = damage * 0.5f;
+					z.m_clr      = RGBA.WHITE;
+					z.m_frame    = 0;
+					z.m_duration = duration;
+					z.m_timer.Set_Seconds( z.m_duration );
+
+					// Applya bit of vertical scalling according to players ship tilt
+					float pct = 1.0f - (Math.Abs(m_vec.y) / m_limit.y);
+
+					pct *= 0.4f;
+					pct += 0.6f;
+
+					zp.y += 0.005f * pct;
+
+					z.m_pos   = zp;
+					z.m_size  = size;
+					z.m_rot   = m_facing_left ? D180 : 0.0f;
+					z.m_vec   = new v2d(m_vec.x + (m_facing_left ? -speed : speed), 0.0f );
+
+					app.Play( (SFX_Types)sid, 0.8f, 0 );
+				}
+
+				m_orbs.Fire( m_weapon, damage * 0.75f, duration, m_facing_left ? -speed : speed, m_vec.x, size * 0.75f );
+			}
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Rear fire
 		public void Rear_Gun( bool overload )
 		{
-			// STUB: Phase 2 (needs Zap / Weapons / Upgrades)
+			App     app = App.app;
+			float   damage = 0, speed = 0, duration = 0;	// uninitialised in the C++, set by Weapon_Type
+			v2d     size = new v2d(0,0);
+			Zap     z;
+			UOption o;
+			uint    sid = (uint)SFX_Player_Shot_1 + (uint)m_weapon;
+
+			o = m_upgrades.Get_Option( UT_Rear_Fire );
+
+			if( (o != null) && (o.m_lvl > 0) )
+			{
+				if( m_fire_rear.Expired() )
+				{
+					Weapon_Type( ref damage, ref speed, ref duration, ref size );
+
+					z = app.m_weapons.Get();
+
+					if( z != null )
+					{
+						m_fire_rear.Set_Seconds( overload ? 0.0f : m_fire_rear_rate );
+
+						z.m_mode     = Z_Player;
+						z.m_type     = m_weapon;
+						z.m_gfx      = app.m_gfx[ (int)GFX_Player_Blaster+(int)m_weapon ];
+						z.m_damage   = damage * 0.5f;
+						z.m_clr      = RGBA.WHITE;
+						z.m_frame    = 0;
+						z.m_duration = duration * 1.25f;
+						z.m_timer.Set_Seconds( z.m_duration );
+
+						z.m_pos   = m_pos;
+						z.m_size  = size;
+						z.m_rot   = m_facing_left ? 0 : D180;
+						z.m_vec   = new v2d(m_vec.x + (m_facing_left ? speed : -speed), 0.0f );
+
+						app.Play( (SFX_Types)sid, 0.4f, 2 );
+					}
+				}
+			}
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Diagonal
 		public void Diagonal_Gun( bool overload )
 		{
-			// STUB: Phase 2 (needs Zap / Weapons / Upgrades)
+			App     app = App.app;
+			float   damage = 0, speed = 0, duration = 0, ang;	// uninitialised in the C++, set by Weapon_Type
+			v2d     size = new v2d(0,0);
+			Zap     z;
+			UOption o;
+			uint    sid = (uint)SFX_Player_Shot_1 + (uint)m_weapon;
+
+			o = m_upgrades.Get_Option( UT_Angled_Fire );
+
+			if( (o != null) && (o.m_lvl > 0) )
+			{
+				if( m_fire_angled.Expired() )
+				{
+					Weapon_Type( ref damage, ref speed, ref duration, ref size );
+
+					ang     = D16 + (D1 * ((float)(2-(int)m_weapon) * 10.0f));
+					damage *= 0.5f;
+					speed  *= 1.5f;
+					z = app.m_weapons.Get();
+
+					if( z != null )
+					{
+						m_fire_angled.Set_Seconds( overload ? 0.0f : m_fire_angled_rate );
+
+						z.m_mode     = Z_Player;
+						z.m_type     = m_weapon;
+						z.m_gfx      = app.m_gfx[ (int)GFX_Player_Blaster+(int)m_weapon ];
+						z.m_damage   = damage;
+						z.m_clr      = RGBA.WHITE;
+						z.m_frame    = 0;
+						z.m_duration = duration * 0.7f;
+						z.m_timer.Set_Seconds( z.m_duration );
+
+						z.m_pos   = m_pos;
+						z.m_size  = size;
+						if( m_facing_left )
+						{
+							z.m_rot = D180 + ang;
+							z.m_vec = new v2d(-speed, 0.0f );
+						}
+						else
+						{
+							z.m_rot = ang;
+							z.m_vec = new v2d(speed, 0.0f );
+						}
+						z.m_vec.Rotate( ang );
+						z.m_vec += m_vec;
+
+						app.Play( (SFX_Types)sid, 0.4f, 3 );
+					}
+
+					z = app.m_weapons.Get();
+
+					if( z != null )
+					{
+						m_fire_angled.Set_Seconds( overload ? 0.0f : m_fire_angled_rate );
+
+						z.m_mode     = Z_Player;
+						z.m_type     = m_weapon;
+						z.m_gfx      = app.m_gfx[ (int)GFX_Player_Blaster+(int)m_weapon ];
+						z.m_damage   = damage;
+						z.m_clr      = RGBA.WHITE;
+						z.m_frame    = 0;
+						z.m_duration = duration * 0.7f;
+						z.m_timer.Set_Seconds( z.m_duration );
+
+						z.m_pos   = m_pos;
+						z.m_size  = size;
+						if( m_facing_left )
+						{
+							z.m_rot = D180 - ang;
+							z.m_vec = new v2d(-speed, 0.0f );
+						}
+						else
+						{
+							z.m_rot = -ang;
+							z.m_vec = new v2d(speed, 0.0f );
+						}
+						z.m_vec.Rotate( -ang );
+						z.m_vec   += m_vec;
+					}
+				}
+			}
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -624,20 +951,149 @@ namespace Iridium
 		// Rockets
 		public void Rockets()
 		{
-			// STUB: Phase 2 (needs Zap / Weapons / Upgrades)
+			App     app = App.app;
+			Zap     z;
+			Upgrade u;
+			uint    l;
+			UOption o, p;
+
+			if( m_rocket.Expired() )
+			{
+				o = m_upgrades.Get_Option( UT_Rockets );
+
+				if( (o != null) && (o.m_max > 0) && (o.m_ammo > 0))
+				{
+					p = m_upgrades.Get_Option( UT_Pod_Rockets );
+
+					u = o.m_upgrade;
+					l = o.m_max;
+
+					// Store value for GUI use
+					m_2nd_value = (float)o.m_ammo / (float)u.m_max_ammo;
+
+					float dam, sprd;
+					v2d   size, spd, s;
+					uint  i;
+
+					dam  = 1.0f + (l * 0.25f);
+					spd  = new v2d(0.003f, 0.0f);
+					size = new v2d(0.03f,-1.0f);
+					sprd = 0.001f + (0.000125f * l);
+
+					m_rocket.Set_Seconds( 0.075f );
+					o.m_ammo--;
+
+					for( i=0; i<2; i++ )
+					{
+						spd.y = sprd * (float)(i + 1);
+
+						z = app.m_weapons.Get();
+						if( z != null )
+						{
+							s.x = spd.x * frand( 0.8f, 1.2f );
+							s.y = spd.y * frand( 0.2f, 1.0f );
+
+							z.m_mode     = Z_Player;
+							z.m_type     = Z_Rocket;
+							z.m_gfx      = app.m_gfx[ GFX_Player_Rocket ];
+							z.m_damage   = dam;
+							z.m_clr      = RGBA.WHITE;
+							z.m_frame    = 0;
+							z.m_duration = 2.5f;
+							z.m_size     = size;
+							z.m_rot      = m_facing_left ? D180 : 0.0f;
+							z.m_in       = m_vec * 0.9f;
+							z.m_vec      = new v2d(m_facing_left ? -s.x : s.x, ((i & 1) != 0) ? s.y : -s.y );
+							z.m_timer.Set_Seconds( z.m_duration );
+
+							app.Play( SFX_Player_Rockets, 0.8f );
+
+							z.m_pos   = m_pos;
+						}
+
+						spd *= 0.975f;
+					}
+
+					if( p != null )
+						m_outriggers.Fire( false, p.m_max-1 );
+				}
+			}
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public Object Target( bool left, bool up )
 		{
-			// STUB: Phase 2 (needs NME_Handler)
+			v2d p1, p2;
+
+			p1.x = left ? -1.0f : 0.0f;
+			p2.x = left ?  0.0f : 1.0f;
+
+			p1.y = up ? -1.0f : 0.0f;
+			p2.y = up ?  0.0f : 1.0f;
+
 			return( null );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public void Missiles()
 		{
-			// STUB: Phase 2 (needs Zap / Weapons / Upgrades)
+			App     app = App.app;
+			Zap     z;
+			Upgrade u;
+			uint    l;
+			UOption o, p;
+
+			if( m_missile.Expired() )
+			{
+				o = m_upgrades.Get_Option( UT_Missiles );
+
+				if( (o != null) && (o.m_max > 0) && (o.m_ammo > 0))
+				{
+					p = m_upgrades.Get_Option( UT_Pod_Missiles );
+
+					u = o.m_upgrade;
+					l = o.m_max;
+
+					float dam, sprd;
+					v2d   size, spd, s;
+
+					dam  = 1.75f + (l * 0.5f);
+					spd  = new v2d(0.003f, 0.0f);
+					size = new v2d(0.03f,-1.0f);
+					sprd = 0.001f + (0.00005f * l);
+
+					m_missile.Set_Seconds( 0.075f );
+					o.m_ammo--;
+
+					z = app.m_weapons.Get();
+					if( z != null )
+					{
+						s.x = spd.x * frand( 0.8f, 1.2f );
+						s.y = spd.y * frand( 0.2f, 1.0f );
+
+						z.m_mode     = Z_Player;
+						z.m_type     = Z_Missile;
+						z.m_pos      = m_pos;
+						z.m_gfx      = app.m_gfx[ GFX_Player_Rocket ];
+						z.m_target   = null;
+						z.m_damage   = dam;
+						z.m_clr      = RGBA.WHITE;
+						z.m_frame    = 1;
+						z.m_duration = 2.0f;
+						z.m_size     = size;
+						z.m_rot      = m_facing_left ? D180 : 0.0f;
+						z.m_in       = new v2d(0,0);
+						z.m_vec      = m_vec;
+						z.m_ltime    = 0.0f;
+						z.m_timer.Set_Seconds( z.m_duration );
+
+						app.Play( SFX_Player_Missiles, 0.8f );
+					}
+
+					if( p != null )
+						m_outriggers.Fire( false, p.m_max-1 );
+				}
+			}
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

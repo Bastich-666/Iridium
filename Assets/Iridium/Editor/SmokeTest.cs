@@ -53,7 +53,7 @@ namespace Iridium.EditorTools
 						           " cam " + app.m_pos.x + "," + app.m_pos.y +
 						           " osp " + app.m_player.m_osp.x + "," + app.m_player.m_osp.y +
 						           " health " + app.m_player.m_health + " shield " + app.m_player.m_shield +
-						           " cmds " + SpriteBatch_Count() );
+						           " cmds " + SpriteBatch_Count() + " nme " + NME_Count( app ) );
 					}
 				}
 
@@ -83,8 +83,30 @@ namespace Iridium.EditorTools
 			}
 			catch( TargetInvocationException e )
 			{
-				throw e.InnerException;
+				System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture( e.InnerException ).Throw();
 			}
+		}
+
+		static string NME_Count( App app )
+		{
+			int n = 0;
+			System.Collections.Generic.Dictionary<string,int> types = new System.Collections.Generic.Dictionary<string,int>();
+
+			foreach( NME e in app.m_nme.m_nme )
+			{
+				if( e == null )
+					continue;
+
+				n++;
+				string t = e.GetType().Name;
+				types[ t ] = types.TryGetValue( t, out int c ) ? c + 1 : 1;
+			}
+
+			string s = n.ToString() + " [";
+			foreach( var kv in types )
+				s += " " + kv.Key + "=" + kv.Value;
+
+			return( s + " ]" );
 		}
 
 		static string SpriteBatch_Count()

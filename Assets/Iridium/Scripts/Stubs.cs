@@ -14,62 +14,6 @@ namespace Iridium
 	// Enums (exact copies, they move to their own files with their phase)
 	// ==============================================================================================================
 
-	// Zap.h (Phase 2)
-	public enum ZMode
-	{
-		Z_Player,
-		Z_NME,
-
-		Z_Invalid
-	}
-
-	public enum ZType
-	{
-		Z_Blaster,
-		Z_Plasma,
-		Z_Laser,
-		Z_Beam,
-
-		Z_Enemy,
-
-		Z_Rocket,
-		Z_Missile,
-		Z_Bomb,
-		Z_Homing,
-
-		Z_Unknown
-	}
-
-	// Upgrades.h (Phase 2)
-	public enum UTypes
-	{
-		UT_Speed_Up,
-		UT_Rear_Fire,
-		UT_Angled_Fire,
-		UT_Forward_Fire,
-		UT_Extra_Shield,
-		UT_Rockets,
-		UT_Plasma,
-		UT_Missiles,
-		UT_Lasers,
-		UT_Orb,
-		UT_Pod_Rockets,
-		UT_Pod_Missiles,
-		UT_Pod_Beam,
-
-		UT_Max
-	}
-
-	// Bonus.h (Phase 2)
-	public enum BType
-	{
-		B_Credit,
-		B_Health,
-		B_Money,
-
-		B_Unknown
-	}
-
 	// Samples.h (Phase 4)
 	public enum SFX_Types
 	{
@@ -188,103 +132,25 @@ namespace Iridium
 
 		MId_User
 	}
-
-	// ==============================================================================================================
-	// Phase 2
-	// ==============================================================================================================
-
-	// STUB: Phase 2 (Zap.cpp)
-	public class Zap
-	{
-		public v2d   m_vec;
-		public float m_damage;
-
-		public void Destroy( float damage, bool explosion, v2d vec ) { }
-	}
-
-	// STUB: Phase 2 (Zap.cpp)
-	public class Weapons
-	{
-		public void Clear()                 { }
-		public Zap  Get()                   { return( null ); }
-		public void Update( float tscale )  { }
-		public void Render()                { }
-		public void Checker()               { }
-		public void Pause()                 { }
-		public void Resume()                { }
-	}
-
-	// STUB: Phase 2 (Upgrades.cpp)
-	public class Upgrade
-	{
-		public UTypes m_type;
-		public uint   m_max_ammo;
-	}
-
-	// STUB: Phase 2 (Upgrades.cpp)
-	public class UOption
-	{
-		public Upgrade m_upgrade;
-		public uint    m_lvl, m_max, m_ammo;
-	}
-
-	// STUB: Phase 2 (Upgrades.cpp)
-	public class Upgrades
-	{
-		public void    Init()                          { }
-		public bool    Collect()                       { return( false ); }
-		public void    Clear()                         { }
-		public void    Default_Loadout()               { }
-		public void    Tutorial_Loadout( uint level )  { }
-		public UOption Get_Option( UTypes type )       { return( null ); }
-		public void    Update()                        { }
-		public uint    Get_Credits()                   { return( 0 ); }
-		public void    Add_Credits( int credits )      { }
-		public void    Set_Credits( int credits )      { }
-		public void    Add_Option( UTypes type, uint lvl, uint max, uint ammo ) { }
-	}
-
-	// STUB: Phase 2 (Bonus.cpp)
-	public class Awards
-	{
-		public void Clear()                 { }
-		public void Update( float tscale )  { }
-		public void Render()                { }
-		public void Checker()               { }
-		public void Add_Bonus( GFX_Types gfx_index, BType type, float value, v2d position, float sz, v2d vec ) { }
-	}
-
-	// STUB: Phase 2 (NME.cpp)
-	public class NME_Handler
-	{
-		public Object[] m_nme = new Object[ MAX_NME ];
-
-		public void Init()                  { }
-		public void Setup()                 { }
-		public void Update( float tscale )  { }
-		public void Pause()                 { }
-		public void Resume()                { }
-	}
-
-	// STUB: Phase 2 (NME Structure.cpp)
-	public static class NME_Structure
-	{
-		public static void Init()                       { }
-		public static void Render_All( bool ground )    { }
-	}
-
 	// ==============================================================================================================
 	// Phase 3
 	// ==============================================================================================================
 
 	// STUB: Phase 3 (NME Assembly.cpp)
-	public class NME_Asm : Object
+	public class NME_Asm : NME
 	{
 		public float  m_crash;
 		public bool   m_gravity_crash;
 		public float  m_efficiency;
 
 		public virtual v2d Get_Checkpoint() { return( m_pos ); }
+		public bool Setup( TMX_Object_Ex obj ) { return( false ); }
+	}
+
+	// STUB: Phase 3 (NME Assembly.cpp)
+	public class NME_Asm_Object : Object
+	{
+		public NME_Asm m_assembly;
 	}
 
 	// STUB: Phase 3 (Explosions.cpp)
@@ -299,6 +165,11 @@ namespace Iridium
 	}
 
 	// STUB: Phase 3 (Smoke.cpp)
+	public class Smoke_Emitter
+	{
+	}
+
+	// STUB: Phase 3 (Smoke.cpp)
 	public class Smoke_Handler
 	{
 		public void Clear()                 { }
@@ -306,6 +177,9 @@ namespace Iridium
 		public void Render()                { }
 		public void Pause()                 { }
 		public void Resume()                { }
+		public Smoke_Emitter Add_Emitter( float rate, Object parent ) { return( null ); }
+		public Smoke_Emitter Add_Emitter( float rate, v2d location, v2d size, float scale ) { return( null ); }
+		public void Remove_Emitter( Object parent ) { }
 	}
 
 	// STUB: Phase 3 (Shields.cpp)
@@ -345,8 +219,11 @@ namespace Iridium
 	{
 		public Sound m_sound = new Sound();
 
-		public void Play( float volume ) { }
-		public void Stop()               { }
+		public void Play      ( float volume, int channel=255 ) { }
+		public void Loop      ( float volume, int channel=255 ) { }
+		public void Stop      ( int channel=255 )               { }
+		public bool Playing   ( int channel=255 )               { return( false ); }
+		public void Set_Volume( float volume, int channel=255 ) { }
 	}
 
 	// STUB: Phase 4 (Samples.cpp)

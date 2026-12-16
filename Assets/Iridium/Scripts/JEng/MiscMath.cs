@@ -158,5 +158,37 @@ namespace Iridium
 		}
 
 		public const int RAND_MAX = 0x7fff;
+
+		// ----------------------------------------------------------------------------------------------------------
+		// JEng5 Misc/Misc.cpp
+		public static bool Point_In_Box( float xp, float yp, float x, float y, float w, float h )
+		{
+			if(( xp < x ) || ( yp < y ))
+			{
+				return( false );
+			}
+
+			if(( xp >= x+w ) || ( yp >= y+h ))
+			{
+				return( false );
+			}
+
+			return( true );
+		}
+
+		public static bool Point_In_Box( v2d pos, v2d location, v2d size )
+		{
+			if(( pos.x < location.x ) || ( pos.y < location.y ))
+			{
+				return( false );
+			}
+
+			if(( pos.x >= (location.x + size.x) ) || ( pos.y >= (location.y + size.y) ))
+			{
+				return( false );
+			}
+
+			return( true );
+		}
 	}
 }

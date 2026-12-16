@@ -1,0 +1,479 @@
+// --------------------------------------------------------------------------------------------------------------
+// Port of Object.h / Object.cpp
+//
+// Original: Iridium (c) J.S.Roberts 2016 - 2019
+// Description: System abstract bass object class
+// --------------------------------------------------------------------------------------------------------------
+
+using static Iridium.AppDefs;
+using static Iridium.MiscMath;
+using static Iridium.SpriteDefs;
+using static Iridium.OType;
+using static Iridium.GFX_Types;
+using static Iridium.BType;
+
+namespace Iridium
+{
+	// ==============================================================================================================
+	public class Anim
+	{
+		public Sprite m_gfx;
+		public bool   m_update;
+		public int    m_frame;
+		public float  m_rate;
+		public uint   m_exclude;
+		public Timer  m_timer = new Timer();
+		public Anim   m_next;
+
+		public Anim()
+		{
+			m_gfx     = null;
+			m_update  = true;
+			m_frame   = 0;
+			m_rate    = 0.0f;
+			m_exclude = 1;
+
+			m_timer.Reset();
+
+			m_next    = null;
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		public void Play( Sprite gfx, float rate, int frame = 0, bool update = true, uint exclude = 0 )
+		{
+			m_gfx     = gfx;
+			m_update  = update;
+			m_exclude = exclude + 1;
+
+			Play( rate, frame );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		public void Play( float rate, int frame = 0 )
+		{
+			m_rate  = rate;
+			m_frame = frame;
+
+			m_timer.Reset();
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		public bool Update( float tscale )
+		{
+			if( m_rate > 0.0f )
+			{
+				if( m_gfx != null )
+				{
+					if( m_update )
+					{
+						if( m_timer.Expired() )
+						{
+							m_timer.Set_Seconds( m_rate );
+
+							int nf = m_gfx.Get_Num_Cells() - (int)m_exclude;
+
+							if( nf > 0 )
+							{
+								m_frame++;
+
+								while( m_frame >= nf )
+								{
+									m_frame -= nf;
+								}
+							}
+							else
+							{
+								m_frame = 0;
+							}
+						}
+					}
+
+					return( true );
+				}
+			}
+
+			return( false );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		public void Render( v2d pos, float angle, v2d size, RGBA colour )
+		{
+			if( m_gfx != null )
+			{
+				int f = m_gfx.Add_Frame();
+
+				size.y = -1;
+
+				m_gfx.Set_Frame( f, m_frame, pos, size, angle, colour, S_Centre );
+			}
+		}
+	}
+
+	// ==============================================================================================================
+	// Base object class
+	// ==============================================================================================================
+	public class Object
+	{
+		public string   m_name;
+		public uint     m_id;
+		public OType    m_type;
+		public Sprite   m_gfx;
+		public RGBA     m_colour;
+		public int      m_icell, m_cell;
+		public v2d      m_isize, m_size;
+		public v2d      m_ipos, m_pos, m_osp;
+		public float    m_irot, m_rot;
+		public float    m_iscale, m_scale;
+		public bool     m_remove;
+		public bool     m_clipped;
+		public Timer    m_timer = new Timer();
+		public Anim     m_anims;
+		public Object   m_parent;
+		public Object[] m_inform = new Object[ MAX_Inform ];
+		public Object   m_next;
+		public uint     m_drop_credits;
+		public bool     m_disable;
+		public bool     m_critical;			// If this is destroyed it can potentually split an assembly (pre calc lookup)
+
+		public Object()
+		{
+			m_name    = null;
+			m_id      = 0xffffffff;
+			m_type    = O_Invalid;
+			m_gfx     = null;
+			m_colour  = RGBA.WHITE;
+
+			m_icell   = -1;
+			m_cell    = 0;
+			m_isize   =
+			m_size    = new v2d(0,0);
+			m_ipos    =
+			m_pos     =
+			m_osp     = new v2d( -1000.0f, 0.0f );
+			m_irot    =
+			m_rot     = 0.0f;
+			m_iscale  =
+			m_scale   = 1.0f;
+			m_remove  = false;
+			m_clipped = false;
+
+			m_timer.Reset();
+
+			m_anims  = null;
+
+			m_parent = null;
+
+			for( uint i=0; i<MAX_Inform; i++ )
+				m_inform[ i ] = null;
+
+			m_next   = null;
+
+			m_drop_credits = 0;
+			m_disable  = false;
+			m_critical = false;
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		public virtual bool Colide( Object o )
+		{
+			return( false );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		public virtual void Update( float tscale )
+		{
+			m_osp = App.app.Get_OSP( m_pos, m_scale );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		public virtual void Render()
+		{
+			if( m_gfx != null )
+			{
+				int f;
+
+				f = m_gfx.Add_Frame();
+
+				m_gfx.Set_Frame( f, 0, new v2d(m_osp.x, m_osp.y), new v2d(m_size.x, m_size.y), 0.0f, RGBA.WHITE, S_Centre );
+			}
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		public virtual void Remove( Object nme )
+		{
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		public void Add_Anim( Sprite sprite, float rate, int frame = 0, bool update = true, uint exclude = 0 )
+		{
+			Anim anim;
+
+			if( m_anims != null )
+			{
+				Anim here = m_anims;
+
+				while( here.m_next != null )
+				{
+					here = here.m_next;
+				}
+
+				anim = here.m_next = new Anim();
+			}
+			else
+			{
+				anim = m_anims = new Anim();
+			}
+
+			// ORIGINAL BUG: exclude is not passed on, so the anim always uses the default exclude of 0 (+1)
+			anim.Play( sprite, rate, frame, update );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		public virtual Timer Get_Timer()
+		{
+			return( m_timer );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		public virtual void Add_Explosion( uint count, v2d rate, v2d offset, v2d force, v2d sprite )
+		{
+			uint  i;
+			v2d   v, p;
+			float a;
+
+			for( i=0; i<count; i++ )
+			{
+				v = new v2d(0.0f, frand( force.x, force.y) );
+				v.Rotate( frand() * D360 );
+
+				a = frand( rate.x, rate.y ) / 60.0f;
+				p = m_pos + (m_size * frand( offset.x, offset.y ));
+
+				App.app.m_explosions.Add( GFX_Explosion, GFX_Glow, a, p, sprite, v, m_scale );
+			}
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		public virtual void Inform_All()
+		{
+			uint i, j;
+
+			for( i=0; i<MAX_Inform; i++ )
+			{
+				if( m_inform[ i ] != null )
+				{
+					for( j=0; j<MAX_NME; j++ )
+					{
+						if( App.app.m_nme.m_nme[j] == m_inform[ i ] )
+						{
+							m_inform[ i ].Remove( this );
+
+							break;
+						}
+					}
+				}
+			}
+
+			if( m_parent != null )
+			{
+				m_parent.Remove( this );
+			}
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		public virtual void Inform_Add( Object obj )
+		{
+			if( obj == this )
+			{
+				return;
+			}
+
+			uint i;
+
+			for( i=0; i<MAX_Inform; i++ )
+			{
+				if( m_inform[ i ] == obj )
+				{
+					return;
+				}
+			}
+
+			for( i=0; i<MAX_Inform; i++ )
+			{
+				if( m_inform[ i ] == null )
+				{
+					m_inform[ i ] = obj;
+					return;
+				}
+			}
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		public virtual v2d Find_Chain_Offset()
+		{
+			v2d    off = new v2d(0,0);
+			Object obj = this;
+
+			while( obj.m_parent != null )
+			{
+				obj = obj.m_parent;
+
+				if( obj.m_parent == null )
+				{
+					off += obj.m_pos;
+				}
+				else
+				{
+					off += obj.m_ipos;
+				}
+			}
+
+			return( off );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		public bool Ground_Based()
+		{
+			if( m_parent == null )
+				return( true );
+
+			Object here = m_parent;
+
+			while( here != null )
+			{
+				if( (here.m_type == O_NME_Asm) || (here.m_type == O_NME_Asm_Object) )
+					return( false );
+
+				here = here.m_parent;
+			}
+
+			return( true );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		public virtual void Locate( v2d off, float zr )
+		{
+			m_pos = off;
+			m_rot = zr;
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		public virtual void Kill()
+		{
+			Drop_Credits();
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		public virtual void Drop_Credits()
+		{
+			if( m_drop_credits > 0 )
+			{
+				App.app.m_awards.Add_Bonus( GFX_Bonus, B_Credit, (float)m_drop_credits, m_pos, 0.045f, new v2d(0,0) );
+
+				m_drop_credits = 0;
+			}
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		public virtual string Get_Info()
+		{
+			return( "\"" + (int)m_id + "\" \"Object\" \"" + m_name + "\"" );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		public static string Get_Type_Desc( OType type )
+		{
+			switch( type )
+			{
+				case O_Player:             return( "Player"      );
+				case O_NME_Launcher:       return( "Launcher"    );
+				case O_NME_Turret:         return( "Turret"      );
+				case O_NME_Engine:         return( "Engine"      );
+				case O_NME_Pusher:         return( "Pusher"      );
+				case O_NME_Silo:           return( "Silo"        );
+				case O_NME_Path_Walker:    return( "Path Walker" );
+				case O_NME_Path:           return( "Path"        );
+				case O_NME_Laser_Wall:     return( "Laser Wall"  );
+				case O_NME_Structure:      return( "Structure"   );
+				case O_NME_Mine:           return( "Mine"        );
+				case O_NME_Greeble:        return( "Greeble"     );
+				case O_NME_Asm_Object:     return( "Asm_Object"  );
+				case O_NME_Asm:            return( "Asmembly"    );
+			}
+
+			return( "Unknown" );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		public virtual void Set_Name( string name )
+		{
+			m_name = name;
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		public virtual void Set_Cell( int val )
+		{
+			if( val < 0 )
+			{
+				m_cell = 0;
+				return;
+			}
+
+			if( m_gfx != null )
+			{
+				int max = m_gfx.Get_Num_Cells();
+
+				if( val >= max )
+				{
+					m_cell = max-1;
+					return;
+				}
+			}
+
+			m_cell = val;
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		public virtual void Pause()
+		{
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		public virtual void Resume()
+		{
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		public virtual uint Get_Value()
+		{
+			return( 0 );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		public virtual void Find_Refs()
+		{
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		public virtual bool Clipped()
+		{
+			Object o = this;
+
+			while( o.m_parent != null )
+			{
+				o = o.m_parent;
+
+				if( o.m_clipped || o.m_disable )
+					return( true );
+			}
+
+			return( false );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		public virtual void Set_Scale( float scale )
+		{
+			m_scale = scale;
+		}
+	}
+}

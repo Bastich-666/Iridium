@@ -1,0 +1,75 @@
+// --------------------------------------------------------------------------------------------------------------
+// Port of the parts of JEng5 Texture.cpp / Texture Manager.cpp used by Iridium.
+//
+// The C++ tries "<texture path><name>" + .dds, .png, .jpg, .bmp in that order (from disk the first
+// one found wins). DDS files were converted to PNG on import but are still indexed under their
+// original .dds name, so the same priority applies.
+//
+// Original: J-Eng-5 (c) J.S.Roberts 2002 - 2019
+// --------------------------------------------------------------------------------------------------------------
+
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Iridium
+{
+	public class Texture
+	{
+		string    m_filename;
+		Texture2D m_texture;
+
+		public bool Initialize( string filename )
+		{
+			string[] formats = { ".dds", ".png", ".jpg", ".bmp" };
+
+			m_filename = filename;
+			m_texture  = null;
+
+			foreach( string ext in formats )
+			{
+				string fname = JEng.Get_Texture_Path() + filename + ext;
+
+				m_texture = JEng.Get_Asset( fname ) as Texture2D;
+
+				if( m_texture != null )
+					break;
+			}
+
+			return( m_texture != null );
+		}
+
+		public Texture2D Get_Texture()   { return( m_texture ); }
+		public string    Get_Filename()  { return( m_filename ); }
+		public float     Get_Width()     { return( (float)m_texture.width ); }
+		public float     Get_Height()    { return( (float)m_texture.height ); }
+
+		public v2d Get_Size()
+		{
+			v2d sz = new v2d( (float)m_texture.width, (float)m_texture.height );
+
+			return( sz );
+		}
+	}
+
+	// ==============================================================================================================
+	public static class Texture_Manager
+	{
+		static Dictionary<string, Texture> s_cache = new Dictionary<string, Texture>( StringComparer.OrdinalIgnoreCase );
+
+		public static Texture Load( string filename )
+		{
+			if( s_cache.TryGetValue( filename, out Texture t ) )
+				return( t );
+
+			t = new Texture();
+
+			if( !t.Initialize( filename ) )
+				return( null );
+
+			s_cache[ filename ] = t;
+
+			return( t );
+		}
+	}
+}

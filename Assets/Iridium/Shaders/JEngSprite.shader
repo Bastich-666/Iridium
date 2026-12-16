@@ -111,6 +111,11 @@ Shader "Iridium/JEngSprite"
 
 		output.position = pos;
 		output.tex      = input.tex + _UVOffset;
+
+		// JEng (D3D) texture coordinates have v = 0 at the top row of the image, Unity textures have
+		// v = 0 at the bottom row, so mirror v once here. This keeps cell maths, mirror flags and wrap
+		// modes identical to the original.
+		output.tex.y    = 1.0f - output.tex.y;
 		output.rgba     = input.rgba;
 
 		return( output );

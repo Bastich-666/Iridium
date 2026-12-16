@@ -1,0 +1,174 @@
+Assembly
+{
+	Name        "K5 Destroyer"
+	num_levels  4
+	Part
+	{
+		Name        "front"
+		spline      0.00000
+		facing      true
+		num_objects 4
+		Object
+		{
+			Name        "front top"
+			spridx      0
+			scale       1.0000
+			offset      -0.2000  -0.0620
+			size        0.3500  -1.0000
+			relative    true
+			Attach 5
+			{
+				0.057 0.000   0.060 -99.799   -0.000   structure "Control"
+				0.114 0.000   0.100 -252.423   180.000   engine
+				-0.229 0.130   0.033 -1.778   -0.000   silo_turret "SM_Medium_Pulse"
+				-0.114 0.086   0.033 -1.778   -0.000   silo_turret "SM_Medium_Pulse"
+				0.0 0.120   0.033 -1.778   -0.000    silo_rocket "Multi_Homing_Small"
+   			}
+		}
+		Object
+		{
+			Name        "front bottom"
+			spridx      1
+			scale       1.0000
+			offset      -0.2000  0.0620
+			size        0.3500  -1.0000
+			relative    true
+			Attach 5
+			{
+				0.057 0.000   0.060 -99.799   -0.000   structure "Control"
+				0.114 0.000   0.100 -252.423   180.000   engine
+				-0.229 -0.131   0.033 -1.778   -0.000   silo_turret "SM_Medium_Pulse"
+				-0.114 -0.086   0.033 -1.778   -0.000   silo_turret "SM_Medium_Pulse"
+				0.0 -0.120   0.033 -1.778   -0.000    silo_rocket "Multi_Homing_Small"
+   			}
+		}
+		Object
+		{
+			Name        "lower bottom slanted"
+			Damage      "front top"
+
+			spridx      5
+			scale       0.999
+			offset      -0.0800  0.1480
+			size        0.1700  -1.0000
+			relative    true
+		}
+		Object
+		{
+			Name        "lower top slanted"
+			Damage      "front bottom"
+
+			spridx      4
+			scale       0.999
+			offset      -0.0800  -0.1400
+			size        0.1700  -1.0000
+			relative    true
+		}
+		num_parts 3
+		Part
+		{
+			Name        "lower top"
+			Break       "lower top side" 0
+			Break       "lower top side" 1
+			spline      0.00000
+			facing      true
+			num_objects 1
+			Object
+			{
+				Name        "lower top side"
+				spridx      6
+				scale       0.9999
+				offset      -0.0800  -0.1500
+				size        0.4000  -1.0000
+				relative    true
+				Attach 3
+				{
+					-0.300 0.000   0.033 -1.778   -0.000   silo_turret "SM_Medium_Triple"
+					0.250 0.000   0.060 -98.870   -0.000   structure "Node"
+					0.350 0.000   0.150 -250.167   180.000   engine
+				}
+			}
+		}
+		Part
+		{
+			Name        "lower bottom"
+			Break       "lower bottom side" 0
+			Break       "lower bottom side" 1
+			spline      0.00000
+			facing      true
+			num_objects 1
+			Object
+			{
+				Name        "lower bottom side"
+				spridx      6
+				scale       0.9999
+				offset      -0.0800  0.1500
+				size        0.4000  -1.0000
+				relative    true
+				Attach 3
+				{
+					-0.300 0.000   0.033 -1.778   -0.000   silo_turret "SM_Medium_Triple"
+					0.250 0.000   0.060 -98.870   -0.000   structure "Node"
+					0.350 0.000   0.150 -250.167   180.000   engine
+				}
+			}
+		}
+		Part
+		{
+			Name        "rear"
+			Break       "rear upper top" 2
+			Break       "rear upper bottom" 2
+			spline      0.00000
+			facing      true
+			num_objects 3
+			Object
+			{
+				Name        "rear upper top"
+				spridx      2
+				scale       1.0
+				offset      -0.0300  -0.0680
+				size        0.3000  -1.0000
+				relative    true
+				Attach 4
+				{
+					-0.133 0.100   0.033 -1.778   -0.000   silo_turret "SM_Medium_Double"
+					0.100 0.150   0.033 -1.778   -0.000   silo_turret "SM_Medium_Pulse" 
+					0.267 0.000   0.050 -100.730   -0.000   structure "Reactor 3"
+					0.370 0.483   0.150 -251.152   180.000   engine
+				}
+			}
+			Object
+			{
+				Name        "rear upper bottom"
+				spridx      3
+				scale       1.0
+				offset      -0.0300  0.0680
+				size        0.3000  -1.0000
+				relative    true
+				Attach 4
+				{
+					-0.133 -0.100   0.033 -1.778   -0.000   silo_turret "SM_Medium_Double"
+					0.100 -0.150   0.033 -1.778   -0.000   silo_turret "SM_Medium_Pulse"
+					0.267 0.000   0.050 -100.730   -0.000   structure "Reactor 3"
+					0.369 -0.485   0.150 -250.901   180.000   engine
+				}
+			}
+			Object
+			{
+				Name        "rear"
+				Damage      "rear upper top"
+				Damage      "rear upper bottom"
+
+				spridx      7
+				scale       0.9999
+				offset      0.1000  0.0000
+				size        0.1500  -1.0000
+				relative    true
+				Attach 1
+				{
+					0.200 0.000   0.062 -1.776   -0.000   turret "SM_Medium_Triple"
+				}
+			}
+		}
+	}
+}

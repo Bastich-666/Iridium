@@ -1,0 +1,887 @@
+Assembly
+{
+	Name        "Neo_Sec_Ship_3"
+	num_levels  6
+	Part
+	{
+		Name        "head"
+		spline      0.000
+		facing      true
+		num_objects 1
+		Object
+		{
+			Name        "head_body"
+			spridx      4
+			scale       1.000
+			offset      -0.070  0.000
+			size        0.514  -1.205
+			relative    true
+			Attach 7
+			{
+				 0.2    0.0     0.2   -1.0   0.0     structure "control b"
+				 0.1   -0.311   0.094 -1.0   0.0     silo_turret "Medium_Double"
+				-0.05   0.0     0.125 -1.0   0.0     turret "Large_Pulse"
+				 0.1    0.311   0.094 -1.0   0.0     silo_turret "Medium_Double"
+				 0.22  -0.428   0.250 -1.0   135.0   engine
+				 0.204  0.445   0.250 -1.0   225.0   engine
+				-0.2    0.0     0.05  -1.0   0.0     silo_rocket Multi_Homing_Small 100
+			}
+		}
+		num_parts 1
+		Part
+		{
+			Name        "head_2_FM"
+//			spline      2.500
+			spline      3.0
+			facing      true
+			num_objects 3
+			Object
+			{
+				Name        "NoName 16"
+				Damage      "head_body"
+				Damage      "FM_body"
+
+				spridx      2
+				scale       0.940
+				size        0.300  -1.000
+				relative    true
+			}
+			Object
+			{
+				Name        "NoName 17"
+				Damage      "head_body"
+				Damage      "FM_body"
+
+				spridx      1
+				scale       0.960
+				size        0.300  -1.000
+				relative    true
+			}
+			Object
+			{
+				Name        "NoName 18"
+				Damage      "head_body"
+				Damage      "FM_body"
+
+				spridx      3
+				scale       0.980
+				size        0.300  -1.000
+				relative    true
+			}
+			num_parts 1
+			Part
+			{
+				Name        "MF"
+//				spline      5.000
+				spline      6.0
+				facing      true
+				num_objects 1
+				Object
+				{
+					Name        "FM_body"
+					spridx      0
+					scale       1.000
+					size        0.400  -1.000
+					relative    true
+					Attach 6
+					{
+						-0.15   0.0     0.1   -1   -0.000   structure "Reactor 2b"
+						 0.15   0.0     0.1   -1   -0.000   structure "Reactor 2b"
+						-0.075  0.188   0.063 -1   -0.000   silo_turret "Small_Pulse"
+						 0.075  0.188   0.063 -1   -0.000   silo_turret "Small_Pulse"
+						-0.075 -0.188   0.063 -1   -0.000   silo_turret "Small_Pulse"
+						 0.075 -0.188   0.063 -1   -0.000   silo_turret "Small_Pulse"
+					}
+				}
+				num_parts 1
+				Part
+				{
+					Name        "FM_2_middle"
+//					spline      7.500
+					spline      9.0
+					facing      true
+					num_objects 3
+					Object
+					{
+						Name        "NoName 19"
+						Damage      "FM_body"
+						Damage      "middle_body"
+
+						spridx      2
+						scale       0.940
+						size        0.300  -1.000
+						relative    true
+					}
+					Object
+					{
+						Name        "NoName 20"
+						Damage      "FM_body"
+						Damage      "middle_body"
+
+						spridx      1
+						scale       0.960
+						size        0.300  -1.000
+						relative    true
+					}
+					Object
+					{
+						Name        "NoName 21"
+						Damage      "FM_body"
+						Damage      "middle_body"
+
+						spridx      3
+						scale       0.980
+						size        0.300  -1.000
+						relative    true
+					}
+					num_parts 1
+					Part
+					{
+						Name        "middle"
+//						spline      10.000
+						spline      12.0
+						facing      true
+						num_objects 3
+						Object
+						{
+							Name        "middle_body"
+							spridx      0
+							scale       1.000
+							size        0.300  -1.000
+							relative    true
+							Attach 5
+							{
+								0.100 0.000   0.033 -0.563   -0.000   silo_mine 10 0.300 0.800 1 0.000 "Bash_Medium" 0
+								0.100 0.250   0.063 -0.563   -0.000   silo_turret "Small_Pulse"
+								0.100 -0.250   0.063 -0.563   -0.000   silo_turret "Small_Pulse"
+								0.120 -0.330   0.368 -0.563   -180.000   engine
+								0.120 0.330   0.368 -0.563   -180.000   engine
+							}
+						}
+						Object
+						{
+							Name        "S1_middle_body"
+							spridx      0
+							scale       1.000
+							offset      0.030  0.150
+							size        0.300  -1.000
+							relative    true
+							Attach 3
+							{
+								0.100 0.000   0.100 -0.032   -0.000   structure "Reactor 3b"
+								-0.100 0.250   0.063 -0.563   -0.000   turret "Small_Pulse"z
+								0.100 0.250   0.063 -0.563   -0.000   turret "Small_Pulse"
+							}
+						}
+						Object
+						{
+							Name        "S2_middle_body"
+							spridx      0
+							scale       1.000
+							offset      0.030  -0.150
+							size        0.300  -1.000
+							relative    true
+							Attach 3
+							{
+								0.100 0.000   0.100 -0.032   -0.000   structure "Reactor 3b"
+								-0.100 -0.250   0.063 -0.563   -0.000   turret "Small_Pulse"
+								0.100 -0.250   0.063 -0.563   -0.000   turret "Small_Pulse"
+							}
+						}
+						num_parts 4
+						Part
+						{
+							Name        "S1_middle_enigne"
+							Break       "S1_middle_body" 0
+							Break       "S1_middle_body" 1
+							Break       "S1_middle_body" 2
+//							spline      10.0052
+							spline      12.0
+							facing      true
+							num_objects 2
+							Object
+							{
+								Name        "S1_middle_engine_front_body"
+								Damage      "S1_middle_body" 0
+								Damage      "S1_middle_body" 1
+								Damage      "S1_middle_body" 2
+
+								spridx      4
+								scale       1.000
+								offset      0.012  0.341
+								size        0.267  -1.051
+								relative    true
+							}
+							Object
+							{
+								Name        "S1_middle_enigne_rear_body"
+								Damage      "S1_middle_body" 0
+								Damage      "S1_middle_body" 1
+								Damage      "S1_middle_body" 2
+
+								spridx      5
+								scale       1.000
+								offset      0.173  0.418
+								size        0.300  0.200
+								relative    true
+								Attach 2
+								{
+									0.103 0.013   0.094 -0.563   -0.000   silo_turret "Medium_Pulse"
+									0.133 0.000   0.400 -0.032   180.000   engine
+								}
+							}
+						}
+						Part
+						{
+							Name        "S2_middle_enigne"
+							Break       "S2_middle_body" 0
+							Break       "S2_middle_body" 1
+							Break       "S2_middle_body" 2
+//							spline      10.0052
+							spline      12.0
+							facing      true
+							num_objects 2
+							Object
+							{
+								Name        "S2_middle_enigne_front_body"
+								Damage      "S2_middle_body" 0
+								Damage      "S2_middle_body" 1
+								Damage      "S2_middle_body" 2
+
+								spridx      4
+								scale       1.000
+								offset      0.012  -0.341
+								size        0.267  -1.051
+								relative    true
+							}
+							Object
+							{
+								Name        "S2_middle_enigne_rear_body"
+								Damage      "S2_middle_body" 0
+								Damage      "S2_middle_body" 1
+								Damage      "S2_middle_body" 2
+
+								spridx      5
+								scale       1.000
+								offset      0.173  -0.418
+								size        0.300  0.200
+								relative    true
+								Attach 2
+								{
+									0.119 0.013   0.094 -0.563   -0.000   silo_turret "Medium_Pulse"
+									0.133 0.000   0.400 -0.032   180.000   engine
+								}
+							}
+						}
+						Part
+						{
+							Name        "S1_middle_2_MF"
+							Break       "S1_MF_body" 0
+							Break       "S1_MF_body" 1
+							Break       "S1_MF_body" 2
+							Break       "S1_MF_body" 3
+							Break       "S1_MF_body" 4
+//							spline      12.500
+							spline      15.0
+							facing      true
+							num_objects 3
+							Object
+							{
+								Name        "S1_J1_A"
+								Damage      "S1_MF_body"
+								Damage      "S1_MF_Body"
+
+								spridx      2
+								scale       0.940
+								offset      0.011  0.180
+								size        0.300  -1.000
+								relative    true
+							}
+							Object
+							{
+								Name        "S1_J1_B"
+								Damage      "S1_MF_body"
+								Damage      "S1_MF_Body"
+
+								spridx      1
+								scale       0.960
+								offset      0.024  0.180
+								size        0.300  -1.000
+								relative    true
+							}
+							Object
+							{
+								Name        "S1_J1_C"
+								Damage      "S1_MF_body"
+								Damage      "S1_MF_Body"
+
+								spridx      3
+								scale       0.980
+								offset      0.011  0.180
+								size        0.300  -1.000
+								relative    true
+							}
+							num_parts 1
+							Part
+							{
+								Name        "S1_MF"
+//								spline      15.000
+								spline      18.0
+								facing      true
+								num_objects 1
+								Object
+								{
+									Name        "S1_MF_Body"
+									spridx      0
+									scale       1.000
+									offset      0.000  0.180
+									size        0.350  -1.000
+									relative    true
+									Attach 5
+									{
+										0.086 0.000   0.100 -0.032   -0.000   structure "Reactor 3b"
+										0.086 0.214   0.063 -0.563   -0.000   turret "Small_Pulse"
+										-0.086 0.214   0.063 -0.563   -0.000   turret "Small_Pulse"
+										-0.086 -0.214   0.063 -0.563   -0.000   turret "Small_Pulse"
+										0.086 -0.214   0.063 -0.563   -0.000   turret "Small_Pulse"
+									}
+								}
+								num_parts 1
+								Part
+								{
+									Name        "S1_MF_2_MR"
+									Break       "S1_middle_body" 0
+									Break       "S1_middle_body" 1
+									Break       "S1_middle_body" 2
+//									spline      17.500
+									spline      21.0
+									facing      true
+									num_objects 3
+									Object
+									{
+										Name        "S1_J2_A"
+										Damage      "S1_MF_Body"
+										Damage      "S1_MR_body"
+
+										spridx      2
+										scale       0.940
+										offset      0.008  0.180
+										size        0.300  -1.000
+										relative    true
+									}
+									Object
+									{
+										Name        "S1_J2_B"
+										Damage      "S1_MF_Body"
+										Damage      "S1_MR_body"
+
+										spridx      1
+										scale       0.960
+										offset      0.018  0.180
+										size        0.300  -1.000
+										relative    true
+									}
+									Object
+									{
+										Name        "S1_J2_C"
+										Damage      "S1_MF_Body"
+										Damage      "S1_MR_body"
+
+										spridx      3
+										scale       0.980
+										offset      0.018  0.180
+										size        0.300  -1.000
+										relative    true
+									}
+									num_parts 1
+									Part
+									{
+										Name        "S1_MR"
+										Break       "S1_MR_body" 0
+										Break       "S1_MR_body" 1
+										Break       "S1_MR_body" 2
+										Break       "S1_MR_body" 3
+										Break       "S1_MR_body" 4
+//										spline      20.000
+										spline      24.000
+										facing      true
+										num_objects 1
+										Object
+										{
+											Name        "S1_MR_body"
+											spridx      0
+											scale       1.000
+											offset      0.000  0.180
+											size        0.400  -1.000
+											relative    true
+											Attach 5
+											{
+												0.075 0.000   0.100 -0.032   -0.000   structure "Reactor 3b"
+												0.075 0.188   0.063 -0.563   -0.000   turret "Small_Pulse"
+												-0.075 0.188   0.063 -0.563   -0.000   turret "Small_Pulse"
+												-0.075 -0.188   0.063 -0.563   -0.000   turret "Small_Pulse"
+												0.075 -0.188   0.063 -0.563   -0.000   turret "Small_Pulse"
+											}
+										}
+										num_parts 1
+										Part
+										{
+											Name        "S1_MR_2_tail"
+//											spline      22.500
+											spline      27.0
+											facing      true
+											num_objects 3
+											Object
+											{
+												Name        "S1_J3_A"
+												Damage      "S1_MR_body"
+												Damage      "S1_tail_body"
+
+												spridx      2
+												scale       0.940
+												offset      0.018  0.180
+												size        0.300  -1.000
+												relative    true
+											}
+											Object
+											{
+												Name        "S1_J3_B"
+												Damage      "S1_MR_body"
+												Damage      "S1_tail_body"
+
+												spridx      1
+												scale       0.960
+												offset      0.046  0.180
+												size        0.310  -0.911
+												relative    true
+											}
+											Object
+											{
+												Name        "S1_J3_C"
+												Damage      "S1_MR_body"
+												Damage      "S1_tail_body"
+
+												spridx      3
+												scale       0.980
+												offset      0.034  0.180
+												size        0.300  -1.000
+												relative    true
+											}
+											num_parts 1
+											Part
+											{
+												Name        "S1_tail"
+//												spline      25.000
+												spline      30.0
+												facing      true
+												num_objects 1
+												Object
+												{
+													Name        "S1_tail_body"
+													spridx      5
+													scale       1.000
+													offset      0.080  0.170
+													size        0.350  -1.000
+													relative    true
+													Attach 8
+													{
+														-0.114 0.000   0.250 -0.032   -0.000   structure Radar_Track
+														0.143 0.000   0.400 -0.032   180.000   engine
+														-0.170 0.197   0.063 -0.563   -0.000   silo_turret "Small_Gattling"
+														0.064 0.193   0.063 -0.563   -0.000   turret "Small_Pulse"
+														0.193 0.000   0.094 -0.563   -0.000   silo_turret "Medium_Double"
+														-0.184 -0.200   0.063 -0.563   -0.000   turret "Small_Pulse"
+														0.064 -0.193   0.063 -0.563   -0.000   silo_turret "Small_Gattling"
+														0.250 0.000   0.033 -0.563   -0.000   silo_rocket Homing_Medium 100
+													}
+												}
+												num_parts 2
+												Part
+												{
+													Name        "S1_side_tail_a_enigne"
+													Break       "S1_tail_body" 2
+													Break       "S1_tail_body" 3
+//													spline      25.000
+													spline      30.000
+													facing      true
+													num_objects 2
+													Object
+													{
+														Name        "side_tail_a_enigne_body"
+														Damage      "tail_body"
+
+														spridx      5
+														scale       1.000
+														offset      0.120  0.310
+														size        0.300  0.120
+														relative    true
+														Attach 2
+														{
+															0.167 0.000   0.215 -0.031   180.000   engine
+															0.115 0.007   0.094 -0.563   -0.000   turret "Medium_Pulse"
+														}
+													}
+													Object
+													{
+														Name        "side_tail_a_head"
+														Damage      "tail_body"
+
+														spridx      4
+														scale       1.000
+														offset      0.020  0.310
+														size        0.120  0.120
+														relative    true
+													}
+												}
+												Part
+												{
+													Name        "S1_side_tail_b_enigne"
+													Break       "S1_tail_body" 5
+													Break       "S1_tail_body" 6
+//													spline      25.000
+													spline      30.000
+													facing      true
+													num_objects 2
+													Object
+													{
+														Name        "side_tail_b_enigne_body"
+														Damage      "tail_body"
+
+														spridx      5
+														scale       1.000
+														offset      0.150  0.050
+														size        0.300  0.120
+														relative    true
+														Attach 2
+														{
+															0.167 0.000   0.215 -0.031   180.000   engine
+															0.106 0.014   0.094 -0.563   -0.000   turret "Medium_Pulse"
+														}
+													}
+													Object
+													{
+														Name        "side_tail_b_head"
+														Damage      "tail_body"
+
+														spridx      4
+														scale       1.000
+														offset      0.020  0.050
+														size        0.120  0.120
+														relative    true
+													}
+												}
+											}
+										}
+									}
+								}
+							}
+						}
+						Part
+						{
+							Name        "S2_middle_2_MF"
+							Break       "S2_MF_body" 0
+							Break       "S2_MF_body" 1
+							Break       "S2_MF_body" 2
+							Break       "S2_MF_body" 3
+							Break       "S2_MF_body" 4
+//							spline      12.500
+							spline      15.0
+							facing      true
+							num_objects 3
+							Object
+							{
+								Name        "S2_J1_A"
+								Damage      "S2_MF_body"
+								Damage      "S2_MF_Body"
+
+								spridx      2
+								scale       0.940
+								offset      0.011  -0.180
+								size        0.300  -1.000
+								relative    true
+							}
+							Object
+							{
+								Name        "S2_J1_B"
+								Damage      "S2_MF_body"
+								Damage      "S2_MF_Body"
+
+								spridx      1
+								scale       0.960
+								offset      0.024  -0.180
+								size        0.300  -1.000
+								relative    true
+							}
+							Object
+							{
+								Name        "S2_J1_C"
+								Damage      "S2_MF_body"
+								Damage      "S2_MF_Body"
+
+								spridx      3
+								scale       0.980
+								offset      0.011  -0.180
+								size        0.300  -1.000
+								relative    true
+							}
+							num_parts 1
+							Part
+							{
+								Name        "S2_MF"
+//								spline      15.000
+								spline      18.0
+								facing      true
+								num_objects 1
+								Object
+								{
+									Name        "S2_MF_body"
+									spridx      0
+									scale       1.000
+									offset      0.000  -0.180
+									size        0.350  -1.000
+									relative    true
+									Attach 5
+									{
+										0.086 0.000   0.100 -0.032   -0.000   structure "Reactor 3b"
+										0.086 0.214   0.063 -0.563   -0.000   turret "Small_Pulse"
+										-0.086 0.214   0.063 -0.563   -0.000   turret "Small_Pulse"
+										-0.086 -0.214   0.063 -0.563   -0.000   turret "Small_Pulse"
+										0.086 -0.214   0.063 -0.563   -0.000   turret "Small_Pulse"
+									}
+								}
+								num_parts 1
+								Part
+								{
+									Name        "S2_MF_2_MR"
+									Break       "S2_middle_body" 0
+									Break       "S2_middle_body" 1
+									Break       "S2_middle_body" 2
+//									spline      17.500
+									spline      21.0
+									facing      true
+									num_objects 3
+									Object
+									{
+										Name        "S2_J2_A"
+										Damage      "S2_MF_Body"
+										Damage      "S2_MR_body"
+
+										spridx      2
+										scale       0.940
+										offset      0.008  -0.180
+										size        0.300  -1.000
+										relative    true
+									}
+									Object
+									{
+										Name        "S2_J2_A"
+										Damage      "S2_MF_Body"
+										Damage      "S2_MR_body"
+
+										spridx      1
+										scale       0.960
+										offset      0.018  -0.180
+										size        0.300  -1.000
+										relative    true
+									}
+									Object
+									{
+										Name        "S2_J2_A"
+										Damage      "S2_MF_Body"
+										Damage      "S2_MR_body"
+
+										spridx      3
+										scale       0.980
+										offset      0.018  -0.180
+										size        0.300  -1.000
+										relative    true
+									}
+									num_parts 1
+									Part
+									{
+										Name        "S2_MR"
+										Break       "S2_MR_body" 0
+										Break       "S2_MR_body" 1
+										Break       "S2_MR_body" 2
+										Break       "S2_MR_body" 3
+										Break       "S2_MR_body" 4
+//										spline      20.000
+										spline      24.0
+										facing      true
+										num_objects 1
+										Object
+										{
+											Name        "S2_MR_body"
+											spridx      0
+											scale       1.000
+											offset      0.000  -0.180
+											size        0.400  -1.000
+											relative    true
+											Attach 5
+											{
+												0.075 0.000   0.100 -0.032   -0.000   structure "Reactor 3b"
+												0.075 0.188   0.063 -0.563   -0.000   turret "Small_Pulse"
+												-0.075 0.188   0.063 -0.563   -0.000   turret "Small_Pulse"
+												-0.075 -0.188   0.063 -0.563   -0.000   turret "Small_Pulse"
+												0.075 -0.188   0.063 -0.563   -0.000   turret "Small_Pulse"
+											}
+										}
+										num_parts 1
+										Part
+										{
+											Name        "S2_MR_2_tail"
+//											spline      22.500
+											spline      27.0
+											facing      true
+											num_objects 3
+											Object
+											{
+												Name        "S2_J3_A"
+												Damage      "mid_rear_body"
+												Damage      "tail_body"
+
+												spridx      2
+												scale       0.940
+												offset      0.018  -0.180
+												size        0.300  -1.000
+												relative    true
+											}
+											Object
+											{
+												Name        "S2_J3_B"
+												Damage      "mid_rear_body"
+												Damage      "tail_body"
+
+												spridx      1
+												scale       0.960
+												offset      0.046  -0.180
+												size        0.310  -0.911
+												relative    true
+											}
+											Object
+											{
+												Name        "S2_J3_C"
+												Damage      "mid_rear_body"
+												Damage      "tail_body"
+
+												spridx      3
+												scale       0.980
+												offset      0.034  -0.180
+												size        0.300  -1.000
+												relative    true
+											}
+											num_parts 1
+											Part
+											{
+												Name        "S2_tail"
+//												spline      25.000
+												spline      30.000
+												facing      true
+												num_objects 1
+												Object
+												{
+													Name        "S2_tail_body"
+													spridx      5
+													scale       1.000
+													offset      0.080  -0.180
+													size        0.350  -1.000
+													relative    true
+													Attach 8
+													{
+														-0.114 0.000   0.250 -0.032   -0.000   structure Radar_Track
+														0.143 0.000   0.400 -0.032   180.000   engine
+														-0.175 0.208   0.063 -0.563   -0.000   silo_turret "Small_Gattling"
+														0.064 0.193   0.063 -0.563   -0.000   turret "Small_Pulse"
+														0.193 0.000   0.094 -0.563   -0.000   silo_turret "Medium_Double"
+														-0.177 -0.211   0.063 -0.563   -0.000   turret "Small_Pulse"
+														0.064 -0.193   0.063 -0.563   -0.000   silo_turret "Small_Gattling"
+														0.250 0.000   0.033 -0.563   -0.000   silo_rocket Homing_Medium 100
+													}
+												}
+												num_parts 2
+												Part
+												{
+													Name        "S2_tail_a_enigne"
+													Break       "S2_tail_body" 5
+													Break       "S2_tail_body" 6
+//													spline      25.000
+													spline      30.000
+													facing      true
+													num_objects 2
+													Object
+													{
+														Name        "S2_tail_a_enigne_body"
+														Damage      "S2_tail_body"
+
+														spridx      5
+														scale       1.000
+														offset      0.150  -0.310
+														size        0.300  0.120
+														relative    true
+														Attach 2
+														{
+															0.167 0.000   0.215 -0.031   180.000   engine
+															0.136 0.016   0.094 -0.563   -0.000   turret "Medium_Pulse"
+														}
+													}
+													Object
+													{
+														Name        "S2_tail_a_head_body"
+														Damage      "S2_tail_body"
+
+														spridx      4
+														scale       1.000
+														offset      0.020  -0.310
+														size        0.120  0.120
+														relative    true
+													}
+												}
+												Part
+												{
+													Name        "S2_tail_b_enigne"
+													Break       "S2_tail_body" 2
+													Break       "S2_tail_body" 3
+//													spline      25.000
+													spline      30.000
+													facing      true
+													num_objects 2
+													Object
+													{
+														Name        "S2_tail_b_enigne_body"
+														Damage      "S2_tail_body"
+
+														spridx      5
+														scale       1.000
+														offset      0.150  -0.050
+														size        0.300  0.120
+														relative    true
+														Attach 2
+														{
+															0.167 0.000   0.215 -0.031   180.000   engine
+															0.130 0.014   0.094 -0.563   -0.000   turret "Medium_Pulse"
+														}
+													}
+													Object
+													{
+														Name        "S2_tail_b_head_body"
+														Damage      "S2_tail_body"
+
+														spridx      4
+														scale       1.000
+														offset      0.020  -0.050
+														size        0.120  0.120
+														relative    true
+													}
+												}
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,94 @@
+Assembly
+{
+	Name        "K4 Frigate"
+	num_levels  4
+	Part
+	{
+		Name        "body"
+		spline      0.00000
+		facing      true
+		num_objects 4
+		Object
+		{
+			Name        "front top"
+			spridx      0
+			scale       1.0000
+			offset      0.0000  -0.0235
+			size        0.1280  -0.5120
+			relative    true
+			Attach 2
+			{
+				0.187 -0.031   0.028 -16.182   -0.000   structure Reactor
+				-0.117 0.000   0.040 -1.778   -0.000   silo_turret "SM_Medium_Pulse" 65533
+			}
+		}
+		Object
+		{
+			Name        "front top lower"
+			Damage      "front top"
+
+			spridx      2
+			scale       0.9999
+			offset      0.0640  -0.0282
+			size        0.1408  -0.5120
+			relative    true
+			Attach 1
+			{
+				0.341 -0.068   0.046 -1.778   -0.000   turret "SM_Medium_Pulse"
+			}
+		}
+		Object
+		{
+			Name        "front bottom"
+			spridx      1
+			scale       1.0000
+			offset      0.0000  0.0235
+			size        0.1280  -0.5120
+			relative    true
+			Attach 2
+			{
+				0.187 0.031   0.028 -16.182   -0.000   structure Reactor
+				-0.117 -0.000   0.040 -1.778   -0.000   silo_turret "SM_Medium_Pulse" 65533
+			}
+		}
+		Object
+		{
+			Name        "front bottom lower"
+			Damage      "front bottom"
+
+			spridx      3
+			scale       0.9999
+			offset      0.0640  0.0282
+			size        0.1408  -0.5120
+			relative    true
+			Attach 1
+			{
+				0.341 0.068   0.046 -1.778   -0.000   turret "SM_Medium_Pulse"
+			}
+		}
+		num_parts 1
+		Part
+		{
+			Name        "tail"
+			spline      0.00000
+			facing      true
+			num_objects 1
+			Object
+			{
+				Name        "tail body"
+				spridx      4
+				scale       0.9999
+				offset      0.0614  0.0000
+				size        0.0704  -0.5120
+				relative    true
+				Damage      "front top"
+				Damage      "front bottom"
+				Attach 2
+				{
+					0.0   0.000   0.045 -1       0.000   silo_rocket homing_small 100
+					0.000 0.000   0.104 -2.530   180.000   engine
+				}
+			}
+		}
+	}
+}

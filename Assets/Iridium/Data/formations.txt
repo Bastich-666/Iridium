@@ -1,0 +1,361 @@
+// Number of formations
+//
+// formation name (referenced in teh TMX path objects) 
+// number of ships 
+//
+//     ship type from craft.csv
+//     spline offset
+//     xz offset (x = direction of spline, z = perpendicular to spline)
+
+31
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+// Level 1
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+Scorpion_I2*2     4
+Scorpion          0.0    0.0   -0.025
+Scorpion          0.0    0.0    0.025
+Scorpion          1.0    0.0   -0.025
+Scorpion          1.0    0.0    0.025
+
+Scorpion_I4*6     24
+Scorpion          0.0    0.0   -0.075
+Scorpion          0.0    0.0   -0.025
+Scorpion          0.0    0.0    0.025
+Scorpion          0.0    0.0    0.075
+Scorpion          1.2    0.0   -0.075
+Scorpion          1.2    0.0   -0.025
+Scorpion          1.2    0.0    0.025
+Scorpion          1.2    0.0    0.075
+Scorpion          2.4    0.0   -0.075
+Scorpion          2.4    0.0   -0.025
+Scorpion          2.4    0.0    0.025
+Scorpion          2.4    0.0    0.075
+Scorpion          3.6    0.0   -0.075
+Scorpion          3.6    0.0   -0.025
+Scorpion          3.6    0.0    0.025
+Scorpion          3.6    0.0    0.075
+Scorpion          4.8    0.0   -0.075
+Scorpion          4.8    0.0   -0.025
+Scorpion          4.8    0.0    0.025
+Scorpion          4.8    0.0    0.075
+Scorpion          6.0    0.0   -0.075
+Scorpion          6.0    0.0   -0.025
+Scorpion          6.0    0.0    0.025
+Scorpion          6.0    0.0    0.075
+
+Scorpion_IBig     12
+Scorpion_large    1.2    0.0    0.0
+Scorpion_large    3.0    0.0    0.0
+Scorpion          0.0    0.0   -0.08
+Scorpion          0.0    0.0    0.08
+Scorpion          1.2    0.0   -0.08
+Scorpion          1.2    0.0    0.08
+Scorpion          2.4    0.0   -0.08
+Scorpion          2.4    0.0    0.08
+Scorpion          3.6    0.0   -0.08
+Scorpion          3.6    0.0    0.08
+Scorpion          4.8    0.0   -0.08
+Scorpion          4.8    0.0    0.08
+
+Scorpion_mk2_I6*2     12
+Scorpion_mk2      0.0    0.0   -0.125
+Scorpion_mk2      0.0    0.0   -0.075
+Scorpion_mk2      0.0    0.0   -0.025
+Scorpion_mk2      0.0    0.0    0.025
+Scorpion_mk2      0.0    0.0    0.075
+Scorpion_mk2      0.0    0.0    0.125
+Scorpion_mk2      1.5   0.0   -0.125
+Scorpion_mk2      1.5   0.0   -0.075
+Scorpion_mk2      1.5   0.0   -0.025
+Scorpion_mk2      1.5   0.0    0.025
+Scorpion_mk2      1.5   0.0    0.075
+Scorpion_mk2      1.5   0.0    0.125
+
+
+GreenViper_V3     5
+GreenViper        0.0    0.0    0.0 
+GreenViper        0.8    0.0    0.04
+GreenViper        0.8    0.0   -0.04
+GreenViper        1.6    0.0    0.08
+GreenViper        1.6    0.0   -0.08
+
+GreenViper_I2*3   6
+GreenViper        0.0    0.0   -0.03
+GreenViper        0.0    0.0    0.03
+GreenViper        1.0    0.0   -0.06
+GreenViper        1.0    0.0    0.06
+GreenViper        2.0    0.0   -0.09
+GreenViper        2.0    0.0    0.09
+
+GreenViper_V5     5
+GreenViper_large  0.0    0.0    0.0 
+GreenViper        1.2    0.0   -0.08
+GreenViper        1.2    0.0    0.08
+GreenViper        2.2    0.0   -0.12
+GreenViper        2.2    0.0    0.12
+
+GreenViper_V5_mk2 7
+GreenViper_large  0.0    0.0    0.0 
+GreenViper_mk2    1.05   0.0   -0.06
+GreenViper_mk2    1.05   0.0    0.06
+GreenViper_mk2    2.1    0.0   -0.09
+GreenViper_mk2    2.1    0.0    0.09
+GreenViper_mk2    3.15   0.0   -0.12
+GreenViper_mk2    3.15   0.0    0.12
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+// Level 2
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+Star_Blade_IV3    3
+Star_Blade        1.0    0.0    0.0 
+Star_Blade        0.0    0.0   -0.05
+Star_Blade        0.0    0.0    0.05
+
+Star_Blade_V5     5
+Star_Blade        0.0    0.0    0.0 
+Star_Blade        1.0    0.0   -0.05
+Star_Blade        1.0    0.0    0.05
+Star_Blade        2.0    0.0   -0.1
+Star_Blade        2.0    0.0    0.1
+
+Star_Blade_V5_mk2     5
+Star_Blade_large  0.0    0.0    0.0 
+Star_Blade        1.2    0.0   -0.08
+Star_Blade        1.2    0.0    0.08
+Star_Blade        2.2    0.0   -0.12
+Star_Blade        2.2    0.0    0.12
+
+Star_BladeI8*4    32
+Star_Blade        0.0    0.0    -0.21 
+Star_Blade        0.0    0.0    -0.15
+Star_Blade        0.0    0.0    -0.09
+Star_Blade        0.0    0.0    -0.03 
+Star_Blade        0.0    0.0     0.03
+Star_Blade        0.0    0.0     0.09
+Star_Blade        0.0    0.0     0.15
+Star_Blade        0.0    0.0     0.21
+Star_Blade        1.0    0.0    -0.21 
+Star_Blade        1.0    0.0    -0.15
+Star_Blade        1.0    0.0    -0.09
+Star_Blade        1.0    0.0    -0.03 
+Star_Blade        1.0    0.0     0.03
+Star_Blade        1.0    0.0     0.09
+Star_Blade        1.0    0.0     0.15
+Star_Blade        1.0    0.0     0.21
+Star_Blade        2.0    0.0    -0.21 
+Star_Blade        2.0    0.0    -0.15
+Star_Blade        2.0    0.0    -0.09
+Star_Blade        2.0    0.0    -0.03 
+Star_Blade        2.0    0.0     0.03
+Star_Blade        2.0    0.0     0.09
+Star_Blade        2.0    0.0     0.15
+Star_Blade        2.0    0.0     0.21
+Star_Blade        3.0    0.0    -0.21 
+Star_Blade        3.0    0.0    -0.15
+Star_Blade        3.0    0.0    -0.09
+Star_Blade        3.0    0.0    -0.03 
+Star_Blade        3.0    0.0     0.03
+Star_Blade        3.0    0.0     0.09
+Star_Blade        3.0    0.0     0.15
+Star_Blade        3.0    0.0     0.21
+
+Star_CYD_Diamod   11
+Star_Blade        0.0    0.0    0.0 
+Star_Blade        1.0    0.0   -0.06
+Star_Blade        1.0    0.0    0.06
+Star_Blade        2.0    0.0   -0.12
+Star_Blade        2.0    0.0    0.12
+Star_Blade        3.0    0.0    0.12 
+Star_Blade        3.0    0.0   -0.12
+Star_Blade        4.0    0.0    0.06
+Star_Blade        4.0    0.0   -0.06
+Star_Blade        5.0    0.0    0.0 
+CYD_Spinner_Large 2.5    0.0    0.0 
+
+CYD_Spinner_IV     5
+CYD_Spinner        2.0    0.0    0.0 
+CYD_Spinner        1.0    0.0   -0.05
+CYD_Spinner        1.0    0.0    0.05
+CYD_Spinner        0.0    0.0   -0.1
+CYD_Spinner        0.0    0.0    0.1
+
+CYD_Spinner_V5     5
+CYD_Spinner_large  0.0    0.0    0.0 
+CYD_Spinner        1.2    0.0   -0.08
+CYD_Spinner        1.2    0.0    0.08
+CYD_Spinner        2.2    0.0   -0.12
+CYD_Spinner        2.2    0.0    0.12
+
+CYD_Spinner_V5_mk2 5
+CYD_Spinner_large  0.0    0.0    0.0 
+CYD_Spinner_mk2    1.2    0.0   -0.08
+CYD_Spinner_mk2    1.2    0.0    0.08
+CYD_Spinner_mk2    2.2    0.0   -0.12
+CYD_Spinner_mk2    2.2    0.0    0.12
+
+AngelSpark_Box    4
+AngelSpark        0.0    0.0   -0.05
+AngelSpark        0.0    0.0    0.05
+AngelSpark        1.0    0.0   -0.1
+AngelSpark        1.0    0.0    0.1 
+
+AngelSpark_V5     5
+AngelSpark        0.0    0.0    0.0 
+AngelSpark        1.0    0.0   -0.05
+AngelSpark        1.0    0.0    0.05
+AngelSpark        2.0    0.0   -0.1
+AngelSpark        2.0    0.0    0.1 
+
+AngelSpark_RV5    5
+AngelSpark        0.0    0.000  0.000
+AngelSpark        0.0   -0.003 -0.006
+AngelSpark        0.0   -0.00   0.006
+AngelSpark        0.0   -0.012 -0.012
+AngelSpark        0.0   -0.012  0.012
+
+Carper_Box       4
+Carper           0.0    0.0   -0.05
+Carper           0.0    0.0    0.05
+Carper           1.0    0.0   -0.1
+Carper           1.0    0.0    0.1 
+
+SpinSquid_Box    4
+SpinSquid        0.0    0.0   -0.05
+SpinSquid        0.0    0.0    0.05
+SpinSquid        1.0    0.0   -0.1
+SpinSquid        1.0    0.0    0.1 
+
+SpinSquid_V5     5
+SpinSquid        0.0    0.0    0.0 
+SpinSquid        1.0    0.0   -0.05
+SpinSquid        1.0    0.0    0.05
+SpinSquid        2.0    0.0   -0.1
+SpinSquid        2.0    0.0    0.1 
+
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+// Level 3
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+Star_DeathBride   11
+DeathBride        0.0    0.0    0.0 
+DeathBride        1.0    0.0   -0.06
+DeathBride        1.0    0.0    0.06
+DeathBride        2.0    0.0   -0.12
+DeathBride        2.0    0.0    0.12
+DeathBride        3.0    0.0    0.12 
+DeathBride        3.0    0.0   -0.12
+DeathBride        4.0    0.0    0.06
+DeathBride        4.0    0.0   -0.06
+DeathBride        5.0    0.0    0.0 
+DeathBride_Large 2.5    0.0    0.0 
+
+DeathBrideI8*4    32
+DeathBride        0.0    0.0    -0.21 
+DeathBride        0.0    0.0    -0.15
+DeathBride        0.0    0.0    -0.09
+DeathBride        0.0    0.0    -0.03 
+DeathBride        0.0    0.0     0.03
+DeathBride        0.0    0.0     0.09
+DeathBride        0.0    0.0     0.15
+DeathBride        0.0    0.0     0.21
+DeathBride        1.0    0.0    -0.21 
+DeathBride        1.0    0.0    -0.15
+DeathBride        1.0    0.0    -0.09
+DeathBride        1.0    0.0    -0.03 
+DeathBride        1.0    0.0     0.03
+DeathBride        1.0    0.0     0.09
+DeathBride        1.0    0.0     0.15
+DeathBride        1.0    0.0     0.21
+DeathBride        2.0    0.0    -0.21 
+DeathBride        2.0    0.0    -0.15
+DeathBride        2.0    0.0    -0.09
+DeathBride        2.0    0.0    -0.03 
+DeathBride        2.0    0.0     0.03
+DeathBride        2.0    0.0     0.09
+DeathBride        2.0    0.0     0.15
+DeathBride        2.0    0.0     0.21
+DeathBride        3.0    0.0    -0.21 
+DeathBride        3.0    0.0    -0.15
+DeathBride        3.0    0.0    -0.09
+DeathBride        3.0    0.0    -0.03 
+DeathBride        3.0    0.0     0.03
+DeathBride        3.0    0.0     0.09
+DeathBride        3.0    0.0     0.15
+DeathBride        3.0    0.0     0.21
+
+DeathBride_IBigMix    12
+DestroyerDrone_large  1.2    0.0    0.0
+DestroyerDrone_large  3.0    0.0    0.0
+DeathBride            0.0    0.0   -0.08
+DeathBride            0.0    0.0    0.08
+DeathBride            1.2    0.0   -0.08
+DeathBride            1.2    0.0    0.08
+DeathBride            2.4    0.0   -0.08
+DeathBride            2.4    0.0    0.08
+DeathBride            3.6    0.0   -0.08
+DeathBride            3.6    0.0    0.08
+DeathBride            4.8    0.0   -0.08
+DeathBride            4.8    0.0    0.08
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+// Level 4
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+FlyingGrazer_V5     5
+FlyingGrazer        0.0    0.0    0.0 
+FlyingGrazer        1.0    0.0   -0.05
+FlyingGrazer        1.0    0.0    0.05
+FlyingGrazer        2.0    0.0   -0.1
+FlyingGrazer        2.0    0.0    0.1 
+
+GroundScout_I2*2     4
+GroundScout          0.0    0.0   -0.025
+GroundScout          0.0    0.0    0.025
+GroundScout          1.0    0.0   -0.025
+GroundScout          1.0    0.0    0.025
+
+Hizzorsaur_V5     5
+Hizzorsaur_large  0.0    0.0    0.0 
+Hizzorsaur        1.2    0.0   -0.08
+Hizzorsaur        1.2    0.0    0.08
+Hizzorsaur        2.2    0.0   -0.12
+Hizzorsaur        2.2    0.0    0.12
+
+Mix_I3*2             6
+FlyingGrazer         0.0    0.0   -0.05
+FlyingGrazer         0.0    0.0    0.0
+FlyingGrazer         0.0    0.0    0.05
+GroundScout          1.1    0.0   -0.07
+Hizzorsaur_large     1.1    0.0   -0.0
+GroundScout          1.1    0.0    0.07
+
+
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+// Level 5
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+Krak_V5     5
+Krak        0.0    0.0    0.0 
+Krak        1.0    0.0   -0.05
+Krak        1.0    0.0    0.05
+Krak        2.0    0.0   -0.1
+Krak        2.0    0.0    0.1 
+
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+QuadSquire_V5  5
+QuadSquire     0.0    0.0    0.0 
+QuadSquire     1.0    0.0   -0.05
+QuadSquire     1.0    0.0    0.05
+QuadSquire     2.0    0.0   -0.1
+QuadSquire     2.0    0.0    0.1 
+
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+

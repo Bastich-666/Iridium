@@ -1,6 +1,7 @@
 // --------------------------------------------------------------------------------------------------------------
-// Editor half of the sprite sheet assets (refactor Phase 2): copies a parsed sprite's state into a SpriteSheet.
-// Load_Sheet (SpriteSheetLoad.cs) puts it back.
+// Editor half of the sprite sheet assets (refactor Phase 2): copies a parsed sprite's state into a SpriteSheet,
+// with every cell's UVs. Iridium > Import Sprite Sheets then moves the cells it can into Unity sprites (and clears
+// their UVs here). Load_Sheet (SpriteSheetLoad.cs) puts the sprite back together.
 // --------------------------------------------------------------------------------------------------------------
 
 #if UNITY_EDITOR
@@ -45,20 +46,24 @@ namespace Iridium
 			{
 				sheet.m_cell_count = m_num_cells;
 				sheet.m_cells      = new SpriteSheet.Cell[ m_num_cells ];
+				sheet.m_sprites    = new UnityEngine.Sprite[ m_num_cells ];
 
 				for( int i=0; i<m_num_cells; i++ )
 				{
 					Sprite_Cell c = m_cells[ i ];
 
+					// A cell Set_Cell never touched still has every value at zero (Set_Cell would make its aspect NaN)
+					bool set = (c.pos.x != 0) || (c.pos.y != 0) || (c.size.x != 0) || (c.size.y != 0) || (c.aspect != 0) ||
+					           (c.psize.x != 0) || (c.psize.y != 0) || (c.paspect != 0) || c.mirror_u || c.mirror_v;
+
 					sheet.m_cells[ i ] = new SpriteSheet.Cell
 					{
-						m_pos      = new Vector2( c.pos.x,   c.pos.y ),
-						m_size     = new Vector2( c.size.x,  c.size.y ),
-						m_aspect   = c.aspect,
-						m_psize    = new Vector2( c.psize.x, c.psize.y ),
-						m_paspect  = c.paspect,
+						m_set      = set,
+						m_has_uv   = set,
 						m_mirror_u = c.mirror_u,
 						m_mirror_v = c.mirror_v,
+						m_pos      = new Vector2( c.pos.x,  c.pos.y ),
+						m_size     = new Vector2( c.size.x, c.size.y ),
 					};
 				}
 			}
@@ -66,6 +71,7 @@ namespace Iridium
 			{
 				sheet.m_cell_count = -1;
 				sheet.m_cells      = new SpriteSheet.Cell[ 0 ];
+				sheet.m_sprites    = new UnityEngine.Sprite[ 0 ];
 			}
 
 			sheet.m_base_line   = m_base_line;

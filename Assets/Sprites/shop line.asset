@@ -22,13 +22,20 @@ MonoBehaviour:
   - {fileID: 2800000, guid: 1f6e0bc946f01ec4e8684b4f5bf1a1d7, type: 3}
   m_cell_count: 1
   m_cells:
-  - m_pos: {x: 0, y: 0}
-    m_size: {x: 1, y: 1}
-    m_aspect: 1
-    m_psize: {x: 8, y: 128}
-    m_paspect: 0.0625
+  - m_set: 1
     m_mirror_u: 0
     m_mirror_v: 0
+    m_has_uv: 0
+    m_pos: {x: 0, y: 0}
+    m_size: {x: 0, y: 0}
+    m_rect:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 8
+      height: 128
+  m_sprites:
+  - {fileID: 1599645633, guid: 1f6e0bc946f01ec4e8684b4f5bf1a1d7, type: 3}
   m_base_line: 128
   m_centre_line: 64
   m_top_line: 0

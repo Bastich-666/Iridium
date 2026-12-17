@@ -2,8 +2,10 @@
 // Iridium > Import Sprite Sheets (refactor Phase 2)
 //
 // Runs the original .spr parser (Sprite.Parse, Scripts/Render/Import/SpriteParse.cs) on every .spr file in the
-// original game's data/textures folder (read only) and writes the result to Assets/Sprites/<name>.asset,
-// registered in GameData. After the first import the assets are the master copy: importing again replaces them.
+// original game's data/textures folder (read only). The cells are sliced into Unity sprites on each sheet's first
+// texture (named "<sheet> <cell>", editable in the Sprite Editor), and the rest goes to Assets/Sprites/<name>.asset,
+// registered in GameData. Each slice's rectangle is chosen so the game gets back the original UVs bit for bit.
+// After the first import the sheets and slices are the master copy: importing again replaces them.
 //
 // Textures are looked up as the game does (Texture_Manager through the DataIndex), so cell pixel sizes use the
 // same texture sizes as the run time parse did.
@@ -15,6 +17,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
+using UnityEditor.U2D.Sprites;
 using UnityEngine;
 
 namespace Iridium.EditorTools
@@ -79,12 +82,27 @@ namespace Iridium.EditorTools
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
+		// A cell to slice: its sheet, cell index, sprite name and rectangle on the sheet's first texture
+		class Slice
+		{
+			public SpriteSheet sheet;
+			public int         cell;
+			public string      name;
+			public Rect        rect;
+			public bool        exact;
+		}
+
 		public static void Import()
 		{
-			List<string>      names  = Original_Names();
-			List<SpriteSheet> sheets = new List<SpriteSheet>();
-			int               logged = 0;
+			s_why = new int[ 3 ];
 
+			List<string>                     names    = Original_Names();
+			List<SpriteSheet>                sheets   = new List<SpriteSheet>();
+			Dictionary<string, List<Slice>>  slices   = new Dictionary<string, List<Slice>>();
+			int                              logged   = 0;
+			int                              free     = 0;
+
+			// 1. Parse every .spr and write its sheet, with every cell as UVs for now
 			try
 			{
 				for( int i=0; i<names.Count; i++ )
@@ -108,7 +126,39 @@ namespace Iridium.EditorTools
 					if( errors.Count > 0 )
 						logged++;
 
-					sheets.Add( Save( parsed, name ) );
+					SpriteSheet sheet = Save( parsed, name );
+
+					sheets.Add( sheet );
+
+					// Cells that can be Unity sprites on texture 0
+					Texture2D tex = (sheet.m_texture_count > 0) ? sheet.m_texture_assets[ 0 ] : null;
+
+					for( int c=0; c<sheet.m_cells.Length; c++ )
+					{
+						SpriteSheet.Cell cell = sheet.m_cells[ c ];
+
+						if( !cell.m_set )
+							continue;
+
+						if( tex == null )
+							s_why[ 2 ]++;
+
+						if( (tex == null) || !Find_Rect( cell.m_pos, cell.m_size, tex.width, tex.height, out Rect rect, out bool exact ) )
+						{
+							free++;
+							continue;
+						}
+
+						string path = AssetDatabase.GetAssetPath( tex );
+
+						if( !slices.TryGetValue( path, out List<Slice> list ) )
+						{
+							list = new List<Slice>();
+							slices.Add( path, list );
+						}
+
+						list.Add( new Slice { sheet = sheet, cell = c, name = name.Replace( '/', ' ' ) + " " + c, rect = rect, exact = exact } );
+					}
 				}
 			}
 			finally
@@ -116,6 +166,75 @@ namespace Iridium.EditorTools
 				EditorUtility.ClearProgressBar();
 			}
 
+			// 2. Slice the textures (imported together at the end)
+			Dictionary<string, Hash128> before = new Dictionary<string, Hash128>();
+
+			foreach( string path in slices.Keys )
+				before[ path ] = AssetDatabase.LoadAssetAtPath<Texture2D>( path ).imageContentsHash;
+
+			SpriteDataProviderFactories factories = new SpriteDataProviderFactories();
+			factories.Init();
+
+			try
+			{
+				AssetDatabase.StartAssetEditing();
+
+				foreach( KeyValuePair<string, List<Slice>> kv in slices )
+					Slice_Texture( factories, kv.Key, kv.Value );
+			}
+			finally
+			{
+				AssetDatabase.StopAssetEditing();
+			}
+
+			// 3. Point the cells at their sprites and drop their UVs
+			int sliced = 0, inexact = 0, changed = 0, missing = 0;
+
+			foreach( KeyValuePair<string, List<Slice>> kv in slices )
+			{
+				Dictionary<string, UnityEngine.Sprite> made = new Dictionary<string, UnityEngine.Sprite>();
+
+				foreach( UnityEngine.Object o in AssetDatabase.LoadAllAssetsAtPath( kv.Key ) )
+				{
+					if( o is UnityEngine.Sprite s )
+						made[ s.name ] = s;
+				}
+
+				foreach( Slice s in kv.Value )
+				{
+					if( !made.TryGetValue( s.name, out UnityEngine.Sprite us ) )
+					{
+						Debug.LogError( "IMPORT: sprite " + s.name + " was not made on " + kv.Key );
+						missing++;
+						continue;
+					}
+
+					s.sheet.m_sprites[ s.cell ] = us;
+					s.sheet.m_cells[ s.cell ].m_rect = us.rect;
+
+					if( s.exact )
+					{
+						s.sheet.m_cells[ s.cell ].m_has_uv = false;
+						s.sheet.m_cells[ s.cell ].m_pos    = Vector2.zero;
+						s.sheet.m_cells[ s.cell ].m_size   = Vector2.zero;
+					}
+					else
+						inexact++;
+
+					sliced++;
+				}
+
+				if( AssetDatabase.LoadAssetAtPath<Texture2D>( kv.Key ).imageContentsHash != before[ kv.Key ] )
+				{
+					Debug.LogError( "IMPORT: texture pixels changed by slicing: " + kv.Key );
+					changed++;
+				}
+			}
+
+			foreach( SpriteSheet sheet in sheets )
+				EditorUtility.SetDirty( sheet );
+
+			// 4. Register the sheets
 			GameData gd = AssetDatabase.LoadAssetAtPath<GameData>( ImportDataTables.GAMEDATA_PATH );
 
 			if( gd == null )
@@ -130,7 +249,150 @@ namespace Iridium.EditorTools
 			EditorUtility.SetDirty( gd );
 			AssetDatabase.SaveAssets();
 
-			Debug.Log( "IMPORT: " + sheets.Count + " sprite sheets written to " + SHEET_FOLDER + " (" + logged + " with parse messages)" );
+			Debug.Log( "IMPORT: " + sheets.Count + " sprite sheets written to " + SHEET_FOLDER + " (" + logged + " with parse messages), " +
+			           sliced + " cells sliced into Unity sprites on " + slices.Count + " textures (" + inexact + " keeping their exact UVs), " + free + " cells kept as UVs only (" + s_why[ 0 ] + " no size, " + s_why[ 1 ] + " outside the texture, " + s_why[ 2 ] + " no texture), " +
+			           missing + " sprites missing, " + changed + " textures with changed pixels" );
+		}
+
+		// ----------------------------------------------------------------------------------------------------------
+		// Writes a texture's slices (Sprite Mode Multiple). Sprites keep their IDs across imports by name, so anything
+		// that references them stays linked. The texture's other settings are kept (DataTexturePostprocessor).
+		static void Slice_Texture( SpriteDataProviderFactories factories, string path, List<Slice> list )
+		{
+			TextureImporter ti = (TextureImporter)AssetImporter.GetAtPath( path );
+
+			ti.textureType      = TextureImporterType.Sprite;
+			ti.spriteImportMode = SpriteImportMode.Multiple;
+
+			ISpriteEditorDataProvider dp = factories.GetSpriteEditorDataProviderFromObject( ti );
+			dp.InitSpriteEditorDataProvider();
+
+			Dictionary<string, GUID> ids = new Dictionary<string, GUID>();
+
+			foreach( SpriteRect r in dp.GetSpriteRects() )
+				ids[ r.name ] = r.spriteID;
+
+			SpriteRect[]               rects = new SpriteRect[ list.Count ];
+			List<SpriteNameFileIdPair> pairs = new List<SpriteNameFileIdPair>();
+
+			for( int i=0; i<list.Count; i++ )
+			{
+				Slice s = list[ i ];
+
+				rects[ i ] = new SpriteRect
+				{
+					name      = s.name,
+					rect      = s.rect,
+					alignment = SpriteAlignment.Center,
+					pivot     = new Vector2( 0.5f, 0.5f ),
+					spriteID  = ids.TryGetValue( s.name, out GUID id ) ? id : GUID.Generate(),
+				};
+
+				pairs.Add( new SpriteNameFileIdPair( rects[ i ].name, rects[ i ].spriteID ) );
+			}
+
+			dp.SetSpriteRects( rects );
+			dp.GetDataProvider<ISpriteNameFileIdDataProvider>().SetNameFileIdPairs( pairs );
+			dp.Apply();
+
+			ti.SaveAndReimport();
+		}
+
+		// ----------------------------------------------------------------------------------------------------------
+		// The sprite rectangle (pixels, bottom left origin) for a cell: the one that gives back exactly these UVs
+		// through SpriteSheet.Rect_To_UV (the conversion the game uses) if there is one, otherwise the nearest, with
+		// edges within a hundredth of a pixel of the texture's edges snapped to them. exact says whether it gives
+		// back the same floats. false if the cell has no size or does not fit inside the texture (it tiles it or
+		// reaches past its edge).
+		static int[] s_why = new int[ 3 ];		// cells kept as UVs only: no size, outside the texture, no texture
+
+		static bool Find_Rect( Vector2 pos, Vector2 size, int tw, int th, out Rect rect, out bool exact )
+		{
+			rect  = new Rect();
+			exact = false;
+
+			if( (size.x <= 0.0f) || (size.y <= 0.0f) )
+			{
+				s_why[ 0 ]++;
+				return( false );
+			}
+
+			const float SNAP = 0.01f;
+
+			float fw = tw, fh = th;
+
+			float w = Solve( (float)( size.x * fw ), v => Uv( new Rect( 0, 0, v, 1 ), fw, fh ).z == size.x );
+			float h = Solve( (float)( size.y * fh ), v => Uv( new Rect( 0, 0, 1, v ), fw, fh ).w == size.y );
+
+			if( float.IsNaN( w ) )  w = (float)( size.x * fw );
+			if( float.IsNaN( h ) )  h = (float)( size.y * fh );
+
+			float x = Solve( (float)( pos.x * fw ), v => Uv( new Rect( v, 0, w, h ), fw, fh ).x == pos.x );
+
+			if( float.IsNaN( x ) )  x = (float)( pos.x * fw );
+
+			float y0 = (float)( (float)( fh - (float)( pos.y * fh ) ) - h );
+			float y  = Solve( y0, v => Uv( new Rect( x, v, w, h ), fw, fh ).y == pos.y );
+
+			if( float.IsNaN( y ) )  y = y0;
+
+			// Snap near edges to the texture
+			if( (x < 0.0f) && (x > -SNAP) )                    x = 0.0f;
+			if( (y < 0.0f) && (y > -SNAP) )                    y = 0.0f;
+			if( (x + w > fw) && (x + w < fw + SNAP) )          w = fw - x;
+			if( (y + h > fh) && (y + h < fh + SNAP) )          h = fh - y;
+
+			if( (x < 0.0f) || (y < 0.0f) || (x + w > fw) || (y + h > fh) )
+			{
+				s_why[ 1 ]++;
+				return( false );
+			}
+
+			rect = new Rect( x, y, w, h );
+
+			Vector4 uv = Uv( rect, fw, fh );
+
+			exact = (uv.x == pos.x) && (uv.y == pos.y) && (uv.z == size.x) && (uv.w == size.y);
+
+			return( true );
+		}
+
+		static Vector4 Uv( Rect r, float tw, float th )
+		{
+			SpriteSheet.Rect_To_UV( r, tw, th, out Vector2 pos, out Vector2 size );
+
+			return( new Vector4( pos.x, pos.y, size.x, size.y ) );
+		}
+
+		// The float nearest start (within 64 steps either way) that passes the test, NaN if none does
+		static float Solve( float start, Func<float, bool> ok )
+		{
+			if( ok( start ) )
+				return( start );
+
+			for( int k=1; k<=64; k++ )
+			{
+				float up   = Step( start,  k );
+				float down = Step( start, -k );
+
+				if( ok( up ) )    return( up );
+				if( ok( down ) )  return( down );
+			}
+
+			return( float.NaN );
+		}
+
+		static float Step( float f, int n )
+		{
+			if( f == 0.0f )
+				f = 0.0f;		// -0 to +0
+
+			int bits = BitConverter.SingleToInt32Bits( f );
+
+			// Positive floats order as their bit patterns; negative ones the other way round
+			bits += (f >= 0.0f) ? n : -n;
+
+			return( BitConverter.Int32BitsToSingle( bits ) );
 		}
 
 		// Copies the parsed sheet into the existing asset (keeping its GUID and references) or creates it

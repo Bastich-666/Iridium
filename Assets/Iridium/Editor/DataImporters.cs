@@ -40,7 +40,26 @@ namespace Iridium.EditorTools
 
 			TextureImporter ti = (TextureImporter)assetImporter;
 
-			ti.textureType         = TextureImporterType.Default;
+			// Textures sliced into Unity sprites (Iridium > Import Sprite Sheets, refactor Phase 2) are Sprite textures
+			// (Multiple, full rect meshes, 120 pixels per unit so 1920 pixels span the 16 unit screen); the rest of the
+			// settings are the same for both, so the pixels the game samples do not change.
+			if( ti.spriteImportMode == SpriteImportMode.Multiple )
+			{
+				TextureImporterSettings s = new TextureImporterSettings();
+				ti.ReadTextureSettings( s );
+
+				s.textureType     = TextureImporterType.Sprite;
+				s.spriteMode      = (int)SpriteImportMode.Multiple;
+				s.spriteMeshType  = SpriteMeshType.FullRect;
+				s.spriteExtrude   = 0;
+				s.spritePixelsPerUnit = 120.0f;
+				ti.SetTextureSettings( s );
+			}
+			else
+			{
+				ti.textureType = TextureImporterType.Default;
+			}
+
 			ti.npotScale           = TextureImporterNPOTScale.None;
 			ti.mipmapEnabled       = true;
 			ti.sRGBTexture         = true;

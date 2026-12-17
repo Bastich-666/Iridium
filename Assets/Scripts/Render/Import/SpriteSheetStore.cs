@@ -1,7 +1,7 @@
 // --------------------------------------------------------------------------------------------------------------
 // Editor half of the sprite sheet assets (refactor Phase 2): copies a parsed sprite's state into a SpriteSheet,
 // with every cell's UVs. Iridium > Import Sprite Sheets then moves the cells it can into Unity sprites (and clears
-// their UVs here). Load_Sheet (SpriteSheetLoad.cs) puts the sprite back together.
+// their UVs here), and turns plain sheets into SpriteSets. Load_Sheet (SpriteSheetLoad.cs) puts the sprite back together.
 // --------------------------------------------------------------------------------------------------------------
 
 #if UNITY_EDITOR
@@ -59,7 +59,6 @@ namespace Iridium
 					sheet.m_cells[ i ] = new SpriteSheet.Cell
 					{
 						m_set      = set,
-						m_has_uv   = set,
 						m_mirror_u = c.mirror_u,
 						m_mirror_v = c.mirror_v,
 						m_pos      = new Vector2( c.pos.x,  c.pos.y ),

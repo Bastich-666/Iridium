@@ -3,9 +3,10 @@
 //
 // Runs the original .spr parser (Sprite.Parse, Scripts/Render/Import/SpriteParse.cs) on every .spr file in the
 // original game's data/textures folder (read only). The cells are sliced into Unity sprites on each sheet's first
-// texture (named "<sheet> <cell>", editable in the Sprite Editor), and the rest goes to Assets/Sprites/<name>.asset,
-// registered in GameData. Each slice's rectangle is chosen so the game gets back the original UVs bit for bit.
-// After the first import the sheets and slices are the master copy: importing again replaces them.
+// texture (named "<sheet> <cell>", editable in the Sprite Editor), with the rectangles closest to the original UVs.
+// A plain sheet (one texture, every cell a sprite, nothing mirrored, no font metrics) becomes a SpriteSet in
+// GameData; any other sheet is saved to Assets/Sprites/<name>.asset with what the sprites cannot hold. After the
+// first import the sprites and sheets are the master copy: importing again replaces them.
 //
 // Textures are looked up as the game does (Texture_Manager through the DataIndex), so cell pixel sizes use the
 // same texture sizes as the run time parse did.
@@ -89,7 +90,6 @@ namespace Iridium.EditorTools
 			public int         cell;
 			public string      name;
 			public Rect        rect;
-			public bool        exact;
 		}
 
 		public static void Import()
@@ -101,6 +101,7 @@ namespace Iridium.EditorTools
 			Dictionary<string, List<Slice>>  slices   = new Dictionary<string, List<Slice>>();
 			int                              logged   = 0;
 			int                              free     = 0;
+			HashSet<SpriteSheet>             plain    = new HashSet<SpriteSheet>();
 
 			// 1. Parse every .spr and write its sheet, with every cell as UVs for now
 			try
@@ -130,6 +131,9 @@ namespace Iridium.EditorTools
 
 					sheets.Add( sheet );
 
+					if( Plain_Metrics( sheet, spr ) )
+						plain.Add( sheet );
+
 					// Cells that can be Unity sprites on texture 0
 					Texture2D tex = (sheet.m_texture_count > 0) ? sheet.m_texture_assets[ 0 ] : null;
 
@@ -143,7 +147,7 @@ namespace Iridium.EditorTools
 						if( tex == null )
 							s_why[ 2 ]++;
 
-						if( (tex == null) || !Find_Rect( cell.m_pos, cell.m_size, tex.width, tex.height, out Rect rect, out bool exact ) )
+						if( (tex == null) || !Find_Rect( cell.m_pos, cell.m_size, tex.width, tex.height, out Rect rect ) )
 						{
 							free++;
 							continue;
@@ -157,7 +161,7 @@ namespace Iridium.EditorTools
 							slices.Add( path, list );
 						}
 
-						list.Add( new Slice { sheet = sheet, cell = c, name = name.Replace( '/', ' ' ) + " " + c, rect = rect, exact = exact } );
+						list.Add( new Slice { sheet = sheet, cell = c, name = name.Replace( '/', ' ' ) + " " + c, rect = rect } );
 					}
 				}
 			}
@@ -188,7 +192,7 @@ namespace Iridium.EditorTools
 			}
 
 			// 3. Point the cells at their sprites and drop their UVs
-			int sliced = 0, inexact = 0, changed = 0, missing = 0;
+			int sliced = 0, changed = 0, missing = 0;
 
 			foreach( KeyValuePair<string, List<Slice>> kv in slices )
 			{
@@ -210,16 +214,8 @@ namespace Iridium.EditorTools
 					}
 
 					s.sheet.m_sprites[ s.cell ] = us;
-					s.sheet.m_cells[ s.cell ].m_rect = us.rect;
-
-					if( s.exact )
-					{
-						s.sheet.m_cells[ s.cell ].m_has_uv = false;
-						s.sheet.m_cells[ s.cell ].m_pos    = Vector2.zero;
-						s.sheet.m_cells[ s.cell ].m_size   = Vector2.zero;
-					}
-					else
-						inexact++;
+					s.sheet.m_cells[ s.cell ].m_pos  = Vector2.zero;
+					s.sheet.m_cells[ s.cell ].m_size = Vector2.zero;
 
 					sliced++;
 				}
@@ -231,10 +227,33 @@ namespace Iridium.EditorTools
 				}
 			}
 
-			foreach( SpriteSheet sheet in sheets )
-				EditorUtility.SetDirty( sheet );
+			// 4. Plain sheets (one texture, every cell a sprite, nothing mirrored, the default metrics) become SpriteSets
+			// in GameData and their assets go; the rest stay assets
+			List<SpriteSheet> kept = new List<SpriteSheet>();
+			List<SpriteSet>   sets = new List<SpriteSet>();
 
-			// 4. Register the sheets
+			foreach( SpriteSheet sheet in sheets )
+			{
+				if( plain.Contains( sheet ) && All_Sprites( sheet ) )
+				{
+					sets.Add( new SpriteSet
+					{
+						m_path    = sheet.m_path,
+						m_texture = sheet.m_textures[ 0 ],
+						m_frames  = sheet.m_frames,
+						m_sprites = (UnityEngine.Sprite[])sheet.m_sprites.Clone(),
+					} );
+
+					AssetDatabase.DeleteAsset( AssetDatabase.GetAssetPath( sheet ) );
+				}
+				else
+				{
+					kept.Add( sheet );
+					EditorUtility.SetDirty( sheet );
+				}
+			}
+
+			// 5. Register the sheets
 			GameData gd = AssetDatabase.LoadAssetAtPath<GameData>( ImportDataTables.GAMEDATA_PATH );
 
 			if( gd == null )
@@ -243,15 +262,50 @@ namespace Iridium.EditorTools
 				return;
 			}
 
-			gd.m_sprite_sheets = sheets.ToArray();
+			gd.m_sprite_sheets = kept.ToArray();
+			gd.m_sprite_sets   = sets.ToArray();
 			gd.Reset_Lookup();
 
 			EditorUtility.SetDirty( gd );
 			AssetDatabase.SaveAssets();
 
-			Debug.Log( "IMPORT: " + sheets.Count + " sprite sheets written to " + SHEET_FOLDER + " (" + logged + " with parse messages), " +
-			           sliced + " cells sliced into Unity sprites on " + slices.Count + " textures (" + inexact + " keeping their exact UVs), " + free + " cells kept as UVs only (" + s_why[ 0 ] + " no size, " + s_why[ 1 ] + " outside the texture, " + s_why[ 2 ] + " no texture), " +
+			Debug.Log( "IMPORT: " + sheets.Count + " sprite sheets (" + logged + " with parse messages): " + sets.Count + " plain (GameData), " + kept.Count + " assets in " + SHEET_FOLDER + "; " +
+			           sliced + " cells sliced into Unity sprites on " + slices.Count + " textures, " + free + " cells kept as UVs only (" + s_why[ 0 ] + " no size, " + s_why[ 1 ] + " outside the texture, " + s_why[ 2 ] + " no texture), " +
 			           missing + " sprites missing, " + changed + " textures with changed pixels" );
+		}
+
+		// ----------------------------------------------------------------------------------------------------------
+		// Whether a parsed sheet has nothing beyond its cells: no messages, one texture, no instancing, no fixed width
+		// or top line, and the bottom, base and centre lines the parse gives a sheet that sets none (SpriteSheetLoad
+		// Load_Set gives them back)
+		static bool Plain_Metrics( SpriteSheet s, Sprite spr )
+		{
+			if( (s.m_errors != null) && (s.m_errors.Length > 0) )
+				return( false );
+
+			if( (s.m_texture_count != 1) || string.IsNullOrEmpty( s.m_textures[ 0 ] ) || (s.m_texture_assets[ 0 ] == null) )
+				return( false );
+
+			if( (s.m_cell_count < 1) || (s.m_cb_max != 0) || (s.m_fixed_width != -1.0f) || (s.m_top_line != 0.0f) )
+				return( false );
+
+			float bottom = spr.Get_Cell( 0 ).psize.y;
+
+			return( (s.m_bottom_line == bottom) && (s.m_base_line == bottom) && (s.m_centre_line == (0.0f + bottom) * 0.5f) );
+		}
+
+		// Whether every cell of a sheet is a Unity sprite with no mirroring
+		static bool All_Sprites( SpriteSheet s )
+		{
+			for( int i=0; i<s.m_cells.Length; i++ )
+			{
+				SpriteSheet.Cell c = s.m_cells[ i ];
+
+				if( !c.m_set || c.m_mirror_u || c.m_mirror_v || (s.m_sprites[ i ] == null) )
+					return( false );
+			}
+
+			return( true );
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
@@ -301,15 +355,13 @@ namespace Iridium.EditorTools
 		// ----------------------------------------------------------------------------------------------------------
 		// The sprite rectangle (pixels, bottom left origin) for a cell: the one that gives back exactly these UVs
 		// through SpriteSheet.Rect_To_UV (the conversion the game uses) if there is one, otherwise the nearest, with
-		// edges within a hundredth of a pixel of the texture's edges snapped to them. exact says whether it gives
-		// back the same floats. false if the cell has no size or does not fit inside the texture (it tiles it or
-		// reaches past its edge).
+		// edges within a thousandth of a pixel of the texture's edges snapped to them. false if the cell has no size or
+		// does not fit inside the texture (it tiles it or reaches past its edge).
 		static int[] s_why = new int[ 3 ];		// cells kept as UVs only: no size, outside the texture, no texture
 
-		static bool Find_Rect( Vector2 pos, Vector2 size, int tw, int th, out Rect rect, out bool exact )
+		static bool Find_Rect( Vector2 pos, Vector2 size, int tw, int th, out Rect rect )
 		{
-			rect  = new Rect();
-			exact = false;
+			rect = new Rect();
 
 			if( (size.x <= 0.0f) || (size.y <= 0.0f) )
 			{
@@ -317,7 +369,7 @@ namespace Iridium.EditorTools
 				return( false );
 			}
 
-			const float SNAP = 0.01f;
+			const float SNAP = 0.001f;		// float noise; a cell 0.004 of a pixel past the edge (player x360) stays UVs
 
 			float fw = tw, fh = th;
 
@@ -349,10 +401,6 @@ namespace Iridium.EditorTools
 			}
 
 			rect = new Rect( x, y, w, h );
-
-			Vector4 uv = Uv( rect, fw, fh );
-
-			exact = (uv.x == pos.x) && (uv.y == pos.y) && (uv.z == size.x) && (uv.w == size.y);
 
 			return( true );
 		}

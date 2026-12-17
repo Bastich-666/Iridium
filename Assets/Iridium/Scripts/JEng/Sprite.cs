@@ -380,21 +380,27 @@ namespace Iridium
 		// --------------------------------------------------------------------------------------------------------------
 		// Disk
 		// --------------------------------------------------------------------------------------------------------------
-		// Refactor Phase 2: the .spr files are imported into SpriteSheet assets (Iridium > Import Sprite Sheets,
-		// with the original parser in Assets/Scripts/Render/Import/SpriteParse.cs) and loaded from there. A sheet
-		// that is not there fails as a missing file did.
+		// Refactor Phase 2: the .spr files are imported (Iridium > Import Sprite Sheets, with the original parser in
+		// Assets/Scripts/Render/Import/SpriteParse.cs) into Unity sprites on the textures, plus a SpriteSet in
+		// GameData for a plain sheet or a SpriteSheet asset for one that needs more. A sheet that is not there fails
+		// as a missing file did.
 		public bool Load( string filename )
 		{
-			SpriteSheet sheet = GameData.Get().Find_Sprite_Sheet( JEng.Get_Texture_Path() + filename + ".spr" );
+			string      path  = JEng.Get_Texture_Path() + filename + ".spr";
+			SpriteSheet sheet = GameData.Get().Find_Sprite_Sheet( path );
+			SpriteSet   set   = (sheet == null) ? GameData.Get().Find_Sprite_Set( path ) : null;
 
-			if( sheet == null )
+			if( (sheet == null) && (set == null) )
 			{
 				return( false );
 			}
 
 			m_sprite_name = filename;
 
-			Load_Sheet( sheet );
+			if( sheet != null )
+				Load_Sheet( sheet );
+			else
+				Load_Set( set );
 
 			return( true );
 		}

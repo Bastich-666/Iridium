@@ -3,7 +3,8 @@
 //
 // The tables were imported once from the original text files (Iridium > Import Data Tables) and are now the
 // master copy: edit them in the inspector. Re-running the import overwrites any edits.
-// The sprite sheets come from the .spr files (Iridium > Import Sprite Sheets) and are found by their path.
+// The sprite sheets come from the .spr files (Iridium > Import Sprite Sheets) and are found by their path: plain
+// ones as SpriteSets here, the rest as SpriteSheet assets.
 // --------------------------------------------------------------------------------------------------------------
 
 using System.Collections.Generic;
@@ -21,10 +22,12 @@ namespace Iridium
 		public VoiceTable     m_voices;
 		public MusicTable     m_music;
 
-		public SpriteSheet[]  m_sprite_sheets;
+		public SpriteSheet[]  m_sprite_sheets;        // sheets that need more than their Unity sprites
+		public SpriteSet[]    m_sprite_sets;          // plain sheets
 
 		static GameData s_data;
 		Dictionary<string, SpriteSheet> m_sheet_lookup;
+		Dictionary<string, SpriteSet>   m_set_lookup;
 
 		public static GameData Get()
 		{
@@ -61,10 +64,30 @@ namespace Iridium
 			return( sheet );
 		}
 
+		// path: "data/textures/<name>.spr" (any case or slashes)
+		public SpriteSet Find_Sprite_Set( string path )
+		{
+			if( m_set_lookup == null )
+			{
+				m_set_lookup = new Dictionary<string, SpriteSet>();
+
+				if( m_sprite_sets != null )
+				{
+					foreach( SpriteSet s in m_sprite_sets )
+						m_set_lookup[ s.m_path ] = s;
+				}
+			}
+
+			m_set_lookup.TryGetValue( JEng.Normalise( path ), out SpriteSet set );
+
+			return( set );
+		}
+
 		// Forget the lookup (the import replaced the list)
 		public void Reset_Lookup()
 		{
 			m_sheet_lookup = null;
+			m_set_lookup   = null;
 		}
 	}
 }

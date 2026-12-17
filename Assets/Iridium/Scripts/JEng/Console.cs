@@ -1016,7 +1016,7 @@ namespace Iridium
 
 			// Init
 			m_pos  = new v2d( 0.0f, 0.0f );
-			m_size = new v2d( 1.0f, 0.75f );
+			m_size = new v2d( 1.25f * jwin.Get_Swap_Chain().Get_Aspect(), 0.75f );	// Get_Aspect is height / width
 			m_eh   = 0.06f * m_size.y;
 			m_ts1  = 0.03f;
 			m_ts2  = 0.035f;

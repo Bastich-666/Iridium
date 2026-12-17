@@ -122,7 +122,7 @@ Grouped by how much they matter in play. File references are to the C# port.
 
 - **App god class** (`App.cpp`, about 8.2k lines). Already split into partial classes; split further by responsibility.
 - **Fixed-size arrays everywhere** (`MAX_NME` 1024, FX pools of 512, `MAX_ALINK` 64, `MAX_Smoke_Emitter` 256). Replace them with lists or pools.
-- ~~**CSV data**~~ Done in refactor Phase 1: the CSV tables, greeble, formations, upgrades and the audio lists are ScriptableObjects (`Data/Tables`), imported with the original parsers, so the original parsing bugs (formations column shift, greeble count) are baked into the data as the game loaded it. Fix them by editing the assets. Still to do: `levels.txt` (Phase 3) and the `.ass` format (Phase 4).
+- ~~**CSV data**~~ Done in refactor Phase 1: the CSV tables, greeble, formations, upgrades and the audio lists are ScriptableObjects (`Assets/Data/Tables`), imported with the original parsers, so the original parsing bugs (formations column shift, greeble count) are baked into the data as the game loaded it. Fix them by editing the assets. Still to do: `levels.txt` (Phase 3) and the `.ass` format (Phase 4).
 - **Greeble health (decided, James 2026-12-17):** keep the empty greeble health table. Greebles are meant to be one-hit objects, so the 0.5 constructor health is the intended behaviour, not the per-sprite values in `greeble.txt`.
 - **Refactor Phase 1 changes:** the console `sfx list` shows the clip name instead of the file path. The unused `Sounds::Save` (writing samples.txt for a sample editor) is gone; edit volumes in `SampleTable`.
 - **Parallel name/pointer arrays** in `NME_Asm_Link` (name, index, link). Use a small struct.

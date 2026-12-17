@@ -20,8 +20,8 @@ namespace Iridium.EditorTools
 	public static class ImportDataTables
 	{
 		public const string ORIGINAL_ROOT = "C:/Dev/Code/Games/Iridium/";
-		public const string TABLE_FOLDER  = "Assets/Iridium/Data/Tables";
-		public const string GAMEDATA_PATH = "Assets/Iridium/Resources/GameData.asset";
+		public const string TABLE_FOLDER  = "Assets/Data/Tables";
+		public const string GAMEDATA_PATH = "Assets/Resources/GameData.asset";
 
 		// Upgrades::Init load order
 		struct Upgrade_File
@@ -150,7 +150,12 @@ namespace Iridium.EditorTools
 			Parsed p = Parse_All();
 
 			if( !AssetDatabase.IsValidFolder( TABLE_FOLDER ) )
-				AssetDatabase.CreateFolder( "Assets/Iridium/Data", "Tables" );
+				{
+				if( !AssetDatabase.IsValidFolder( "Assets/Data" ) )
+					AssetDatabase.CreateFolder( "Assets", "Data" );
+
+				AssetDatabase.CreateFolder( "Assets/Data", "Tables" );
+			}
 
 			GameData gd = Get_Or_Create<GameData>( GAMEDATA_PATH );
 

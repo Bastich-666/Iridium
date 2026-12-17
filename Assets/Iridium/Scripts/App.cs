@@ -172,6 +172,8 @@ namespace Iridium
 
 			// m_intuition->Render() runs after the viewports
 			m_jwin.Get_Console().Render();
+
+			m_jwin.End_Frame();
 		}
 
 		// --------------------------------------------------------------------------------------------------------------

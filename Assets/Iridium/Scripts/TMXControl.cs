@@ -286,12 +286,11 @@ namespace Iridium
 					{
 						clr = RGBA.RED;
 
-						// STUB: Phase 5 - Glow_Setup / Glow_Render render target blur. The quarter size glow
-						// source render and the blurred composite are skipped until then.
-						//
-						// app.m_jwin.Glow_Setup();
-						// section.Render( -sp, new v2d(scale, scale)*0.125f, 0.0f, 0, S_Alpha|S_Filter|S_Reverse_Z|S_Clamp, RGBA.WHITE, 1.0f );
-						// app.m_jwin.Glow_Render( 1, clr, app.m_player.m_osp );
+						app.m_jwin.Glow_Setup();
+						section.Render( -sp, new v2d(scale, scale)*0.125f, 0.0f, 0, S_Alpha|S_Filter|S_Reverse_Z|S_Clamp, RGBA.WHITE, 1.0f );
+
+						v2d pos = app.m_player.m_osp;
+						app.m_jwin.Glow_Render( 1, clr, pos );
 					}
 
 					// Addition

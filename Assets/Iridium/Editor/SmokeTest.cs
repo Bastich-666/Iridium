@@ -30,6 +30,14 @@ namespace Iridium.EditorTools
 
 				Debug.Log( "SMOKE: boot ok, mode " + app.m_mode + ", levels " + app.m_level.m_count + "+" + app.m_level.m_tutorials );
 			Debug.Log( "SMOKE: video attract " + ((app.m_video.m_attract != null) ? (app.m_video.m_attract.m_width + "x" + app.m_video.m_attract.m_height + " " + app.m_video.m_attract.Get_Duration() + "ms") : "none") + " completion " + ((app.m_video.m_completion != null) ? (app.m_video.m_completion.m_width + "x" + app.m_video.m_completion.m_height) : "none") + " current is attract " + (app.m_video.m_current == app.m_video.m_attract) );
+			{
+				Shader sh = Shader.Find( "Iridium/JEngSprite" );
+				UnityEditor.ShaderUtil.CompilePass( new Material( sh ), 0, true );
+				UnityEditor.ShaderMessage[] msgs = UnityEditor.ShaderUtil.GetShaderMessages( sh );
+				Debug.Log( "SMOKE: shader JEngSprite has error " + UnityEditor.ShaderUtil.ShaderHasError( sh ) + " messages " + msgs.Length + " passes " + sh.passCount );
+				foreach( UnityEditor.ShaderMessage m in msgs )
+					Debug.Log( "SMOKE: shader message " + m.severity + " line " + m.line + ": " + m.message );
+			}
 
 				// Phase 4a: audio
 				Audio_Summary( app );
@@ -71,6 +79,24 @@ namespace Iridium.EditorTools
 						           " health " + app.m_player.m_health + " shield " + app.m_player.m_shield +
 						           " cmds " + SpriteBatch_Count() + " nme " + NME_Count( app ) );
 					}
+				}
+
+				{
+					int targets = 0, glow_draws = 0;
+					int[] ps = new int[ 11 ];
+
+					foreach( SpriteBatch.Command c in SpriteBatch.Commands )
+					{
+						if( c.type == SpriteBatch.Cmd_Type.Set_Target )  targets++;
+						if( c.type == SpriteBatch.Cmd_Type.Draw )
+						{
+							ps[ c.pshader ]++;
+							if( c.texture == SpriteBatch.s_glow_colour[0] || c.texture == SpriteBatch.s_glow_colour[1] )  glow_draws++;
+						}
+					}
+
+					Debug.Log( "SMOKE: shaders last frame: target switches " + targets + " glow texture draws " + glow_draws + " glow buffer " + ((SpriteBatch.s_glow_colour[0] != null) ? (SpriteBatch.s_glow_colour[0].width + "x" + SpriteBatch.s_glow_colour[0].height) : "none") +
+					           " normal " + ps[0] + " colour " + ps[2] + " blur_more " + ps[4] + " heat " + ps[6] + " stack ok " + (targets % 4 == 0) );
 				}
 
 				Debug.Log( "SMOKE: finished " + frame + " frames, right edge " + app.m_right_edge +

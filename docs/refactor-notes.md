@@ -92,6 +92,9 @@ Grouped by how much they matter in play. File references are to the C# port.
 | `NMETurret.cs` | `idx` offset a second time, never used. |
 | `NMEStructure.cs` | Casts entries to `NME_Mine_Types*` to read `m_name`. |
 | `Object.cs` | `exclude` not passed on to the anim. |
+| `sprite non zero.ps` | Still declares the old constant buffer, so its alpha clip reads `colour.g` and its minimum alpha `colour.b`. Iridium never uses it. |
+| `sprite shockwave.ps` | Both edges of the second `smoothstep` are equal (`thickness_ratio` = 1), so it is a step. |
+| `JEng_Window` glow | The comments say quarter size, but the glow buffers are an eighth of the screen (`>> 3`). The blur More weights add up to 2.25 and are not normalised, so one blur pass brightens the glow. |
 
 ---
 
@@ -109,6 +112,8 @@ Grouped by how much they matter in play. File references are to the C# port.
 - **HUD** is rebuilt from sprite frames every frame with hard-coded 1920x1080 ratios (`Stat_Bars`). A UI layer (UI Toolkit or a canvas) would make it resolution independent.
 - **Console** is drawn directly with sprites; the original is an Intuition (JEng GUI) window. `mvol` sets Unity's own output volume, not the Windows master volume. `exec` runs a shell command (dev only); consider removing it for release.
 - **Video** uses VideoPlayer in place of libvlc. The demo video's audio track is muted (the shipped game plays only the title music). The original also starts end.mp4 decoding at start up and Sleep(100)s when a video starts; neither is visible, so both are left out.
+- **Sprite shaders** are one Unity shader that picks the original vertex and pixel shader with integer uniforms and branches. The per-sprite constant buffer is captured with each draw command. The glow pass renders into two eighth-size render textures in separate render graph passes; a Unity-native version would use URP bloom or a 2D light.
+- **Screenshot** (Print Screen) writes `screen_grab 0-nnn.jpg` to the working folder, as the original does. In a build that is the folder the exe runs from; consider the user data folder.
 - **Screen mode** is applied at start up from config.txt, as in the original (the options menu only edits config.txt). Borderless is Unity's full screen window rather than a frameless resx x resy window, and the display index follows Unity's display order, which may differ from DXGI's. Nothing is applied in the editor.
 
 ---

@@ -257,13 +257,20 @@ namespace Iridium
 
 		public void Set_Lightmap( Texture texture )
 		{
-			// STUB: Phase 5 (lightmap pixel shader)
-			Sprite_Shader.Set_Lightmap( texture );
+			if( texture != null )
+			{
+				Sprite_Shader.Set_Pixel_Shader( Spr_PShaders.SPS_Lightmap );
+				Sprite_Shader.Set_Lightmap( texture );
+			}
+			else
+			{
+				Sprite_Shader.Set_Pixel_Shader( Spr_PShaders.SPS_Normal );
+				Sprite_Shader.Set_Lightmap( null );
+			}
 		}
 
 		public void Set_Mask( Texture texture )
 		{
-			// STUB: Phase 5 (mask texture)
 			Sprite_Shader.Set_Mask( texture );
 		}
 

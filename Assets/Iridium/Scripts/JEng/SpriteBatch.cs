@@ -42,16 +42,25 @@ namespace Iridium
 	}
 
 	// ==============================================================================================================
-	// Sprite shader state (global in JEng: one sprite shader shared by every sprite)
+	// Sprite shader state (global in JEng: one sprite shader shared by every sprite). Port of Shader/Sprite
+	// Shader.cpp. The pixel / vertex parameters are captured by each draw command when it is recorded, which is
+	// when the C++ uploads them (Sprite::Render -> Set_Parameters).
 	// ==============================================================================================================
 	public static class Sprite_Shader
 	{
-		public static float        m_min_alpha = 0.0f;
+		// Pixel_Params
 		public static float        m_x1 = -1, m_y1, m_x2, m_y2;
+		public static float        m_min_alpha = 0.0f;
+		public static float        m_time;
+		public static v2d          m_pos, m_size;
+		public static v2d          m_value1, m_value2, m_value3, m_value4;
+		public static uint         m_flags;
+		public static int          m_data;
+
+		// Shaders and the second texture slot (lightmap or mask, t1 / s1 linear wrap)
 		public static Spr_VShaders m_vshader = Spr_VShaders.SVS_Normal;
 		public static Spr_PShaders m_pshader = Spr_PShaders.SPS_Normal;
 		public static Texture      m_lightmap;
-		public static Texture      m_mask;
 
 		public static void Clip_Rectangle( float x1, float y1, float x2, float y2 )
 		{
@@ -72,21 +81,24 @@ namespace Iridium
 			m_min_alpha = 0.0f;
 		}
 
-		// STUB: Phase 5 (sprite pixel / vertex shader variants)
 		public static void Set_Vertex_Shader( Spr_VShaders s )  { m_vshader = s; }
 		public static void Set_Pixel_Shader( Spr_PShaders s )   { m_pshader = s; }
-		public static void Set_Lightmap( Texture t )            { m_lightmap = t; m_pshader = (t != null) ? Spr_PShaders.SPS_Lightmap : Spr_PShaders.SPS_Normal; }
-		public static void Set_Mask( Texture t )                { m_mask = t; }
 
-		// STUB: Phase 5 (distort / heat shader constants, stored but not yet used by JEngSprite.shader)
-		public static float m_time;
-		public static v2d   m_size;
-		public static v2d   m_value1, m_value2, m_value3, m_value4;
+		public static void Set_Lightmap( Texture t )            { m_lightmap = t; }
+		public static void Set_Mask( Texture t )                { Set_Lightmap( t ); }
 
 		public static void Set_Time( float t )                  { m_time = t; }
-		public static void Set_Pixel_Parameters()               { }
+		public static void Set_Position( v2d p )                { m_pos  = p; }
 		public static void Set_Size( float x, float y )         { m_size = new v2d( x, y ); }
 		public static void Set_Values( v2d v1, v2d v2, v2d v3, v2d v4 ) { m_value1 = v1; m_value2 = v2; m_value3 = v3; m_value4 = v4; }
+		public static void Set_Flags( uint flags, int data )    { m_flags = flags; m_data = data; }
+
+		// Uploads the constant buffer in the C++. Sprite::Render uploads again before drawing, so here the
+		// values are simply read when the draw is recorded.
+		public static void Set_Pixel_Parameters()               { }
+
+		// Unbinds the shader textures in the C++
+		public static void Clear_Textures()                     { }
 	}
 
 	// ==============================================================================================================
@@ -96,6 +108,11 @@ namespace Iridium
 		public const int Z_Off     = 0;
 		public const int Z_On      = 1;
 		public const int Z_Reverse = 2;
+
+		// Render targets (JEng_Window m_buffer and the two glow buffers)
+		public const int T_Buffer  = 0;
+		public const int T_Glow_0  = 1;
+		public const int T_Glow_1  = 2;
 
 		// Blend modes
 		public const int B_Opaque  = 0;
@@ -113,6 +130,7 @@ namespace Iridium
 			Draw,
 			Clear_Depth,
 			Clear_Colour,
+			Set_Target,
 		}
 
 		public struct Command
@@ -131,6 +149,21 @@ namespace Iridium
 			public int            sampler;    // (filter ? 3 : 0) + mode
 			public float          min_alpha;
 
+			// Sprite_Shader state at the time of the draw
+			public int            vshader;
+			public int            pshader;
+			public Vector4        clip;       // x1, y1, x2, y2 (pixels, x1 < 0 = off)
+			public float          time;
+			public Vector4        pos_size;   // pos.xy, size.xy
+			public Vector4        v12;        // v1.xy, v2.xy
+			public Vector4        v34;        // v3.xy, v4.xy
+			public int            flags;
+			public int            data;
+			public UnityEngine.Texture lightmap;
+
+			// Set_Target
+			public int            target;     // T_Buffer, T_Glow_0, T_Glow_1
+
 			// Clears
 			public float          depth;
 			public Color          clear_colour;
@@ -145,6 +178,10 @@ namespace Iridium
 
 		public static List<Command> Commands     => s_commands;
 		public static int           Frame         => s_frame;
+
+		// JEng_Window glow buffers (colour and depth), made by JEng_Window.Setup_Glow_Buffers
+		public static RenderTexture[] s_glow_colour = new RenderTexture[ 2 ];
+		public static RenderTexture[] s_glow_depth  = new RenderTexture[ 2 ];
 
 		// Viewport (JEng_Viewport position / size in 0-1 of the swap chain, top left origin)
 		public static Vector2 s_viewport_pos  = new Vector2( 0, 0 );
@@ -165,6 +202,16 @@ namespace Iridium
 
 			c.type  = Cmd_Type.Clear_Depth;
 			c.depth = depth;
+
+			s_commands.Add( c );
+		}
+
+		public static void Set_Target( int target )
+		{
+			Command c = new Command();
+
+			c.type   = Cmd_Type.Set_Target;
+			c.target = target;
 
 			s_commands.Add( c );
 		}
@@ -196,6 +243,16 @@ namespace Iridium
 			c.pass      = (blend * 3) + zmode;
 			c.sampler   = (filter ? 3 : 0) + mode;
 			c.min_alpha = Sprite_Shader.m_min_alpha;
+			c.vshader   = (int)Sprite_Shader.m_vshader;
+			c.pshader   = (int)Sprite_Shader.m_pshader;
+			c.clip      = new Vector4( Sprite_Shader.m_x1, Sprite_Shader.m_y1, Sprite_Shader.m_x2, Sprite_Shader.m_y2 );
+			c.time      = Sprite_Shader.m_time;
+			c.pos_size  = new Vector4( Sprite_Shader.m_pos.x, Sprite_Shader.m_pos.y, Sprite_Shader.m_size.x, Sprite_Shader.m_size.y );
+			c.v12       = new Vector4( Sprite_Shader.m_value1.x, Sprite_Shader.m_value1.y, Sprite_Shader.m_value2.x, Sprite_Shader.m_value2.y );
+			c.v34       = new Vector4( Sprite_Shader.m_value3.x, Sprite_Shader.m_value3.y, Sprite_Shader.m_value4.x, Sprite_Shader.m_value4.y );
+			c.flags     = (int)Sprite_Shader.m_flags;
+			c.data      = Sprite_Shader.m_data;
+			c.lightmap  = (Sprite_Shader.m_lightmap != null) ? Sprite_Shader.m_lightmap.Get_Texture() : null;
 
 			int verts = quads * 4;
 

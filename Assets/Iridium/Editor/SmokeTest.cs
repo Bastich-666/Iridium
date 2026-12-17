@@ -33,6 +33,15 @@ namespace Iridium.EditorTools
 				// Phase 4a: audio
 				Audio_Summary( app );
 
+				// Phase 4b: title, front end page flow and menus
+				Menu_Test( app );
+
+				// Main Menu > Start > Standard > Normal
+				app.m_gmode = GMode.GM_Normal;
+				app.Start_Game( AppDefs.MAX_Save_States );
+
+				Debug.Log( "SMOKE: game started, mode " + app.m_mode );
+
 				int frame;
 
 				for( frame=0; frame<2000; frame++ )
@@ -84,6 +93,142 @@ namespace Iridium.EditorTools
 
 				UnityEngine.Object.DestroyImmediate( go );
 			}
+		}
+
+		// --------------------------------------------------------------------------------------------------------------
+		// Front end: let the title run, then drive the menus with synthetic controls through Update_Main_Menu
+		static void Menu_Test( App app )
+		{
+			Debug.Log( "SMOKE: menu groups " + Menu_Group_Count( app ) + " resolutions " + app.m_resolutions.m_count +
+			           " res " + ((app.m_res != null) ? (app.m_res.m_w + "x" + app.m_res.m_h + " #" + app.m_res.m_index) : "null") );
+
+			// Title page and the attract loop (title > main menu after 10 seconds, so force it)
+			for( int i=0; i<5; i++ )
+			{
+				Thread.Sleep( 1 );
+				Invoke( app, "Update" );
+			}
+
+			Debug.Log( "SMOKE: title mode " + app.m_mode );
+
+			app.Setup_Main_Menu();
+			app.m_menu.Menu_On();
+			Menu_Settle( app );
+			Menu_Dump( app );
+
+			// Attract pages: right moves on through the instructions, story and backers scrollers
+			Menu_Press( app, Controls.MC_Right );
+			Debug.Log( "SMOKE: right from main menu, mode " + app.m_mode + " scroller pos " + app.m_instructions.m_pos + " len " + app.m_instructions.m_l );
+
+			app.m_controls.m_simple = Controls.MC_Right;
+			app.Update_Instructions();
+			Debug.Log( "SMOKE: right again, mode " + app.m_mode + " story len " + app.m_story.m_l );
+
+			app.m_controls.m_simple = Controls.MC_Select;
+			app.Update_Story();
+			app.m_controls.m_simple = 0;
+			Menu_Settle( app );
+			Debug.Log( "SMOKE: select from story, mode " + app.m_mode );
+
+			// Main menu > Options (down x2, select)
+			Menu_Press( app, Controls.MC_Down );
+			Menu_Press( app, Controls.MC_Down );
+			Menu_Press( app, Controls.MC_Select );
+			Menu_Settle( app );
+			Menu_Dump( app );
+
+			// Options: down to Sound Volume (index 4), right twice
+			float before = app.m_sfx_volume_scale;
+
+			for( int i=0; i<4; i++ )
+				Menu_Press( app, Controls.MC_Down );
+
+			Menu_Press( app, Controls.MC_Right );
+			Menu_Press( app, Controls.MC_Left );
+			Menu_Press( app, Controls.MC_Left );
+
+			Debug.Log( "SMOKE: sfx volume " + before + " -> " + app.m_sfx_volume_scale + " item value " + app.m_menu.Get( (uint)App.MI.MI_SFX ).Get_Value() +
+			           " cell " + app.m_menu.Get( (uint)App.MI.MI_SFX ).m_value_cell );
+
+			// Options > Keyboard (up to index 0, select)
+			for( int i=0; i<4; i++ )
+				Menu_Press( app, Controls.MC_Up );
+
+			Menu_Press( app, Controls.MC_Select );
+			Menu_Settle( app );
+			Menu_Dump( app );
+
+			// Back, back to the main menu
+			Menu_Press( app, Controls.MC_Back );
+			Menu_Settle( app );
+			Menu_Press( app, Controls.MC_Back );
+			Menu_Settle( app );
+
+			Debug.Log( "SMOKE: back x2, group '" + app.m_menu.Current().m_title + "' mode " + app.m_mode );
+
+			// Restore the volume for the rest of the run
+			// (the main menu remembers its last item, Options)
+			Menu_Press( app, Controls.MC_Select );
+			Menu_Settle( app );
+
+			for( int i=0; i<4; i++ )
+				Menu_Press( app, Controls.MC_Down );
+
+			Menu_Press( app, Controls.MC_Right );
+
+			Debug.Log( "SMOKE: sfx volume restored " + app.m_sfx_volume_scale );
+
+			Menu_Press( app, Controls.MC_Back );
+			Menu_Settle( app );
+		}
+
+		static void Menu_Press( App app, uint controls )
+		{
+			Timer.Update();		// the frame begin refreshes the cached timer counter
+
+			app.m_controls.m_simple = controls;
+
+			switch( app.m_mode )
+			{
+				case C_Main_Menu:  app.Update_Main_Menu();  break;
+				case C_Title:      app.Update_Title();      break;
+				default:           break;
+			}
+
+			app.m_controls.m_simple = 0;
+		}
+
+		static void Menu_Settle( App app )
+		{
+			for( int i=0; (i<100) && app.m_menu.m_moving; i++ )
+			{
+				Thread.Sleep( 10 );
+				Timer.Update();
+				app.m_menu.Render();
+			}
+		}
+
+		static int Menu_Group_Count( App app )
+		{
+			int n = 0;
+
+			for( int i=0; i<app.m_menu.m_groups.Length; i++ )
+				if( app.m_menu.m_groups[ i ] != null )
+					n++;
+
+			return( n );
+		}
+
+		static void Menu_Dump( App app )
+		{
+			Menu_Group g = app.m_menu.Current();
+			string     s = "SMOKE: menu '" + g.m_title + "' (mode " + app.m_mode + ", index " + g.m_index + "):";
+
+			for( int i=0; i<g.m_items.Length; i++ )
+				if( g.m_items[ i ] != null )
+					s += " [" + g.m_items[ i ].m_text + (g.m_items[ i ].m_range > 0 ? "=" + g.m_items[ i ].Get_Value() : "") + "]";
+
+			Debug.Log( s );
 		}
 
 		// --------------------------------------------------------------------------------------------------------------

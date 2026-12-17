@@ -30,6 +30,20 @@ namespace Iridium
 		// Global config (JEng.cpp: Config config)
 		public static Config config = new Config();
 
+		// JEng::Close: the main loop exits on the next update (m_shutdown)
+		public static bool m_shutdown = false;
+
+		public static void Close()
+		{
+			m_shutdown = true;
+
+#if UNITY_EDITOR
+			UnityEditor.EditorApplication.isPlaying = false;
+#else
+			Application.Quit();
+#endif
+		}
+
 		// --------------------------------------------------------------------------------------------------------------
 		public static void Initialize( string config_to_use )
 		{

@@ -83,61 +83,10 @@ namespace Iridium
 			MI_Na
 		}
 
-		// STUB: Phase 4 - Setup_Menu builds every Menu_Group. Empty groups are made so the g_* ids used by
-		// Setup_Frontend / Start_Shop / C_Quit can be read.
-		public void Setup_Menu()
-		{
-			g_main       = new Menu_Group();
-			g_options    = new Menu_Group();
-			g_keyboard   = new Menu_Group();
-			g_joypad     = new Menu_Group();
-			g_music      = new Menu_Group();
-			g_exit       = new Menu_Group();
-			g_quit       = new Menu_Group();
-			g_tutorial   = new Menu_Group();
-			g_levels     = new Menu_Group();
-			g_difficulty = new Menu_Group();
-			g_continues  = new Menu_Group();
-			g_shop       = new Menu_Group();
-			g_saves      = new Menu_Group();
-
-			// Set text on dynamic items (the volume ones matter before the menus exist: they set the scales)
-			Setup_Music_Volume();
-			Setup_SFX_Volume( false );
-			Setup_VFX_Volume( false );
-		}
-
-		// STUB: Phase 4 - options menu handlers. Until Menu.cpp is ported, the three volume handlers apply the
-		// value the menu item would start with (m_music.m_volume / m_sfx_volume / m_vfx_volume, from config.txt),
-		// which is what the originals do at startup.
-		public void Setup_Proximity()                       { }
-		public void Setup_Music_Volume()                    { m_music.Set_Volume( m_music.m_volume ); }
-		public void Setup_SFX_Volume( bool play = true )    { m_sfx_volume_scale = (float)m_sfx_volume / 10.0f; }
-		public void Setup_VFX_Bank( bool play = true )      { }
-		public void Setup_VFX_Volume( bool play = true )    { m_vfx_volume_scale = (float)m_vfx_volume / 10.0f; }
-		public void Setup_Charged()                         { }
-		public void Setup_Shake_Screen()                    { }
-		public void Setup_Dynamic_Smoke()                   { }
-		public void Setup_Keys()                            { }
-		public void Setup_Joypad()                          { }
-
-		// STUB: Phase 4 - front end screens
-		public void Render_Title()          { }
-		public void Update_Title()          { }
-		public void Render_Main_Menu()      { }
-		public void Update_Main_Menu()      { }
-		public void Render_Instructions()   { }
-		public void Update_Instructions()   { }
-		public void Render_Story()          { }
-		public void Update_Story()          { }
-		public void Render_Backers()        { }
-		public void Update_Backers()        { }
+		// STUB: Phase 4c - hiscore table and name entry screens
 		public void Render_Hiscores()       { }
-		public void Update_Hiscores()       { }
 		public void Render_Name_Entry()     { }
 		public void Update_Name_Entry()     { }
-		public void Render_Credits()        { }
-		public void Update_Credits()        { }
 
 		// STUB: Phase 4 - level preview scroll (the screen stays black until fire / select is pressed)
 		public void Render_Level_Intro()    { }

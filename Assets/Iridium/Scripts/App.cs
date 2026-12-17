@@ -43,6 +43,8 @@ namespace Iridium
 		public JEng_Viewport    m_viewport;
 		public bool             m_full, m_vsync, m_borderless;
 		public int              m_device, m_display, m_hz;
+		public Resolutions      m_resolutions;
+		public Mode             m_res;
 		public uint             m_splash_frame;
 		public Sprite           m_splash;
 		public Timer            m_splash_fade;
@@ -152,8 +154,6 @@ namespace Iridium
 
 			Construct();
 			Init();
-
-			Phase1_Boot();
 		}
 
 		// --------------------------------------------------------------------------------------------------------------
@@ -231,6 +231,7 @@ namespace Iridium
 			m_voice        = new Voice();
 			m_stat_bars    = new Stat_Bars();
 			m_video        = new Video_Playback();
+			m_resolutions  = new Resolutions();
 
 			// Constructor body
 			m_jwin         = null;
@@ -241,6 +242,7 @@ namespace Iridium
 			m_device       = 0;
 			m_display      = 0;
 			m_hz           = 60;
+			m_res          = null;
 			m_splash_frame = 0;
 			m_splash       = null;
 			m_gmode        = GM_Unset;
@@ -388,6 +390,18 @@ namespace Iridium
 		}
 
 		// ==========================================================================================================
+		// #define Get_Parameter( a )  param=config.Find(a);if(param==NULL)Error(true,"Unable to find config parameter \"%s\"\n",a);
+		static Param Get_Parameter( Config config, string a )
+		{
+			Param param = config.Find( a );
+
+			if( param == null )
+				Error( true, "Unable to find config parameter \"" + a + "\"\n" );
+
+			return( param );
+		}
+
+		// ==========================================================================================================
 		public void Init()
 		{
 			int   resx, resy;
@@ -413,16 +427,84 @@ namespace Iridium
 			param = config.Find( "hz" );
 			m_hz = (param != null) ? (int)param.m_dword : 60;
 
-			// STUB: Phase 5 - auto_select_resolution, screen_width / screen_height, full_screen and borderless
-			// select the D3D display mode. Unity owns the window, so the current output size is used.
-			param = config.Find( "full_screen" );
-			if( param != null )
+			Log( "Build resolution list for UI use..." );
+			m_resolutions.Init();
+
+			// Automatic screen selection mode
+			param = config.Find( "auto_select_resolution" );
+
+			if( (param != null) && param.m_bool )
+			{
+				m_full = true;
+
+				if( (m_res = m_resolutions.Find( 1920, 1080 )) != null )
+				{
+					resx = 1920;
+					resy = 1080;
+				}
+
+				else if( (m_res = m_resolutions.Find( 1680, 1050 )) != null )
+				{
+					resx = 1680;
+					resy = 1050;
+				}
+
+				else if( (m_res = m_resolutions.Find( 1600, 900 )) != null )
+				{
+					resx = 1600;
+					resy = 900;
+				}
+
+				else if( (m_res = m_resolutions.Find( 1360, 768 )) != null )
+				{
+					resx = 1360;
+					resy = 768;
+				}
+
+				else if( (m_res = m_resolutions.Find( 1280, 720 )) != null )
+				{
+					resx = 1280;
+					resy = 720;
+				}
+
+				else if( (m_res = m_resolutions.Find( 1024, 576 )) != null )
+				{
+					resx = 1024;
+					resy = 576;
+				}
+
+				else if( (m_res = m_resolutions.Find( 720, 480 )) != null )
+				{
+					resx = 720;
+					resy = 480;
+				}
+
+				else
+				{
+					App.Error( true, "Unable to find a suitable wide screen resolution!!!" );
+				}
+			}
+
+			// Custom resolution
+			else
+			{
+				param = Get_Parameter( config, "screen_width" );
+				resx = (param != null) ? (int)param.m_dword : 1280;
+
+				param = Get_Parameter( config, "screen_height" );
+				resy = (param != null) ? (int)param.m_dword : 720;
+
+				param = Get_Parameter( config, "full_screen" );
 				m_full = param.m_bool;
 
-			param = config.Find( "borderless" );
-			if( param != null )
+				param = Get_Parameter( config, "borderless" );
 				m_borderless = param.m_bool;
 
+				m_res = m_resolutions.Find( resx, resy );
+			}
+
+			// STUB: Phase 5 - the window is created at resx x resy (full screen / borderless). Unity owns the
+			// window, so the rest of Init uses the current output size.
 			resx = Screen.width;
 			resy = Screen.height;
 
@@ -573,16 +655,6 @@ namespace Iridium
 			m_splash_fade.Set_Seconds( 1.0f );
 
 			Log( "::Init - Finished\n" );
-		}
-
-		// --------------------------------------------------------------------------------------------------------------
-		// TEMPORARY Phase 1 boot: the title, menus and level intro screens are Phase 4, so go straight from the
-		// title state into a new standard game (as Main Menu > Start > Normal would). Remove in Phase 4.
-		void Phase1_Boot()
-		{
-			m_gmode = GM_Normal;
-
-			Start_Game( MAX_Save_States );
 		}
 
 		// ==========================================================================================================

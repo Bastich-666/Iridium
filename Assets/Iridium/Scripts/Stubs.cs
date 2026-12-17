@@ -14,40 +14,17 @@ namespace Iridium
 	// Phase 4
 	// ==============================================================================================================
 
-	// STUB: Phase 4 (Menu.cpp)
-	public class Menu_Group
-	{
-		public uint m_id;
-	}
-
-	// STUB: Phase 4 (Menu.cpp)
-	public class Menu_Controller
-	{
-		public bool m_moving;
-
-		public void Select( uint id, bool instant ) { }
-		public uint Update( JEng_Window jwin, uint simple ) { return( 0xffffffff ); }
-		public void Render() { }
-		public void Menu_On() { }
-	}
-
-	// STUB: Phase 4 (Hiscore.cpp)
+	// STUB: Phase 4c (Hiscore.cpp)
 	public class Hiscore
 	{
 	}
 
-	// STUB: Phase 4 (Scroller.cpp)
-	public class Scroller
-	{
-		public void Init( string font, string filename, float scale, float spacing ) { }
-		public void Start( float pos ) { }
-	}
-
-	// STUB: Phase 4 (State.cpp)
+	// STUB: Phase 4c (State.cpp)
 	public class Save_Manager
 	{
 		public bool Restore( uint slot ) { return( false ); }
 		public void Save( uint slot )    { }
+		public bool Info( uint slot, out string buf, uint size ) { buf = ""; return( false ); }
 	}
 
 	// STUB: Phase 4 (App.cpp Stat_Bars)

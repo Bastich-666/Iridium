@@ -34,6 +34,7 @@ Grouped by how much they matter in play. File references are to the C# port.
 | `NMEAssembly.cs` `Load_System` (`silo_mine`) | Default `max_regen` reads the silo's `m_max_child` / `m_shells` before `Init_Mines` has set them (so it is always 0). The locals were probably meant. |
 | `JEng/Timer.cs` | The counter is cached and only refreshed by `Timer::Update()`. |
 | `JEng/JEng.cs` | `m_frame_count` is reset every second by the fps counter. |
+| `Scroller.cs` `Update` | The scroll step `m_pos -= m_spd` is per frame and not scaled by `tscale`, so the story, credits and instructions pages scroll faster at higher frame rates. The speed is worked out for 60 fps in `Start`. |
 
 ### Data loading (latent, or only hit by bad data)
 
@@ -50,6 +51,8 @@ Grouped by how much they matter in play. File references are to the C# port.
 | `JEng/Sprite.cs` | `|A` colour code is not skipped in string length. |
 | `Upgrades.cs` | Wrong `Error()` overload used for the config load failure. |
 | `NMELaserWall.cs` | Buffer size mismatch (harmless). |
+| `App.Menus.cs` `Resolutions::Init` | `resx` / `resy` are not reset before the second pass, so a display with a single mode size gets an empty list (and `Setup_Resolution` then indexes past it). |
+| `App.Menus.cs` `Setup_Menu` | Dereferences `m_res`, which is NULL when `screen_width` / `screen_height` in config.txt is not a display mode. The port falls back to index 0. |
 
 ### Crashes or undefined behaviour that the shipped data never triggers
 
@@ -64,6 +67,9 @@ Grouped by how much they matter in play. File references are to the C# port.
 | `NMETurret.cs` | `m_anims` read before its null check. |
 | `JEng/Poly.cs` | `m_normals` indexed one past the end; memset of pointer size only. |
 | `JEng/Vector.cs` | v3d (op) v2d operators build from a zero v3d. |
+| `Menu.cs` `Menu_Group::Update` | Moving down on a full group (16 items) reads `m_items[16]`. No group is full. |
+| `Menu.cs` `Menu_Item::Set_Value` | Divides by `m_range`, which is 0 for the music track items until `Setup_Music_Track` sets the track count. |
+| `Menu.cs` `~Menu_Controller` | Tests `m_groups[i]->m_free` (an array, so always true) and dereferences NULL groups. |
 
 ### Harmless / cosmetic
 
@@ -84,6 +90,8 @@ Grouped by how much they matter in play. File references are to the C# port.
 - **FX pools:** explosions, shockwaves and shields are fixed 512-entry arrays with linear search. Requests are silently dropped when full. During a big assembly explosion the explosion pool reaches about 130, which is fine, but a pooled or particle-system approach would be simpler.
 - **Smoke:** the positional `Add_Emitter` can never allocate a new slot. Check whether anything relies on it before fixing it.
 - **Dynamic smoke** scans all 1024 NME slots for every particle (O(particles x NMEs)).
+- **Menus:** each menu is built in code (`Setup_Menu`, about 200 lines of `Add` calls) and dispatched by menu item id in big switches (`Update_Main_Menu`, `C_Quit`). Options items are shared between the front end and in-game menus by pointer. Data-driven menus (or UI Toolkit) would remove most of this.
+- **Options apply on change:** each `Setup_*` handler both refreshes the item text and applies the value, so the startup volumes depend on `Setup_Menu` running. Split display from state.
 
 ---
 

@@ -571,6 +571,10 @@ namespace Iridium
 			if( Application.isPlaying )
 				UnityEngine.Object.DontDestroyOnLoad( m_system );
 
+			// Unity only outputs audio through an AudioListener (DirectSound needs nothing like it)
+			if( UnityEngine.Object.FindAnyObjectByType<AudioListener>() == null )
+				m_system.AddComponent<AudioListener>();
+
 			m_cahce_size = max_sounds;
 			m_samples    = new Sound[ m_cahce_size ];
 

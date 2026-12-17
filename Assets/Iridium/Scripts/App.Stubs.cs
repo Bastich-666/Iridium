@@ -100,14 +100,21 @@ namespace Iridium
 			g_continues  = new Menu_Group();
 			g_shop       = new Menu_Group();
 			g_saves      = new Menu_Group();
+
+			// Set text on dynamic items (the volume ones matter before the menus exist: they set the scales)
+			Setup_Music_Volume();
+			Setup_SFX_Volume( false );
+			Setup_VFX_Volume( false );
 		}
 
-		// STUB: Phase 4 - options menu handlers
+		// STUB: Phase 4 - options menu handlers. Until Menu.cpp is ported, the three volume handlers apply the
+		// value the menu item would start with (m_music.m_volume / m_sfx_volume / m_vfx_volume, from config.txt),
+		// which is what the originals do at startup.
 		public void Setup_Proximity()                       { }
-		public void Setup_Music_Volume()                    { }
-		public void Setup_SFX_Volume( bool play = true )    { }
+		public void Setup_Music_Volume()                    { m_music.Set_Volume( m_music.m_volume ); }
+		public void Setup_SFX_Volume( bool play = true )    { m_sfx_volume_scale = (float)m_sfx_volume / 10.0f; }
 		public void Setup_VFX_Bank( bool play = true )      { }
-		public void Setup_VFX_Volume( bool play = true )    { }
+		public void Setup_VFX_Volume( bool play = true )    { m_vfx_volume_scale = (float)m_vfx_volume / 10.0f; }
 		public void Setup_Charged()                         { }
 		public void Setup_Shake_Screen()                    { }
 		public void Setup_Dynamic_Smoke()                   { }

@@ -30,9 +30,18 @@ namespace Iridium
 			return( cached_value );
 		}
 
+		// Development aid (not in the original): when above 0, Update() reads this instead of the real clock, so a
+		// tool can step the game by exact frame times (Editor/RenderCapture.cs)
+		public static long s_manual_clock = 0;
+
+		public static long Ticks_Per_Second()
+		{
+			return( per_second );
+		}
+
 		public static void Update()
 		{
-			cached_value = Stopwatch.GetTimestamp();
+			cached_value = (s_manual_clock > 0) ? s_manual_clock : Stopwatch.GetTimestamp();
 		}
 
 		public Timer()

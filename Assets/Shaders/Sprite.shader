@@ -1,158 +1,145 @@
 // --------------------------------------------------------------------------------------------------------------
-// Port of the JEng5 sprite shaders (data/shaders/sprite*.vs / sprite*.ps) and their render states.
+// Iridium sprite shader (refactor Phase 2): the JEng5 sprite shaders on ordinary Unity renderers.
 //
-// One shader holds every variant. _VShader picks the vertex shader (Spr_VShaders) and _PShader the pixel shader
-// (Spr_PShaders), as Sprite_Shader::Set_Vertex_Shader / Set_Pixel_Shader do. The constants follow the C++
-// Pixel_Params / Vertex_Params structs and are captured per draw.
+// One pass. The render state comes from material properties, so the backend keeps one material per JEng
+// blend and Z mode:
+//   blend: opaque (Turn_Off_Alpha_Blending), alpha, addition, subtraction
+//   Z:     off, on (JEng Less, write), reverse (JEng GreaterEqual, write)
 //
-//   Spr_VShaders: 0 sprite.vs, 1 sprite blur h.vs, 2 sprite blur v.vs
-//   Spr_PShaders: 0 sprite.ps, 1 lightmap, 2 colour, 3 blur, 4 blur more, 5 distort, 6 heat, 7 sine v,
-//                 8 non zero, 9 liquid, 10 shockwave   ("sprite sine.ps" is never loaded by JEng)
+// The pixel shaders are the original HLSL (data/shaders/sprite*.ps), unchanged from the port. _VShader picks
+// the vertex shader (Spr_VShaders: 0 sprite.vs, 1 blur h, 2 blur v) and _PShader the pixel shader
+// (Spr_PShaders: 0 normal, 1 lightmap, 2 colour, 3 blur, 4 blur more, 5 distort, 6 heat, 7 sine v,
+// 8 non zero, 9 liquid, 10 shockwave).
 //
-// Vertex data comes from a structured buffer (Sprite_VType: pos3, uv2, rgba4) and is expanded to
-// triangles here with the JEng index pattern (0,1,2, 0,2,3 per quad).
+// Coordinates: the renderer's transform holds the JEng world matrix (pixels of the swap chain, origin at
+// the centre, y up) under a parent that scales JEng space to Unity units (the screen is 16 x 9 units).
+// The vertex shader also passes on
+//   jpos - pixel position as the C++ pixel shaders saw SV_POSITION (top left origin)
+//   vpos - the raw vertex position (heat)
+//   spos - the JEng clip space position (lightmap)
 //
-// Passes = blend * 3 + zmode
-//   blend: 0 opaque (Turn_Off_Alpha_Blending), 1 alpha, 2 addition, 3 subtraction
-//   zmode: 0 off (Turn_ZBuffer_Off), 1 on (Less, write), 2 reverse (GreaterEqual, write)
+// Depth: the JEng depth (world z) is written as clip z = 1 - depth. The camera clears depth to
+// the far value, which is then JEng depth 0, as after App::Render_Game's Clear_Depth_Stencil( 0.0f ). The
+// Z tests are flipped to match (JEng Less = Greater here, GreaterEqual = LEqual). On reversed Z platforms
+// Unity flips both back, so D3D ends up with the original values and tests.
 //
-// Coordinates: all effect maths runs in the original D3D spaces, so it matches the HLSL line for line:
-//   - texture coordinates have v = 0 at the top of the image. Unity textures have v = 0 at the bottom, so v is
-//     mirrored only when a texture is sampled (Sample_Texture / Sample_Lightmap).
-//   - pixel positions (SV_POSITION in the C++) have y = 0 at the top of the target. Rendering into a Unity render
-//     target stores the image bottom up, so JPos() converts SV_Position back.
-//
-// Culling: D3D_SwapChain::Set_Raster_State( back=true ) culls back faces with clockwise fronts.
-// That is done in the vertex shader on the untransformed (y up) positions so it does not depend on
-// Unity's render target flipping. The ShaderLab state is Cull Off.
-//
-// Depth: the C++ ortho matrix maps z = depth (0-1). On reversed Z platforms Unity flips ZTest and
-// the clear value, so z is written as 1 - depth there to keep the same ordering.
+// Back faces are removed by the backend when it builds the mesh (JEng culls clockwise backs), so Cull Off.
 // --------------------------------------------------------------------------------------------------------------
 
-Shader "Iridium/JEngSprite"
+Shader "Iridium/Sprite"
 {
 	Properties
 	{
-		_MainTex ("Texture", 2D) = "black" {}
+		_MainTex   ( "Texture", 2D ) = "black" {}
+		_SrcBlend  ( "Src Blend", Float ) = 5
+		_DstBlend  ( "Dst Blend", Float ) = 10
+		_SrcBlendA ( "Src Blend Alpha", Float ) = 5
+		_DstBlendA ( "Dst Blend Alpha", Float ) = 10
+		_BlendOp   ( "Blend Op", Float ) = 0
+		_BlendOpA  ( "Blend Op Alpha", Float ) = 0
+		_ZTest     ( "Z Test", Float ) = 8
+		_ZWrite    ( "Z Write", Float ) = 0
 	}
 
-	HLSLINCLUDE
-
-	#include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl"
-
-	struct Sprite_VType
+	SubShader
 	{
-		float3 position;
-		float2 tex;
-		float4 rgba;
-	};
+		Tags { "RenderPipeline" = "UniversalPipeline" "RenderType" = "Transparent" "Queue" = "Transparent" }
 
-	StructuredBuffer<Sprite_VType> _Verts;
-	int      _BaseVertex;
-	float4x4 _World;
-	float2   _ScreenSize;			// Swap chain size (the ortho matrix is always the swap chain's)
-	float2   _TargetSize;			// Size of the render target being drawn into (JEng buffer or a glow buffer)
-	float2   _UVOffset;
-	int      _Sampler;
+		Pass
+		{
+			Name "Sprite"
+			Tags { "LightMode" = "Universal2D" }
 
-	int      _VShader;
-	int      _PShader;
+			Blend   [_SrcBlend] [_DstBlend], [_SrcBlendA] [_DstBlendA]
+			BlendOp [_BlendOp], [_BlendOpA]
+			ZTest   [_ZTest]
+			ZWrite  [_ZWrite]
+			Cull    Off
 
-	// Pixel_Params
-	float4   _Clip;					// x1, y1, x2, y2
-	float4   _Colour;
-	float    _MinAlpha;
-	float    _JTime;
-	float4   _PosSize;				// pos.xy, size.xy
-	float4   _V12;					// v1.xy, v2.xy
-	float4   _V34;					// v3.xy, v4.xy
-	int      _Flags;
-	int      _Data;
+			HLSLPROGRAM
+			#pragma vertex   Sprite_VertexShader
+			#pragma fragment Sprite_PixelShader
 
-	Texture2D _MainTex;				// t0
-	Texture2D _Lightmap;			// t1 (lightmap or mask)
+			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
-	// Spr_Mode with and without S_Filter (Sampler Manager.cpp: MIN_MAG_MIP_POINT / MIN_MAG_MIP_LINEAR)
-	SamplerState sampler_point_repeat;
-	SamplerState sampler_point_clamp;
-	SamplerState sampler_point_mirror;
-	SamplerState sampler_trilinear_repeat;
-	SamplerState sampler_trilinear_clamp;
-	SamplerState sampler_trilinear_mirror;
+			int      _Sampler;
+			int      _VShader;
+			int      _PShader;
+			float2   _UVOffset;
+			float4   _JSpace;				// x, y = Unity units per JEng pixel, z, w = swap chain size in pixels
+			float2   _JOrigin;				// Unity position of the JEng space origin (screen centre)
 
-	struct PixelInputType
-	{
-		float4 position : SV_POSITION;
-		float2 tex      : TEXCOORD0;
-		float4 rgba     : COLOR0;
-		float4 vpos     : TEXCOORD1;
-		float4 spos     : TEXCOORD2;
-	};
+			// Pixel_Params
+			float4   _Clip;					// x1, y1, x2, y2
+			float4   _Colour;
+			float    _MinAlpha;
+			float    _JTime;
+			float4   _PosSize;				// pos.xy, size.xy
+			float4   _V12;					// v1.xy, v2.xy
+			float4   _V34;					// v3.xy, v4.xy
+			int      _Flags;
+			int      _Data;
 
-	static const uint quad_index[ 6 ] = { 0, 1, 2, 0, 2, 3 };
+			Texture2D _MainTex;				// t0
+			Texture2D _Lightmap;			// t1 (lightmap or mask)
 
-	float4 World_Pos( uint v )
-	{
-		float4 p = float4( _Verts[ v ].position, 1.0f );
+			// Spr_Mode with and without S_Filter (Sampler Manager.cpp: MIN_MAG_MIP_POINT / MIN_MAG_MIP_LINEAR)
+			SamplerState sampler_point_repeat;
+			SamplerState sampler_point_clamp;
+			SamplerState sampler_point_mirror;
+			SamplerState sampler_trilinear_repeat;
+			SamplerState sampler_trilinear_clamp;
+			SamplerState sampler_trilinear_mirror;
 
-		return( mul( _World, p ) );
-	}
+			struct Attributes
+			{
+				float3 position : POSITION;
+				float4 rgba     : COLOR;
+				float2 tex      : TEXCOORD0;
+			};
 
-	// ==========================================================================================================
-	// Vertex shader (sprite.vs, sprite blur h.vs and sprite blur v.vs share it: the blur shaders only add the
-	// eight neighbour texture coordinates, which are tex + a constant, so they are worked out in the pixel shader)
-	// ==========================================================================================================
-	PixelInputType Sprite_VertexShader( uint vid : SV_VertexID )
-	{
-		PixelInputType output;
+			struct PixelInputType
+			{
+				float4 position : SV_POSITION;
+				float2 tex      : TEXCOORD0;
+				float4 rgba     : COLOR0;
+				float4 vpos     : TEXCOORD1;
+				float4 spos     : TEXCOORD2;
+				float2 jpos     : TEXCOORD3;
+			};
 
-		uint quad   = vid / 6;
-		uint corner = vid % 6;
-		uint tri    = corner / 3;
-		uint bv     = (uint)_BaseVertex + (quad * 4);
+			// ==================================================================================================
+			PixelInputType Sprite_VertexShader( Attributes input )
+			{
+				PixelInputType output;
 
-		Sprite_VType input = _Verts[ bv + quad_index[ corner ] ];
+				float3 world = TransformObjectToWorld( input.position );
 
-		float4 wp = mul( _World, float4( input.position, 1.0f ) );
+				output.position = TransformWorldToHClip( world );
 
-		// Back face cull (front = clockwise on screen = negative signed area with y up)
-		float4 a = World_Pos( bv + quad_index[ tri * 3 + 0 ] );
-		float4 b = World_Pos( bv + quad_index[ tri * 3 + 1 ] );
-		float4 c = World_Pos( bv + quad_index[ tri * 3 + 2 ] );
+				// JEng depth (world z: the root does not scale z)
+				float z = 1.0f - world.z;
 
-		float area = ((b.x - a.x) * (c.y - a.y)) - ((b.y - a.y) * (c.x - a.x));
+				#if UNITY_REVERSED_Z
+					z = 1.0f - z;
+				#else
+					z = lerp( UNITY_NEAR_CLIP_VALUE, 1.0f, z );
+				#endif
 
-		// Orthographic LH (width, height, 0, 1)
-		float4 pos;
+				output.position.z = z * output.position.w;
 
-		pos.x = wp.x * (2.0f / _ScreenSize.x);
-		pos.y = wp.y * (2.0f / _ScreenSize.y);
-		pos.z = wp.z;
-		pos.w = 1.0f;
+				// JEng space (pixels, centred, y up) and the pixel position the C++ pixel shaders saw
+				float2 j = (world.xy - _JOrigin) / _JSpace.xy;
 
-		// output.spos = output.position (before any Unity flips)
-		output.spos = pos;
-		output.vpos = float4( input.position, 1.0f );
+				output.jpos = float2( j.x + (_JSpace.z * 0.5f), (_JSpace.w * 0.5f) - j.y );
+				output.spos = float4( j.x * (2.0f / _JSpace.z), j.y * (2.0f / _JSpace.w), world.z, 1.0f );
+				output.vpos = float4( input.position, 1.0f );
 
-		#if UNITY_REVERSED_Z
-			pos.z = 1.0f - pos.z;
-		#endif
+				output.tex  = input.tex + _UVOffset;		// Original (v down) texture coordinates
+				output.rgba = input.rgba;
 
-		// Always rendering into a render texture
-		#if UNITY_UV_STARTS_AT_TOP
-			pos.y = -pos.y;
-		#endif
-
-		if( area >= 0.0f )
-			pos = float4( 0.0f, 0.0f, -10.0f, 1.0f );
-
-		output.position = pos;
-		output.tex      = input.tex + _UVOffset;		// Original (v down) texture coordinates
-		output.rgba     = input.rgba;
-
-		return( output );
-	}
+				return( output );
+			}
 
 	// ==========================================================================================================
 	// Helpers
@@ -180,10 +167,11 @@ Shader "Iridium/JEngSprite"
 		return( _Lightmap.Sample( sampler_trilinear_repeat, uv ) );
 	}
 
-	// SV_POSITION as the C++ sees it (pixels, y = 0 at the top of the target)
-	float2 JPos( float4 position )
+	// SV_POSITION as the C++ sees it: pixels of the swap chain sized buffer, y = 0 at the top. Worked out in
+	// the vertex shader from the JEng space position, so the camera viewport and render target do not matter.
+	float2 JPos( PixelInputType input )
 	{
-		return( float2( position.x, _TargetSize.y - position.y ) );
+		return( input.jpos );
 	}
 
 	void Clip_Rect( float2 p )
@@ -255,7 +243,7 @@ Shader "Iridium/JEngSprite"
 	{
 		float4 textureColor;
 		float  alpha;
-		float2 p = JPos( input.position );
+		float2 p = JPos( input );
 
 		textureColor = Sample_Texture( input.tex );
 		alpha        = textureColor.w;
@@ -365,7 +353,7 @@ Shader "Iridium/JEngSprite"
 	{
 		float4 textureColor;
 
-		Clip_Rect( JPos( input.position ) );
+		Clip_Rect( JPos( input ) );
 
 		float2 tmp, aux, blend;
 		float2 v1 = _V12.xy, v2 = _V12.zw, v3 = _V34.xy;
@@ -398,7 +386,7 @@ Shader "Iridium/JEngSprite"
 	{
 		float4 textureColor;
 
-		Clip_Rect( JPos( input.position ) );
+		Clip_Rect( JPos( input ) );
 
 		float2 dis1, dis2, aux, blend;
 		float2 v1 = _V12.xy, v2 = _V12.zw, v3 = _V34.xy, v4 = _V34.zw;
@@ -431,7 +419,7 @@ Shader "Iridium/JEngSprite"
 	float4 PS_Sine_V( PixelInputType input )
 	{
 		float4 textureColor;
-		float2 p    = JPos( input.position );
+		float2 p    = JPos( input );
 		float  time = _JTime;
 
 		Clip_Rect( p );
@@ -492,7 +480,7 @@ Shader "Iridium/JEngSprite"
 	{
 		float2 uv, aux, off;
 		float4 mask_colour, end_colour, texture_colour;
-		float2 p    = JPos( input.position );
+		float2 p    = JPos( input );
 		float2 v1   = _V12.xy;
 		float  time = _JTime;
 
@@ -555,7 +543,7 @@ Shader "Iridium/JEngSprite"
 		float  radius, thickness_ratio, shockwave;
 		float2 uv, disp_dir, offset;
 		float4 texture_colour;
-		float2 p    = JPos( input.position );
+		float2 p    = JPos( input );
 		float2 pos  = _PosSize.xy;
 		float2 v1   = _V12.xy, v2 = _V12.zw;
 		float  time = _JTime;
@@ -604,92 +592,7 @@ Shader "Iridium/JEngSprite"
 		}
 	}
 
-	ENDHLSL
-
-	SubShader
-	{
-		Tags { "RenderPipeline" = "UniversalPipeline" "RenderType" = "Transparent" "Queue" = "Transparent" }
-
-		Cull Off
-
-		// ---------------------------------------------------------------- Opaque
-		Pass { Name "Opaque_ZOff"      Blend Off  ZTest Always  ZWrite Off
-			HLSLPROGRAM
-			#pragma target 4.5
-			#pragma vertex Sprite_VertexShader
-			#pragma fragment Sprite_PixelShader
-			ENDHLSL }
-		Pass { Name "Opaque_ZOn"       Blend Off  ZTest Less    ZWrite On
-			HLSLPROGRAM
-			#pragma target 4.5
-			#pragma vertex Sprite_VertexShader
-			#pragma fragment Sprite_PixelShader
-			ENDHLSL }
-		Pass { Name "Opaque_ZReverse"  Blend Off  ZTest GEqual  ZWrite On
-			HLSLPROGRAM
-			#pragma target 4.5
-			#pragma vertex Sprite_VertexShader
-			#pragma fragment Sprite_PixelShader
-			ENDHLSL }
-
-		// ---------------------------------------------------------------- Alpha
-		Pass { Name "Alpha_ZOff"       Blend SrcAlpha OneMinusSrcAlpha, SrcAlpha OneMinusSrcAlpha  BlendOp Add, Add  ZTest Always  ZWrite Off
-			HLSLPROGRAM
-			#pragma target 4.5
-			#pragma vertex Sprite_VertexShader
-			#pragma fragment Sprite_PixelShader
-			ENDHLSL }
-		Pass { Name "Alpha_ZOn"        Blend SrcAlpha OneMinusSrcAlpha, SrcAlpha OneMinusSrcAlpha  BlendOp Add, Add  ZTest Less    ZWrite On
-			HLSLPROGRAM
-			#pragma target 4.5
-			#pragma vertex Sprite_VertexShader
-			#pragma fragment Sprite_PixelShader
-			ENDHLSL }
-		Pass { Name "Alpha_ZReverse"   Blend SrcAlpha OneMinusSrcAlpha, SrcAlpha OneMinusSrcAlpha  BlendOp Add, Add  ZTest GEqual  ZWrite On
-			HLSLPROGRAM
-			#pragma target 4.5
-			#pragma vertex Sprite_VertexShader
-			#pragma fragment Sprite_PixelShader
-			ENDHLSL }
-
-		// ---------------------------------------------------------------- Addition
-		Pass { Name "Add_ZOff"         Blend SrcAlpha One, One One  BlendOp Add, Add  ZTest Always  ZWrite Off
-			HLSLPROGRAM
-			#pragma target 4.5
-			#pragma vertex Sprite_VertexShader
-			#pragma fragment Sprite_PixelShader
-			ENDHLSL }
-		Pass { Name "Add_ZOn"          Blend SrcAlpha One, One One  BlendOp Add, Add  ZTest Less    ZWrite On
-			HLSLPROGRAM
-			#pragma target 4.5
-			#pragma vertex Sprite_VertexShader
-			#pragma fragment Sprite_PixelShader
-			ENDHLSL }
-		Pass { Name "Add_ZReverse"     Blend SrcAlpha One, One One  BlendOp Add, Add  ZTest GEqual  ZWrite On
-			HLSLPROGRAM
-			#pragma target 4.5
-			#pragma vertex Sprite_VertexShader
-			#pragma fragment Sprite_PixelShader
-			ENDHLSL }
-
-		// ---------------------------------------------------------------- Subtraction
-		Pass { Name "Sub_ZOff"         Blend SrcAlpha One, One One  BlendOp RevSub, Sub  ZTest Always  ZWrite Off
-			HLSLPROGRAM
-			#pragma target 4.5
-			#pragma vertex Sprite_VertexShader
-			#pragma fragment Sprite_PixelShader
-			ENDHLSL }
-		Pass { Name "Sub_ZOn"          Blend SrcAlpha One, One One  BlendOp RevSub, Sub  ZTest Less    ZWrite On
-			HLSLPROGRAM
-			#pragma target 4.5
-			#pragma vertex Sprite_VertexShader
-			#pragma fragment Sprite_PixelShader
-			ENDHLSL }
-		Pass { Name "Sub_ZReverse"     Blend SrcAlpha One, One One  BlendOp RevSub, Sub  ZTest GEqual  ZWrite On
-			HLSLPROGRAM
-			#pragma target 4.5
-			#pragma vertex Sprite_VertexShader
-			#pragma fragment Sprite_PixelShader
-			ENDHLSL }
+			ENDHLSL
+		}
 	}
 }

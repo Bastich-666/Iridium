@@ -1,0 +1,395 @@
+// --------------------------------------------------------------------------------------------------------------
+// Render capture (development aid): boots App outside play mode, steps to a few fixed scenes and saves what
+// the camera renders to Logs/capture/<tag>_<scene>.png. Used to compare renderers by eye.
+//
+//   Unity.exe -batchmode -projectPath <project> -executeMethod Iridium.EditorTools.RenderCapture.Run
+//             -captureTag before -quit -logFile Logs/capture.log
+//
+// Needs a graphics device, so run it without -nographics. Frame timing is real time, so two runs reach
+// similar but not identical game states.
+// --------------------------------------------------------------------------------------------------------------
+
+using System;
+using System.IO;
+using System.Reflection;
+using System.Threading;
+using UnityEngine;
+using static Iridium.IMode;
+
+namespace Iridium.EditorTools
+{
+	public static class RenderCapture
+	{
+		static string s_tag = "capture";
+		static Camera s_camera;
+		static int    s_probe_level = -1, s_probe_shot, s_probe_x = -1, s_probe_y;
+
+		public static void Run()
+		{
+			string[] args = Environment.GetCommandLineArgs();
+
+			for( int i=0; i<args.Length-1; i++ )
+				if( args[ i ] == "-captureTag" )
+					s_tag = args[ i+1 ];
+
+			// -captureProbe level,shot,x,y (pixel from the top left)
+			for( int i=0; i<args.Length-1; i++ )
+			{
+				if( args[ i ] == "-captureProbe" )
+				{
+					string[] p = args[ i+1 ].Split( ',' );
+					s_probe_level = int.Parse( p[ 0 ] );
+					s_probe_shot  = int.Parse( p[ 1 ] );
+					s_probe_x     = int.Parse( p[ 2 ] );
+					s_probe_y     = int.Parse( p[ 3 ] );
+				}
+			}
+
+			Directory.CreateDirectory( "Logs/capture" );
+
+			GameObject go = new GameObject( "Capture App" );
+
+			try
+			{
+				s_camera = Camera.main;
+
+				if( s_camera == null )
+				{
+					GameObject cgo = new GameObject( "Capture Camera" );
+					cgo.tag            = "MainCamera";
+					s_camera           = cgo.AddComponent<Camera>();
+					s_camera.clearFlags      = CameraClearFlags.SolidColor;
+					s_camera.backgroundColor = Color.black;
+					s_camera.orthographic    = true;
+					cgo.transform.position   = new Vector3( 0, 0, -10 );
+				}
+
+				// Fixed frame times from here on (see Frame)
+				Timer.s_manual_clock = Timer.Ticks_Per_Second();
+
+				App app = go.AddComponent<App>();
+
+				Invoke( app, "Awake" );
+
+				Debug.Log( "CAPTURE: screen " + Screen.width + "x" + Screen.height + " tag " + s_tag );
+
+				// Title
+				Step( app, 60 );
+				Capture( "title" );
+
+				// Hiscores (clip rectangle)
+				app.Setup_Frontend( C_Hiscores_Normal );
+				Step( app, 60 );
+				Capture( "hiscores" );
+
+				// Level 1-1 (glow layers), level 2-2 (heat), level 2-4 (assembly)
+				Play_Level( app, 0, new int[] { 300, 1200 } );
+				Play_Level( app, 5, new int[] { 300, 1200 } );
+				Play_Level( app, 7, new int[] { 300, 900, 1500 } );
+			}
+			catch( Exception e )
+			{
+				Debug.LogError( "CAPTURE: exception " + e );
+			}
+			finally
+			{
+				App app = go.GetComponent<App>();
+
+				if( app != null )
+				{
+					try { app.m_sounds.Stop_All(); Invoke( app, "OnDestroy" ); } catch( Exception ) { }
+				}
+
+				UnityEngine.Object.DestroyImmediate( go );
+				Timer.s_manual_clock = 0;
+			}
+		}
+
+		// ----------------------------------------------------------------------------------------------------------
+		static void Play_Level( App app, uint level, int[] shots )
+		{
+			app.m_gmode = GMode.GM_Normal;
+			app.Start_Game( AppDefs.MAX_Save_States );
+
+			app.m_player.m_level = (int)level;
+			app.Setup_Level( level );
+
+			int frame = 0;
+
+			foreach( int shot in shots )
+			{
+				for( ; frame<shot; frame++ )
+				{
+					// Skip the level preview and the get ready delay (as the smoke test does)
+					if( (app.m_mode == C_Level_Intro) && (frame >= 5) )
+					{
+						app.m_mode = C_Get_Ready;
+						app.m_timer.Set_Seconds( 0.0f );
+					}
+
+					// Keep the player alive so the camera keeps scrolling
+					app.m_player.m_health = 1.0f;
+
+					Frame( app );
+				}
+
+				Capture( "level" + level + "_" + shot );
+
+				if( (s_probe_level == (int)level) && (s_probe_shot == shot) )
+					Probe();
+			}
+		}
+
+		static void Step( App app, int frames )
+		{
+			for( int i=0; i<frames; i++ )
+			{
+				Frame( app );
+			}
+		}
+
+		// Compares two capture sets: -compareTags before,after. Logs the pixels that differ for each scene and saves
+		// Logs/capture/diff_<scene>.png (the first image dimmed, differing pixels in magenta). Needs no graphics.
+		public static void Compare()
+		{
+			string[] args = Environment.GetCommandLineArgs();
+			string   a = "before", b = "after";
+
+			for( int i=0; i<args.Length-1; i++ )
+			{
+				if( args[ i ] == "-compareTags" )
+				{
+					string[] t = args[ i+1 ].Split( ',' );
+					a = t[ 0 ];
+					b = t[ 1 ];
+				}
+			}
+
+			foreach( string path in Directory.GetFiles( "Logs/capture", a + "_*.png" ) )
+			{
+				string scene = Path.GetFileNameWithoutExtension( path ).Substring( a.Length + 1 );
+				string other = "Logs/capture/" + b + "_" + scene + ".png";
+
+				if( !File.Exists( other ) )
+				{
+					Debug.Log( "COMPARE: " + scene + " missing " + other );
+					continue;
+				}
+
+				Texture2D ta = new Texture2D( 2, 2 );
+				Texture2D tb = new Texture2D( 2, 2 );
+				ta.LoadImage( File.ReadAllBytes( path ) );
+				tb.LoadImage( File.ReadAllBytes( other ) );
+
+				if( (ta.width != tb.width) || (ta.height != tb.height) )
+				{
+					Debug.Log( "COMPARE: " + scene + " sizes differ" );
+					continue;
+				}
+
+				Color32[] pa = ta.GetPixels32();
+				Color32[] pb = tb.GetPixels32();
+				Color32[] pd = new Color32[ pa.Length ];
+				int       differ = 0, max = 0;
+				long      total = 0;
+
+				for( int i=0; i<pa.Length; i++ )
+				{
+					int d = Math.Max( Math.Abs( pa[ i ].r - pb[ i ].r ), Math.Max( Math.Abs( pa[ i ].g - pb[ i ].g ), Math.Abs( pa[ i ].b - pb[ i ].b ) ) );
+
+					total += d;
+					max    = Math.Max( max, d );
+
+					if( d > 24 )
+					{
+						differ++;
+						pd[ i ] = new Color32( 255, 0, 255, 255 );
+					}
+					else
+					{
+						pd[ i ] = new Color32( (byte)(pa[ i ].r / 3), (byte)(pa[ i ].g / 3), (byte)(pa[ i ].b / 3), 255 );
+					}
+				}
+
+				Texture2D td = new Texture2D( ta.width, ta.height, TextureFormat.RGBA32, false );
+				td.SetPixels32( pd );
+				td.Apply();
+				File.WriteAllBytes( "Logs/capture/diff_" + scene + ".png", td.EncodeToPNG() );
+
+				Debug.Log( "COMPARE: " + scene + " pixels over 24/255 apart " + differ + " of " + pa.Length +
+				           " (" + (100.0f * differ / pa.Length).ToString( "0.00" ) + "%), mean " + ((float)total / pa.Length).ToString( "0.00" ) + ", max " + max );
+
+				UnityEngine.Object.DestroyImmediate( ta );
+				UnityEngine.Object.DestroyImmediate( tb );
+				UnityEngine.Object.DestroyImmediate( td );
+			}
+		}
+
+		// One game frame of exactly 1/60 second on the manual clock, so every run reaches the same game state
+		static void Frame( App app )
+		{
+			Timer.s_manual_clock += Timer.Ticks_Per_Second() / 60;
+
+			Invoke( app, "Update" );
+		}
+
+		// ----------------------------------------------------------------------------------------------------------
+		static void Capture( string name )
+		{
+			int w = Screen.width, h = Screen.height;
+
+			RenderTexture rt = new RenderTexture( w, h, 24, RenderTextureFormat.ARGB32 );
+
+			// Every camera in depth order (the letterbox camera, then the game)
+			Camera[] cams = Camera.allCameras;
+			Array.Sort( cams, (a, b) => a.depth.CompareTo( b.depth ) );
+
+			foreach( Camera cam in cams )
+			{
+				RenderTexture old = cam.targetTexture;
+
+				cam.targetTexture = rt;
+				cam.Render();
+				cam.targetTexture = old;
+			}
+
+			RenderTexture prev = RenderTexture.active;
+			RenderTexture.active = rt;
+
+			Texture2D tex = new Texture2D( w, h, TextureFormat.RGB24, false );
+			tex.ReadPixels( new Rect( 0, 0, w, h ), 0, 0 );
+			tex.Apply();
+
+			RenderTexture.active = prev;
+
+			string path = "Logs/capture/" + s_tag + "_" + name + ".png";
+			File.WriteAllBytes( path, tex.EncodeToPNG() );
+
+			UnityEngine.Object.DestroyImmediate( tex );
+			rt.Release();
+			UnityEngine.Object.DestroyImmediate( rt );
+
+			Debug.Log( "CAPTURE: saved " + path + " (" + SpriteBatch.Commands.Count + " commands)" + ((s_probe_x >= 0) ? (" probe pixel " + Render_Pixel( s_probe_x, s_probe_y )) : "") );
+		}
+
+		// Renders the frame again with the draws switched on one at a time and logs the probe pixel after each,
+		// so the draw that changes it can be found
+		static void Probe()
+		{
+			Transform root = GameObject.Find( "Iridium Render" )?.transform;
+
+			if( root == null )
+				return;
+
+			// Commands in the frame
+			var commands = SpriteBatch.Commands;
+
+			for( int i=0; i<commands.Count; i++ )
+			{
+				SpriteBatch.Command c = commands[ i ];
+
+				Debug.Log( "PROBE: cmd " + i + " " + c.type +
+				           ((c.type == SpriteBatch.Cmd_Type.Draw) ? (" '" + c.sprite.Get_Name() + "' quads " + c.quads + " pass " + c.pass + " vs " + c.vshader + " ps " + c.pshader +
+				                                                    " tex " + ((c.texture != null) ? c.texture.name : "none") + " colour " + c.colour + " clip " + c.clip +
+				                                                    " pos " + c.world.m03 + "," + c.world.m13 + "," + c.world.m23 + " scale " + c.world.m00 + "," + c.world.m11) : "") +
+				           ((c.type == SpriteBatch.Cmd_Type.Set_Target) ? (" " + c.target) : "") +
+				           ((c.type == SpriteBatch.Cmd_Type.Clear_Depth) ? (" " + c.depth) : "") );
+			}
+
+			int n = root.childCount;
+			bool[] was = new bool[ n ];
+			MaterialPropertyBlock mpb = new MaterialPropertyBlock();
+
+			for( int i=0; i<n; i++ )
+			{
+				MeshRenderer r = root.GetChild( i ).GetComponent<MeshRenderer>();
+				was[ i ]  = r.enabled;
+				r.enabled = false;
+			}
+
+			for( int k=-1; k<n; k++ )
+			{
+				MeshRenderer r = null;
+
+				if( k >= 0 )
+				{
+					r = root.GetChild( k ).GetComponent<MeshRenderer>();
+
+					if( !was[ k ] )
+						continue;
+
+					r.enabled = true;
+				}
+
+				Color px = Render_Pixel( s_probe_x, s_probe_y );
+
+				string info = "";
+
+				if( r != null )
+				{
+					r.GetPropertyBlock( mpb );
+					UnityEngine.Texture t = mpb.GetTexture( "_MainTex" );
+					info = " order " + r.sortingOrder + " mat " + r.sharedMaterial.name + " mesh " + r.GetComponent<MeshFilter>().sharedMesh.name +
+					       " ps " + mpb.GetInt( "_PShader" ) + " tex " + ((t != null) ? t.name : "none") +
+					       " pos " + r.transform.localPosition + " scale " + r.transform.localScale;
+				}
+
+				Debug.Log( "PROBE: after " + k + info + " pixel " + px );
+			}
+
+			for( int i=0; i<n; i++ )
+				root.GetChild( i ).GetComponent<MeshRenderer>().enabled = was[ i ];
+		}
+
+		static Color Render_Pixel( int x, int y )
+		{
+			int w = Screen.width, h = Screen.height;
+
+			RenderTexture rt = RenderTexture.GetTemporary( w, h, 24, RenderTextureFormat.ARGB32 );
+
+			Camera[] cams = Camera.allCameras;
+			Array.Sort( cams, (a, b) => a.depth.CompareTo( b.depth ) );
+
+			foreach( Camera cam in cams )
+			{
+				RenderTexture old = cam.targetTexture;
+
+				cam.targetTexture = rt;
+				cam.Render();
+				cam.targetTexture = old;
+			}
+
+			RenderTexture prev = RenderTexture.active;
+			RenderTexture.active = rt;
+
+			Texture2D tex = new Texture2D( 1, 1, TextureFormat.RGBA32, false );
+			tex.ReadPixels( new Rect( x, h - 1 - y, 1, 1 ), 0, 0 );
+			tex.Apply();
+
+			Color c = tex.GetPixel( 0, 0 );
+
+			RenderTexture.active = prev;
+			RenderTexture.ReleaseTemporary( rt );
+			UnityEngine.Object.DestroyImmediate( tex );
+
+			return( c );
+		}
+
+		static void Invoke( App app, string method )
+		{
+			MethodInfo m = typeof( App ).GetMethod( method, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public, null, Type.EmptyTypes, null );
+
+			if( m == null )
+				return;
+
+			try
+			{
+				m.Invoke( app, null );
+			}
+			catch( TargetInvocationException e )
+			{
+				System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture( e.InnerException ).Throw();
+			}
+		}
+	}
+}

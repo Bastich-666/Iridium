@@ -287,6 +287,8 @@ namespace Iridium
 		// JEng shutdown: release the sound system (its AudioSources live on their own GameObject)
 		void OnDestroy()
 		{
+			Render_Backend.Shutdown();
+
 			if( (m_jwin != null) && (m_jwin.Get_Sound_System() != null) )
 				m_jwin.Get_Sound_System().Shutdown();
 		}

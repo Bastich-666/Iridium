@@ -2,13 +2,11 @@
 // Ordered draw list that stands in for JEng's immediate D3D11 sprite rendering.
 //
 // Sprite.Render(), D3D_SwapChain.Clear_Depth_Stencil() and Clear_Render_Target() append commands
-// here during App.Update; JEngRenderFeature replays them in the same order into an offscreen buffer
-// (JEng's m_buffer), which is then drawn into the viewport.
+// here during App.Update. At the end of the update Render_Backend (Assets/Scripts/Render) turns them into
+// Unity renderers in the same order (refactor Phase 2).
 //
-// Vertex data: a sprite whose vertices did not change since its last Render() is uploaded once to
-// its own GraphicsBuffer and referenced directly (level sections, star fields...). Anything else is
-// copied into this frame's transient buffer, so later edits in the same frame cannot affect draws
-// already recorded.
+// Vertex data: each draw copies its sprite's vertices into this frame's snapshot array, so later edits in
+// the same frame cannot affect draws already recorded.
 //
 // Also holds Sprite_Shader, the port of the JEng5 sprite shader state (Shader/Sprite Shader.cpp).
 // --------------------------------------------------------------------------------------------------------------
@@ -138,8 +136,9 @@ namespace Iridium
 			public Cmd_Type       type;
 
 			// Draw
-			public GraphicsBuffer buffer;     // null = transient buffer
-			public int            base_vertex;
+			public Sprite         sprite;
+			public uint           version;    // sprite.m_version when drawn
+			public int            base_vertex;	// into Vertices
 			public int            quads;
 			public Matrix4x4      world;
 			public UnityEngine.Texture texture;
@@ -172,8 +171,6 @@ namespace Iridium
 		static List<Command>  s_commands  = new List<Command>( 4096 );
 		static Sprite_VType[] s_transient = new Sprite_VType[ 65536 ];
 		static int            s_transient_count;
-		static GraphicsBuffer s_transient_buffer;
-		static bool           s_transient_uploaded;
 		static int            s_frame;
 
 		public static List<Command> Commands     => s_commands;
@@ -181,7 +178,6 @@ namespace Iridium
 
 		// JEng_Window glow buffers (colour and depth), made by JEng_Window.Setup_Glow_Buffers
 		public static RenderTexture[] s_glow_colour = new RenderTexture[ 2 ];
-		public static RenderTexture[] s_glow_depth  = new RenderTexture[ 2 ];
 
 		// Viewport (JEng_Viewport position / size in 0-1 of the swap chain, top left origin)
 		public static Vector2 s_viewport_pos  = new Vector2( 0, 0 );
@@ -193,7 +189,6 @@ namespace Iridium
 			s_frame++;
 			s_commands.Clear();
 			s_transient_count    = 0;
-			s_transient_uploaded = false;
 		}
 
 		public static void Clear_Depth( float depth )
@@ -254,106 +249,31 @@ namespace Iridium
 			c.data      = Sprite_Shader.m_data;
 			c.lightmap  = (Sprite_Shader.m_lightmap != null) ? Sprite_Shader.m_lightmap.Get_Texture() : null;
 
+			// Snapshot the vertices: the sprite may be cleared and refilled before the frame is drawn. The
+			// version lets the backend keep a mesh that has not changed since the last frame.
 			int verts = quads * 4;
 
-			// Unchanged since its last render: use (and if needed update) the sprite's own buffer,
-			// unless that buffer is already referenced this frame with different contents.
-			bool use_own = (spr.m_version == spr.m_last_render_version);
-
-			if( use_own )
+			if( s_transient_count + verts > s_transient.Length )
 			{
-				bool up_to_date = (spr.m_gpu_buffer != null) && (spr.m_gpu_version == spr.m_version);
+				int sz = s_transient.Length;
 
-				if( !up_to_date )
-				{
-					if( spr.m_gpu_frame == s_frame )
-					{
-						use_own = false;
-					}
-					else
-					{
-						if( (spr.m_gpu_buffer == null) || (spr.m_gpu_buffer.count < spr.m_vbuffer.Length) )
-						{
-							if( spr.m_gpu_buffer != null )
-								spr.m_gpu_buffer.Release();
+				while( sz < s_transient_count + verts )
+					sz *= 2;
 
-							spr.m_gpu_buffer = new GraphicsBuffer( GraphicsBuffer.Target.Structured, Math.Max( 4, spr.m_vbuffer.Length ), Sprite_VType.Stride );
-						}
-
-						spr.m_gpu_buffer.SetData( spr.m_vbuffer );
-						spr.m_gpu_version = spr.m_version;
-					}
-				}
+				Array.Resize( ref s_transient, sz );
 			}
 
-			spr.m_last_render_version = spr.m_version;
+			Array.Copy( spr.m_vbuffer, 0, s_transient, s_transient_count, verts );
 
-			if( use_own )
-			{
-				spr.m_gpu_frame = s_frame;
-
-				c.buffer      = spr.m_gpu_buffer;
-				c.base_vertex = 0;
-			}
-			else
-			{
-				if( s_transient_count + verts > s_transient.Length )
-				{
-					int sz = s_transient.Length;
-
-					while( sz < s_transient_count + verts )
-						sz *= 2;
-
-					Array.Resize( ref s_transient, sz );
-				}
-
-				Array.Copy( spr.m_vbuffer, 0, s_transient, s_transient_count, verts );
-
-				c.buffer           = null;
-				c.base_vertex      = s_transient_count;
-				s_transient_count += verts;
-			}
+			c.sprite           = spr;
+			c.version          = spr.m_version;
+			c.base_vertex      = s_transient_count;
+			s_transient_count += verts;
 
 			s_commands.Add( c );
 		}
 
-		// --------------------------------------------------------------------------------------------------------------
-		// Called by the render pass (main thread, while recording) before the commands are replayed
-		public static GraphicsBuffer Get_Transient_Buffer()
-		{
-			if( !s_transient_uploaded )
-			{
-				int need = Math.Max( 4, s_transient_count );
-
-				if( (s_transient_buffer == null) || (s_transient_buffer.count < need) )
-				{
-					if( s_transient_buffer != null )
-						s_transient_buffer.Release();
-
-					int sz = 65536;
-
-					while( sz < need )
-						sz *= 2;
-
-					s_transient_buffer = new GraphicsBuffer( GraphicsBuffer.Target.Structured, sz, Sprite_VType.Stride );
-				}
-
-				if( s_transient_count > 0 )
-					s_transient_buffer.SetData( s_transient, 0, 0, s_transient_count );
-
-				s_transient_uploaded = true;
-			}
-
-			return( s_transient_buffer );
-		}
-
-		public static void Release()
-		{
-			if( s_transient_buffer != null )
-			{
-				s_transient_buffer.Release();
-				s_transient_buffer = null;
-			}
-		}
+		// Vertex snapshots for this frame's draws (Command.base_vertex indexes this array)
+		public static Sprite_VType[] Vertices => s_transient;
 	}
 }

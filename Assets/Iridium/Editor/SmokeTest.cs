@@ -34,10 +34,10 @@ namespace Iridium.EditorTools
 			// Phase 1 refactor: data tables against the original text files (assets, then what the game loaded)
 			Debug.Log( "SMOKE: data table check assets " + DataTableCheck.Check_Assets() + " game " + DataTableCheck.Check_Runtime( app ) );
 			{
-				Shader sh = Shader.Find( "Iridium/JEngSprite" );
+				Shader sh = Shader.Find( "Iridium/Sprite" );
 				UnityEditor.ShaderUtil.CompilePass( new Material( sh ), 0, true );
 				UnityEditor.ShaderMessage[] msgs = UnityEditor.ShaderUtil.GetShaderMessages( sh );
-				Debug.Log( "SMOKE: shader JEngSprite has error " + UnityEditor.ShaderUtil.ShaderHasError( sh ) + " messages " + msgs.Length + " passes " + sh.passCount );
+				Debug.Log( "SMOKE: shader Sprite has error " + UnityEditor.ShaderUtil.ShaderHasError( sh ) + " messages " + msgs.Length + " passes " + sh.passCount );
 				foreach( UnityEditor.ShaderMessage m in msgs )
 					Debug.Log( "SMOKE: shader message " + m.severity + " line " + m.line + ": " + m.message );
 			}
@@ -85,21 +85,17 @@ namespace Iridium.EditorTools
 				}
 
 				{
-					int targets = 0, glow_draws = 0;
-					int[] ps = new int[ 11 ];
+					int targets = 0;
 
 					foreach( SpriteBatch.Command c in SpriteBatch.Commands )
-					{
 						if( c.type == SpriteBatch.Cmd_Type.Set_Target )  targets++;
-						if( c.type == SpriteBatch.Cmd_Type.Draw )
-						{
-							ps[ c.pshader ]++;
-							if( c.texture == SpriteBatch.s_glow_colour[0] || c.texture == SpriteBatch.s_glow_colour[1] )  glow_draws++;
-						}
-					}
 
-					Debug.Log( "SMOKE: shaders last frame: target switches " + targets + " glow texture draws " + glow_draws + " glow buffer " + ((SpriteBatch.s_glow_colour[0] != null) ? (SpriteBatch.s_glow_colour[0].width + "x" + SpriteBatch.s_glow_colour[0].height) : "none") +
-					           " normal " + ps[0] + " colour " + ps[2] + " blur_more " + ps[4] + " heat " + ps[6] + " stack ok " + (targets % 4 == 0) );
+					// Phase 2 refactor: the frame as Unity renderers
+					Debug.Log( "SMOKE: render last frame: commands " + SpriteBatch.Commands.Count + " renderers " + Render_Backend.s_draws +
+					           " glow sequences " + Render_Backend.s_glow_sequences + " glow draws " + Render_Backend.s_glow_draws +
+					           " meshes built " + Render_Backend.s_meshes_built + " kept " + Render_Backend.s_meshes_kept +
+					           " depth warnings " + Render_Backend.s_depth_warnings + " clear warnings " + Render_Backend.s_clear_warnings +
+					           " target switches " + targets + " stack ok " + (targets % 4 == 0) );
 				}
 
 				Debug.Log( "SMOKE: finished " + frame + " frames, right edge " + app.m_right_edge +

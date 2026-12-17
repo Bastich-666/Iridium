@@ -87,7 +87,7 @@ namespace Iridium
 		}
 	}
 
-	// GPU vertex layout (matches the JEngSprite shader's structured buffer)
+	// Vertex layout (Render_Backend copies it into each draw's mesh)
 	[StructLayout( LayoutKind.Sequential )]
 	public struct Sprite_VType
 	{
@@ -129,10 +129,6 @@ namespace Iridium
 
 		// Batch bookkeeping (vertex data version, see SpriteBatch)
 		internal uint           m_version;
-		internal uint           m_last_render_version = 0xffffffff;
-		internal uint           m_gpu_version         = 0xffffffff;
-		internal int            m_gpu_frame           = -1;
-		internal GraphicsBuffer m_gpu_buffer;
 
 		// --------------------------------------------------------------------------------------------------------------
 		public Sprite( JEng_Window jwin )
@@ -163,13 +159,9 @@ namespace Iridium
 			m_cb_count        = 0;
 		}
 
+		// Frees the D3D vertex buffer in the C++ (nothing to free here)
 		public void Release()
 		{
-			if( m_gpu_buffer != null )
-			{
-				m_gpu_buffer.Release();
-				m_gpu_buffer = null;
-			}
 		}
 
 		// --------------------------------------------------------------------------------------------------------------

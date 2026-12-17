@@ -419,20 +419,15 @@ namespace Iridium
 			for( int i=0; i<2; i++ )
 			{
 				if( SpriteBatch.s_glow_colour[ i ] != null )  SpriteBatch.s_glow_colour[ i ].Release();
-				if( SpriteBatch.s_glow_depth [ i ] != null )  SpriteBatch.s_glow_depth [ i ].Release();
 
-				// DXGI_FORMAT_R8G8B8A8_UNORM, DXGI_FORMAT_D24_UNORM_S8_UINT
+				// DXGI_FORMAT_R8G8B8A8_UNORM. These stand for the glow buffers in the draw list: Render_Backend gives each
+				// glow sequence in a frame its own pair of the same size.
 				RenderTexture c = new RenderTexture( hw, hh, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear );
 				c.name       = "JEng_Glow_" + i;
 				c.filterMode = FilterMode.Bilinear;
 				c.Create();
 
-				RenderTexture d = new RenderTexture( hw, hh, 24, RenderTextureFormat.Depth );
-				d.name = "JEng_Glow_Depth_" + i;
-				d.Create();
-
 				SpriteBatch.s_glow_colour[ i ] = c;
-				SpriteBatch.s_glow_depth [ i ] = d;
 
 				m_glow[ i ] = new Texture( c, c.name );
 			}
@@ -556,6 +551,9 @@ namespace Iridium
 		// Called once per frame after the game render (the end of JEng_Window::Update)
 		public void End_Frame()
 		{
+			// Draw this frame's commands (refactor Phase 2: Unity renderers in place of the D3D present)
+			Render_Backend.Render_Frame( m_d3d_swap_chain.Get_Size(), SpriteBatch.s_viewport_pos, SpriteBatch.s_viewport_size );
+
 			DX_Keyboard kb = Get_Input().Get_Keyboard();
 
 			if( (kb != null) && kb.m_key[ DIK.DIK_SYSRQ ].Pressed() )

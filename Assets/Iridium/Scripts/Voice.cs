@@ -116,97 +116,23 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Load_Sample( CFile file, VFX_Types sample )
+		// From the voice table (imported from voices.txt). Slots without a clip stay null, as in the original.
+		public void Load( VoiceTable.Bank bank )
 		{
-			string       buf;
-			Sound_System ss;
+			Sound_System ss = App.app.m_jwin.Get_Sound_System();
 
-			ss = App.app.m_jwin.Get_Sound_System();
+			m_name = bank.m_name;
 
-			if( file.Get_Line( out buf, 256 ) != 0 )
+			for( int i=0; i<(int)MAX_VFX_Types; i++ )
 			{
-				m_speach[ (int)sample ] = ss.Load( buf, SType.ST_2D );
+				if( (bank.m_clips == null) || (i >= bank.m_clips.Length) || (bank.m_clips[ i ] == null) )
+					continue;
 
-				if( m_speach[ (int)sample ] == null )
-					App.Error( true, "Voice bank failed to load sample: " + buf + " \n" );
+				m_speach[ i ] = ss.Load( bank.m_clips[ i ], SType.ST_2D );
+
+				if( m_speach[ i ] == null )
+					App.Error( true, "Voice bank failed to load sample: " + bank.m_clips[ i ].name + " \n" );
 			}
-			else
-				App.Error( true, "Voice bank file IO short? - " + file.Get_Filename() + " \n" );
-		}
-
-		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Load( CFile file )
-		{
-			string buf;
-
-			if( file.Get_Line( out buf, 256 ) != 0 )
-			{
-				m_name = buf;
-			}
-
-			Load_Sample( file, VFX_Alien_presence_deteced        );
-			Load_Sample( file, VFX_Blasters_available            );
-			Load_Sample( file, VFX_Blasters_purchased            );
-			Load_Sample( file, VFX_Blasters_upgraded             );
-			Load_Sample( file, VFX_Diagonal_shot_available       );
-			Load_Sample( file, VFX_Diagonal_shot_purchased       );
-			Load_Sample( file, VFX_Diagonal_shot_upgraded        );
-			Load_Sample( file, VFX_Entering_shop                 );
-			Load_Sample( file, VFX_Extra_life                    );
-			Load_Sample( file, VFX_Fully_charged                 );
-			Load_Sample( file, VFX_Game_over                     );
-			Load_Sample( file, VFX_Get_ready                     );
-			Load_Sample( file, VFX_Health_restored               );
-			Load_Sample( file, VFX_Incoming_targets              );
-			Load_Sample( file, VFX_Laser_cannon_available        );
-			Load_Sample( file, VFX_Laser_cannon_purchased        );
-			Load_Sample( file, VFX_Laser_cannon_upgraded         );
-			Load_Sample( file, VFX_Lasers_available              );
-			Load_Sample( file, VFX_Lasers_purchased              );
-			Load_Sample( file, VFX_Lasers_upgraded               );
-			Load_Sample( file, VFX_Level_complete                );
-			Load_Sample( file, VFX_Misiles_available             );
-			Load_Sample( file, VFX_Misiles_purchased             );
-			Load_Sample( file, VFX_Misiles_upgraded              );
-			Load_Sample( file, VFX_Missile_pod_available         );
-			Load_Sample( file, VFX_Missile_pod_purchased         );
-			Load_Sample( file, VFX_Missile_pod_upgraded          );
-			Load_Sample( file, VFX_New_items_unlocked            );
-			Load_Sample( file, VFX_Not_enough_credits            );
-			Load_Sample( file, VFX_Orb_available                 );
-			Load_Sample( file, VFX_Orb_purchased                 );
-			Load_Sample( file, VFX_Orb_upgraded                  );
-			Load_Sample( file, VFX_Outrun_blast_wave             );
-			Load_Sample( file, VFX_Plasma_available              );
-			Load_Sample( file, VFX_Plasma_purchased              );
-			Load_Sample( file, VFX_Plasma_upgraded               );
-			Load_Sample( file, VFX_Proceed_to_exit               );
-			Load_Sample( file, VFX_Proceed_with_caution          );
-			Load_Sample( file, VFX_Rear_shot_available           );
-			Load_Sample( file, VFX_Rear_shot_purchased           );
-			Load_Sample( file, VFX_Rear_shot_upgraded            );
-			Load_Sample( file, VFX_Rocket_pod_available          );
-			Load_Sample( file, VFX_Rocket_pod_purchased          );
-			Load_Sample( file, VFX_Rocket_pod_upgraded           );
-			Load_Sample( file, VFX_Rockets_available             );
-			Load_Sample( file, VFX_Rockets_purchased             );
-			Load_Sample( file, VFX_Rockets_upgraded              );
-			Load_Sample( file, VFX_Shields_available             );
-			Load_Sample( file, VFX_Shields_down                  );
-			Load_Sample( file, VFX_Shields_purchased             );
-			Load_Sample( file, VFX_Shields_up                    );
-			Load_Sample( file, VFX_Shields_upgraded              );
-			Load_Sample( file, VFX_Speed_up_available            );
-			Load_Sample( file, VFX_Speed_up_purchased            );
-			Load_Sample( file, VFX_Speed_up_upgraded             );
-//			Load_Sample( file, VFX_System_upgraded               );
-			Load_Sample( file, VFX_Unidentified_signals_detected );
-//			Load_Sample( file, VFX_Upgrade_purchased             );
-			Load_Sample( file, VFX_Warning                       );
-//			Load_Sample( file, VFX_Weapon_cool_down              );
-//			Load_Sample( file, VFX_Weapon_overcharged            );
-//			Load_Sample( file, VFX_Weapon_overload               );
-			Load_Sample( file, VFX_Game_Saved                    );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -237,25 +163,17 @@ namespace Iridium
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public void Init()
 		{
-			CFile f = new CFile();
+			VoiceTable table = GameData.Get().m_voices;
+			uint       i;
 
-			if( !f.Load( "data/voices.txt" ) )
-			{
-				App.Error( true, "Faild to open voices database file!\n" );
-			}
-
-			string buf;
-			uint   i;
-
-			f.Get_Line( out buf, 256 );
-			m_num_banks = (uint)CRT.atoi( buf );
+			m_num_banks = (uint)table.m_banks.Length;
 
 			m_banks = new Voice_Bank[ m_num_banks ];
 
 			for( i=0; i<m_num_banks; i++ )
 			{
 				m_banks[ i ] = new Voice_Bank();
-				m_banks[ i ].Load( f );
+				m_banks[ i ].Load( table.m_banks[ i ] );
 			}
 
 			Set_Bank( 0 );

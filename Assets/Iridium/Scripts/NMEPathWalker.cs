@@ -20,7 +20,8 @@ using static Iridium.ZType;
 namespace Iridium
 {
 	// ==============================================================================================================
-	public class NME_Craft_Types
+	[Serializable]
+	public partial class NME_Craft_Types
 	{
 		public string m_name;					// Name
 		public uint   m_spr_index;				// Sprite page index
@@ -67,91 +68,6 @@ namespace Iridium
 			m_shot_size     = 0.0f;
 
 			m_coll = 0.0f;
-		}
-
-		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public bool Load_Type( string line )
-		{
-			string buf;
-			uint   l;
-			int    p;
-
-			l = (uint)line.Length;
-			p = 0;
-
-			// Name
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_name = buf;
-
-			// Sprite index
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_spr_index = (uint)atoi( buf );
-
-			// Visual size
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_size = (float)atof( buf );
-
-			// Collision vs shots
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_csize = (float)atof( buf );
-
-			// Collision vs player
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_coll = (float)atof( buf );
-
-			// Health
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_health = (float)atof( buf );
-
-			// Shields
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_shields = (float)atof( buf );
-
-			// Speed
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_speed = (float)atof( buf );
-
-			// Detection range
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_detection_range = (float)atof( buf );
-
-			// Fire rate
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_fire_rate = (float)atof( buf );
-
-			// Fire chance
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_fire_chance = (float)atof( buf );
-
-			// Shot spread
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_spread = (float)atof( buf );
-
-			// Value
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_value = (uint)atoi( buf );
-
-			// Points
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_score = (uint)atoi( buf );
-
-			// Shot damage
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_shot_damge = (float)atof( buf );
-
-			// Shot duration
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_shot_duration = (float)atof( buf );
-
-			// Shot speed
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_shot_speed = (float)atof( buf );
-
-			// Shot size
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_shot_size = (float)atof( buf );
-
-			return( true );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -217,59 +133,28 @@ namespace Iridium
 	}
 
 	// ==============================================================================================================
-	public class NME_Form
+	[Serializable]
+	public partial class NME_Form
 	{
+		[NonSerialized]
 		public NME_Craft_Types m_type;
+		public int             m_type_index;			// Index of m_type in the craft table (-1 = none), resolved at import
 		public v2d             m_offset_xz;
 		public float           m_offset_s;
 
 		public NME_Form()
 		{
 			m_type      = null;
+			m_type_index = -1;
 			m_offset_xz = new v2d(0,0);
 			m_offset_s  = 0.0f;
 		}
 
-		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Load( CFile f, NME_Formation parent )
-		{
-			string buf, tmp;
-			uint   i;
-			int    p;
-
-			p = 0;
-
-			// ORIGINAL BUG: p is not reset when a line is skipped, so a comment line shifts the column read
-			while( f.Get_Line( out buf, 256 ) != 0 )
-			{
-				i = (uint)buf.Length;
-
-				if( CFile.Get_Str( buf, i, p++, out tmp, 256, false ) == 0 )
-					continue;
-
-				if( (tmp.Length >= 2) && (tmp[0] == '/') && (tmp[1] == '/') )
-					continue;
-
-				m_type = App.app.m_nme.Find_Craft( tmp );
-				if( m_type == null )
-					App.Error( true, "Unable to find craft type \"" + tmp + "\" in formation \"" + parent.m_name + "\"\n" );
-
-				CFile.Get_Str( buf, i, p++, out tmp, 256, false );
-				m_offset_s = (float)atof( tmp );
-
-				CFile.Get_Str( buf, i, p++, out tmp, 256, false );
-				m_offset_xz.x = (float)atof( tmp );
-
-				CFile.Get_Str( buf, i, p++, out tmp, 256, false );
-				m_offset_xz.y = (float)atof( tmp );
-
-				break;
-			}
-		}
 	}
 
 	// ==============================================================================================================
-	public class NME_Formation
+	[Serializable]
+	public partial class NME_Formation
 	{
 		public string     m_name;
 		public uint       m_size;
@@ -282,40 +167,10 @@ namespace Iridium
 			m_data = null;
 		}
 
-		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Load( CFile f )
-		{
-			string buf, tmp;
-			uint   i;
-
-			while( f.Get_Line( out buf, 256 ) != 0 )
-			{
-				i = (uint)buf.Length;
-
-				if( CFile.Get_Str( buf, i, 0, out tmp, 256, false ) == 0 )
-					continue;
-
-				if( (tmp.Length >= 2) && (tmp[0] == '/') && (tmp[1] == '/') )
-					continue;
-
-				m_name = tmp;
-
-				CFile.Get_Str( buf, i, 1, out tmp, 256, false );
-				m_size = (uint)atoi( tmp );
-				m_data = new NME_Form [ m_size ];
-				for( uint j=0; j<m_size; j++ )
-					m_data[ j ] = new NME_Form();
-				break;
-			}
-
-			if( m_data != null )
-				for( i=0; i<m_size; i++ )
-					m_data[i].Load( f, this );
-		}
 	}
 
 	// ==============================================================================================================
-	public class NME_Formations
+	public partial class NME_Formations
 	{
 		public uint            m_total;
 		public NME_Formation[] m_data;
@@ -327,36 +182,27 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// From the formation table (imported from formations.txt). Craft types are resolved from their index in
+		// the craft table, which NME::Init has already loaded.
 		public void Load()
 		{
-			CFile f = new CFile();
+			NME_Formation[]   table = GameData.Get().m_formations.m_formations;
+			NME_Craft_Types[] craft = App.app.m_nme.m_craft_types;
+			uint              i;
 
-			if( !f.Load( "data/formations.txt" ) )
-				App.Error( true, "Unable to load the formations database!!!\n");
+			m_total = (uint)table.Length;
+			m_data  = new NME_Formation[ m_total ];
 
-			string buf, tmp;
-			uint   i;
-
-			while( f.Get_Line( out buf, 256 ) != 0 )
+			for( i=0; i<m_total; i++ )
 			{
-				i = (uint)buf.Length;
+				m_data[ i ] = table[ i ].Clone();
 
-				if( CFile.Get_Str( buf, i, 0, out tmp, 256, false ) == 0 )
-					continue;
-
-				if( (tmp.Length >= 2) && (tmp[0] == '/') && (tmp[1] == '/') )
-					continue;
-
-				m_total = (uint)atoi( tmp );
-				m_data  = new NME_Formation [ m_total ];
-				for( uint j=0; j<m_total; j++ )
-					m_data[ j ] = new NME_Formation();
-				break;
+				if( m_data[ i ].m_data != null )
+				{
+					foreach( NME_Form f in m_data[ i ].m_data )
+						f.m_type = ((f.m_type_index >= 0) && (craft != null) && (f.m_type_index < craft.Length)) ? craft[ f.m_type_index ] : null;
+				}
 			}
-
-			if( m_data != null )
-				for( i=0; i<m_total; i++ )
-					m_data[i].Load( f );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

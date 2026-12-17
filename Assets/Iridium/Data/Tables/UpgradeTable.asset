@@ -1,0 +1,177 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a550a9ca98789a243814c0439a831047, type: 3}
+  m_Name: UpgradeTable
+  m_EditorClassIdentifier: Assembly-CSharp::Iridium.UpgradeTable
+  m_upgrades:
+  - m_type: 0
+    m_name: Speed Up
+    m_desc_count: 3
+    m_desc:
+    - Enhanced engines and inertial dampening
+    - 'systems can drastically improve the Iridiums '
+    - Fighters perfomance and combat efficiency
+    m_cost: 100
+    m_max: 3
+    m_price: f4010000ee020000e8030000
+    m_level: 000000000000000004000000
+    m_max_ammo: 0
+    m_recharge_rate: 0
+  - m_type: 1
+    m_name: Rear Fire
+    m_desc_count: 1
+    m_desc:
+    - Additioanl rear firing weapon
+    m_cost: 200
+    m_max: 3
+    m_price: f4010000ee020000e8030000
+    m_level: 000000000100000002000000
+    m_max_ammo: 0
+    m_recharge_rate: 0
+  - m_type: 2
+    m_name: Diagonal Fire
+    m_desc_count: 2
+    m_desc:
+    - Additional weapon output ports add
+    - Diagonal fire and improves Fighter survivability
+    m_cost: 300
+    m_max: 3
+    m_price: f4010000e8030000d0070000
+    m_level: 000000000000000001000000
+    m_max_ammo: 0
+    m_recharge_rate: 0
+  - m_type: 3
+    m_name: Blaster
+    m_desc_count: 2
+    m_desc:
+    - Improved propellant and barrel dynamics
+    - lead to a vastly superior rate of fire
+    m_cost: 400
+    m_max: 3
+    m_price: 20030000b004000040060000
+    m_level: 000000000000000001000000
+    m_max_ammo: 0
+    m_recharge_rate: 0
+  - m_type: 5
+    m_name: Rockets
+    m_desc_count: 2
+    m_desc:
+    - Standard unguided fire and forget rocket
+    - good damage capacity
+    m_cost: 600
+    m_max: 3
+    m_price: d0070000a00f0000401f0000
+    m_level: 000000000100000003000000
+    m_max_ammo: 15
+    m_recharge_rate: 0.8
+  - m_type: 4
+    m_name: Enhanced shields
+    m_desc_count: 3
+    m_desc:
+    - Improved Capacitor banks allow for
+    - Double shield strength as well as mid
+    - level replenishment
+    m_cost: 1100
+    m_max: 3
+    m_price: ca0800009411000028230000
+    m_level: 000000000100000002000000
+    m_max_ammo: 0
+    m_recharge_rate: 0
+  - m_type: 6
+    m_name: Plasma
+    m_desc_count: 3
+    m_desc:
+    - Replaces the main weapon with a plasma bolt
+    - launcher. Improved damage and rate of fire
+    - compared to the blaster
+    m_cost: 500
+    m_max: 3
+    m_price: a00f00007017000010270000
+    m_level: 010000000100000002000000
+    m_max_ammo: 0
+    m_recharge_rate: 0
+  - m_type: 7
+    m_name: Missiles
+    m_desc_count: 3
+    m_desc:
+    - Guided fire and forget missiles
+    - Not as damaging as rockets but auto
+    - targeting beyond visual range
+    m_cost: 1000
+    m_max: 3
+    m_price: b80b000070170000e02e0000
+    m_level: 020000000300000004000000
+    m_max_ammo: 10
+    m_recharge_rate: 0.4
+  - m_type: 8
+    m_name: Lasers
+    m_desc_count: 3
+    m_desc:
+    - State of the art weapons tech
+    - Vastly more damaging than blasters
+    - with potentially insane fire rates
+    m_cost: 700
+    m_max: 3
+    m_price: 10270000c8320000803e0000
+    m_level: 040000000400000005000000
+    m_max_ammo: 0
+    m_recharge_rate: 0
+  - m_type: 9
+    m_name: Orbs
+    m_desc_count: 3
+    m_desc:
+    - Produces a local worm hole that tracks the
+    - Iridium fighter and provides additional weapon
+    - outputs
+    m_cost: 2500
+    m_max: 3
+    m_price: d007000070170000e02e0000
+    m_level: 000000000200000004000000
+    m_max_ammo: 0
+    m_recharge_rate: 0
+  - m_type: 10
+    m_name: Rocket Pod
+    m_desc_count: 2
+    m_desc:
+    - External weapons systems with
+    - fast loading multiple mini rocket launchers
+    m_cost: 4000
+    m_max: 3
+    m_price: ac0d0000641900001c250000
+    m_level: 010000000200000003000000
+    m_max_ammo: 0
+    m_recharge_rate: 0
+  - m_type: 11
+    m_name: Missile Pod
+    m_desc_count: 2
+    m_desc:
+    - External weapons systems with
+    - fast loading multiple mini missiles launchers
+    m_cost: 4500
+    m_max: 3
+    m_price: a00f0000581b000010270000
+    m_level: 020000000300000004000000
+    m_max_ammo: 0
+    m_recharge_rate: 0
+  - m_type: 12
+    m_name: Laser Pod
+    m_desc_count: 3
+    m_desc:
+    - External weapons systems with
+    - wide beam aperture and massive damage
+    - potential
+    m_cost: 5000
+    m_max: 3
+    m_price: 581b000010270000c8320000
+    m_level: 030000000400000005000000
+    m_max_ammo: 0
+    m_recharge_rate: 0

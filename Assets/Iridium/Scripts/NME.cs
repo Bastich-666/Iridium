@@ -474,250 +474,48 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		// First char of a C string: an empty string reads as the terminating '\0' like the C++ char buffer
-		static char P0( string s )
-		{
-			return( string.IsNullOrEmpty( s ) ? '\0' : s[0] );
-		}
-
+		// From the enemy type tables (imported from the CSV files and greeble.txt). Rows are copied so the game
+		// cannot change the assets, and rocket split types are resolved from their table index.
 		public void Init()
 		{
-			CFile  f = new CFile();
-			string line;
-			uint   i;
+			NMETypeTables t = GameData.Get().m_nme_types;
+			uint          i;
 
-			//    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -
-			if( f.Load( "data/Craft.csv" ) )
+			m_num_nme_craft_types = (uint)t.m_craft.Length;
+			m_craft_types         = new NME_Craft_Types[ m_num_nme_craft_types ];
+			for( i=0; i<m_num_nme_craft_types; i++ )
+				m_craft_types[ i ] = t.m_craft[ i ].Clone();
+
+			m_num_turret_types = (uint)t.m_turrets.Length;
+			m_turret_types     = new NME_Turret_Types[ m_num_turret_types ];
+			for( i=0; i<m_num_turret_types; i++ )
+				m_turret_types[ i ] = t.m_turrets[ i ].Clone();
+
+			m_num_launcher_types = (uint)t.m_launchers.Length;
+			m_launcher_types     = new NME_Launcher_Types[ m_num_launcher_types ];
+			for( i=0; i<m_num_launcher_types; i++ )
+				m_launcher_types[ i ] = t.m_launchers[ i ].Clone();
+
+			m_num_mine_types = (uint)t.m_mines.Length;
+			m_mine_types     = new NME_Mine_Types[ m_num_mine_types ];
+			for( i=0; i<m_num_mine_types; i++ )
+				m_mine_types[ i ] = t.m_mines[ i ].Clone();
+
+			m_num_rocket_types = (uint)t.m_rockets.Length;
+			m_rocket_types     = new NME_Rocket_Types[ m_num_rocket_types ];
+			for( i=0; i<m_num_rocket_types; i++ )
+				m_rocket_types[ i ] = t.m_rockets[ i ].Clone();
+
+			for( i=0; i<m_num_rocket_types; i++ )
 			{
-				// Allocate required number
-				m_num_nme_craft_types = NMEUtil.Count_CSV_Records( f );
-				m_craft_types         = new NME_Craft_Types[ m_num_nme_craft_types ];
-				for( i=0; i<m_num_nme_craft_types; i++ )
-					m_craft_types[ i ] = new NME_Craft_Types();
+				int s = m_rocket_types[ i ].m_split_index;
 
-				// Goto beggining of file and skip header line
-				f.Set_Position( 0 );
-				f.Get_Line( out line, 256 );
-
-				// Load
-				i = 0;
-
-				while( f.Get_Line( out line, 256 ) != 0 )
-				{
-					if( (line.Length >= 2) && (line[0]=='/') && (line[1]=='/') )
-						continue;
-
-					if( line.Length < 40 )
-						continue;
-
-					if(i < m_num_nme_craft_types )
-					{
-						if( !m_craft_types[i].Load_Type( line ) )
-							App.Error( false, "Unable to load craft type " + i + "\n" );
-
-						i++;
-					}
-				}
+				m_rocket_types[ i ].m_split_type = ((s >= 0) && (s < (int)m_num_rocket_types)) ? m_rocket_types[ s ] : null;
 			}
 
-			//    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -
-			if( f.Load( "data/turrets.csv" ) )
-			{
-				// Allocate required number
-				m_num_turret_types = NMEUtil.Count_CSV_Records( f );
-				m_turret_types = new NME_Turret_Types[ m_num_turret_types ];
-				for( i=0; i<m_num_turret_types; i++ )
-					m_turret_types[ i ] = new NME_Turret_Types();
+			m_num_greeble_types = (uint)t.m_greeble_health.Length;
+			m_greeble_health    = (float[])t.m_greeble_health.Clone();
 
-				// Goto beggining of file and skip header line
-				f.Set_Position( 0 );
-				f.Get_Line( out line, 256 );
-
-				// Load
-				i = 0;
-
-				while( f.Get_Line( out line, 256 ) != 0 )
-				{
-					if( (line.Length >= 2) && (line[0]=='/') && (line[1]=='/') )
-						continue;
-
-					if( line.Length < 40 )
-						continue;
-
-					if(i < m_num_turret_types )
-					{
-						if( !m_turret_types[i].Load_Type( line ) )
-							App.Error( false, "Unable to load turret type " + i + "\n" );
-
-						i++;
-					}
-				}
-			}
-
-
-			//    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -
-			if( f.Load( "data/launchers.csv" ) )
-			{
-				// Allocate required number
-				m_num_launcher_types = NMEUtil.Count_CSV_Records( f );
-				m_launcher_types     = new NME_Launcher_Types[ m_num_launcher_types ];
-				for( i=0; i<m_num_launcher_types; i++ )
-					m_launcher_types[ i ] = new NME_Launcher_Types();
-
-				// Goto beggining of file and skip header line
-				f.Set_Position( 0 );
-				f.Get_Line( out line, 256 );
-
-				// Load
-				i = 0;
-
-				while( f.Get_Line( out line, 256 ) != 0 )
-				{
-					if( (line.Length >= 2) && (line[0]=='/') && (line[1]=='/') )
-						continue;
-
-					if( line.Length < 40 )
-						continue;
-
-					if(i < m_num_launcher_types )
-					{
-						if( !m_launcher_types[i].Load_Type( line ) )
-							App.Error( false, "Unable to load launcher type " + i + "\n" );
-
-						i++;
-					}
-				}
-			}
-
-			//    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -
-			if( f.Load( "data/mines.csv" ) )
-			{
-				// Allocate required number
-				m_num_mine_types = NMEUtil.Count_CSV_Records( f );
-				m_mine_types     = new NME_Mine_Types[ m_num_mine_types ];
-				for( i=0; i<m_num_mine_types; i++ )
-					m_mine_types[ i ] = new NME_Mine_Types();
-
-				// Goto beggining of file and skip header line
-				f.Set_Position( 0 );
-				f.Get_Line( out line, 256 );
-
-				// Load
-				i = 0;
-
-				while( f.Get_Line( out line, 256 ) != 0 )
-				{
-					if( (line.Length >= 2) && (line[0]=='/') && (line[1]=='/') )
-						continue;
-
-					if( line.Length < 40 )
-						continue;
-
-					if(i < m_num_mine_types )
-					{
-						if( !m_mine_types[i].Load_Type( line ) )
-							App.Error( false, "Unable to load mine type " + i + "\n" );
-
-						i++;
-					}
-				}
-			}
-
-			//    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -
-			if( f.Load( "data/rockets.csv" ) )
-			{
-				// Allocate required number
-				m_num_rocket_types = NMEUtil.Count_CSV_Records( f );
-				m_rocket_types     = new NME_Rocket_Types[ m_num_rocket_types ];
-				for( i=0; i<m_num_rocket_types; i++ )
-					m_rocket_types[ i ] = new NME_Rocket_Types();
-
-				// Goto beggining of file and skip header line
-				f.Set_Position( 0 );
-				f.Get_Line( out line, 256 );
-
-				// Load
-				i = 0;
-
-				while( f.Get_Line( out line, 256 ) != 0 )
-				{
-					if( (line.Length >= 2) && (line[0]=='/') && (line[1]=='/') )
-						continue;
-
-					if( line.Length < 40 )
-						continue;
-
-					if(i < m_num_rocket_types )
-					{
-						if( !m_rocket_types[i].Load_Type( line ) )
-							App.Error( false, "Unable to load rocket type " + i + "\n" );
-
-						i++;
-					}
-				}
-			}
-
-			//    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -
-			if( f.Load( "data/greeble.txt") )
-			{
-				string param = "";
-				uint   l, pl = 0;
-
-				// ORIGINAL BUG: none of these loops break once a valid value is found, so they read to the end of
-				// the file and every value comes from the last line. Also (param[0] == '/') is tested twice.
-				// With the shipped greeble.txt the last line is only tabs, so param is empty, atoi gives 0 and there are
-				// no greeble types (every greeble keeps its constructor health of 0.5).
-				while( f.Get_Line( out line, 256 ) != 0 )
-				{
-					l  = (uint)line.Length;
-					pl = CFile.Get_String( line, l, 0, out param, 128, CF_Mode.CFM_Standard );
-
-					if( pl == 0 )
-						continue;
-
-					if( pl > 2 )
-					{
-						if( (P0( param ) == '/') && (P0( param ) == '/') )
-							continue;
-					}
-				}
-
-				if( pl == 0 )
-					App.Error( true, "Failed to find greeble count\n" );
-
-				m_num_greeble_types = (uint)atoi( param );
-				m_greeble_health    = new float [ m_num_greeble_types  ];
-
-				for( i=0; i<m_num_greeble_types; i++ )
-				{
-					// default value
-					m_greeble_health[ i ] = 0.5f;
-
-					// Find valid string
-					while( f.Get_Line( out line, 256 ) != 0 )
-					{
-						l  = (uint)line.Length;
-						pl = CFile.Get_String( line, l, 0, out param, 128, CF_Mode.CFM_Standard );
-
-						if( pl == 0 )
-							continue;
-
-						if( pl > 2 )
-						{
-							if( (P0( param ) == '/') && (P0( param ) == '/') )
-								continue;
-						}
-					}
-
-					if( pl == 0 )
-						App.Error( true, "Failed to find greeble count\n" );
-
-					// Read health
-					m_greeble_health[ i ] = (float)atof( param );
-				}
-			}
-
-			//    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -    -
 			m_formation.Load();
 		}
 

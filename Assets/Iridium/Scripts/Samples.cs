@@ -5,8 +5,7 @@
 // Description: General sample IO and control
 // --------------------------------------------------------------------------------------------------------------
 
-using System.IO;
-using System.Text;
+using UnityEngine;
 using static Iridium.SFX_Types;
 
 namespace Iridium
@@ -71,6 +70,20 @@ namespace Iridium
 			Sound_System ss = App.app.m_jwin.Get_Sound_System();
 
 			m_sound       = ss.Load( filename, SType.ST_2D );
+			m_base_volume = base_volume;
+
+			if( m_sound != null )
+				return( true );
+
+			return( false );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		public bool Load( AudioClip clip, float base_volume )
+		{
+			Sound_System ss = App.app.m_jwin.Get_Sound_System();
+
+			m_sound       = ss.Load( clip, SType.ST_2D );
 			m_base_volume = base_volume;
 
 			if( m_sound != null )
@@ -152,153 +165,21 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		Config m_cfg;
-
-		void Setup_Sample( SFX_Types a, string b )
-		{
-			Param  param;
-			string fname;
-			float  vol;
-
-			param = m_cfg.Find( b );
-
-			if( param != null )
-			{
-				vol   = param.Get_Float( 0 );
-				fname = param.Get_String( 1 );
-
-				if( !m_sfx[ (int)a ].Load( fname, vol ) )
-					App.Error( true, "Unable to load sample \"" + b + "\"\n" );
-			}
-			else
-			{
-				App.Error( true, "Unable to find sample parameter \"" + b + "\"\n" );
-			}
-		}
-
-		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// From the sample table (imported from samples.txt). The original Save (writing samples.txt back out for
+		// the console sample editor) had no caller and is gone: edit volumes in the SampleTable asset.
 		public void Init()
 		{
-			Config cfg = new Config();
-			Param  param;
+			SampleTable table = GameData.Get().m_samples;
 
-			if( !cfg.Load( "data/samples.txt" ) )
-				App.Error( true, "Faild to open samples database file!\n" );
+			m_title_music      = table.m_title_music;
+			m_name_entry_music = table.m_name_entry_music;
+			m_completion_music = table.m_completion_music;
 
-			// Setup filename links for the OGG playback
-			param = cfg.Find( "Music-Title" );
-			if( param != null )
-				m_title_music = param.m_data;
-
-			param = cfg.Find( "Music-Name_Entry" );
-			if( param != null )
-				m_name_entry_music = param.m_data;
-
-			param = cfg.Find( "Music-Completion" );
-			if( param != null )
-				m_completion_music = param.m_data;
-
-			// Read and load file files
-			m_cfg = cfg;
-
-//			Setup_Sample( SFX_Welcome,				  "Welcome"               );		// Use_Welcome_Sample is not defined
-
-			Setup_Sample( SFX_Boom_1,				  "Boom_1"                );
-			Setup_Sample( SFX_Boom_2,				  "Boom_2"                );
-			Setup_Sample( SFX_Boom_3,				  "Boom_3"                );
-			Setup_Sample( SFX_Boom_4,				  "Boom_4"                );
-			Setup_Sample( SFX_Boom_Reactor,           "Boom_Reactor"          );
-
-			Setup_Sample( SFX_Player_Shot_1,		  "Player_Shot_1"         );
-			Setup_Sample( SFX_Player_Shot_2,		  "Player_Shot_2"         );
-			Setup_Sample( SFX_Player_Shot_3,		  "Player_Shot_3"         );
-			Setup_Sample( SFX_Player_Shot_3_Cannon,   "Player_Shot_3_Cannon"  );
-			Setup_Sample( SFX_Player_Rockets,		  "Player_Rockets"        );
-			Setup_Sample( SFX_Player_Missiles,		  "Player_Missiles"       );
-			Setup_Sample( SFX_Player_Overload,        "Player_Overload"       );
-			Setup_Sample( SFX_Player_Jump,            "Player_Jump"           );
-			Setup_Sample( SFX_Player_Turbo,           "player_turbo"          );
-
-			Setup_Sample( SFX_NME_Shot_1,			  "NME_Shot_1"            );
-			Setup_Sample( SFX_NME_Shot_2,			  "NME_Shot_2"            );
-			Setup_Sample( SFX_NME_Shot_3,			  "NME_Shot_3"            );
-			Setup_Sample( SFX_NME_Rockets,			  "NME_Rockets"           );
-			Setup_Sample( SFX_NME_Launcher,			  "NME_Launcher"          );
-			Setup_Sample( SFX_NME_Lockon,             "NME_Lockon"            );
-			Setup_Sample( SFX_NME_Homing_Mine,        "NME_homing_mine"       );
-			Setup_Sample( SFX_NME_Engine,             "NME_Engine"            );
-			Setup_Sample( SFX_NME_Barrier,            "NME_Barrier"           );
-
-			Setup_Sample( SFX_Credit,				  "Credit"                );
-
-			Setup_Sample( SFX_Menu_Move,              "Menu_Move"             );
-			Setup_Sample( SFX_Menu_Select,            "Menu_Select"           );
-
-			m_cfg = null;
-		}
-
-		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		StringBuilder m_out;
-
-		void Write_Parameter( SFX_Types a, string b )
-		{
-			// _splitpath_s: file name without folder or extension
-			string fname = Path.GetFileNameWithoutExtension( m_sfx[ (int)a ].m_sound.Get_Filename() );
-
-			m_out.Append( b + " { " + m_sfx[ (int)a ].m_base_volume.ToString( "F2", System.Globalization.CultureInfo.InvariantCulture ) + " \"" + fname + ".wav\" }\n" );
-		}
-
-		// Console sample editor only. The original writes data/samples.txt next to the exe; the port writes it
-		// to the user data folder (the shipped data is read only).
-		public void Save()
-		{
-			string filename = JEng.Disk_Path( "data/samples.txt" );
-
-			m_out = new StringBuilder();
-
-//			Write_Parameter( SFX_Welcome,				"Welcome"               );		// Use_Welcome_Sample is not defined
-
-			Write_Parameter( SFX_Boom_1,                "Boom_1"                );
-			Write_Parameter( SFX_Boom_2,                "Boom_2"                );
-			Write_Parameter( SFX_Boom_3,                "Boom_3"                );
-			Write_Parameter( SFX_Boom_4,                "Boom_4"                );
-			Write_Parameter( SFX_Boom_Reactor,          "Boom_Reactor"          );
-
-			Write_Parameter( SFX_Player_Shot_1,         "Player_Shot_1"         );
-			Write_Parameter( SFX_Player_Shot_2,         "Player_Shot_2"         );
-			Write_Parameter( SFX_Player_Shot_3,         "Player_Shot_3"         );
-			Write_Parameter( SFX_Player_Shot_3_Cannon,  "Player_Shot_3_Cannon"  );
-			Write_Parameter( SFX_Player_Rockets,        "Player_Rockets"        );
-			Write_Parameter( SFX_Player_Missiles,       "Player_Missiles"       );
-			Write_Parameter( SFX_Player_Overload,       "Player_Overload"       );
-			Write_Parameter( SFX_Player_Jump,           "Player_Jump"           );
-			Write_Parameter( SFX_Player_Turbo,          "player_turbo"          );
-
-			Write_Parameter( SFX_NME_Shot_1,            "NME_Shot_1"            );
-			Write_Parameter( SFX_NME_Shot_2,            "NME_Shot_2"            );
-			Write_Parameter( SFX_NME_Shot_3,            "NME_Shot_3"            );
-			Write_Parameter( SFX_NME_Rockets,           "NME_Rockets"           );
-			Write_Parameter( SFX_NME_Launcher,          "NME_Launcher"          );
-			Write_Parameter( SFX_NME_Lockon,            "NME_Lockon"            );
-			Write_Parameter( SFX_NME_Homing_Mine,       "NME_homing_mine"       );
-			Write_Parameter( SFX_NME_Engine,            "NME_Engine"            );
-			Write_Parameter( SFX_NME_Barrier,           "NME_Barrier"           );
-
-			Write_Parameter( SFX_Credit,                "Credit"                );
-
-			Write_Parameter( SFX_Menu_Move,             "Menu_Move"             );
-			Write_Parameter( SFX_Menu_Select,           "Menu_Select"           );
-
-			try
+			foreach( SampleTable.Entry e in table.m_samples )
 			{
-				Directory.CreateDirectory( Path.GetDirectoryName( filename ) );
-				File.WriteAllBytes( filename, CFile.s_enc.GetBytes( m_out.ToString() ) );
+				if( !m_sfx[ (int)e.m_type ].Load( e.m_clip, e.m_volume ) )
+					App.Error( true, "Unable to load sample \"" + e.m_name + "\"\n" );
 			}
-			catch( System.Exception )
-			{
-			}
-
-			m_out = null;
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

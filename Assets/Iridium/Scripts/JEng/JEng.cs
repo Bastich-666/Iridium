@@ -65,12 +65,7 @@ namespace Iridium
 		{
 			Get_Seconds_Active();
 
-			s_index = Resources.Load<DataIndex>( "DataIndex" );
-
-			if( s_index == null )
-				Debug.LogError( "JEng: DataIndex asset not found (run Iridium > Import Original Data)" );
-			else
-				s_index.Build();
+			Load_Index();
 
 			// Load system config file
 			string config_with_path;
@@ -162,6 +157,16 @@ namespace Iridium
 			return( string.Join( "/", outp ) );
 		}
 
+		public static void Load_Index()
+		{
+			s_index = Resources.Load<DataIndex>( "DataIndex" );
+
+			if( s_index == null )
+				Debug.LogError( "JEng: DataIndex asset not found (run Iridium > Import Original Data)" );
+			else
+				s_index.Build();
+		}
+
 		public static UnityEngine.Object Get_Asset( string filename )
 		{
 			if( s_index == null )
@@ -170,8 +175,23 @@ namespace Iridium
 			return( s_index.Find( Normalise( filename ) ) );
 		}
 
+#if UNITY_EDITOR
+		// Editor data import (Iridium > Import Data Tables): when set, "data/..." files are read from this folder on
+		// disk (the original game folder, read only) instead of the project data
+		public static string s_import_root = null;
+#endif
+
 		public static byte[] Get_File( string filename )
 		{
+#if UNITY_EDITOR
+			if( s_import_root != null )
+			{
+				string path = Path.Combine( s_import_root, Normalise( filename ) );
+
+				return( File.Exists( path ) ? File.ReadAllBytes( path ) : null );
+			}
+#endif
+
 			UnityEngine.Object o = Get_Asset( filename );
 
 			if( o is TextAsset ta )

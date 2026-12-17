@@ -27,12 +27,15 @@ namespace Iridium
 	}
 
 	// ==============================================================================================================
-	public class NME_Structure_Types
+	[Serializable]
+	public partial class NME_Structure_Types
 	{
 		public string   m_name;
 		public ST_Mode  m_mode;
 
+		[NonSerialized]
 		public Sprite[] m_gfx = new Sprite[ 2 ];
+		public string   m_gfx_name;					// Sprite file loaded into m_gfx at start up
 		public float    m_fps;
 
 		public float    m_col_scale;
@@ -66,75 +69,6 @@ namespace Iridium
 
 			m_value            = 0;
 			m_score            = 0;
-		}
-
-		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public bool Load_Type( string line )
-		{
-			string buf;
-			uint   l;
-			int    p;
-
-			l = (uint)line.Length;
-			p = 0;
-
-			// Name
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_name = buf;
-
-			// Sprite textures
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_gfx[ 0 ] = App.Safe_GFX_Loader( buf );
-			m_gfx[ 1 ] = App.Safe_GFX_Loader( buf );
-
-			// Animation mode
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			if( _strcmpi( buf, "loop"   ) == 0 )    m_mode = SM_Loop;
-			if( _strcmpi( buf, "bounce" ) == 0 )    m_mode = SM_Bounce;
-			if( _strcmpi( buf, "track"  ) == 0 )    m_mode = SM_Track;
-			if( _strcmpi( buf, "static" ) == 0 )    m_mode = SM_Static;
-
-			// FPS
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_fps = 1.0f / (float)atof( buf );
-
-			// Collision size scale from visible size (TMX dependant)
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_col_scale = (float)atof( buf );
-
-			// Health
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_health = (float)atof( buf );
-
-			// Shields
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_shield = (float)atof( buf );
-
-			// Number of destroyed frames
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_destroyed_frames = (uint)atoi( buf );
-
-			// Number of glow frames
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_glow_frames = (uint)atoi( buf );
-
-			// extra explosions after death
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_extra_explosions = (_strcmpi( buf, "true" ) == 0) ? true : false;
-
-			// Use health as a measure of power generation
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_power_source = (_strcmpi( buf, "true" ) == 0) ? true : false;
-
-			// Value
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_value = (uint)atoi( buf );
-
-			// Points
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_score = (uint)atoi( buf );
-
-			return( true );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -201,44 +135,24 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// From the structure table (imported from Structures.csv). Each type loads its sprite twice (ground and
+		// air copies), as the original parser did.
 		public static void Init()
 		{
-			CFile  f = new CFile();
-			string line;
-			uint   i;
+			NME_Structure_Types[] table = GameData.Get().m_structures.m_types;
+			uint                  i;
 
-			if( f.Load( "data/structures.csv" ) )
+			num_structure_types = (uint)table.Length;
+			structure_types     = new NME_Structure_Types[ num_structure_types ];
+
+			for( i=0; i<num_structure_types; i++ )
 			{
-				// Allocate required number
-				num_structure_types = NMEUtil.Count_CSV_Records( f );
-				structure_types     = new NME_Structure_Types[ num_structure_types ];
-				for( i=0; i<num_structure_types; i++ )
-					structure_types[ i ] = new NME_Structure_Types();
+				structure_types[ i ] = table[ i ].Clone();
 
-				// Goto beggining of file and skip header line
-				f.Set_Position( 0 );
-				f.Get_Line( out line, 256 );
-
-				// Load
-				i = 0;
-
-				while( f.Get_Line( out line, 256 ) != 0 )
+				if( !string.IsNullOrEmpty( structure_types[ i ].m_gfx_name ) )
 				{
-					if( (line.Length >= 2) && (line[0]=='/') && (line[1]=='/') )
-						continue;
-
-					if( (uint)line.Length < 40 )
-						continue;
-
-					if(i < num_structure_types )
-					{
-						if( !structure_types[i].Load_Type( line ) )
-						{
-							App.Error( false, "Unable to load structure type " + i + "\n" );
-						}
-
-						i++;
-					}
+					structure_types[ i ].m_gfx[ 0 ] = App.Safe_GFX_Loader( structure_types[ i ].m_gfx_name );
+					structure_types[ i ].m_gfx[ 1 ] = App.Safe_GFX_Loader( structure_types[ i ].m_gfx_name );
 				}
 			}
 		}

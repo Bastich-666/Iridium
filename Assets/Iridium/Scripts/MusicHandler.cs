@@ -9,6 +9,7 @@
 // --------------------------------------------------------------------------------------------------------------
 
 using System.IO;
+using UnityEngine;
 using static Iridium.MId;
 
 namespace Iridium
@@ -35,11 +36,13 @@ namespace Iridium
 	{
 		public string m_title;
 		public string m_path;
+		public AudioClip m_clip;			// Built in tracks (music table); user tracks load m_path from disk
 
 		public Audio_Track()
 		{
 			m_title = null;
 			m_path  = null;
+			m_clip  = null;
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -47,6 +50,13 @@ namespace Iridium
 		{
 			m_title = title;
 			m_path  = path;
+		}
+
+		public void Set( string title, AudioClip clip )
+		{
+			m_title = title;
+			m_path  = (clip != null) ? clip.name : null;
+			m_clip  = clip;
 		}
 	}
 
@@ -98,19 +108,11 @@ namespace Iridium
 		{
 			CFile f = new CFile();
 
-			if( !f.Load( "data/music.txt" ) )
-				App.Error( true, "Unable to open base music list!\n" );
-
-			uint   i;
 			string title, path;
 
-			for( i=0; i<(uint)MId_User; i++ )
-			{
-				f.Get_String( out title, 256 );
-				f.Get_String( out path, 256 );
-
-				Add_Track( title, path );
-			}
+			// Built in tracks from the music table (imported from music.txt)
+			foreach( MusicTable.Track t in GameData.Get().m_music.m_tracks )
+				Add_Track( t.m_title, t.m_clip );
 
 			Config config = JEng.config;
 			Param  param;
@@ -205,7 +207,10 @@ namespace Iridium
 						m_stream = null;
 					}
 
-					m_stream = ss.Load( m_last, SType.ST_Stream, SoundDefs.SF_Loop | SoundDefs.SF_RAW_Path );
+					if( track.m_clip != null )
+						m_stream = ss.Load( track.m_clip, SType.ST_Stream, SoundDefs.SF_Loop | SoundDefs.SF_RAW_Path );
+					else
+						m_stream = ss.Load( m_last, SType.ST_Stream, SoundDefs.SF_Loop | SoundDefs.SF_RAW_Path );
 
 					if( m_stream != null )
 					{
@@ -229,6 +234,17 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		public void Add_Track( string title, AudioClip clip )
+		{
+			if( m_count >= MAX_Audio_Track )
+				return;
+
+			m_tracks[ m_count ] = new Audio_Track();
+			m_tracks[ m_count ].Set( title, clip );
+
+			m_count++;
+		}
+
 		public void Add_Track( string title, string path )
 		{
 			if( m_count >= MAX_Audio_Track )

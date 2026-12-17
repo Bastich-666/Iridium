@@ -85,22 +85,14 @@ MonoBehaviour:
     m_asset: {fileID: 4900000, guid: da808b59036ca864f889542a8de26137, type: 3}
   - m_path: data/controls.txt
     m_asset: {fileID: 4900000, guid: b17d000649feb574ea8febbe29fd7648, type: 3}
-  - m_path: data/craft.csv
-    m_asset: {fileID: 4900000, guid: f15b0945f2aa0ac4c910d4c513a3dd4f, type: 3}
   - m_path: data/credits.txt
     m_asset: {fileID: 4900000, guid: 4e869ff24367aeb4f8d942dd6b071efd, type: 3}
   - m_path: data/demo.mp4
     m_asset: {fileID: 32900000, guid: 871fd29cbdb06c54a98b9d23cbb1bb2f, type: 3}
   - m_path: data/end.mp4
     m_asset: {fileID: 32900000, guid: 06b3646e4b7acc8459011e942ed86edb, type: 3}
-  - m_path: data/formations.txt
-    m_asset: {fileID: 4900000, guid: e9971f1a75763e2489ac3e2654b18e70, type: 3}
-  - m_path: data/greeble.txt
-    m_asset: {fileID: 4900000, guid: 02f1640f5ac9d844fa597f73a1775f8c, type: 3}
   - m_path: data/instructions.txt
     m_asset: {fileID: 4900000, guid: eaff57f374a8faa43ba01a4b6da78149, type: 3}
-  - m_path: data/launchers.csv
-    m_asset: {fileID: 4900000, guid: 68645b80a1c9b184fba289e663ba24ba, type: 3}
   - m_path: data/levels desc.txt
     m_asset: {fileID: 4900000, guid: b9f3de61752f6d6429be58233d0a0681, type: 3}
   - m_path: data/levels.txt
@@ -177,10 +169,6 @@ MonoBehaviour:
     m_asset: {fileID: 2800000, guid: 7a8f40be6f6cd8347932cc489afeb868, type: 3}
   - m_path: data/levels/tutorial 3.tmx
     m_asset: {fileID: 2811297602134710623, guid: 228cbbb3ba3ee40488fd69e81db40367, type: 3}
-  - m_path: data/mines.csv
-    m_asset: {fileID: 4900000, guid: 4c8b6363d05c1994a81e22cf844f1d99, type: 3}
-  - m_path: data/music.txt
-    m_asset: {fileID: 4900000, guid: 9500b532ad7fc4b4989991f94c9dbc06, type: 3}
   - m_path: data/music/deathboy - iridium - another life (testmix 01).ogg
     m_asset: {fileID: 8300000, guid: 2daa26701314dc24095c34a3e8a0d1e4, type: 3}
   - m_path: data/music/deathboy - iridium - injection (testmix 01).ogg
@@ -203,10 +191,6 @@ MonoBehaviour:
     m_asset: {fileID: 8300000, guid: c765ba1264242f045abd70841fc2ee11, type: 3}
   - m_path: data/music/tejaswi - solstice.ogg
     m_asset: {fileID: 8300000, guid: 694d9a82418d6504bb63592fa9e6433d, type: 3}
-  - m_path: data/rockets.csv
-    m_asset: {fileID: 4900000, guid: 536f734aca64d6148bcfa5c6dd6672a1, type: 3}
-  - m_path: data/samples.txt
-    m_asset: {fileID: 4900000, guid: 8b3a681e845b97e40b50b53cec3ef004, type: 3}
   - m_path: data/sounds/boost.wav
     m_asset: {fileID: 8300000, guid: 94387d6eb99ff11479e985787519e0b0, type: 3}
   - m_path: data/sounds/bottle rocket.wav
@@ -633,8 +617,20 @@ MonoBehaviour:
     m_asset: {fileID: 4900000, guid: a2d5b82d78f44b945b740765e6ea2c5c, type: 3}
   - m_path: data/story.txt
     m_asset: {fileID: 4900000, guid: be4d9076d413bb0418f1165468efdad9, type: 3}
-  - m_path: data/structures.csv
-    m_asset: {fileID: 4900000, guid: 5ea87f7a4b544a0449f0f82429449bb0, type: 3}
+  - m_path: data/tables/formationtable.asset
+    m_asset: {fileID: 11400000, guid: a8d3d62d67b8a6a46bf5d4610da8c771, type: 2}
+  - m_path: data/tables/musictable.asset
+    m_asset: {fileID: 11400000, guid: 13570bf822247d744af24d0f13a47868, type: 2}
+  - m_path: data/tables/nmetypetables.asset
+    m_asset: {fileID: 11400000, guid: 699711a82f020b04eaea995a71eca7fb, type: 2}
+  - m_path: data/tables/sampletable.asset
+    m_asset: {fileID: 11400000, guid: 528c7ffca1424a74d92b1b317f764834, type: 2}
+  - m_path: data/tables/structuretable.asset
+    m_asset: {fileID: 11400000, guid: c6cedb6d001bba94dbb5d2fb69f9901e, type: 2}
+  - m_path: data/tables/upgradetable.asset
+    m_asset: {fileID: 11400000, guid: 58763639fde7b0946ba9f8723bcb6523, type: 2}
+  - m_path: data/tables/voicetable.asset
+    m_asset: {fileID: 11400000, guid: 4a294d88b7904684693a978ce14ce82a, type: 2}
   - m_path: data/textures/alien.dds
     m_asset: {fileID: 2800000, guid: 514230babcc820945891ccb62ffbf8e9, type: 3}
   - m_path: data/textures/alien.png
@@ -1687,33 +1683,3 @@ MonoBehaviour:
     m_asset: {fileID: 2800000, guid: ecb4c34025d5c2246acb9ddcd1737347, type: 3}
   - m_path: data/textures/white.spr
     m_asset: {fileID: 8576954591444453866, guid: 17fcc250cea51784cb760a90cb714cfd, type: 3}
-  - m_path: data/turrets.csv
-    m_asset: {fileID: 4900000, guid: 93d6d2737c6dd094cace47fc6a2b8d8d, type: 3}
-  - m_path: data/upgrades/angled_fire.txt
-    m_asset: {fileID: 4900000, guid: 09d2f0d862d89c943a83eecc4cea1d73, type: 3}
-  - m_path: data/upgrades/blaster.txt
-    m_asset: {fileID: 4900000, guid: 1b8b45c6a780cfd41bc243e9f5d57e5b, type: 3}
-  - m_path: data/upgrades/extra_shield.txt
-    m_asset: {fileID: 4900000, guid: 289b8c06377e1ec469b83605d11246fb, type: 3}
-  - m_path: data/upgrades/lasers.txt
-    m_asset: {fileID: 4900000, guid: bf2e8b5c7927d704ea9789a87e59096f, type: 3}
-  - m_path: data/upgrades/missiles.txt
-    m_asset: {fileID: 4900000, guid: d430d497f599b70479ba15ac2e68c47f, type: 3}
-  - m_path: data/upgrades/orb.txt
-    m_asset: {fileID: 4900000, guid: 214f2289e027de54eb1cce82d0e2bf84, type: 3}
-  - m_path: data/upgrades/plasma.txt
-    m_asset: {fileID: 4900000, guid: b3d1d167aa82d114986ee13669c980c2, type: 3}
-  - m_path: data/upgrades/pod_beam.txt
-    m_asset: {fileID: 4900000, guid: f3d6756908119244faf554c21d435734, type: 3}
-  - m_path: data/upgrades/pod_missiles.txt
-    m_asset: {fileID: 4900000, guid: 4bbc1b40a10e25d47b09bf58e2a12a88, type: 3}
-  - m_path: data/upgrades/pod_rockets.txt
-    m_asset: {fileID: 4900000, guid: 58d0921c12dc11e489e7a2ae7913f3bb, type: 3}
-  - m_path: data/upgrades/rear_fire.txt
-    m_asset: {fileID: 4900000, guid: 258356efb509c114aa8697c448c003a8, type: 3}
-  - m_path: data/upgrades/rockets.txt
-    m_asset: {fileID: 4900000, guid: 09606f6c8d7dd6e4ea60bcc398bbdafe, type: 3}
-  - m_path: data/upgrades/speed_up.txt
-    m_asset: {fileID: 4900000, guid: 09ca44bd276faf549afa0c28dfa40499, type: 3}
-  - m_path: data/voices.txt
-    m_asset: {fileID: 4900000, guid: 13d8e591030bc0c4195765578a6b6622, type: 3}

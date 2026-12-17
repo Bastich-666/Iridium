@@ -18,7 +18,8 @@ using static Iridium.GMode;
 namespace Iridium
 {
 	// ==============================================================================================================
-	public class NME_Rocket_Types
+	[Serializable]
+	public partial class NME_Rocket_Types
 	{
 		public string           m_name;
 		public uint             m_spr_index;
@@ -32,7 +33,9 @@ namespace Iridium
 		public float            m_max_speed;
 		public float            m_turn_rate;
 
+		[NonSerialized]
 		public NME_Rocket_Types m_split_type;
+		public int              m_split_index;		// Index of m_split_type in the rocket table (-1 = none), resolved at import
 		public uint             m_split_count;
 		public float            m_split_arc;
 		public float            m_ai_delay;
@@ -57,6 +60,7 @@ namespace Iridium
 			m_turn_rate        = 0.0f;
 
 			m_split_type       = null;
+			m_split_index      = -1;
 			m_split_count      = 0;
 			m_split_arc        =
 			m_ai_delay         = 0.0f;
@@ -65,88 +69,6 @@ namespace Iridium
 
 			m_value            = 0;
 			m_score            = 0;
-		}
-
-		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public bool Load_Type( string line )
-		{
-			string buf;
-			uint   l;
-			int    p;
-
-			l = (uint)line.Length;
-			p = 0;
-
-			// Name
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_name = buf;
-
-			// Sprite index
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_spr_index = (uint)atoi( buf );
-
-			// Size
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_size = (float)atof( buf );
-
-			// Collision vs shots
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_csize = (float)atof( buf );
-
-			// Detection range
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_detection_range = (float)atof( buf );
-
-			// Health
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_health = (float)atof( buf );
-
-			// Shields
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_shield = (float)atof( buf );
-
-			// Thrust
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_thrust = (float)atof( buf );
-
-			// Max Speed
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_max_speed = (float)atof( buf );
-
-			// Turn Rate
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_turn_rate = (float)atof( buf ) * Deg2Rad;
-
-			// Split Type
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			if( _strcmpi( buf, "none" ) != 0 )
-				m_split_type = App.app.m_nme.Find_Rocket( buf );
-
-			// Split count
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_split_count = (uint)atoi( buf );
-
-			// Split arc
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_split_arc = (float)atof( buf ) * Deg2Rad;
-
-			// AI Delay
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_ai_delay = (float)atof( buf );
-
-			// Damage
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_damage = (float)atof( buf );
-
-			// Value
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_value = (uint)atoi( buf );
-
-			// Points
-			CFile.Get_String( line, l, p++, out buf, 256, CF_Mode.CFM_CSV );
-			m_score = (uint)atoi( buf );
-
-			return( true );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

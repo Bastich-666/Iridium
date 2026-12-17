@@ -30,7 +30,14 @@ namespace Iridium.EditorTools
 		static readonly string[] s_extra_roots = { "Assets/Iridium/Video" };
 
 		// Folders left for later phases (or never used at runtime)
-		static readonly string[] s_skip_dirs = { "shaders" };
+		static readonly string[] s_skip_dirs = { "shaders", "upgrades" };
+
+		// Files now held in the data table assets (Iridium > Import Data Tables reads them from the original folder)
+		static readonly HashSet<string> s_table_files = new HashSet<string>( StringComparer.OrdinalIgnoreCase )
+		{
+			"Craft.csv", "Turrets.csv", "Launchers.csv", "Mines.csv", "Rockets.csv", "Structures.csv",
+			"greeble.txt", "formations.txt", "samples.txt", "voices.txt", "music.txt"
+		};
 
 		// Extensions copied as is
 		static readonly HashSet<string> s_copy_ext = new HashSet<string>( StringComparer.OrdinalIgnoreCase )
@@ -74,6 +81,12 @@ namespace Iridium.EditorTools
 
 					// JEng tool / backup folders are not game data
 					if( rel.Contains( "/_bin/" ) || rel.Contains( "/_backup/" ) )
+					{
+						skipped++;
+						continue;
+					}
+
+					if( s_table_files.Contains( rel ) )
 					{
 						skipped++;
 						continue;

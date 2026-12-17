@@ -1,0 +1,122 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 382f342362e33c64e8f1865878f84e4e, type: 3}
+  m_Name: SampleTable
+  m_EditorClassIdentifier: Assembly-CSharp::Iridium.SampleTable
+  m_title_music: data/music/Tejaswi - Hyperbola.ogg
+  m_name_entry_music: data/music/steve - dunnomix2.ogg
+  m_completion_music: data/music/steve - raw.ogg
+  m_samples:
+  - m_type: 1
+    m_name: Boom_1
+    m_volume: 0.9
+    m_clip: {fileID: 8300000, guid: c1dcb32fc3e680146a1f4cc951bfff30, type: 3}
+  - m_type: 2
+    m_name: Boom_2
+    m_volume: 0.9
+    m_clip: {fileID: 8300000, guid: 0cb073fe22cfcca49b5603bda40f0fa3, type: 3}
+  - m_type: 3
+    m_name: Boom_3
+    m_volume: 0.9
+    m_clip: {fileID: 8300000, guid: 4e487a676074bdb458e7ee75b3fd13c4, type: 3}
+  - m_type: 4
+    m_name: Boom_4
+    m_volume: 0.9
+    m_clip: {fileID: 8300000, guid: 51ea3687b1788e64e905788b34c8b218, type: 3}
+  - m_type: 5
+    m_name: Boom_Reactor
+    m_volume: 0.6
+    m_clip: {fileID: 8300000, guid: ff09a99d69e090247bbe4db0246741e0, type: 3}
+  - m_type: 6
+    m_name: Player_Shot_1
+    m_volume: 0.8
+    m_clip: {fileID: 8300000, guid: de2a0109e542965419be29297ebc7c04, type: 3}
+  - m_type: 7
+    m_name: Player_Shot_2
+    m_volume: 0.8
+    m_clip: {fileID: 8300000, guid: c98224ce3e4e85645a1d21425245752b, type: 3}
+  - m_type: 8
+    m_name: Player_Shot_3
+    m_volume: 0.8
+    m_clip: {fileID: 8300000, guid: e84dedcc15a668e4e884a8c05d8d3b4f, type: 3}
+  - m_type: 9
+    m_name: Player_Shot_3_Cannon
+    m_volume: 0.7
+    m_clip: {fileID: 8300000, guid: e84dedcc15a668e4e884a8c05d8d3b4f, type: 3}
+  - m_type: 10
+    m_name: Player_Rockets
+    m_volume: 0.4
+    m_clip: {fileID: 8300000, guid: 896b3d3062e674e4e863f0f30da1930b, type: 3}
+  - m_type: 11
+    m_name: Player_Missiles
+    m_volume: 0.4
+    m_clip: {fileID: 8300000, guid: 896b3d3062e674e4e863f0f30da1930b, type: 3}
+  - m_type: 12
+    m_name: Player_Overload
+    m_volume: 0.6
+    m_clip: {fileID: 8300000, guid: 591f1e0ff9a23354a9188831333f1487, type: 3}
+  - m_type: 13
+    m_name: Player_Jump
+    m_volume: 0.9
+    m_clip: {fileID: 8300000, guid: 087cb103ebf52ae4888cb51ce9541a07, type: 3}
+  - m_type: 23
+    m_name: player_turbo
+    m_volume: 0.8
+    m_clip: {fileID: 8300000, guid: 94387d6eb99ff11479e985787519e0b0, type: 3}
+  - m_type: 14
+    m_name: NME_Shot_1
+    m_volume: 0.7
+    m_clip: {fileID: 8300000, guid: d208b39134fa53b4b9de6b1376b3e7b7, type: 3}
+  - m_type: 15
+    m_name: NME_Shot_2
+    m_volume: 0.7
+    m_clip: {fileID: 8300000, guid: d208b39134fa53b4b9de6b1376b3e7b7, type: 3}
+  - m_type: 16
+    m_name: NME_Shot_3
+    m_volume: 0.7
+    m_clip: {fileID: 8300000, guid: d208b39134fa53b4b9de6b1376b3e7b7, type: 3}
+  - m_type: 17
+    m_name: NME_Rockets
+    m_volume: 0.4
+    m_clip: {fileID: 8300000, guid: 896b3d3062e674e4e863f0f30da1930b, type: 3}
+  - m_type: 18
+    m_name: NME_Launcher
+    m_volume: 0.7
+    m_clip: {fileID: 8300000, guid: 9b455c5badeaac5478cf556487b10bc4, type: 3}
+  - m_type: 19
+    m_name: NME_Lockon
+    m_volume: 0.7
+    m_clip: {fileID: 8300000, guid: d74d726193dd0d347a606f0029e5942a, type: 3}
+  - m_type: 24
+    m_name: NME_homing_mine
+    m_volume: 0.6
+    m_clip: {fileID: 8300000, guid: 44a0eeec46a0c2e45bc7c846b01b17b7, type: 3}
+  - m_type: 22
+    m_name: NME_Engine
+    m_volume: 0.8
+    m_clip: {fileID: 8300000, guid: 0f88e9b406ad670469f3d914a4aae0a3, type: 3}
+  - m_type: 21
+    m_name: NME_Barrier
+    m_volume: 0.9
+    m_clip: {fileID: 8300000, guid: 8afaef19b3491e245a60ebbc4f7aac62, type: 3}
+  - m_type: 20
+    m_name: Credit
+    m_volume: 0.4
+    m_clip: {fileID: 8300000, guid: 2ce707004ad1a154385b1e8a738f0e19, type: 3}
+  - m_type: 25
+    m_name: Menu_Move
+    m_volume: 0.8
+    m_clip: {fileID: 8300000, guid: 5aad25e471d4dcc4290dd12bd3f22fb2, type: 3}
+  - m_type: 26
+    m_name: Menu_Select
+    m_volume: 0.8
+    m_clip: {fileID: 8300000, guid: a6ad9248c8fccdb459b92458ebeb5f51, type: 3}

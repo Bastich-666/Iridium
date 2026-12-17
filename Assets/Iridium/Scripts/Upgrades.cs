@@ -52,7 +52,8 @@ namespace Iridium
 	// *m_price       - price per level shop cost
 	//  m_recharge_rate - how fast ammo is restored (rockets / missiles)
 	// ==============================================================================================================
-	public class Upgrade
+	[Serializable]
+	public partial class Upgrade
 	{
 		public UTypes   m_type;
 		public string   m_name;
@@ -63,6 +64,7 @@ namespace Iridium
 		public uint[]   m_level;
 		public uint     m_max_ammo;
 		public float    m_recharge_rate;
+		[NonSerialized]
 		public Timer    m_recharge = new Timer();
 
 		public Upgrade()
@@ -79,46 +81,6 @@ namespace Iridium
 			m_recharge_rate = 0.0f;
 
 			m_recharge.Reset();
-		}
-
-		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Load( UTypes type, string filename )
-		{
-			CFile  f = new CFile();
-			string buf;
-			uint   i;
-
-			// ORIGINAL BUG: called as Error( "Unable to load config file: %s\n", filename ), the only Error is
-			// Error( bool faital, fmt, ... ) so the literal becomes faital = true and the filename the message
-			if( !f.Load( filename ) )
-				App.Error( true, filename );
-
-			m_type = type;
-
-			f.Get_String( out buf, 256 );
-			m_name = buf;
-
-			f.Get_u32( out m_desc_count );
-			m_desc = new string[ m_desc_count ];
-			for( i=0; i<m_desc_count; i++ )
-			{
-				f.Get_String( out buf, 256 );
-				m_desc[i] = buf;
-			}
-
-			f.Get_u32( out m_cost );
-			f.Get_u32( out m_max );
-
-			m_price = new uint[ m_max ];
-			for( i=0; i<m_max; i++ )
-				f.Get_u32( out m_price[ i ] );
-
-			m_level = new uint[ m_max ];
-			for( i=0; i<m_max; i++ )
-				f.Get_u32( out m_level[ i ] );
-
-			f.Get_u32( out m_max_ammo );
-			f.Get_Float( out m_recharge_rate );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -372,23 +334,9 @@ namespace Iridium
 			                                                new float[] {0.25f,  0.175f, 0.13f  },
 			                                                0.0f );
 
-			m_upgrade[ (int)UT_Speed_Up     ].Load( UT_Speed_Up,     "data/upgrades/speed_up.txt"     );
-
-			m_upgrade[ (int)UT_Rear_Fire    ].Load( UT_Rear_Fire,    "data/upgrades/rear_fire.txt"    );
-			m_upgrade[ (int)UT_Angled_Fire  ].Load( UT_Angled_Fire,  "data/upgrades/angled_fire.txt"  );
-			m_upgrade[ (int)UT_Forward_Fire ].Load( UT_Forward_Fire, "data/upgrades/blaster.txt"      );
-			m_upgrade[ (int)UT_Rockets      ].Load( UT_Rockets,      "data/upgrades/rockets.txt"      );
-
-			m_upgrade[ (int)UT_Extra_Shield ].Load( UT_Extra_Shield, "data/upgrades/extra_shield.txt" );
-
-			m_upgrade[ (int)UT_Plasma       ].Load( UT_Plasma,       "data/upgrades/plasma.txt"       );
-			m_upgrade[ (int)UT_Missiles     ].Load( UT_Missiles,     "data/upgrades/missiles.txt"     );
-			m_upgrade[ (int)UT_Lasers       ].Load( UT_Lasers,       "data/upgrades/lasers.txt"       );
-
-			m_upgrade[ (int)UT_Orb          ].Load( UT_Orb,          "data/upgrades/orb.txt"          );
-			m_upgrade[ (int)UT_Pod_Rockets  ].Load( UT_Pod_Rockets,  "data/upgrades/pod_rockets.txt"  );
-			m_upgrade[ (int)UT_Pod_Missiles ].Load( UT_Pod_Missiles, "data/upgrades/pod_missiles.txt" );
-			m_upgrade[ (int)UT_Pod_Beam     ].Load( UT_Pod_Beam,     "data/upgrades/pod_beam.txt"     );
+			// From the upgrade table (imported from data/upgrades/*.txt). Each entry fills its own UTypes slot.
+			foreach( Upgrade u in GameData.Get().m_upgrades.m_upgrades )
+				m_upgrade[ (int)u.m_type ].Copy_From( u );
 
 			m_current = -1;
 			m_credits =  0;

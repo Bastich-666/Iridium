@@ -280,6 +280,44 @@ namespace Iridium
 					break;
 			}
 
+			Setup_Channels( max_channels );
+
+			return( true );
+		}
+
+		// Load from a project AudioClip (the data tables) instead of a file name. Same channel rules as Load.
+		public bool Load( AudioClip clip, SType type, uint flags, uint max_channels )
+		{
+			m_filename = (clip != null) ? clip.name : null;
+			m_type     = type;
+			m_flags    = flags;
+			m_sound    = clip;
+
+			if( m_sound == null )
+			{
+				App.Log( "Unable to load sound (no clip)\n" );
+				return( false );
+			}
+
+			switch( m_type )
+			{
+				case SType.ST_Stream:
+					max_channels = 1;
+					break;
+
+				case SType.ST_2D:
+				case SType.ST_3D:
+					max_channels = SoundDefs.MAX_CHANNELS;
+					break;
+			}
+
+			Setup_Channels( max_channels );
+
+			return( true );
+		}
+
+		void Setup_Channels( uint max_channels )
+		{
 			m_base_frequency = (m_sound != null) ? (float)m_sound.frequency : 0.0f;
 			m_priority       = 128;
 
@@ -288,8 +326,6 @@ namespace Iridium
 
 			for( uint i=0; i<m_num_channels; i++ )
 				m_channel[ i ] = new Channel();
-
-			return( true );
 		}
 
 		// Imported data first (the JEng resource file), then a plain file on disk (user music)
@@ -646,6 +682,54 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Clip versions of Find / Load for the data tables. A clip is cached like a file: samples using the same
+		// clip share one Sound and so its channels.
+		public Sound Find( AudioClip clip, SType type, uint flags = SoundDefs.SF_Loop )
+		{
+			Sound s;
+
+			for( uint i=0; i<m_cahce_size; i++ )
+			{
+				s = m_samples[ i ];
+
+				if( s != null )
+					if( s.Get_Type() == type )
+						if( s.Get_Flags() == flags )
+							if( (clip != null) && (s.m_sound == clip) )
+								return( s );
+			}
+
+			return( null );
+		}
+
+		public Sound Load( AudioClip clip, SType type, uint flags = SoundDefs.SF_Loop, uint num_channels = 4 )
+		{
+			Sound s;
+
+			if( (s = Find( clip, type, flags )) != null )
+			{
+				App.Log( "Sound \"" + clip.name + "\" found in sample cache... OK\n" );
+				return( s );
+			}
+
+			s = new Sound( this );
+
+			if( !Add( s ) )
+			{
+				s.Free();
+				return( null );
+			}
+
+			if( !s.Load( clip, type, flags, num_channels ) )
+			{
+				Remove( s );
+				s.Free();
+				return( null );
+			}
+
+			return( s );
+		}
+
 		public Sound Load( string filename, SType type, uint flags = SoundDefs.SF_Loop, uint num_channels = 4 )
 		{
 			Sound  s;

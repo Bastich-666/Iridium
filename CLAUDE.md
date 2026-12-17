@@ -70,14 +70,16 @@ Batch mode can't open the project while the Unity editor GUI has it open. Ask Ja
 
 ## Refactor phases (proposed order; agree each phase's plan before starting it)
 
-1. **Data:** CSV tables, `.ass` assemblies, `levels.txt`, formations, upgrades, samples, voices and music lists become ScriptableObjects, made by editor importers.
+1. **Data (done):** the CSV tables, `greeble.txt`, formations, upgrades, samples, voices and music lists are ScriptableObjects in `Data/Tables`, registered in `Resources/GameData.asset`. The assets are the master copy. `Iridium > Import Data Tables` re-imports from the original files (overwriting edits); `Editor/DataTableCheck.cs` compares assets and game with a fresh parse. `levels.txt` moved to Phase 3 and the `.ass` assemblies to Phase 4.
 2. **Rendering:**
    - Replace `SpriteBatch` / `JEngRenderFeature` / `Sprite` with GameObjects (SpriteRenderer, URP 2D materials for alpha, additive and subtractive blending), a Unity camera mapping, and the shader effects (distort, heat, glow).
    - Remove the `.spr` runtime path and use imported Unity sprites.
 3. **Levels:**
+   - `levels.txt` (intro text, seeds, objects, checkpoints, custom layers, tasks, overrides) goes into the level prefabs or scenes.
    - Turn the TMX levels into prefabs or scenes: Tilemaps for the tile layers (keeping scale, add, glow and distort), objects as prefab instances, and the collision layers kept as data grids.
    - Use an editor importer from `data/levels`.
 4. **Enemies and paths:**
+   - The `.ass` assemblies become prefabs (parts, objects, attachments).
    - NME types become prefabs, and `m_type` switches become components.
    - Path Walker formations and assembly splines become Unity Splines.
    - Fixed-size arrays become pools.

@@ -122,7 +122,8 @@ Grouped by how much they matter in play. File references are to the C# port.
 
 - **App god class** (`App.cpp`, about 8.2k lines). Already split into partial classes; split further by responsibility.
 - **Fixed-size arrays everywhere** (`MAX_NME` 1024, FX pools of 512, `MAX_ALINK` 64, `MAX_Smoke_Emitter` 256). Replace them with lists or pools.
-- **CSV data** (`Craft.csv`, `turrets.csv` and the rest) and the `.ass` text format could become ScriptableObjects with editor tooling. That would also replace the out-of-scope in-game `Editor.cpp`.
+- ~~**CSV data**~~ Done in refactor Phase 1: the CSV tables, greeble, formations, upgrades and the audio lists are ScriptableObjects (`Data/Tables`), imported with the original parsers, so the original parsing bugs (formations column shift, greeble count) are baked into the data as the game loaded it. Fix them by editing the assets. Still to do: `levels.txt` (Phase 3) and the `.ass` format (Phase 4).
+- **Refactor Phase 1 changes:** the console `sfx list` shows the clip name instead of the file path. The unused `Sounds::Save` (writing samples.txt for a sample editor) is gone; edit volumes in `SampleTable`.
 - **Parallel name/pointer arrays** in `NME_Asm_Link` (name, index, link). Use a small struct.
 - **Hidden members:** `NME_Asm_Object.m_parent` hides `Object.m_parent`, and `NME_Asm.m_size` hides `Object.m_size`. This is easy to misuse.
 - **Type switches on `m_type`** (Squish, smoke, render passes). Use virtual methods or interfaces.

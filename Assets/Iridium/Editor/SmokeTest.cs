@@ -30,6 +30,9 @@ namespace Iridium.EditorTools
 
 				Debug.Log( "SMOKE: boot ok, mode " + app.m_mode + ", levels " + app.m_level.m_count + "+" + app.m_level.m_tutorials );
 			Debug.Log( "SMOKE: video attract " + ((app.m_video.m_attract != null) ? (app.m_video.m_attract.m_width + "x" + app.m_video.m_attract.m_height + " " + app.m_video.m_attract.Get_Duration() + "ms") : "none") + " completion " + ((app.m_video.m_completion != null) ? (app.m_video.m_completion.m_width + "x" + app.m_video.m_completion.m_height) : "none") + " current is attract " + (app.m_video.m_current == app.m_video.m_attract) );
+
+			// Phase 1 refactor: data tables against the original text files (assets, then what the game loaded)
+			Debug.Log( "SMOKE: data table check assets " + DataTableCheck.Check_Assets() + " game " + DataTableCheck.Check_Runtime( app ) );
 			{
 				Shader sh = Shader.Find( "Iridium/JEngSprite" );
 				UnityEditor.ShaderUtil.CompilePass( new Material( sh ), 0, true );

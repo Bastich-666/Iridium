@@ -1,0 +1,301 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4e2c68e372032a42b72633be27915ad, type: 3}
+  m_Name: StructureTable
+  m_EditorClassIdentifier: Assembly-CSharp::Iridium.StructureTable
+  m_types:
+  - m_name: Radar_Track
+    m_mode: 2
+    m_gfx_name: NME Radar
+    m_fps: 0.016666668
+    m_col_scale: 0.25
+    m_health: 5
+    m_shield: 0
+    m_destroyed_frames: 4
+    m_glow_frames: 0
+    m_extra_explosions: 1
+    m_power_source: 0
+    m_value: 10
+    m_score: 1000
+  - m_name: Radar
+    m_mode: 0
+    m_gfx_name: NME Radar
+    m_fps: 0.033333335
+    m_col_scale: 0.25
+    m_health: 5
+    m_shield: 0
+    m_destroyed_frames: 4
+    m_glow_frames: 0
+    m_extra_explosions: 1
+    m_power_source: 0
+    m_value: 5
+    m_score: 1000
+  - m_name: Reactor
+    m_mode: 3
+    m_gfx_name: NME Reactor
+    m_fps: 1
+    m_col_scale: 0.5
+    m_health: 10
+    m_shield: 10
+    m_destroyed_frames: 1
+    m_glow_frames: 0
+    m_extra_explosions: 1
+    m_power_source: 1
+    m_value: 50
+    m_score: 4000
+  - m_name: Reactor 2
+    m_mode: 3
+    m_gfx_name: NME Reactor 2
+    m_fps: 1
+    m_col_scale: 0.5
+    m_health: 12
+    m_shield: 12
+    m_destroyed_frames: 1
+    m_glow_frames: 0
+    m_extra_explosions: 1
+    m_power_source: 1
+    m_value: 50
+    m_score: 4000
+  - m_name: Reactor 3
+    m_mode: 3
+    m_gfx_name: NME Reactor 3
+    m_fps: 1
+    m_col_scale: 0.5
+    m_health: 8
+    m_shield: 8
+    m_destroyed_frames: 1
+    m_glow_frames: 0
+    m_extra_explosions: 1
+    m_power_source: 1
+    m_value: 50
+    m_score: 4000
+  - m_name: Tube
+    m_mode: 0
+    m_gfx_name: NME Tube
+    m_fps: 0.033333335
+    m_col_scale: 0.5
+    m_health: 5
+    m_shield: 5
+    m_destroyed_frames: 1
+    m_glow_frames: 1
+    m_extra_explosions: 1
+    m_power_source: 1
+    m_value: 12
+    m_score: 3000
+  - m_name: Dome
+    m_mode: 2
+    m_gfx_name: NME Dome
+    m_fps: 0.033333335
+    m_col_scale: 0.2
+    m_health: 5
+    m_shield: 5
+    m_destroyed_frames: 1
+    m_glow_frames: 1
+    m_extra_explosions: 1
+    m_power_source: 0
+    m_value: 25
+    m_score: 3000
+  - m_name: Dome 2
+    m_mode: 2
+    m_gfx_name: NME Dome 2
+    m_fps: 0.033333335
+    m_col_scale: 0.2
+    m_health: 5
+    m_shield: 5
+    m_destroyed_frames: 1
+    m_glow_frames: 1
+    m_extra_explosions: 1
+    m_power_source: 0
+    m_value: 25
+    m_score: 3000
+  - m_name: Dome 3
+    m_mode: 2
+    m_gfx_name: NME Dome 3
+    m_fps: 0.033333335
+    m_col_scale: 0.2
+    m_health: 5
+    m_shield: 5
+    m_destroyed_frames: 1
+    m_glow_frames: 1
+    m_extra_explosions: 1
+    m_power_source: 0
+    m_value: 25
+    m_score: 3000
+  - m_name: Control
+    m_mode: 0
+    m_gfx_name: NME Control
+    m_fps: 0.033333335
+    m_col_scale: 0.5
+    m_health: 12
+    m_shield: 12
+    m_destroyed_frames: 1
+    m_glow_frames: 1
+    m_extra_explosions: 1
+    m_power_source: 1
+    m_value: 120
+    m_score: 10000
+  - m_name: Node
+    m_mode: 0
+    m_gfx_name: NME Node
+    m_fps: 0.033333335
+    m_col_scale: 0.25
+    m_health: 3
+    m_shield: 3
+    m_destroyed_frames: 1
+    m_glow_frames: 1
+    m_extra_explosions: 1
+    m_power_source: 1
+    m_value: 25
+    m_score: 2000
+  - m_name: Junction
+    m_mode: 0
+    m_gfx_name: NME Junction
+    m_fps: 0.033333335
+    m_col_scale: 0.25
+    m_health: 3
+    m_shield: 3
+    m_destroyed_frames: 1
+    m_glow_frames: 1
+    m_extra_explosions: 1
+    m_power_source: 0
+    m_value: 10
+    m_score: 2000
+  - m_name: Vent
+    m_mode: 0
+    m_gfx_name: NME Vent
+    m_fps: 0.033333335
+    m_col_scale: 0.5
+    m_health: 5
+    m_shield: 5
+    m_destroyed_frames: 1
+    m_glow_frames: 1
+    m_extra_explosions: 1
+    m_power_source: 0
+    m_value: 10
+    m_score: 2500
+  - m_name: Flow
+    m_mode: 0
+    m_gfx_name: NME Flow
+    m_fps: 0.033333335
+    m_col_scale: 0.5
+    m_health: 5
+    m_shield: 5
+    m_destroyed_frames: 1
+    m_glow_frames: 1
+    m_extra_explosions: 1
+    m_power_source: 0
+    m_value: 10
+    m_score: 2500
+  - m_name: Surface_Detail
+    m_mode: 0
+    m_gfx_name: NME Surface Detail
+    m_fps: 0.033333335
+    m_col_scale: 0
+    m_health: 1
+    m_shield: 0
+    m_destroyed_frames: 0
+    m_glow_frames: 0
+    m_extra_explosions: 0
+    m_power_source: 0
+    m_value: 0
+    m_score: 0
+  - m_name: Sponge 1
+    m_mode: 0
+    m_gfx_name: NME Node
+    m_fps: 0.016666668
+    m_col_scale: 0.25
+    m_health: 4
+    m_shield: 10
+    m_destroyed_frames: 1
+    m_glow_frames: 1
+    m_extra_explosions: 1
+    m_power_source: 1
+    m_value: 50
+    m_score: 2000
+  - m_name: Sponge 2
+    m_mode: 0
+    m_gfx_name: NME Dome 2
+    m_fps: 0.016666668
+    m_col_scale: 0.25
+    m_health: 4
+    m_shield: 10
+    m_destroyed_frames: 1
+    m_glow_frames: 1
+    m_extra_explosions: 1
+    m_power_source: 1
+    m_value: 25
+    m_score: 4000
+  - m_name: Sponge 3
+    m_mode: 0
+    m_gfx_name: NME Flow
+    m_fps: 0.016666668
+    m_col_scale: 0.25
+    m_health: 4
+    m_shield: 10
+    m_destroyed_frames: 1
+    m_glow_frames: 1
+    m_extra_explosions: 1
+    m_power_source: 1
+    m_value: 25
+    m_score: 4000
+  - m_name: Reactor b
+    m_mode: 3
+    m_gfx_name: NME Reactor
+    m_fps: 1
+    m_col_scale: 0.5
+    m_health: 12
+    m_shield: 12
+    m_destroyed_frames: 1
+    m_glow_frames: 0
+    m_extra_explosions: 1
+    m_power_source: 1
+    m_value: 50
+    m_score: 4000
+  - m_name: Reactor 2b
+    m_mode: 3
+    m_gfx_name: NME Reactor 2
+    m_fps: 1
+    m_col_scale: 0.5
+    m_health: 15
+    m_shield: 15
+    m_destroyed_frames: 1
+    m_glow_frames: 0
+    m_extra_explosions: 1
+    m_power_source: 1
+    m_value: 50
+    m_score: 4000
+  - m_name: Reactor 3b
+    m_mode: 3
+    m_gfx_name: NME Reactor 3
+    m_fps: 1
+    m_col_scale: 0.5
+    m_health: 14
+    m_shield: 14
+    m_destroyed_frames: 1
+    m_glow_frames: 0
+    m_extra_explosions: 1
+    m_power_source: 1
+    m_value: 50
+    m_score: 4000
+  - m_name: Control b
+    m_mode: 0
+    m_gfx_name: NME Control
+    m_fps: 0.016666668
+    m_col_scale: 0.5
+    m_health: 16
+    m_shield: 16
+    m_destroyed_frames: 1
+    m_glow_frames: 1
+    m_extra_explosions: 1
+    m_power_source: 1
+    m_value: 120
+    m_score: 10000

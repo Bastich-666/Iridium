@@ -83,19 +83,5 @@ namespace Iridium
 			MI_Na
 		}
 
-		// STUB: Phase 4 - level preview scroll (the screen stays black until fire / select is pressed)
-		public void Render_Level_Intro()    { }
-
-		// STUB: Phase 4 - HUD, radar, task info
-		public void Render_HUD()                        { }
-		public void Refresh_Task_Info( bool fresh )     { }
-
-		// STUB: Phase 4 - game over, shop, completion
-		public void Render_Game_Over()                  { }
-		public void Update_Game_Over()                  { }
-		public void Render_Shop( JEng_Window jwin )     { }
-		public void Update_Shop()                       { }
-		public void Render_Complete( JEng_Window jwin ) { }
-		public void Update_Complete()                   { }
 	}
 }

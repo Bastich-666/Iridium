@@ -81,6 +81,9 @@ namespace Iridium.EditorTools
 				// Phase 3: assemblies
 				Assembly_Summary( app );
 				Assembly_Kill( app );
+
+				// Phase 4d: HUD state, shop, level intro, game over
+				Shop_Test( app );
 				Assembly_Load_All( app );		// last: silo Init adds children to the live NME list
 			}
 			catch( Exception e )
@@ -317,6 +320,105 @@ namespace Iridium.EditorTools
 			app.Start_Hiscores();
 			Invoke( app, "Update" );
 			Debug.Log( "SMOKE: hiscore page rendered, mode " + app.m_mode );
+		}
+
+		// --------------------------------------------------------------------------------------------------------------
+		// HUD state after the game run, then finish a level into the shop, buy an upgrade, save, exit to the level
+		// intro, and finally a game over into the hiscore check
+		static void Shop_Test( App app )
+		{
+			Debug.Log( "SMOKE: hud task '" + app.m_task_buffer + "' stat bars health " + app.m_stat_bars.m_health + " shields " + app.m_stat_bars.m_shields +
+			           " overlay edge frames " + Frame_Count( app.m_gfx[ GFX_Types.GFX_Overlay_Edge ] ) );
+
+			app.m_mode = C_Active;
+			app.m_player.m_level = 3;
+			app.m_player.Set_Cash( 100000 );
+			app.m_player.Finish_Level();
+
+			Menu_Settle( app );
+			// Headless the mouse is at (0,0), which is inside every item until the first render places them
+			app.Render_Shop( app.m_jwin );
+			app.g_shop.m_index = 0;
+			Shop_Press( app, 0 );
+			Debug.Log( "SMOKE: shop mode " + app.m_mode + " group '" + app.m_menu.Current().m_title + "' sel " + app.m_shop_sel + " cash " + app.m_player.Get_Cash() );
+
+			// Next upgrade, then buy it
+			Shop_Press( app, Controls.MC_Right );
+			uint cash = app.m_player.Get_Cash();
+			Upgrade u = app.m_player.m_upgrades.m_upgrade[ app.m_shop_sel ];
+			Shop_Press( app, Controls.MC_Down );
+			Shop_Press( app, Controls.MC_Select );
+			UOption o = app.m_player.m_upgrades.Get_Option( u.m_type );
+			Debug.Log( "SMOKE: bought '" + u.m_name + "' (sel " + app.m_shop_sel + ") cash " + cash + " -> " + app.m_player.Get_Cash() +
+			           " option " + ((o != null) ? ("max " + o.m_max) : "none") );
+
+			// Save Progress > Slot 1, back
+			Shop_Press( app, Controls.MC_Down );
+			Shop_Press( app, Controls.MC_Select );
+			Menu_Settle( app );
+			app.Render_Shop( app.m_jwin );
+			app.g_saves.m_index = 0;
+			Debug.Log( "SMOKE: shop group '" + app.m_menu.Current().m_title + "'" );
+			Shop_Press( app, Controls.MC_Select );
+			string info;
+			Debug.Log( "SMOKE: saved slot 1 " + app.m_states.Info( 0, out info, 128 ) + " '" + info + "'" );
+			Shop_Press( app, Controls.MC_Back );
+			Menu_Settle( app );
+
+			// Exit shop (index 3)
+			Shop_Press( app, Controls.MC_Down );
+			Shop_Press( app, Controls.MC_Select );
+			Debug.Log( "SMOKE: exit shop, mode " + app.m_mode + " level " + app.m_player.m_level + " desc '" + app.m_level.m_current.m_desc[ 0 ] + "'" );
+
+			for( int i=0; i<5; i++ )
+			{
+				Thread.Sleep( 1 );
+				Invoke( app, "Update" );
+			}
+
+			Debug.Log( "SMOKE: level intro rendered, mode " + app.m_mode + " preview frames ok" );
+
+			// Game over: C_Dead with the timer run out goes to the hiscore check
+			app.m_mode = C_Get_Ready;
+			app.m_timer.Set_Seconds( 0.0f );
+			for( int i=0; i<5; i++ )
+			{
+				Thread.Sleep( 1 );
+				Invoke( app, "Update" );
+			}
+
+			app.m_mode = C_Dead;
+			app.m_timer.Set_Seconds( 0.0f );
+			app.m_player.m_score = 1000;
+			Thread.Sleep( 2 );
+			Invoke( app, "Update" );
+			Debug.Log( "SMOKE: game over -> mode " + app.m_mode + " hisc_index " + app.m_hisc_index );
+
+			// Back into a game for the remaining tests
+			app.m_gmode = GMode.GM_Normal;
+			app.Start_Game( AppDefs.MAX_Save_States );
+			app.m_mode = C_Get_Ready;
+			app.m_timer.Set_Seconds( 0.0f );
+			for( int i=0; i<5; i++ )
+			{
+				Thread.Sleep( 1 );
+				Invoke( app, "Update" );
+			}
+		}
+
+		static void Shop_Press( App app, uint controls )
+		{
+			Timer.Update();
+			app.m_controls.m_simple = controls;
+			app.Update_Shop();
+			app.m_controls.m_simple = 0;
+			app.Render_Shop( app.m_jwin );
+		}
+
+		static int Frame_Count( Sprite s )
+		{
+			FieldInfo fi = typeof( Sprite ).GetField( "m_frame_count", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public );
+			return( (fi != null) ? Convert.ToInt32( fi.GetValue( s ) ) : -1 );
 		}
 
 		static void Name_Press( App app, uint controls )

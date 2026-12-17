@@ -75,6 +75,10 @@ Grouped by how much they matter in play. File references are to the C# port.
 | `Hiscore.cs` `Import` | A file shorter than the records is read past its end. `Update_ID` (unused) reads one entry past the table. |
 | `State.cs` `Encode` / `Validate` | The CRC covers `sizeof(SData)-8` bytes from `flags`, so the last 4 outrigger bytes are not checked. `Add_Current` (unused) leaves slots 1 and 2 sharing one state. |
 | `App.Hiscores.cs` `LGrid_Move` | Up from Delete (39) goes to 26 because the `<= 39` test comes first, so its own case is dead code. |
+| `App.Shop.cs` `Update_Shop` | Buying missiles for the first time adds the option twice, and the second call adds its 20 ammo again (40 in total). |
+| `App.HUD.cs` `Render_HUD` | The overlay sprites are drawn before `Render_Radar` adds this frame's icons, so the edge radar is one frame behind. |
+| `App.HUD.cs` `Render_Bar` | Uses `g1` before its NULL check. Not called anywhere. |
+| `Menu.cs` mouse support | Before a group is first rendered its items sit at (0,0), so a mouse in the top left corner selects the last item. |
 
 ### Harmless / cosmetic
 
@@ -99,6 +103,7 @@ Grouped by how much they matter in play. File references are to the C# port.
 - **Options apply on change:** each `Setup_*` handler both refreshes the item text and applies the value, so the startup volumes depend on `Setup_Menu` running. Split display from state.
 - **Name filter** matches substrings, so innocent names containing "ass", "hate" or "arse" (Glass, Cassie, Chateau) are replaced with a random name.
 - **Save files:** the slot format is a packed C struct written raw, and hiscores use a home-made XOR cipher. A versioned serialiser would be simpler; keep a reader for the old files.
+- **HUD** is rebuilt from sprite frames every frame with hard-coded 1920x1080 ratios (`Stat_Bars`). A UI layer (UI Toolkit or a canvas) would make it resolution independent.
 
 ---
 

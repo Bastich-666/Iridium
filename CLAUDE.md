@@ -1,6 +1,8 @@
-# Iridium: Unity port
+# Iridium: Unity upgrade refactor
 
-Faithful port of **Iridium** (James's 2D shmup, C++ / DX11 on his own JEng5 engine, 2016-2019) to **Unity 6.3 LTS, URP 2D**. This is the base for a sequel. The goal right now is a port that plays *identically* to the original. Refactoring for the sequel comes later, as a separate step.
+**Iridium** is James's 2D shmup (C++ / DX11 on his own JEng5 engine, 2016-2019). It has been ported faithfully to **Unity 6.3 LTS, URP 2D**. The finished port is tagged **`v1-faithful-port`** in git and is the behaviour baseline.
+
+The current work turns that port into a Unity-native game. It will ship as a **free upgrade for existing owners** and then become the base for the sequel. The upgrade comes first.
 
 ## Paths
 
@@ -9,75 +11,81 @@ Faithful port of **Iridium** (James's 2D shmup, C++ / DX11 on his own JEng5 engi
 | Unity project (this folder) | `C:\Dev\Unity\Iridium` | write |
 | Original game source + data | `C:\Dev\Code\Games\Iridium` | **read only, never modify** |
 | JEng5 engine source | `C:\Dev\Code\Library\JEng5` | **read only, never modify** |
+| Original exe (for comparison) | `C:\Dev\Code\Games\Iridium\Iridium.exe` | run only |
 
-The original data lives in `C:\Dev\Code\Games\Iridium\data\`. Copy what's needed into `Assets/`. Never move or edit the originals.
+## Goals (decided by James)
+
+- **Unity-native:**
+  - Game objects become prefabs.
+  - Enemy and formation paths become **Unity Splines**.
+  - Levels are pulled out of the TMX files into prefabs and/or their own scenes.
+- **Remove the JEng layer** (`Scripts/JEng/`): the sprite batch and render feature, `Sprite` / `Texture`, the runtime TMX loader, the DirectInput-style input, the sound system, the console, and the other engine ports. Replace each with the Unity equivalent.
+- **The upgrade should still play like Iridium.** Restructuring keeps the gameplay as it is. Any deliberate change to gameplay, balance or look is James's decision. That includes fixing an `// ORIGINAL BUG:`. Ask first, and make each change in its own commit.
+- **Compatibility for existing owners:**
+  - Read the original save slots and hiscores, from both the port's folder and the original `Saved Games\Nebula-Design\Iridium`.
+  - Never write to the original files.
+- **Steam comes later.** Leave room for it (achievements, leaderboards, the same app ID), but don't add it until James asks.
 
 ## Ground rules
 
-- **Faithful port.** Keep the original class structure, method names, maths, constants, magic numbers and update order. Port logic line for line. Don't "improve", simplify or rebalance anything. If the C++ has an obvious bug, port it as-is and add a `// ORIGINAL BUG:` comment.
-- Use `m_` for all member variables (the C++ already does this, so keep the original names).
-- Write complete files, not fragments.
-- No scope creep. Only do the current phase. Ask before adding systems that aren't in the original.
-- Don't reference or call code that doesn't exist yet. If a phase needs a system from a later phase, use a clearly marked stub (`// STUB: Phase N`).
-- **Out of scope:** the in-game editor (`Editor.cpp`) and Steam (`Steam.cpp`, `Steam_Integration`, leaderboards). The `.ass` assembly files already exist, so only the runtime loader in `NME Assembly.cpp` is needed.
-- No em dashes in comments or docs.
+- **Plan before each phase.** Read the code involved first. List the files to create, change and delete, and agree the plan with James before writing code.
+- **No scope creep.** Do only the agreed phase. Ask before adding systems or features that aren't in the original.
+- **Keep the game working at every commit.** Replace one system at a time. Old and new code may coexist during a phase. Remove the old code once the new code is verified.
+- **Single driver stays.** `App` runs the `IMode` state machine and updates everything in the original order, with `tscale = frame time * 60`.
+  - Prefab components are driven by it.
+  - They don't use their own `Update()`, and they don't use Unity physics for gameplay.
+  - The collision maths (`Coll`, `Poly`, the tile collision grids) stays as game code.
+- **Gameplay maths stays.**
+  - Keep the constants, magic numbers and update order unless James agrees a change.
+  - Game positions are screen-normalised (0..1 is one screen), so keep that or convert in one well-defined place.
+- **Data becomes assets.** CSV, `.ass`, `levels.txt`, formations, upgrades and samples turn into ScriptableObjects, prefabs or scenes via **editor importers** that read the original files. The importers stay in the project so the conversion can be re-run.
+- **Style:**
+  - One namespace, `Iridium`.
+  - `m_` for member variables.
+  - Write complete files, not fragments.
+  - No em dashes in comments or docs.
+- **Notes:**
+  - Keep `docs/refactor-notes.md` up to date. Tick items off when they are done, and add new ones.
+  - Out of scope: the original in-game editor (`Editor.cpp`), which is replaced by Unity editor tooling.
 
-## Compile loop
+## Verification
 
-After each batch of files, compile with Unity in batch mode and fix errors before moving on:
+- Compile after each batch of files. Fix every error before moving on.
+- Keep `Editor/SmokeTest.cs` and `Editor/TutorialTest.cs` passing while they still apply, and update them as systems change.
+- James play-tests each phase. Compare against the tag or the original exe when behaviour is in doubt.
+
+Compile with Unity in batch mode:
 
 ```
-"<Unity 6.3 editor path>\Editor\Unity.exe" -batchmode -nographics -projectPath "C:\Dev\Unity\Iridium" -quit -logFile "C:\Dev\Unity\Iridium\Logs\batch.log"
+"C:\Program Files\Unity\Hub\Editor\6000.3.9f1\Editor\Unity.exe" -batchmode -nographics -projectPath "C:\Dev\Unity\Iridium" -quit -logFile "C:\Dev\Unity\Iridium\Logs\batch.log"
 ```
 
-Find the editor under `C:\Program Files\Unity\Hub\Editor\` and use the 6.3 LTS version installed there. Close the Unity editor GUI first, because batch mode can't open a project that's already open. Check `batch.log` for `error CS`.
+Batch mode can't open the project while the Unity editor GUI has it open. Ask James to close it, and never close it yourself. Check `batch.log` for `error CS`.
 
-Commit to git at the end of each phase, and after any large milestone within a phase.
+## Git
 
-## Phase 0: project setup (do first)
+- Commit at the end of each phase and after any large milestone within a phase.
+- Push only when James asks.
+- Videos are stored in Git LFS (`*.mp4`).
 
-1. This folder holds only this file so far. Create a Unity 6.3 LTS project here, either with `Unity.exe -batchmode -createProject "C:\Dev\Unity\Iridium" -quit` or by asking James to create it through Unity Hub. If the folder isn't empty, move `CLAUDE.md` out temporarily and put it back afterwards.
-2. Set up URP with the 2D Renderer, the new Input System, and Unity `.gitignore` + `git init`.
-3. Layout: `Assets/Iridium/{Scripts,Data,Sprites,Levels,Audio,Music,Shaders,Video,Editor}`. Use one namespace, `Iridium`. Mirror the original file names in `Scripts/`, for example `NME Turret.cpp` becomes `NMETurret.cs`.
+## Refactor phases (proposed order; agree each phase's plan before starting it)
 
-## Key conventions from the original (verified)
+1. **Data:** CSV tables, `.ass` assemblies, `levels.txt`, formations, upgrades, samples, voices and music lists become ScriptableObjects, made by editor importers.
+2. **Rendering:**
+   - Replace `SpriteBatch` / `JEngRenderFeature` / `Sprite` with GameObjects (SpriteRenderer, URP 2D materials for alpha, additive and subtractive blending), a Unity camera mapping, and the shader effects (distort, heat, glow).
+   - Remove the `.spr` runtime path and use imported Unity sprites.
+3. **Levels:**
+   - Turn the TMX levels into prefabs or scenes: Tilemaps for the tile layers (keeping scale, add, glow and distort), objects as prefab instances, and the collision layers kept as data grids.
+   - Use an editor importer from `data/levels`.
+4. **Enemies and paths:**
+   - NME types become prefabs, and `m_type` switches become components.
+   - Path Walker formations and assembly splines become Unity Splines.
+   - Fixed-size arrays become pools.
+5. **Front end and HUD:** menus, options, key redefine, shop, hiscores, name entry, HUD and radar in UI Toolkit (resolution independent).
+6. **Input, audio, saves:**
+   - Input System actions with runtime rebinding.
+   - Audio through an AudioMixer.
+   - Versioned save and hiscore format that also imports the old files.
+7. **Remove the rest of JEng** and tidy `App` into services. Then build, and play-test against the exe.
 
-- **Time scale:** JEng's `Get_Time_Scale()` returns frame time divided by 1/60 (see `JEng_Window::Update_Timer` / `Get_Time_Scale` in `JEng.cpp`). In Unity, `tscale = Time.deltaTime * 60f`. Pass it through exactly as the C++ does: `App::Update` → `Update_Game` → `Update_Objects(tscale)` → `Object::Update(tscale)`.
-- **Single driver.** Use one MonoBehaviour (`App`) that runs the `IMode` state machine and calls `Update`/`Render` on everything in the original order. Game objects are plain C# classes, not MonoBehaviours with their own `Update()`, so the update order stays deterministic.
-- **Timer:** port `Misc/Timer` (ms and seconds API, `Expired`, `Percent_Elapsed`, `Pause`/`Resume`) on top of a wall clock. Note that `Timer` is real time and is independent of `tscale`.
-- **Coordinates:** game positions are screen-normalised. 0..1 is one screen (see `Clip_Screen` in `App.cpp`), and `App::Rel(p)` gives `p - m_pos` (the camera). Keep all game maths in these units and convert only at render time (`v2d` maps to `Vector2`). Check JEng's sprite render and viewport code for the exact aspect handling before fixing the world-unit mapping.
-- **Ground depth scale:** `TMX::Find_Scale`, `m_bottom_offset`, `App::Get_OSP`. Port exactly.
-- **App is a god class** (`App.cpp`, about 8.2k lines). Split it into `partial class App` files by area (Frontend, Menus, Game, Shop, Hiscores, Render, Audio...), keeping method names.
-
-## Asset formats
-
-- **`.spr`** (text, parsed by `Sprite::Load` in `JEng5/Sprite.cpp`). Tokens: `frames, textures, texture, cells, cell, cellp, grid, width, widthp, def_fps, base_line, centre_line, top_line, bottom_line, cbi_size, offset, pixel_offset`, with `/* */` comments. Cells are UV rects (`cell`) or pixel rects (`cellp`), and negative sizes mean mirrored. Write an **editor importer** that turns each `.spr` + its textures into sliced Unity Sprites plus a `SpriteSheet` ScriptableObject that keeps the cell index order (the game indexes cells by number). Fonts are `.spr` too (`Sprite::String`, `Length`, `|C` colour codes in strings).
-- **Textures:** `.dds` (about 200 files) plus png/jpg. Unity imports DDS directly. Check the compression and alpha formats.
-- **Sprite flags and blending** (`Sprite.h`): `S_Alpha`, `S_Addition`, `S_Subtraction`, `S_Lightmap`, centring flags, mirror flags. These need matching URP 2D materials (alpha, additive, subtractive).
-- **Levels:** Tiled `.tmx`/`.tsx` in `data/levels` (6 levels × 4 stages + 3 tutorials). JEng parses them in `JEng5/TMX.cpp`, and the game extends that in `TMX Control.cpp/.h`: custom tile-layer properties (scale, add, glow, distort, freq/amp/speed), object properties (scale, colour, drop credits), and collision tile layers `m_coll_player` / `m_coll_nme` used by `Check_Coll_Player` / `Check_Coll_NME`. Port the parser to C# and load the tmx at runtime (as TextAssets) so the logic matches 1:1, rendering tile layers to Tilemaps or meshes. Keep the collision layers as data grids.
-- **Data files** (port the existing loaders, keep the files unchanged, load as TextAssets):
-  - `data/levels.txt`: `Level.cpp`
-  - `data/formations.txt`: `NME Path Walker.cpp`
-  - `data/Craft.csv`, `turrets.csv`, `launchers.csv`, `mines.csv`, `rockets.csv`: `NME.cpp`
-  - `data/structures.csv`: `NME Structure.cpp`
-  - `data/assemblies/*.ass`: `NME Assembly.cpp`
-  - `data/upgrades/*.txt`: `Upgrades.cpp`
-  - `data/music.txt` + `user_music.txt`: `Music Handler.cpp`
-  - `data/samples.txt`: `Samples.cpp`; `data/voices.txt`: `Voice.cpp`
-  - `config.txt` (via `Misc/Config`) and story, credits, backers, instructions text for the `Scroller`s
-  - The parsers use JEng's `Misc/Token` / `Misc/File` / `Misc/Config`, so port those helpers first.
-- **Collision:** `Coll.cpp` (`Coll_Handler`, `Poly` from `JEng5/Math/Poly`). Port the maths and don't use Unity physics.
-- **Shaders:** `data/shaders/sprite*.ps/.vs` (HLSL SM4/5: colour, heat, liquid, distort, shockwave, lightmap, sine, sine v, blur, blur more, non zero). Port these to URP 2D HLSL shaders. Ignore `_backup/` and the 3D shaders (depth, directional, ocean, pssm, shadowmap, skybox), which Iridium doesn't use.
-- **Audio:** `JEng5/Sound System.cpp`, with channels and frequency changes (`App::Play/Loop/Stop/Set_Frequency`). Use an AudioSource pool. Music is `.ogg`.
-- **Video:** `data/demo.mp4` and `data/end.mp4`, played through VLC (`Video_Playback`). Use VideoPlayer instead.
-- **Input:** `Controls.cpp` plus `JEng5/Input.*`, with key and joypad redefinition. Use the new Input System with runtime rebinding.
-
-## Phases
-
-1. **Foundation:** core types (v2d/RGBA helpers, Timer, Token/File/Config ports), `.spr` importer and sprite renderer, camera and coordinate mapping, TMX loader and rendering, tile collision, `Object` base + `Anim`, `Player` movement. **Done when** the player ship flies through Level 01 Stage 01 with correct scrolling, scale and wall collision.
-2. Player weapons (`Zap`, `Weapons`), `Upgrades`, `Bonus`, and enemies: Turret, Launcher, Mine, Rocket, Silo, Path Walker + formations, Asteroid, Engine, Pusher, Greeble, Laser Wall, Structure. Also `NME_Handler` and the CSV data.
-3. `NME Assembly` (.ass), bosses, `Explosions`, `Smoke`, `Shields`, `Shockwave`, screen shake.
-4. Front end: `Menu`, title, options, key redefine, `Scroller`s, `Hiscore` + name entry, `State` (save slots), shop, level intro, get ready, game over, complete, `Voice`, `Samples`, `Music Handler`, HUD, radar, stat bars.
-5. Sprite shaders, video playback, resolution and options, polish. Then compare against the original exe (`C:\Dev\Code\Games\Iridium\Iridium.exe`) side by side.
-
-At the start of each phase, read the relevant C++ files in full before writing anything, and list the files you plan to create.
+Later: Steam (Steamworks), then the sequel.

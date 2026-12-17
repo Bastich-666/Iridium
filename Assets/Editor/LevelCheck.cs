@@ -82,6 +82,30 @@ namespace Iridium.EditorTools
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
+		// The game's levels (Level.Init: the table and prefabs) against the original Init's reading of levels.txt and
+		// the .tmx files. Run before any level is played (tasks and checkpoints change during play).
+		public static int Check_Game( App app )
+		{
+			s_compared    = 0;
+			s_differences = 0;
+
+			Level original = new Level();
+
+			original.m_tos_h       = app.m_level.m_tos_h;
+			original.m_pos_h       = app.m_level.m_pos_h;
+			original.m_tile_width  = app.m_level.m_tile_width;
+			original.m_tile_height = app.m_level.m_tile_height;
+
+			ImportLevels.With_Originals( () => { original.Init_From_File(); return( true ); } );
+
+			Compare( "levels", "", original, app.m_level, typeof( Level ) );
+
+			Debug.Log( "CHECK: game levels vs original levels.txt and .tmx files: " + s_differences + " differences in " + s_compared + " values" );
+
+			return( s_differences );
+		}
+
+		// ----------------------------------------------------------------------------------------------------------
 		static void Compare( string level, string path, object a, object b, Type type )
 		{
 			// Back links, and what is not map data

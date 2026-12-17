@@ -36,7 +36,7 @@ namespace Iridium.EditorTools
 
 			// Phase 2 refactor: sprite sheet assets against the original .spr files
 			Debug.Log( "SMOKE: sprite sheet check " + SpriteSheetCheck.Check() );
-			Debug.Log( "SMOKE: level check " + LevelCheck.Check() );
+			Debug.Log( "SMOKE: level check " + LevelCheck.Check() + " game " + LevelCheck.Check_Game( app ) );
 			{
 				Shader sh = Shader.Find( "Iridium/Sprite" );
 				UnityEditor.ShaderUtil.CompilePass( new Material( sh ), 0, true );

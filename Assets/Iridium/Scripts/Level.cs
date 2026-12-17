@@ -162,6 +162,24 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Refactor Phase 3: from the level table (Setup( string ) parsed the levels.txt line into these)
+		public void Setup( string message, bool display, int[] ids )
+		{
+			m_message = message;
+			m_display = display;
+			m_count   = (uint)ids.Length;
+
+			m_ids = new int    [ m_count ];
+			m_obs = new Object [ m_count ];
+
+			for( uint i=0; i<m_count; i++ )
+			{
+				m_ids[ i ] = ids[ i ];
+				m_obs[ i ] = null;
+			}
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public void Reset()
 		{
 			for( uint i=0; i<m_count; i++ )
@@ -567,9 +585,7 @@ namespace Iridium
 		{
 			App           app = App.app;
 			string        buf, tmx;
-			uint          i, o;
-			TMX_Object_Ex obj;
-			Level_CP      cp;
+			uint          i;
 
 			// Level intro text
 			if( !LevelUtil.Get_Line( f, out buf, 256 ) ) return( false );
@@ -633,7 +649,73 @@ namespace Iridium
 			for( i=0; i<m_num_custom_layers; i++ )
 				m_custom_layers[i].Load( f );
 
-			// Setup checkpoint info from the loaded TMX
+			Setup_Check_Points();
+
+			return( true );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Refactor Phase 3: the level from its LevelTable entry and prefab, in the order Load read levels.txt
+		public void Setup( LevelTable.Entry e )
+		{
+			App app = App.app;
+
+			m_desc_lines = (uint)e.m_desc.Length;
+			m_desc       = (string[])e.m_desc.Clone();
+
+			m_preview = App.Safe_GFX_Loader( e.m_preview );
+
+			if( e.m_map == null )
+				App.Error( true, "Unable to load: " + e.m_name );
+
+			m_data = e.m_map.Build_TMX( app.m_jwin );
+
+			m_seed      = e.m_seed;
+			m_stars     = e.m_stars;
+			m_stars_spd = e.m_stars_spd;
+			m_blobs     = e.m_blobs;
+
+			m_num_objects = (uint)e.m_objects.Length;
+
+			if( m_num_objects > 16 )
+				App.Error( true, "To many objects background allocated for level \"" + e.m_name + "\"\n" );
+
+			for( int i=0; i<m_num_objects; i++ )
+			{
+				LevelTable.Background_Object o = e.m_objects[ i ];
+
+				m_objects[ i ].m_index = o.m_index;
+				m_objects[ i ].m_pos   = new v3d( o.m_pos.x, o.m_pos.y, o.m_pos.z );
+				m_objects[ i ].m_size  = new v2d( o.m_size.x, o.m_size.y );
+			}
+
+			m_overrides.m_health          = e.m_health;
+			m_overrides.m_shield          = e.m_shield;
+			m_overrides.m_detection_range = e.m_detection_range;
+			m_overrides.m_fire_rate       = e.m_fire_rate;
+			m_overrides.m_shot_speed      = e.m_shot_speed;
+			m_overrides.m_damage          = e.m_damage;
+			m_overrides.m_regeneration    = e.m_regeneration;
+			m_overrides.m_score           = e.m_score;
+
+			m_tasks.Allocate_Tasks( (uint)e.m_tasks.Length );
+
+			for( uint i=0; i<m_tasks.m_count; i++ )
+				m_tasks.m_tasks[ i ].Setup( e.m_tasks[ i ].m_message, e.m_tasks[ i ].m_display, e.m_tasks[ i ].m_ids ?? new int[ 0 ] );
+
+			m_tasks.Set_Exit( m_data );
+
+			Setup_Check_Points();
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Setup checkpoint info from the loaded TMX
+		void Setup_Check_Points()
+		{
+			uint          i, o;
+			TMX_Object_Ex obj;
+			Level_CP      cp;
+
 			if( m_data.m_num_olayers > 0 )
 			{
 				for( i=0, o=0; o<m_data.m_num_olayers; o++ )
@@ -656,8 +738,6 @@ namespace Iridium
 					}
 				}
 			}
-
-			return( true );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -775,10 +855,8 @@ namespace Iridium
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public void Init()
 		{
-			App    app = App.app;
-			CFile  f   = new CFile();
-			string line;
-			uint   i;
+			App  app = App.app;
+			uint i;
 
 			// Tiles On Screen
 			m_tos_h = (uint)( (float)m_tos_v / app.m_jwin.Get_Swap_Chain().Get_Aspect() );
@@ -787,6 +865,36 @@ namespace Iridium
 			// Tiles size in screen percentages
 			m_tile_width  = 1.0f / (float)m_tos_h;
 			m_tile_height = 1.0f / (float)m_tos_v;
+
+			// Refactor Phase 3: the levels come from the level table and prefabs (GameData), not levels.txt
+			LevelTable table = GameData.Get().m_levels;
+
+			if( (table == null) || (table.m_levels == null) )
+			{
+				App.Error( true, "Unable to load level setup file!!!" );
+			}
+
+			m_count     = table.m_count;
+			m_tutorials = table.m_tutorials;
+			m_total     = m_count + m_tutorials;
+
+			m_data = new Level_Data[ m_total ];
+
+			for( i=0; i<m_total; i++ )
+			{
+				m_data[i] = new Level_Data();
+				m_data[i].Setup( table.m_levels[ i ] );
+			}
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// The original Init's reading of data/levels.txt and the .tmx files (refactor Phase 3: for LevelCheck, which
+		// compares the result with Init)
+		public void Init_From_File()
+		{
+			CFile  f = new CFile();
+			string line;
+			uint   i;
 
 			if( !f.Load( "data/levels.txt" ) )
 			{

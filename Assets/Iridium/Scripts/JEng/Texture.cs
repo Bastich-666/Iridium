@@ -16,8 +16,18 @@ namespace Iridium
 {
 	public class Texture
 	{
-		string    m_filename;
-		Texture2D m_texture;
+		string              m_filename;
+		UnityEngine.Texture m_texture;
+
+		public Texture() { }
+
+		// A texture made at run time (Texture::Initialize( device, width, height, format, TF_Access ) in the
+		// C++), used by the video stream
+		public Texture( UnityEngine.Texture texture, string name )
+		{
+			m_filename = name;
+			m_texture  = texture;
+		}
 
 		public bool Initialize( string filename )
 		{
@@ -39,7 +49,7 @@ namespace Iridium
 			return( m_texture != null );
 		}
 
-		public Texture2D Get_Texture()   { return( m_texture ); }
+		public UnityEngine.Texture Get_Texture() { return( m_texture ); }
 		public string    Get_Filename()  { return( m_filename ); }
 		public float     Get_Width()     { return( (float)m_texture.width ); }
 		public float     Get_Height()    { return( (float)m_texture.height ); }

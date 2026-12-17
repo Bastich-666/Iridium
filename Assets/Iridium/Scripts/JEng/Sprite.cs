@@ -1459,7 +1459,7 @@ namespace Iridium
 			world.m30 = 0.0f;           world.m31 = 0.0f;           world.m32 = 0.0f;    world.m33 = 1.0f;
 
 			Texture   tex = (m_textures != null) && (texture < m_num_textures) ? m_textures[ texture ] : null;
-			Texture2D t2d = (tex != null) ? tex.Get_Texture() : null;
+			UnityEngine.Texture t2d = (tex != null) ? tex.Get_Texture() : null;
 
 			// Render
 			SpriteBatch.Draw( this, m_count, world, t2d, colour, uv_offset, blend, zmode, filter, mode );

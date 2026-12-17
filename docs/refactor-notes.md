@@ -108,6 +108,8 @@ Grouped by how much they matter in play. File references are to the C# port.
 - **Save files:** the slot format is a packed C struct written raw, and hiscores use a home-made XOR cipher. A versioned serialiser would be simpler; keep a reader for the old files.
 - **HUD** is rebuilt from sprite frames every frame with hard-coded 1920x1080 ratios (`Stat_Bars`). A UI layer (UI Toolkit or a canvas) would make it resolution independent.
 - **Console** is drawn directly with sprites; the original is an Intuition (JEng GUI) window. `mvol` sets Unity's own output volume, not the Windows master volume. `exec` runs a shell command (dev only); consider removing it for release.
+- **Video** uses VideoPlayer in place of libvlc. The demo video's audio track is muted (the shipped game plays only the title music). The original also starts end.mp4 decoding at start up and Sleep(100)s when a video starts; neither is visible, so both are left out.
+- **Screen mode** is applied at start up from config.txt, as in the original (the options menu only edits config.txt). Borderless is Unity's full screen window rather than a frameless resx x resy window, and the display index follows Unity's display order, which may differ from DXGI's. Nothing is applied in the editor.
 
 ---
 

@@ -29,6 +29,7 @@ namespace Iridium.EditorTools
 				Invoke( app, "Awake" );
 
 				Debug.Log( "SMOKE: boot ok, mode " + app.m_mode + ", levels " + app.m_level.m_count + "+" + app.m_level.m_tutorials );
+			Debug.Log( "SMOKE: video attract " + ((app.m_video.m_attract != null) ? (app.m_video.m_attract.m_width + "x" + app.m_video.m_attract.m_height + " " + app.m_video.m_attract.Get_Duration() + "ms") : "none") + " completion " + ((app.m_video.m_completion != null) ? (app.m_video.m_completion.m_width + "x" + app.m_video.m_completion.m_height) : "none") + " current is attract " + (app.m_video.m_current == app.m_video.m_attract) );
 
 				// Phase 4a: audio
 				Audio_Summary( app );

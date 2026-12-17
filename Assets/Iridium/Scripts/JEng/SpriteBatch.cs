@@ -124,7 +124,7 @@ namespace Iridium
 			public int            base_vertex;
 			public int            quads;
 			public Matrix4x4      world;
-			public Texture2D      texture;
+			public UnityEngine.Texture texture;
 			public Color          colour;
 			public Vector2        uv_offset;
 			public int            pass;       // blend * 3 + zmode
@@ -180,7 +180,7 @@ namespace Iridium
 		}
 
 		// --------------------------------------------------------------------------------------------------------------
-		public static void Draw( Sprite spr, int quads, Matrix4x4 world, Texture2D texture, RGBA colour, v2d uv_offset, int blend, int zmode, bool filter, int mode )
+		public static void Draw( Sprite spr, int quads, Matrix4x4 world, UnityEngine.Texture texture, RGBA colour, v2d uv_offset, int blend, int zmode, bool filter, int mode )
 		{
 			if( quads <= 0 )
 				return;

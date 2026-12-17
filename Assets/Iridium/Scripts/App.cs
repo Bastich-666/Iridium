@@ -175,6 +175,50 @@ namespace Iridium
 		}
 
 		// --------------------------------------------------------------------------------------------------------------
+		// jeng->Add_Window( m_device, m_display, resx, resy, m_full, m_hz, m_vsync, m_borderless, ... ): applies the
+		// screen settings from config.txt. As in the original, the options menu only changes config.txt, so new
+		// settings take effect the next time the game starts.
+		//
+		// In the editor the Game view owns the output, so nothing is changed and the current view size is used.
+		void Open_Display( ref int resx, ref int resy )
+		{
+			// The JEng busy wait to m_hz frames a second
+			Application.targetFrameRate = m_hz;
+
+#if UNITY_EDITOR
+			// Setting vSyncCount in the editor is saved into ProjectSettings, so it is left alone here
+			resx = Screen.width;
+			resy = Screen.height;
+#else
+			// Output (monitor) index. Unity orders displays its own way, which may not match the DXGI output order.
+			System.Collections.Generic.List<DisplayInfo> displays = new System.Collections.Generic.List<DisplayInfo>();
+			Screen.GetDisplayLayout( displays );
+
+			if( (m_display > 0) && (m_display < displays.Count) )
+				Screen.MoveMainWindowTo( displays[ (int)m_display ], Vector2Int.zero );
+
+			// Borderless is a full screen window in Unity, scaled to the monitor, rather than a resx x resy window
+			// with no frame
+			FullScreenMode mode = m_full ? FullScreenMode.ExclusiveFullScreen : m_borderless ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed;
+
+			RefreshRate rate = new RefreshRate();
+			rate.numerator   = (uint)m_hz;
+			rate.denominator = 1;
+
+			Screen.SetResolution( resx, resy, mode, rate );
+
+			// Present( m_vsync ? 1 : 0 )
+			QualitySettings.vSyncCount = m_vsync ? 1 : 0;
+
+			// Swap chain SampleDesc.Count is 4 with MSAA on, 1 with it off
+			UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset urp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset;
+
+			if( urp != null )
+				urp.msaaSampleCount = JEng.Get_MSAA() ? 4 : 1;
+#endif
+		}
+
+		// --------------------------------------------------------------------------------------------------------------
 		// ~App()
 		void OnApplicationQuit()
 		{
@@ -459,7 +503,7 @@ namespace Iridium
 		// ==========================================================================================================
 		public void Init()
 		{
-			int   resx, resy;
+			int   resx = 1280, resy = 720;		// C# needs them set on the fatal error path
 			Param param;
 
 			Config config = JEng.config;
@@ -558,10 +602,7 @@ namespace Iridium
 				m_res = m_resolutions.Find( resx, resy );
 			}
 
-			// STUB: Phase 5 - the window is created at resx x resy (full screen / borderless). Unity owns the
-			// window, so the rest of Init uses the current output size.
-			resx = Screen.width;
-			resy = Screen.height;
+			// The window itself is opened below (jeng->Add_Window), see Open_Display
 
 			param = config.Find( "sfx_volume" );
 			if( param != null )
@@ -605,8 +646,7 @@ namespace Iridium
 			Log( "- " + m_hz + " hz\n" );
 			Log( "- m_vsync " + (m_vsync ? "enabled" : "disabled") + "\n" );
 
-			QualitySettings.vSyncCount  = 0;
-			Application.targetFrameRate = m_hz;
+			Open_Display( ref resx, ref resy );
 
 			m_jwin = new JEng_Window( resx, resy, m_hz );
 

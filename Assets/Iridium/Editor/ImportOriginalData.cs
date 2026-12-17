@@ -26,6 +26,9 @@ namespace Iridium.EditorTools
 		public const string Dest_Root   = "Assets/Iridium/Data";
 		public const string Index_Path  = "Assets/Iridium/Resources/DataIndex.asset";
 
+		// Other folders indexed as if they were in data/ (the videos are data/demo.mp4 and data/end.mp4)
+		static readonly string[] s_extra_roots = { "Assets/Iridium/Video" };
+
 		// Folders left for later phases (or never used at runtime)
 		static readonly string[] s_skip_dirs = { "shaders" };
 
@@ -242,6 +245,32 @@ namespace Iridium.EditorTools
 				e.m_asset = asset;
 
 				index.m_entries.Add( e );
+			}
+
+			foreach( string root in s_extra_roots )
+			{
+				if( !AssetDatabase.IsValidFolder( root ) )
+					continue;
+
+				foreach( string guid in AssetDatabase.FindAssets( "", new[] { root } ) )
+				{
+					string path = AssetDatabase.GUIDToAssetPath( guid );
+
+					if( AssetDatabase.IsValidFolder( path ) )
+						continue;
+
+					UnityEngine.Object asset = AssetDatabase.LoadMainAssetAtPath( path );
+
+					if( asset == null )
+						continue;
+
+					DataIndex.Entry e;
+
+					e.m_path  = JEng.Normalise( "data/" + path.Substring( root.Length + 1 ) );
+					e.m_asset = asset;
+
+					index.m_entries.Add( e );
+				}
 			}
 
 			index.m_entries.Sort( ( a, b ) => string.CompareOrdinal( a.m_path, b.m_path ) );

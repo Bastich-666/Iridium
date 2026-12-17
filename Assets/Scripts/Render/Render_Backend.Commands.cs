@@ -1,0 +1,200 @@
+// --------------------------------------------------------------------------------------------------------------
+// Render backend, the recording half: the frame's draw list (refactor Phase 2).
+//
+// Sprite.Render, D3D_SwapChain.Clear_Depth_Stencil / Clear_Render_Target / Set_Render_Target append commands
+// here during App.Update, in the order the C++ drew them. Render_Frame (Render_Backend.cs) turns them into Unity
+// renderers at the end of the update.
+//
+// Each draw copies its sprite's vertices into this frame's snapshot array, so later edits to the sprite in the
+// same frame cannot change draws already recorded. Sprite_Shader's state is captured with each draw, which is
+// when the C++ uploads it.
+// --------------------------------------------------------------------------------------------------------------
+
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Iridium
+{
+	public static partial class Render_Backend
+	{
+		// Z modes
+		public const int Z_Off     = 0;
+		public const int Z_On      = 1;
+		public const int Z_Reverse = 2;
+
+		// Render targets (the screen and JEng_Window's two glow buffers)
+		public const int T_Buffer  = 0;
+		public const int T_Glow_0  = 1;
+		public const int T_Glow_1  = 2;
+
+		// Blend modes
+		public const int B_Opaque  = 0;
+		public const int B_Alpha   = 1;
+		public const int B_Add     = 2;
+		public const int B_Sub     = 3;
+
+		// Sampler address modes (Spr_Mode)
+		public const int SPR_Wrap  = 0;
+		public const int SPR_Clamp = 1;
+		public const int SPR_Miror = 2;
+
+		public enum Cmd_Type
+		{
+			Draw,
+			Clear_Depth,
+			Clear_Colour,
+			Set_Target,
+		}
+
+		public struct Command
+		{
+			public Cmd_Type       type;
+
+			// Draw
+			public Sprite         sprite;
+			public int            base_vertex;  // into Vertices
+			public int            quads;
+			public Matrix4x4      world;
+			public UnityEngine.Texture texture;
+			public int            glow;         // texture is glow buffer 0 / 1 (-1 = a real texture)
+			public Color          colour;
+			public Vector2        uv_offset;
+			public int            pass;         // blend * 3 + zmode
+			public int            sampler;      // (filter ? 3 : 0) + mode
+			public float          min_alpha;
+
+			// Sprite_Shader state at the time of the draw
+			public int            vshader;
+			public int            pshader;
+			public Vector4        clip;         // x1, y1, x2, y2 (pixels, x1 < 0 = off)
+			public float          time;
+			public Vector4        pos_size;     // pos.xy, size.xy
+			public Vector4        v12;          // v1.xy, v2.xy
+			public Vector4        v34;          // v3.xy, v4.xy
+			public int            flags;
+			public int            data;
+			public UnityEngine.Texture lightmap;
+
+			// Set_Target
+			public int            target;       // T_Buffer, T_Glow_0, T_Glow_1
+
+			// Clears
+			public float          depth;
+			public Color          clear_colour;
+		}
+
+		static List<Command>  s_commands = new List<Command>( 4096 );
+		static Sprite_VType[] s_vertices = new Sprite_VType[ 65536 ];
+		static int            s_vertex_count;
+
+		// Viewport (JEng_Viewport, 0-1 of the output with a top left origin) and glow buffer size (JEng_Window)
+		static Vector2        s_viewport_pos  = new Vector2( 0, 0 );
+		static Vector2        s_viewport_size = new Vector2( 1, 1 );
+		static int            s_glow_w = 1, s_glow_h = 1;
+
+		public static List<Command>  Commands => s_commands;
+		public static Sprite_VType[] Vertices => s_vertices;
+
+		// ----------------------------------------------------------------------------------------------------------
+		public static void Set_Viewport( v2d pos, v2d size )
+		{
+			s_viewport_pos  = new Vector2( pos.x,  pos.y );
+			s_viewport_size = new Vector2( size.x, size.y );
+		}
+
+		public static void Set_Glow_Size( int w, int h )
+		{
+			s_glow_w = w;
+			s_glow_h = h;
+		}
+
+		// ----------------------------------------------------------------------------------------------------------
+		public static void Begin_Frame()
+		{
+			s_commands.Clear();
+			s_vertex_count = 0;
+		}
+
+		public static void Clear_Depth( float depth )
+		{
+			Command c = new Command();
+
+			c.type  = Cmd_Type.Clear_Depth;
+			c.depth = depth;
+
+			s_commands.Add( c );
+		}
+
+		public static void Set_Target( int target )
+		{
+			Command c = new Command();
+
+			c.type   = Cmd_Type.Set_Target;
+			c.target = target;
+
+			s_commands.Add( c );
+		}
+
+		public static void Clear_Colour( RGBA colour )
+		{
+			Command c = new Command();
+
+			c.type         = Cmd_Type.Clear_Colour;
+			c.clear_colour = colour;
+
+			s_commands.Add( c );
+		}
+
+		// ----------------------------------------------------------------------------------------------------------
+		public static void Draw( Sprite spr, int quads, Matrix4x4 world, Texture texture, RGBA colour, v2d uv_offset, int blend, int zmode, bool filter, int mode )
+		{
+			if( quads <= 0 )
+				return;
+
+			Command c = new Command();
+
+			c.type      = Cmd_Type.Draw;
+			c.quads     = quads;
+			c.world     = world;
+			c.texture   = (texture != null) ? texture.Get_Texture() : null;
+			c.glow      = (texture != null) ? texture.Get_Glow_Buffer() : -1;
+			c.colour    = colour;
+			c.uv_offset = uv_offset;
+			c.pass      = (blend * 3) + zmode;
+			c.sampler   = (filter ? 3 : 0) + mode;
+			c.min_alpha = Sprite_Shader.m_min_alpha;
+			c.vshader   = (int)Sprite_Shader.m_vshader;
+			c.pshader   = (int)Sprite_Shader.m_pshader;
+			c.clip      = new Vector4( Sprite_Shader.m_x1, Sprite_Shader.m_y1, Sprite_Shader.m_x2, Sprite_Shader.m_y2 );
+			c.time      = Sprite_Shader.m_time;
+			c.pos_size  = new Vector4( Sprite_Shader.m_pos.x, Sprite_Shader.m_pos.y, Sprite_Shader.m_size.x, Sprite_Shader.m_size.y );
+			c.v12       = new Vector4( Sprite_Shader.m_value1.x, Sprite_Shader.m_value1.y, Sprite_Shader.m_value2.x, Sprite_Shader.m_value2.y );
+			c.v34       = new Vector4( Sprite_Shader.m_value3.x, Sprite_Shader.m_value3.y, Sprite_Shader.m_value4.x, Sprite_Shader.m_value4.y );
+			c.flags     = (int)Sprite_Shader.m_flags;
+			c.data      = Sprite_Shader.m_data;
+			c.lightmap  = (Sprite_Shader.m_lightmap != null) ? Sprite_Shader.m_lightmap.Get_Texture() : null;
+
+			// Snapshot the vertices
+			int verts = quads * 4;
+
+			if( s_vertex_count + verts > s_vertices.Length )
+			{
+				int sz = s_vertices.Length;
+
+				while( sz < s_vertex_count + verts )
+					sz *= 2;
+
+				Array.Resize( ref s_vertices, sz );
+			}
+
+			Array.Copy( spr.m_vbuffer, 0, s_vertices, s_vertex_count, verts );
+
+			c.sprite        = spr;
+			c.base_vertex   = s_vertex_count;
+			s_vertex_count += verts;
+
+			s_commands.Add( c );
+		}
+	}
+}

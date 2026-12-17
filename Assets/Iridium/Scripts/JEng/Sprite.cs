@@ -2,8 +2,8 @@
 // Port of JEng5 Sprite.cpp / Sprite.h (sprite rendering interface)
 //
 // The D3D11 dynamic vertex buffer is a CPU array (m_vbuffer). Render() does not draw straight away:
-// it records a draw (matrix, texture, states and the first m_count quads) into SpriteBatch, which a
-// URP render pass replays in the same order later in the frame.
+// it records a draw (matrix, texture, states and the first m_count quads) with Render_Backend, which turns the
+// frame's draws into Unity renderers in the same order at the end of the update.
 //
 // Note: the C++ Lock() maps the vertex buffer with D3D11_MAP_WRITE_DISCARD, so frames written before
 // an earlier Render() are formally undefined after the next Lock(). The CPU array here keeps them,
@@ -127,9 +127,6 @@ namespace Iridium
 
 		uint            m_flags;
 
-		// Batch bookkeeping (vertex data version, see SpriteBatch)
-		internal uint           m_version;
-
 		// --------------------------------------------------------------------------------------------------------------
 		public Sprite( JEng_Window jwin )
 		{
@@ -175,8 +172,6 @@ namespace Iridium
 
 			// Initialize vertex array to zeros at first.
 			m_vbuffer = new Sprite_VType[ num * 4 ];
-
-			m_version++;
 
 			return( true );
 		}
@@ -622,8 +617,6 @@ namespace Iridium
 				vt.b  = clr[ i ].z;
 				vt.a  = clr[ i ].w;
 			}
-
-			m_version++;
 		}
 
 		public void Set_Frame( int frame, int cell, v2d pos, v2d size, float angle, RGBA clr, uint flags = S_Centre )
@@ -728,8 +721,6 @@ namespace Iridium
 					}
 				}
 			}
-
-			m_version++;
 
 			Unlock();
 
@@ -1127,23 +1118,23 @@ namespace Iridium
 			int blend;
 
 			if( (flags & S_Reverse_Z) != 0 )
-				zmode = SpriteBatch.Z_Reverse;
+				zmode = Render_Backend.Z_Reverse;
 			else if( (flags & S_Use_Z) == 0 )
-				zmode = SpriteBatch.Z_Off;
+				zmode = Render_Backend.Z_Off;
 			else
-				zmode = SpriteBatch.Z_On;		// Left on by the previous Render (Turn_ZBuffer_On)
+				zmode = Render_Backend.Z_On;		// Left on by the previous Render (Turn_ZBuffer_On)
 
 			if( (flags & S_Alpha) != 0 )
-				blend = SpriteBatch.B_Alpha;
+				blend = Render_Backend.B_Alpha;
 			else if( (flags & S_Addition) != 0 )
-				blend = SpriteBatch.B_Add;
+				blend = Render_Backend.B_Add;
 			else if( (flags & S_Subtraction) != 0 )
-				blend = SpriteBatch.B_Sub;
+				blend = Render_Backend.B_Sub;
 			else
-				blend = SpriteBatch.B_Opaque;
+				blend = Render_Backend.B_Opaque;
 
 			bool filter = ((flags & S_Filter) != 0) ? true : false;
-			int  mode   = ((flags & S_Clamp) != 0) ? SpriteBatch.SPR_Clamp : ((flags & S_Mirror) != 0) ? SpriteBatch.SPR_Miror : SpriteBatch.SPR_Wrap;
+			int  mode   = ((flags & S_Clamp) != 0) ? Render_Backend.SPR_Clamp : ((flags & S_Mirror) != 0) ? Render_Backend.SPR_Miror : Render_Backend.SPR_Wrap;
 
 			// Convert % to pixels unless already in pixels
 			if( (flags & S_Pixels) == 0 )
@@ -1171,10 +1162,9 @@ namespace Iridium
 			world.m30 = 0.0f;           world.m31 = 0.0f;           world.m32 = 0.0f;    world.m33 = 1.0f;
 
 			Texture   tex = (m_textures != null) && (texture < m_num_textures) ? m_textures[ texture ] : null;
-			UnityEngine.Texture t2d = (tex != null) ? tex.Get_Texture() : null;
 
 			// Render
-			SpriteBatch.Draw( this, m_count, world, t2d, colour, uv_offset, blend, zmode, filter, mode );
+			Render_Backend.Draw( this, m_count, world, tex, colour, uv_offset, blend, zmode, filter, mode );
 
 			// Lazy frame clearing
 			if( (flags & S_Clear) != 0 )

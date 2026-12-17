@@ -1,5 +1,6 @@
 // --------------------------------------------------------------------------------------------------------------
-// Render backend (refactor Phase 2): draws the frame's SpriteBatch commands with ordinary Unity renderers.
+// Render backend (refactor Phase 2): draws the frame's recorded commands (Render_Backend.Commands.cs) with ordinary
+// Unity renderers.
 //
 // Called once per frame at the end of the game update (JEng_Window.End_Frame), after everything has recorded
 // its draws, and before Unity's cameras render.
@@ -41,7 +42,7 @@ using UnityEngine.Rendering;
 
 namespace Iridium
 {
-	public static class Render_Backend
+	public static partial class Render_Backend
 	{
 		public const float SCREEN_W = 16.0f;
 		public const float SCREEN_H = 9.0f;
@@ -148,9 +149,8 @@ namespace Iridium
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
-		// swap  - output size in pixels (JEng swap chain)
-		// vp_*  - JEng viewport, 0-1 of the output with a top left origin
-		public static void Render_Frame( v2d swap, Vector2 vp_pos, Vector2 vp_size )
+		// swap - output size in pixels (JEng swap chain)
+		public static void Render_Frame( v2d swap )
 		{
 			if( !Setup() )
 				return;
@@ -166,16 +166,16 @@ namespace Iridium
 			float w = Mathf.Max( 1.0f, swap.x );
 			float h = Mathf.Max( 1.0f, swap.y );
 
-			Setup_Cameras( vp_pos, vp_size );
+			Setup_Cameras( s_viewport_pos, s_viewport_size );
 
 			s_root.localScale = new Vector3( SCREEN_W / w, SCREEN_H / h, 1.0f );
 
 			Shader.SetGlobalVector( ID_JSpace,  new Vector4( SCREEN_W / w, SCREEN_H / h, w, h ) );
 			Shader.SetGlobalVector( ID_JOrigin, s_root.position );
 
-			var commands = SpriteBatch.Commands;
+			var commands = s_commands;
 
-			int            target      = SpriteBatch.T_Buffer;
+			int            target      = T_Buffer;
 			RenderTexture[] glow       = null;		// pair for the current (or last) glow sequence
 			bool           depth_zero  = false;		// depth cleared to 0 (App.Render_Game)
 			bool           depth_used  = false;		// a Z draw since that clear
@@ -185,24 +185,24 @@ namespace Iridium
 
 			for( int i=0; i<commands.Count; i++ )
 			{
-				SpriteBatch.Command c = commands[ i ];
+				Command c = commands[ i ];
 
 				switch( c.type )
 				{
-					case SpriteBatch.Cmd_Type.Set_Target:
-						if( (target == SpriteBatch.T_Buffer) && (c.target != SpriteBatch.T_Buffer) )
+					case Cmd_Type.Set_Target:
+						if( (target == T_Buffer) && (c.target != T_Buffer) )
 						{
-							glow = Glow_Pair( s_glow_sequences++, SpriteBatch.s_glow_colour[ 0 ] );
+							glow = Glow_Pair( s_glow_sequences++ );
 						}
 
 						target = c.target;
 
-						if( (target != SpriteBatch.T_Buffer) && (glow != null) )
-							s_cmd.SetRenderTarget( glow[ target - SpriteBatch.T_Glow_0 ] );
+						if( (target != T_Buffer) && (glow != null) )
+							s_cmd.SetRenderTarget( glow[ target - T_Glow_0 ] );
 						break;
 
-					case SpriteBatch.Cmd_Type.Clear_Colour:
-						if( target != SpriteBatch.T_Buffer )
+					case Cmd_Type.Clear_Colour:
+						if( target != T_Buffer )
 						{
 							if( glow != null )
 								s_cmd.ClearRenderTarget( false, true, c.clear_colour );
@@ -213,8 +213,8 @@ namespace Iridium
 						}
 						break;
 
-					case SpriteBatch.Cmd_Type.Clear_Depth:
-						if( target == SpriteBatch.T_Buffer )
+					case Cmd_Type.Clear_Depth:
+						if( target == T_Buffer )
 						{
 							if( c.depth == 0.0f )
 							{
@@ -231,15 +231,15 @@ namespace Iridium
 						}
 						break;
 
-					case SpriteBatch.Cmd_Type.Draw:
-						if( target != SpriteBatch.T_Buffer )
+					case Cmd_Type.Draw:
+						if( target != T_Buffer )
 						{
 							if( glow != null )
 								Draw_Glow( c, glow );
 						}
 						else
 						{
-							if( (c.pass % 3) != SpriteBatch.Z_Off )
+							if( (c.pass % 3) != Z_Off )
 							{
 								if( !depth_zero )
 									Warn( ref s_depth_warnings, "Z draw before the depth clear (command " + i + ")" );
@@ -270,7 +270,7 @@ namespace Iridium
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
-		static bool Draw_Screen( SpriteBatch.Command c, RenderTexture[] glow, int order )
+		static bool Draw_Screen( Command c, RenderTexture[] glow, int order )
 		{
 			float det  = (c.world.m00 * c.world.m11) - (c.world.m01 * c.world.m10);
 			int   cull = (det > 0.0f) ? 1 : (det < 0.0f) ? -1 : 0;
@@ -307,7 +307,7 @@ namespace Iridium
 			return( true );
 		}
 
-		static void Draw_Glow( SpriteBatch.Command c, RenderTexture[] glow )
+		static void Draw_Glow( Command c, RenderTexture[] glow )
 		{
 			float det  = (c.world.m00 * c.world.m11) - (c.world.m01 * c.world.m10);
 			int   cull = (det > 0.0f) ? 1 : (det < 0.0f) ? -1 : 0;
@@ -328,20 +328,19 @@ namespace Iridium
 
 			int blend = c.pass / 3;
 
-			s_cmd.DrawMesh( cm.mesh, s_root.localToWorldMatrix * c.world, s_materials[ (blend * 3) + SpriteBatch.Z_Off ], 0, 0, s_glow_props );
+			s_cmd.DrawMesh( cm.mesh, s_root.localToWorldMatrix * c.world, s_materials[ (blend * 3) + Z_Off ], 0, 0, s_glow_props );
 
 			s_glow_draws++;
 		}
 
-		static void Set_Props( MaterialPropertyBlock p, SpriteBatch.Command c, RenderTexture[] glow )
+		static void Set_Props( MaterialPropertyBlock p, Command c, RenderTexture[] glow )
 		{
 			UnityEngine.Texture tex = c.texture;
 
-			// Glow buffers are stand ins for this sequence's pair
-			if( (glow != null) && (tex != null) )
+			// The glow buffer markers stand for this sequence's pair
+			if( glow != null )
 			{
-				if( tex == SpriteBatch.s_glow_colour[ 0 ] )  tex = glow[ 0 ];
-				else if( tex == SpriteBatch.s_glow_colour[ 1 ] )  tex = glow[ 1 ];
+				if( (c.glow == 0) || (c.glow == 1) )  tex = glow[ c.glow ];
 			}
 
 			p.Clear();
@@ -364,7 +363,7 @@ namespace Iridium
 
 		// ----------------------------------------------------------------------------------------------------------
 		// The n'th draw of a sprite this frame uses the sprite's n'th mesh
-		static Cached_Mesh Get_Mesh( SpriteBatch.Command c, int cull )
+		static Cached_Mesh Get_Mesh( Command c, int cull )
 		{
 			if( c.sprite == null )
 				return( null );
@@ -397,7 +396,7 @@ namespace Iridium
 			Cached_Mesh cm    = sm.meshes[ sm.used++ ];
 			int         verts = c.quads * 4;
 
-			ReadOnlySpan<Sprite_VType> src = new ReadOnlySpan<Sprite_VType>( SpriteBatch.Vertices, c.base_vertex, verts );
+			ReadOnlySpan<Sprite_VType> src = new ReadOnlySpan<Sprite_VType>( s_vertices, c.base_vertex, verts );
 
 			if( (cm.count == verts) && (cm.cull == cull) &&
 			    MemoryMarshal.AsBytes( src ).SequenceEqual( MemoryMarshal.AsBytes( new ReadOnlySpan<Sprite_VType>( cm.verts, 0, verts ) ) ) )
@@ -506,10 +505,10 @@ namespace Iridium
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
-		static RenderTexture[] Glow_Pair( int index, RenderTexture like )
+		static RenderTexture[] Glow_Pair( int index )
 		{
-			int w = (like != null) ? like.width  : 1;
-			int h = (like != null) ? like.height : 1;
+			int w = s_glow_w;
+			int h = s_glow_h;
 
 			while( s_glow_pool.Count <= index )
 				s_glow_pool.Add( new RenderTexture[ 2 ] );
@@ -604,20 +603,20 @@ namespace Iridium
 
 			switch( blend )
 			{
-				case SpriteBatch.B_Opaque:
+				case B_Opaque:
 					src  = BlendMode.One;  dst  = BlendMode.Zero;
 					srca = BlendMode.One;  dsta = BlendMode.Zero;
 					break;
 
-				case SpriteBatch.B_Alpha:
+				case B_Alpha:
 					break;
 
-				case SpriteBatch.B_Add:
+				case B_Add:
 					src  = BlendMode.SrcAlpha;  dst  = BlendMode.One;
 					srca = BlendMode.One;       dsta = BlendMode.One;
 					break;
 
-				case SpriteBatch.B_Sub:
+				case B_Sub:
 					src  = BlendMode.SrcAlpha;  dst  = BlendMode.One;
 					srca = BlendMode.One;       dsta = BlendMode.One;
 					op   = BlendOp.ReverseSubtract;
@@ -628,8 +627,8 @@ namespace Iridium
 			CompareFunction test  = CompareFunction.Always;
 			bool            write = false;
 
-			if( z == SpriteBatch.Z_On )       { test = CompareFunction.Greater;   write = true; }	// JEng Less
-			if( z == SpriteBatch.Z_Reverse )  { test = CompareFunction.LessEqual; write = true; }	// JEng GreaterEqual
+			if( z == Z_On )       { test = CompareFunction.Greater;   write = true; }	// JEng Less
+			if( z == Z_Reverse )  { test = CompareFunction.LessEqual; write = true; }	// JEng GreaterEqual
 
 			m.SetFloat( "_SrcBlend",  (float)src );
 			m.SetFloat( "_DstBlend",  (float)dst );

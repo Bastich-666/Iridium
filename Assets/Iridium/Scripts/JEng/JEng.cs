@@ -250,22 +250,22 @@ namespace Iridium
 
 		public void Clear_Depth_Stencil( float depth )
 		{
-			SpriteBatch.Clear_Depth( depth );
+			Render_Backend.Clear_Depth( depth );
 		}
 
 		public void Clear_Render_Target( RGBA colour )
 		{
-			SpriteBatch.Clear_Colour( colour );
+			Render_Backend.Clear_Colour( colour );
 		}
 
-		// Render target stack. The targets are m_buffer and the two glow buffers (SpriteBatch.T_*).
-		int   m_current_render_target = SpriteBatch.T_Buffer;
+		// Render target stack. The targets are m_buffer and the two glow buffers (Render_Backend.T_*).
+		int   m_current_render_target = Render_Backend.T_Buffer;
 		int[] m_rt_stack = new int[ 8 ];
 		int   m_rts_index;
 
 		public void Reset_Render_Target()
 		{
-			m_current_render_target = SpriteBatch.T_Buffer;
+			m_current_render_target = Render_Backend.T_Buffer;
 			m_rts_index             = 0;
 		}
 
@@ -273,7 +273,7 @@ namespace Iridium
 		{
 			m_current_render_target = target;
 
-			SpriteBatch.Set_Target( target );
+			Render_Backend.Set_Target( target );
 		}
 
 		public void Push_Render_Target()
@@ -323,7 +323,7 @@ namespace Iridium
 
 			m_aspect = sz.x / sz.y;
 
-			SpriteBatch.s_viewport_size = new Vector2( m_size.x, m_size.y );
+			Render_Backend.Set_Viewport( new v2d(0,0), m_size );
 		}
 
 		public v2d Get_Size()
@@ -395,7 +395,8 @@ namespace Iridium
 
 		// --------------------------------------------------------------------------------------------------------------
 		// Glow buffers (JEng_Window::Initialize). "Quarter size" in the comments, but the C++ makes them an eighth
-		// of the screen size (>> 3). Re-made when the output size changes.
+		// of the screen size (>> 3). Render_Backend makes the render textures (one pair per glow sequence in a frame);
+		// here the two buffers are markers in the draw list, and the size follows the output size.
 		// --------------------------------------------------------------------------------------------------------------
 		Sprite        m_gfx;
 		Texture[]     m_glow = new Texture[ 2 ];
@@ -413,20 +414,12 @@ namespace Iridium
 			m_glow_w = hw;
 			m_glow_h = hh;
 
+			Render_Backend.Set_Glow_Size( hw, hh );
+
 			for( int i=0; i<2; i++ )
 			{
-				if( SpriteBatch.s_glow_colour[ i ] != null )  SpriteBatch.s_glow_colour[ i ].Release();
-
-				// DXGI_FORMAT_R8G8B8A8_UNORM. These stand for the glow buffers in the draw list: Render_Backend gives each
-				// glow sequence in a frame its own pair of the same size.
-				RenderTexture c = new RenderTexture( hw, hh, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear );
-				c.name       = "JEng_Glow_" + i;
-				c.filterMode = FilterMode.Bilinear;
-				c.Create();
-
-				SpriteBatch.s_glow_colour[ i ] = c;
-
-				m_glow[ i ] = new Texture( c, c.name );
+				if( m_glow[ i ] == null )
+					m_glow[ i ] = new Texture( i );
 			}
 
 			// Setup a sprite so offscreen rendering (Glow effect) can be draw back to screen. Texture 0 is m_buffer,
@@ -450,7 +443,7 @@ namespace Iridium
 		{
 			m_d3d_swap_chain.Push_Render_Target();
 
-			m_d3d_swap_chain.Set_Render_Target( SpriteBatch.T_Glow_0 );
+			m_d3d_swap_chain.Set_Render_Target( Render_Backend.T_Glow_0 );
 
 			m_d3d_swap_chain.Clear_Render_Target( new RGBA(0,0,0,0) );
 			m_d3d_swap_chain.Clear_Depth_Stencil( 1.0f );
@@ -472,7 +465,7 @@ namespace Iridium
 				// Horizontal blur
 				Sprite_Shader.Clear_Textures();
 
-				m_d3d_swap_chain.Set_Render_Target( SpriteBatch.T_Glow_1 );
+				m_d3d_swap_chain.Set_Render_Target( Render_Backend.T_Glow_1 );
 
 				Sprite_Shader.Set_Vertex_Shader( Spr_VShaders.SVS_Blur_H );
 				Sprite_Shader.Set_Pixel_Shader( Spr_PShaders.SPS_Blur_More );
@@ -481,7 +474,7 @@ namespace Iridium
 				// Vertical blur
 				Sprite_Shader.Clear_Textures();
 
-				m_d3d_swap_chain.Set_Render_Target( SpriteBatch.T_Glow_0 );
+				m_d3d_swap_chain.Set_Render_Target( Render_Backend.T_Glow_0 );
 
 				Sprite_Shader.Set_Vertex_Shader( Spr_VShaders.SVS_Blur_V );
 				Sprite_Shader.Set_Pixel_Shader( Spr_PShaders.SPS_Blur_More );
@@ -549,7 +542,7 @@ namespace Iridium
 		public void End_Frame()
 		{
 			// Draw this frame's commands (refactor Phase 2: Unity renderers in place of the D3D present)
-			Render_Backend.Render_Frame( m_d3d_swap_chain.Get_Size(), SpriteBatch.s_viewport_pos, SpriteBatch.s_viewport_size );
+			Render_Backend.Render_Frame( m_d3d_swap_chain.Get_Size() );
 
 			DX_Keyboard kb = Get_Input().Get_Keyboard();
 
@@ -567,7 +560,7 @@ namespace Iridium
 			m_d3d_swap_chain.Set_Size( Screen.width, Screen.height );
 
 			// New command list for this frame
-			SpriteBatch.Begin_Frame();
+			Render_Backend.Begin_Frame();
 			m_d3d_swap_chain.Reset_Render_Target();
 			Setup_Glow_Buffers();
 

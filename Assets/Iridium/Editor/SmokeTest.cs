@@ -83,18 +83,18 @@ namespace Iridium.EditorTools
 						           " cam " + app.m_pos.x + "," + app.m_pos.y +
 						           " osp " + app.m_player.m_osp.x + "," + app.m_player.m_osp.y +
 						           " health " + app.m_player.m_health + " shield " + app.m_player.m_shield +
-						           " cmds " + SpriteBatch_Count() + " nme " + NME_Count( app ) );
+						           " cmds " + Draw_Count() + " nme " + NME_Count( app ) );
 					}
 				}
 
 				{
 					int targets = 0;
 
-					foreach( SpriteBatch.Command c in SpriteBatch.Commands )
-						if( c.type == SpriteBatch.Cmd_Type.Set_Target )  targets++;
+					foreach( Render_Backend.Command c in Render_Backend.Commands )
+						if( c.type == Render_Backend.Cmd_Type.Set_Target )  targets++;
 
 					// Phase 2 refactor: the frame as Unity renderers
-					Debug.Log( "SMOKE: render last frame: commands " + SpriteBatch.Commands.Count + " renderers " + Render_Backend.s_draws +
+					Debug.Log( "SMOKE: render last frame: commands " + Render_Backend.Commands.Count + " renderers " + Render_Backend.s_draws +
 					           " glow sequences " + Render_Backend.s_glow_sequences + " glow draws " + Render_Backend.s_glow_draws +
 					           " meshes built " + Render_Backend.s_meshes_built + " kept " + Render_Backend.s_meshes_kept +
 					           " depth warnings " + Render_Backend.s_depth_warnings + " clear warnings " + Render_Backend.s_clear_warnings +
@@ -827,17 +827,9 @@ namespace Iridium.EditorTools
 			}
 		}
 
-		static string SpriteBatch_Count()
+		static string Draw_Count()
 		{
-			FieldInfo f = typeof( SpriteBatch ).GetField( "s_commands", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public );
-
-			if( f == null )
-				return( "?" );
-
-			object v = f.GetValue( null );
-			PropertyInfo c = v?.GetType().GetProperty( "Count" );
-
-			return( (c != null) ? c.GetValue( v ).ToString() : "?" );
+			return( Render_Backend.Commands.Count.ToString() );
 		}
 	}
 }

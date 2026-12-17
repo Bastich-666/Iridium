@@ -269,7 +269,7 @@ namespace Iridium.EditorTools
 			rt.Release();
 			UnityEngine.Object.DestroyImmediate( rt );
 
-			Debug.Log( "CAPTURE: saved " + path + " (" + SpriteBatch.Commands.Count + " commands)" + ((s_probe_x >= 0) ? (" probe pixel " + Render_Pixel( s_probe_x, s_probe_y )) : "") );
+			Debug.Log( "CAPTURE: saved " + path + " (" + Render_Backend.Commands.Count + " commands)" + ((s_probe_x >= 0) ? (" probe pixel " + Render_Pixel( s_probe_x, s_probe_y )) : "") );
 		}
 
 		// Renders the frame again with the draws switched on one at a time and logs the probe pixel after each,
@@ -282,18 +282,18 @@ namespace Iridium.EditorTools
 				return;
 
 			// Commands in the frame
-			var commands = SpriteBatch.Commands;
+			var commands = Render_Backend.Commands;
 
 			for( int i=0; i<commands.Count; i++ )
 			{
-				SpriteBatch.Command c = commands[ i ];
+				Render_Backend.Command c = commands[ i ];
 
 				Debug.Log( "PROBE: cmd " + i + " " + c.type +
-				           ((c.type == SpriteBatch.Cmd_Type.Draw) ? (" '" + c.sprite.Get_Name() + "' quads " + c.quads + " pass " + c.pass + " vs " + c.vshader + " ps " + c.pshader +
+				           ((c.type == Render_Backend.Cmd_Type.Draw) ? (" '" + c.sprite.Get_Name() + "' quads " + c.quads + " pass " + c.pass + " vs " + c.vshader + " ps " + c.pshader +
 				                                                    " tex " + ((c.texture != null) ? c.texture.name : "none") + " colour " + c.colour + " clip " + c.clip +
 				                                                    " pos " + c.world.m03 + "," + c.world.m13 + "," + c.world.m23 + " scale " + c.world.m00 + "," + c.world.m11) : "") +
-				           ((c.type == SpriteBatch.Cmd_Type.Set_Target) ? (" " + c.target) : "") +
-				           ((c.type == SpriteBatch.Cmd_Type.Clear_Depth) ? (" " + c.depth) : "") );
+				           ((c.type == Render_Backend.Cmd_Type.Set_Target) ? (" " + c.target) : "") +
+				           ((c.type == Render_Backend.Cmd_Type.Clear_Depth) ? (" " + c.depth) : "") );
 			}
 
 			int n = root.childCount;

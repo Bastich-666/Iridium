@@ -83,11 +83,6 @@ namespace Iridium
 			MI_Na
 		}
 
-		// STUB: Phase 4c - hiscore table and name entry screens
-		public void Render_Hiscores()       { }
-		public void Render_Name_Entry()     { }
-		public void Update_Name_Entry()     { }
-
 		// STUB: Phase 4 - level preview scroll (the screen stays black until fire / select is pressed)
 		public void Render_Level_Intro()    { }
 

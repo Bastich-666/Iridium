@@ -14,19 +14,6 @@ namespace Iridium
 	// Phase 4
 	// ==============================================================================================================
 
-	// STUB: Phase 4c (Hiscore.cpp)
-	public class Hiscore
-	{
-	}
-
-	// STUB: Phase 4c (State.cpp)
-	public class Save_Manager
-	{
-		public bool Restore( uint slot ) { return( false ); }
-		public void Save( uint slot )    { }
-		public bool Info( uint slot, out string buf, uint size ) { buf = ""; return( false ); }
-	}
-
 	// STUB: Phase 4 (App.cpp Stat_Bars)
 	public class Stat_Bars
 	{

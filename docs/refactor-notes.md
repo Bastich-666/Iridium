@@ -70,6 +70,11 @@ Grouped by how much they matter in play. File references are to the C# port.
 | `Menu.cs` `Menu_Group::Update` | Moving down on a full group (16 items) reads `m_items[16]`. No group is full. |
 | `Menu.cs` `Menu_Item::Set_Value` | Divides by `m_range`, which is 0 for the music track items until `Setup_Music_Track` sets the track count. |
 | `Menu.cs` `~Menu_Controller` | Tests `m_groups[i]->m_free` (an array, so always true) and dereferences NULL groups. |
+| `App.Hiscores.cs` `Game_Finished` | Speed run check looks up table `HT_Speedrun_1+l` (levels played) instead of `+i`. After completing all 6 levels that is a Steam table, NULL without Steam, so a full speed run records no times. |
+| `Hiscore.cs` `Export` | Clears only `sz` of the `sz+4` byte buffer, so the 4 bytes after the records (inside the CRC) are uninitialised memory. The port writes zeros. |
+| `Hiscore.cs` `Import` | A file shorter than the records is read past its end. `Update_ID` (unused) reads one entry past the table. |
+| `State.cs` `Encode` / `Validate` | The CRC covers `sizeof(SData)-8` bytes from `flags`, so the last 4 outrigger bytes are not checked. `Add_Current` (unused) leaves slots 1 and 2 sharing one state. |
+| `App.Hiscores.cs` `LGrid_Move` | Up from Delete (39) goes to 26 because the `<= 39` test comes first, so its own case is dead code. |
 
 ### Harmless / cosmetic
 
@@ -92,6 +97,8 @@ Grouped by how much they matter in play. File references are to the C# port.
 - **Dynamic smoke** scans all 1024 NME slots for every particle (O(particles x NMEs)).
 - **Menus:** each menu is built in code (`Setup_Menu`, about 200 lines of `Add` calls) and dispatched by menu item id in big switches (`Update_Main_Menu`, `C_Quit`). Options items are shared between the front end and in-game menus by pointer. Data-driven menus (or UI Toolkit) would remove most of this.
 - **Options apply on change:** each `Setup_*` handler both refreshes the item text and applies the value, so the startup volumes depend on `Setup_Menu` running. Split display from state.
+- **Name filter** matches substrings, so innocent names containing "ass", "hate" or "arse" (Glass, Cassie, Chateau) are replaced with a random name.
+- **Save files:** the slot format is a packed C struct written raw, and hiscores use a home-made XOR cipher. A versioned serialiser would be simpler; keep a reader for the old files.
 
 ---
 

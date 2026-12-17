@@ -60,6 +60,18 @@ namespace Iridium
 			Data_Path( out config_with_path, config_to_use, true );
 
 			config.Load( config_with_path );
+
+			// Multi-Sample Anti-Aliasing (only stored and written back to config.txt; Unity owns the swap chain)
+			Param p = config.Find( "MSAA" );
+			if( p != null )
+				m_msaa = p.m_bool;
+		}
+
+		static bool m_msaa = true;
+
+		public static bool Get_MSAA()
+		{
+			return( m_msaa );
 		}
 
 		// --------------------------------------------------------------------------------------------------------------

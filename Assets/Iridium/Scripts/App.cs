@@ -8,6 +8,8 @@
 // then calls App::Update( jwin ) and App::Render( jwin ) exactly as the JEng window callbacks did.
 // --------------------------------------------------------------------------------------------------------------
 
+using System;
+using System.IO;
 using UnityEngine;
 using static Iridium.AppDefs;
 using static Iridium.SpriteDefs;
@@ -176,10 +178,60 @@ namespace Iridium
 			if( m_controls != null )
 				m_controls.Save();
 
-			// STUB: Phase 5 - config.txt save (only happens when m_res is set by the resolution list)
+			if( m_res != null )
+			{
+				string fname;
+
+				JEng.Data_Path( out fname, "config.txt", false );
+
+				try
+				{
+					using( StringWriter f = new StringWriter() )
+					{
+						f.NewLine = "\n";
+
+						f.Write( "device            " + m_device                              + "\n" );
+						f.Write( "display           " + m_display                             + "\n" );
+						f.Write( "screen_width      " + m_res.m_w                             + "\n" );
+						f.Write( "screen_height     " + m_res.m_h                             + "\n" );
+						f.Write( "full_screen       " + (m_full            ? "true" : "false") + "\n" );
+						f.Write( "vsync             " + (m_vsync           ? "true" : "false") + "\n" );
+						f.Write( "borderless        " + (m_borderless      ? "true" : "false") + "\n" );
+						f.Write( "hz                " + m_hz                                  + "\n" );
+						f.Write( "MSAA              " + (JEng.Get_MSAA()   ? "true" : "false") + "\n" );
+
+						m_music.Save( f );
+
+						f.Write( "sfx_volume        " + m_sfx_volume                          + "\n" );
+
+						f.Write( "voice_bank        " + m_voice.m_selected                    + "\n" );
+						f.Write( "voice_volume      " + m_vfx_volume                          + "\n" );
+
+						f.Write( "edge_hilight      " + m_proximity                           + "\n" );
+						f.Write( "charged           " + m_charged_notification_type           + "\n" );
+						f.Write( "shake_screen      " + m_shake_screen                        + "\n" );
+						f.Write( "dynamic_smoke     " + m_dynamic_smoke                       + "\n" );
+
+						f.Write( "games_played      " + (int)m_game_count                     + "\n" );
+						f.Write( "tutorials         " + (m_tutorials_finished ? "true":"false") + "\n" );
+
+						File.WriteAllBytes( fname, CFile.s_enc.GetBytes( f.ToString() ) );
+					}
+				}
+				catch( Exception )
+				{
+				}
+			}
 
 			if( m_video != null )
 				m_video.Free();
+
+			// Member destructors: ~Save_Manager saves every used slot, ~Hiscore saves the tables
+			if( m_states != null )
+				m_states.Save( MAX_Save_States );
+
+			if( m_hiscore != null )
+				m_hiscore.Save();
 		}
 
 		// --------------------------------------------------------------------------------------------------------------

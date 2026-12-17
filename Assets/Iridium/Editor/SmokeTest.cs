@@ -36,6 +36,9 @@ namespace Iridium.EditorTools
 				// Phase 4b: title, front end page flow and menus
 				Menu_Test( app );
 
+				// Phase 4c: hiscore and save slot files, name entry
+				Hiscore_Test( app );
+
 				// Main Menu > Start > Standard > Normal
 				app.m_gmode = GMode.GM_Normal;
 				app.Start_Game( AppDefs.MAX_Save_States );
@@ -180,6 +183,149 @@ namespace Iridium.EditorTools
 
 			Menu_Press( app, Controls.MC_Back );
 			Menu_Settle( app );
+		}
+
+		// --------------------------------------------------------------------------------------------------------------
+		// Files: redirect the user data folder to a temp folder, copy in the original exe's hiscore files (read only
+		// copies, the originals are never written), load them, export them again and compare the bytes. Then a save
+		// slot round trip and a name entry run.
+		static void Hiscore_Test( App app )
+		{
+			string tmp = Application.temporaryCachePath.Replace( '\\', '/' ) + "/smoke_data/";
+			string org = Environment.GetFolderPath( Environment.SpecialFolder.UserProfile ) + "/Saved Games/Nebula-Design/Iridium/";
+
+			if( System.IO.Directory.Exists( tmp ) )
+				System.IO.Directory.Delete( tmp, true );
+
+			System.IO.Directory.CreateDirectory( tmp );
+
+			typeof( JEng ).GetField( "s_path_data", BindingFlags.Static | BindingFlags.NonPublic ).SetValue( null, tmp );
+
+			int copied = 0;
+
+			for( int i=1; i<=9; i++ )
+			{
+				string n = (i <= 3) ? ("hiscores - score " + i + ".dat") : ("hiscores - speed " + (i-3) + ".dat");
+
+				if( System.IO.File.Exists( org + n ) )
+				{
+					System.IO.File.Copy( org + n, tmp + n );
+					copied++;
+				}
+			}
+
+			Debug.Log( "SMOKE: hiscore files copied " + copied );
+
+			// Load the original files
+			Hiscore h = new Hiscore();
+
+			for( int t=0; t<9; t++ )
+			{
+				HSdata d0 = h.Get_Data( (HTable)t, 0 );
+				HSdata d1 = h.Get_Data( (HTable)t, 1 );
+				Debug.Log( "SMOKE: table " + (HTable)t + " #1 '" + d0.name + "' " + d0.value + " lvl " + (d0.info & 255) + " gid " + (d0.info >> 8) +
+				           "  #2 '" + d1.name + "' " + d1.value );
+			}
+
+			// Export and compare (the 4 bytes after the records are uninitialised memory in the original, so they
+			// and the CRC that covers them may differ)
+			if( copied > 0 )
+			{
+				byte[] a = System.IO.File.ReadAllBytes( tmp + "hiscores - score 1.dat" );
+				h.Save();
+				byte[] b = System.IO.File.ReadAllBytes( tmp + "hiscores - score 1.dat" );
+
+				int diff = 0;
+
+				for( int i=4; i<Math.Min( a.Length, b.Length ) - 4; i++ )
+					if( a[ i ] != b[ i ] )
+						diff++;
+
+				Debug.Log( "SMOKE: hiscore re-export size " + a.Length + " -> " + b.Length + ", bytes differing (excluding crc and tail) " + diff );
+
+				Hiscore h2 = new Hiscore();
+				Debug.Log( "SMOKE: hiscore reload #1 '" + h2.Get_Data( HTable.HT_Easy, 0 ).name + "' " + h2.Get_Data( HTable.HT_Easy, 0 ).value );
+			}
+
+			// Name filter
+			Debug.Log( "SMOKE: name filter 'JAMES' -> '" + h.Name_Filter( "JAMES" ) + "', 'GLASS' -> '" + h.Name_Filter( "GLASS" ) + "'" );
+
+			// Save slot round trip
+			app.m_player.Clear();
+			app.m_player.m_upgrades.Default_Loadout();
+			app.m_player.m_level = 5;
+			app.m_player.m_lives = 3;
+			app.m_player.m_score = 123456;
+			app.m_player.Set_Cash( 789 );
+			app.m_gmode = GMode.GM_Hard;
+
+			app.m_states.Save( 2 );
+
+			byte[] slot = System.IO.File.ReadAllBytes( tmp + "slot 2.dat" );
+
+			Save_Manager sm = new Save_Manager();
+			string info;
+			bool   ok = sm.Info( 2, out info, 128 );
+
+			Debug.Log( "SMOKE: slot 2 size " + slot.Length + " reload " + ok + " '" + info + "' slot 0 " + sm.Info( 0, out info, 128 ) );
+
+			app.m_player.m_score = 0;
+			app.m_player.m_level = 0;
+			bool rs = sm.Restore( 2 );
+			Debug.Log( "SMOKE: restore " + rs + " level " + app.m_player.m_level + " score " + app.m_player.m_score + " lives " + app.m_player.m_lives +
+			           " cash " + app.m_player.Get_Cash() + " gmode " + app.m_gmode + " weapon " + app.m_player.m_weapon );
+
+			// Continue menu text
+			app.m_states = sm;
+			app.Update_State_Info( (uint)App.MI.MI_Load_Slot_3, 2 );
+			Debug.Log( "SMOKE: continue slot 3 text '" + app.m_menu.Get( (uint)App.MI.MI_Load_Slot_3 ).m_text + "'" );
+
+			// Name entry: a normal game ending with a score that makes the table
+			app.m_continue_gid = 0;
+			app.m_cheats       = 0;
+			app.m_gmode        = GMode.GM_Normal;
+			app.m_player.m_score = 50000000;
+			app.m_player.m_level = 9;
+
+			app.Game_Finished();
+
+			Debug.Log( "SMOKE: game finished, mode " + app.m_mode + " hisc_index " + app.m_hisc_index );
+
+			Name_Press( app, Controls.MC_Select );			// A
+			Name_Press( app, Controls.MC_Right );
+			Name_Press( app, Controls.MC_Select );			// B
+			Name_Press( app, Controls.MC_Down );
+			Name_Press( app, Controls.MC_Select );			// O
+			Name_Press( app, Controls.MC_Back );			// delete
+			Name_Press( app, Controls.MC_Select );			// delete again (the cursor is now on delete)
+			Name_Press( app, Controls.MC_Up );
+			Name_Press( app, Controls.MC_Select );			// row 3, column 0 is '0' -> up from delete (39) goes to 26
+			Debug.Log( "SMOKE: name so far '" + app.m_hisc_name + "' col " + app.m_hisc_col + " idx " + app.m_hisc_idx );
+
+			for( int i=0; i<3; i++ )
+				Name_Press( app, Controls.MC_Down );			// to the bottom row
+
+			// 26 -> 39 -> 41 (end), and down again stays on 41
+			Name_Press( app, Controls.MC_Select );
+
+			HSdata e = app.m_hiscore.Get_Data( HTable.HT_Normal, (uint)app.m_hisc_index );
+			Debug.Log( "SMOKE: name entry done, mode " + app.m_mode + " entry #" + (app.m_hisc_index+1) + " '" + e.name + "' " + e.value + " lvl " + (e.info & 255) +
+			           " saved " + System.IO.File.Exists( tmp + "hiscores - score 2.dat" ) );
+
+			// Render the table and name entry pages once each
+			app.m_mode = IMode.C_Hiscores_Hard;
+			app.Start_Hiscores();
+			Invoke( app, "Update" );
+			Debug.Log( "SMOKE: hiscore page rendered, mode " + app.m_mode );
+		}
+
+		static void Name_Press( App app, uint controls )
+		{
+			Timer.Update();
+			app.m_controls.m_simple = controls;
+			app.Update_Name_Entry();
+			app.Render_Name_Entry();
+			app.m_controls.m_simple = 0;
 		}
 
 		static void Menu_Press( App app, uint controls )

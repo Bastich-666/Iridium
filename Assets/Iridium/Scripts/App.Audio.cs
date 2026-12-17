@@ -2,6 +2,11 @@
 // Port of App.cpp: sound and voice wrappers
 //
 // Original: Iridium (c) J.S.Roberts 2016 - 2019
+//
+// SHIPPED: in the FMOD-era source (April 2023, after release) Play / Loop / Stop / Playing go straight to the
+// Sound, which skips the per sample volume from samples.txt that SFX applies. SFX keeps the DirectSound
+// signature (channel = 255 = FREE_CHANNEL), so the shipped build went through it, and these call SFX too.
+// Set_Frequency has no SFX method and stays on the Sound.
 // --------------------------------------------------------------------------------------------------------------
 
 using static Iridium.MiscMath;
@@ -16,10 +21,7 @@ namespace Iridium
 		{
 			if( snd < MAX_SFX_Types )
 			{
-				Sound sfx = m_sounds.m_sfx[ (int)snd ].m_sound;
-
-				sfx.Select_Channel( channel );
-				sfx.Play( volume * m_sfx_volume_scale, false );
+				m_sounds.m_sfx[ (int)snd ].Play( volume * m_sfx_volume_scale, channel );
 			}
 		}
 
@@ -28,11 +30,7 @@ namespace Iridium
 		{
 			if( snd < MAX_SFX_Types )
 			{
-				Sound sfx = m_sounds.m_sfx[ (int)snd ].m_sound;
-
-				sfx.Select_Channel( channel );
-
-				return( sfx.Playing() );
+				return( m_sounds.m_sfx[ (int)snd ].Playing( channel ) );
 			}
 
 			return( false );
@@ -43,10 +41,7 @@ namespace Iridium
 		{
 			if( snd < MAX_SFX_Types )
 			{
-				Sound sfx = m_sounds.m_sfx[ (int)snd ].m_sound;
-
-				sfx.Select_Channel( channel );
-				sfx.Play( volume * m_sfx_volume_scale, true );
+				m_sounds.m_sfx[ (int)snd ].Loop( volume * m_sfx_volume_scale, channel );
 			}
 		}
 
@@ -55,10 +50,7 @@ namespace Iridium
 		{
 			if( snd < MAX_SFX_Types )
 			{
-				Sound sfx = m_sounds.m_sfx[ (int)snd ].m_sound;
-
-				sfx.Select_Channel( channel );
-				sfx.Stop();
+				m_sounds.m_sfx[ (int)snd ].Stop( channel );
 			}
 		}
 

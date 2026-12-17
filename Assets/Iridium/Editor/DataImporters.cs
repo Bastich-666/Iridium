@@ -72,4 +72,32 @@ namespace Iridium.EditorTools
 			ti.textureCompression  = TextureImporterCompression.Uncompressed;
 		}
 	}
+
+	// ==============================================================================================================
+	// Audio under Assets/Iridium/Data: sound effects and voices are decompressed on load (FMOD createSound),
+	// music is streamed (FMOD createStream). The game sets base frequencies itself, so the sample rate is kept.
+	// ==============================================================================================================
+	public class DataAudioPostprocessor : AssetPostprocessor
+	{
+		void OnPreprocessAudio()
+		{
+			if( !assetPath.StartsWith( ImportOriginalData.Dest_Root + "/", StringComparison.OrdinalIgnoreCase ) )
+				return;
+
+			AudioImporter ai     = (AudioImporter)assetImporter;
+			bool          stream = assetPath.StartsWith( ImportOriginalData.Dest_Root + "/music/", StringComparison.OrdinalIgnoreCase );
+
+			AudioImporterSampleSettings s = ai.defaultSampleSettings;
+
+			s.loadType            = stream ? AudioClipLoadType.Streaming : AudioClipLoadType.DecompressOnLoad;
+			s.compressionFormat   = stream ? AudioCompressionFormat.Vorbis : AudioCompressionFormat.PCM;
+			s.quality             = 1.0f;
+			s.sampleRateSetting   = AudioSampleRateSetting.PreserveSampleRate;
+			s.preloadAudioData    = !stream;
+
+			ai.defaultSampleSettings = s;
+			ai.forceToMono           = false;
+			ai.loadInBackground      = false;
+		}
+	}
 }

@@ -182,6 +182,14 @@ namespace Iridium
 				m_video.Free();
 		}
 
+		// --------------------------------------------------------------------------------------------------------------
+		// JEng shutdown: release the sound system (its AudioSources live on their own GameObject)
+		void OnDestroy()
+		{
+			if( (m_jwin != null) && (m_jwin.Get_Sound_System() != null) )
+				m_jwin.Get_Sound_System().Shutdown();
+		}
+
 		// ==========================================================================================================
 		// App::App()
 		void Construct()

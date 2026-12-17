@@ -30,6 +30,9 @@ namespace Iridium.EditorTools
 
 				Debug.Log( "SMOKE: boot ok, mode " + app.m_mode + ", levels " + app.m_level.m_count + "+" + app.m_level.m_tutorials );
 
+				// Phase 4a: audio
+				Audio_Summary( app );
+
 				int frame;
 
 				for( frame=0; frame<2000; frame++ )
@@ -74,8 +77,93 @@ namespace Iridium.EditorTools
 			}
 			finally
 			{
+				App app = go.GetComponent<App>();
+
+				if( app != null )
+					Invoke( app, "OnDestroy" );
+
 				UnityEngine.Object.DestroyImmediate( go );
 			}
+		}
+
+		// --------------------------------------------------------------------------------------------------------------
+		static void Audio_Summary( App app )
+		{
+			int loaded = 0;
+
+			for( int i=0; i<app.m_sounds.m_sfx.Length; i++ )
+			{
+				SFX s = app.m_sounds.m_sfx[ i ];
+
+				if( s.m_sound != null )
+				{
+					loaded++;
+
+					Debug.Log( "SMOKE: sfx " + (SFX_Types)i + " vol " + s.m_base_volume + " \"" + s.m_sound.Get_Filename() +
+					           "\" " + s.m_sound.m_sound.frequency + "Hz " + s.m_sound.Get_Duration().ToString( "F2" ) + "s ch " + s.m_sound.Get_Num_Channels() );
+				}
+			}
+
+			Debug.Log( "SMOKE: sfx loaded " + loaded + " of " + app.m_sounds.m_sfx.Length + " (Welcome is not used)" );
+
+			for( uint b=0; b<app.m_voice.m_num_banks; b++ )
+			{
+				Voice_Bank bank = app.m_voice.m_banks[ b ];
+				int        n    = 0;
+
+				for( int i=0; i<bank.m_speach.Length; i++ )
+					if( (bank.m_speach[ i ] != null) && (bank.m_speach[ i ].m_sound != null) )
+						n++;
+
+				Debug.Log( "SMOKE: voice bank " + b + " \"" + bank.m_name + "\" " + n + " of " + bank.m_speach.Length );
+			}
+
+			Debug.Log( "SMOKE: voice selected " + app.m_voice.m_selected );
+
+			Music_Handler m = app.m_music;
+
+			Debug.Log( "SMOKE: music tracks " + m.m_count + " volume " + m.m_volume + " scale " + m.m_volume_scale );
+
+			for( uint i=0; i<m.m_count; i++ )
+				Debug.Log( "SMOKE: music " + i + " \"" + m.m_tracks[ i ].m_title + "\" " + m.m_tracks[ i ].m_path +
+				           " found " + (JEng.Get_Asset( m.m_tracks[ i ].m_path ) is AudioClip) );
+
+			m.Play( MId.MId_Title );
+
+			Debug.Log( "SMOKE: music playing \"" + m.m_last + "\" stream " + ((m.m_stream != null) ? m.m_stream.m_sound.name : "null") +
+			           " gain " + ((m.m_stream != null) ? m.m_stream.m_channel[ 0 ].m_channel.volume.ToString( "F3" ) : "-") );
+
+			// DirectSound channel rules: free channel allocation, last channel for Playing / Set_Frequency, stop all
+			Sound snd = app.m_sounds.m_sfx[ (int)SFX_Types.SFX_Boom_1 ].m_sound;
+
+			app.Play( SFX_Types.SFX_Boom_1, 1.0f );
+			app.Play( SFX_Types.SFX_Boom_1, 1.0f );
+			app.Play( SFX_Types.SFX_Boom_1, 1.0f );
+
+			int playing = 0;
+
+			for( int i=0; i<snd.m_channel.Length; i++ )
+				if( snd.m_channel[ i ].Playing() )
+					playing++;
+
+			app.Set_Frequency( SFX_Types.SFX_Boom_1, 11025 );
+
+			Debug.Log( "SMOKE: boom x3 last channel " + snd.m_last_channel + " channels playing " + playing +
+			           " Playing() " + app.Playing( SFX_Types.SFX_Boom_1 ) + " freq " + snd.Get_Frequency() +
+			           " gain " + snd.m_channel[ snd.m_last_channel ].m_channel.volume.ToString( "F3" ) +
+			           " (sfx scale " + app.m_sfx_volume_scale + ", base " + app.m_sounds.m_sfx[ (int)SFX_Types.SFX_Boom_1 ].m_base_volume + ")" );
+
+			app.Stop( SFX_Types.SFX_Boom_1 );
+
+			playing = 0;
+
+			for( int i=0; i<snd.m_channel.Length; i++ )
+				if( snd.m_channel[ i ].Playing() )
+					playing++;
+
+			Debug.Log( "SMOKE: boom stop all, channels playing " + playing );
+
+			app.m_sounds.Stop_All();
 		}
 
 		static void Invoke( App app, string method )

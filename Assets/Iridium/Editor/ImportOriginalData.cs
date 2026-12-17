@@ -9,7 +9,7 @@
 // DDS textures (all uncompressed 32 bit RGBA) are converted to PNG on the way in, saved as "<name>.dds.png"
 // so they can't clash with a PNG of the same name, and indexed under their original .dds path.
 //
-// Phase 1 imports text data, sprites, textures and levels. Sounds, music and video come in later phases.
+// Imports text data, sprites, textures, levels, sounds and music. Video comes in Phase 5.
 // --------------------------------------------------------------------------------------------------------------
 
 using System;
@@ -27,12 +27,12 @@ namespace Iridium.EditorTools
 		public const string Index_Path  = "Assets/Iridium/Resources/DataIndex.asset";
 
 		// Folders left for later phases (or never used at runtime)
-		static readonly string[] s_skip_dirs = { "sounds", "music", "shaders" };
+		static readonly string[] s_skip_dirs = { "shaders" };
 
 		// Extensions copied as is
 		static readonly HashSet<string> s_copy_ext = new HashSet<string>( StringComparer.OrdinalIgnoreCase )
 		{
-			".txt", ".csv", ".spr", ".tmx", ".tsx", ".ass", ".png", ".jpg"
+			".txt", ".csv", ".spr", ".tmx", ".tsx", ".ass", ".png", ".jpg", ".wav", ".ogg"
 		};
 
 		// --------------------------------------------------------------------------------------------------------------

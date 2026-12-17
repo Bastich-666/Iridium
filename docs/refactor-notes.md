@@ -96,3 +96,35 @@ Grouped by how much they matter in play. File references are to the C# port.
 - **Hidden members:** `NME_Asm_Object.m_parent` hides `Object.m_parent`, and `NME_Asm.m_size` hides `Object.m_size`. This is easy to misuse.
 - **Type switches on `m_type`** (Squish, smoke, render passes). Use virtual methods or interfaces.
 - **Assembly rendering** depends on per-assembly sprite batching (`Render_Assembly_Objs` clears and re-buffers each assembly's sheet). Revisit this once rendering is Unity-native.
+
+---
+
+## 4. Where the port follows the shipped exe instead of the source
+
+The C++ source and JEng5's sound code were edited in April 2023, after the shipped `Iridium.exe` (September 2022).
+The edits moved audio from DirectSound to FMOD (the exe imports `DSOUND.dll`), and James says they changed other
+things too. Audio follows the shipped DirectSound behaviour (older copies are in `JEng5/_backup/SFX`). Everything
+else follows the source, and anything that looks like a post-release change is flagged here. Each place is
+marked `SHIPPED:` in the code.
+
+| Where | Source (FMOD, 2023) | Port (shipped) |
+|---|---|---|
+| `JEng/SoundSystem.cs` channels | `Select_Channel( 255 )` sets an index past the 4 FMOD channels, so every default-channel sound is silent. | DirectSound rules: 32 channels per sample, 255 plays on a free channel, stops all, and volume / frequency / playing use the last channel played. |
+| `JEng/SoundSystem.cs` volume | Linear FMOD volume. | `Convert_Volume_2dB` (hundredths of a dB), so gain = volume ^ 2.5. |
+| `JEng/SoundSystem.cs` frequency | Each FMOD play starts at the default frequency. | A DirectSound channel keeps the last frequency it was given. |
+| `App.Audio.cs` Play / Loop / Stop / Playing | Goes straight to the `Sound`, which skips the per-sample volume in `samples.txt`. | Goes through `SFX`, so the `samples.txt` volume applies. This is inferred: `SFX` keeps the DirectSound signature, which suggests the shipped `App` called it. Check against the exe in Phase 5. |
+| `Voice.cs` Play | `Play( volume, 0 )`, where 0 is the FMOD loop flag. | In DirectSound that argument was the channel, so voices play on channel 0. |
+| `MusicHandler.cs` Play | Starts a track at volume 1.0, so the music volume option only applies after it is changed. | Starts at `m_volume_scale`, as in the commented-out shipped call `music->Play( m_last, m_volume_scale )`. |
+
+Other audio notes:
+
+- `Sound_System::Load` in the FMOD source deletes a sound that fails to load but leaves the pointer in the cache.
+  The port removes it. No shipped sample fails to load.
+- `Music_Handler::m_stream` is never initialised in the constructor. It works only because `App` is a zero-filled
+  global.
+- Samples that share a file (`laser.wav`, `bottle rocket.wav`, `nme shot 1.wav`) share one cached `Sound`, and
+  so its 32 channels. `App::Stop` on one of them stops all of them.
+- The music for `MId_Title` comes from `config.txt` `music_title` (track 0 by default). The `Music-Title` /
+  `Music-Name_Entry` / `Music-Completion` entries in `samples.txt` are read but never used.
+- `user_music.txt` is read from the user data folder (the original reads it next to the exe). Its tracks are
+  loaded from disk at runtime.

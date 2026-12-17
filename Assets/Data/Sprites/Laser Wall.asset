@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: abe480713a894f340a507e8551766163, type: 3}
+  m_Name: Laser Wall
+  m_EditorClassIdentifier: Assembly-CSharp::Iridium.SpriteSheet
+  m_path: data/textures/laser wall.spr
+  m_frames: 128
+  m_cb_max: 0
+  m_texture_count: 1
+  m_textures:
+  - Laser Wall
+  m_texture_assets:
+  - {fileID: 2800000, guid: 9c9ee9e0ea3ff2f468d800b3641574aa, type: 3}
+  m_cell_count: 1
+  m_cells:
+  - m_pos: {x: 0, y: 0}
+    m_size: {x: 1, y: 1}
+    m_aspect: 1
+    m_psize: {x: 64, y: 96}
+    m_paspect: 0.6666667
+    m_mirror_u: 0
+    m_mirror_v: 0
+  m_base_line: 96
+  m_centre_line: 48
+  m_top_line: 0
+  m_bottom_line: 96
+  m_widest: 64
+  m_fixed_width: -1
+  m_errors: []

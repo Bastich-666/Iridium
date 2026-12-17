@@ -197,9 +197,6 @@ namespace Iridium
 			if( o is TextAsset ta )
 				return( ta.bytes );
 
-			if( o is SpriteSheet ss )
-				return( ss.m_source );
-
 			return( null );
 		}
 

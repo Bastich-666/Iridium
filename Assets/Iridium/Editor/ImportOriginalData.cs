@@ -39,10 +39,11 @@ namespace Iridium.EditorTools
 			"greeble.txt", "formations.txt", "samples.txt", "voices.txt", "music.txt"
 		};
 
-		// Extensions copied as is
+		// Extensions copied as is (.spr files are now SpriteSheet assets: Iridium > Import Sprite Sheets reads them from the
+		// original folder)
 		static readonly HashSet<string> s_copy_ext = new HashSet<string>( StringComparer.OrdinalIgnoreCase )
 		{
-			".txt", ".csv", ".spr", ".tmx", ".tsx", ".ass", ".png", ".jpg", ".wav", ".ogg"
+			".txt", ".csv", ".tmx", ".tsx", ".ass", ".png", ".jpg", ".wav", ".ogg"
 		};
 
 		// --------------------------------------------------------------------------------------------------------------

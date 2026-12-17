@@ -1,0 +1,157 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: abe480713a894f340a507e8551766163, type: 3}
+  m_Name: shadow
+  m_EditorClassIdentifier: Assembly-CSharp::Iridium.SpriteSheet
+  m_path: data/textures/resource/shadow.spr
+  m_frames: 500
+  m_cb_max: 0
+  m_texture_count: 1
+  m_textures:
+  - resource/tile_shadow_retro
+  m_texture_assets:
+  - {fileID: 2800000, guid: 92bc7a47d6c1aed4b8cf983d2b7043c8, type: 3}
+  m_cell_count: 18
+  m_cells:
+  - m_pos: {x: 0, y: 0}
+    m_size: {x: 0.3333, y: 0.1667}
+    m_aspect: 1.9994
+    m_psize: {x: 10.3323, y: 2.6672}
+    m_paspect: 3.8738377
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.3333, y: 0}
+    m_size: {x: 0.3333, y: 0.1667}
+    m_aspect: 1.9994
+    m_psize: {x: 10.3323, y: 2.6672}
+    m_paspect: 3.8738377
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.6666, y: 0}
+    m_size: {x: 0.3333, y: 0.1667}
+    m_aspect: 1.9994
+    m_psize: {x: 10.3323, y: 2.6672}
+    m_paspect: 3.8738377
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0, y: 0.1667}
+    m_size: {x: 0.3333, y: 0.1667}
+    m_aspect: 1.9994
+    m_psize: {x: 10.3323, y: 2.6672}
+    m_paspect: 3.8738377
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.3333, y: 0.1667}
+    m_size: {x: 0.3333, y: 0.1667}
+    m_aspect: 1.9994
+    m_psize: {x: 10.3323, y: 2.6672}
+    m_paspect: 3.8738377
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.6666, y: 0.1667}
+    m_size: {x: 0.3333, y: 0.1667}
+    m_aspect: 1.9994
+    m_psize: {x: 10.3323, y: 2.6672}
+    m_paspect: 3.8738377
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0, y: 0.3333}
+    m_size: {x: 0.3333, y: 0.1667}
+    m_aspect: 1.9994
+    m_psize: {x: 10.3323, y: 2.6672}
+    m_paspect: 3.8738377
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.3333, y: 0.3333}
+    m_size: {x: 0.3333, y: 0.1667}
+    m_aspect: 1.9994
+    m_psize: {x: 10.3323, y: 2.6672}
+    m_paspect: 3.8738377
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.6666, y: 0.3333}
+    m_size: {x: 0.3333, y: 0.1667}
+    m_aspect: 1.9994
+    m_psize: {x: 10.3323, y: 2.6672}
+    m_paspect: 3.8738377
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0, y: 0.5}
+    m_size: {x: 0.3333, y: 0.1667}
+    m_aspect: 1.9994
+    m_psize: {x: 10.3323, y: 2.6672}
+    m_paspect: 3.8738377
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.3333, y: 0.5}
+    m_size: {x: 0.3333, y: 0.1667}
+    m_aspect: 1.9994
+    m_psize: {x: 10.3323, y: 2.6672}
+    m_paspect: 3.8738377
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.6666, y: 0.5}
+    m_size: {x: 0.3333, y: 0.1667}
+    m_aspect: 1.9994
+    m_psize: {x: 10.3323, y: 2.6672}
+    m_paspect: 3.8738377
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0, y: 0.6667}
+    m_size: {x: 0.3333, y: 0.1667}
+    m_aspect: 1.9994
+    m_psize: {x: 10.3323, y: 2.6672}
+    m_paspect: 3.8738377
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.3333, y: 0.6667}
+    m_size: {x: 0.3333, y: 0.1667}
+    m_aspect: 1.9994
+    m_psize: {x: 10.3323, y: 2.6672}
+    m_paspect: 3.8738377
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.6666, y: 0.6667}
+    m_size: {x: 0.3333, y: 0.1667}
+    m_aspect: 1.9994
+    m_psize: {x: 10.3323, y: 2.6672}
+    m_paspect: 3.8738377
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0, y: 0.8333}
+    m_size: {x: 0.3333, y: 0.1667}
+    m_aspect: 1.9994
+    m_psize: {x: 10.3323, y: 2.6672}
+    m_paspect: 3.8738377
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.3333, y: 0.8333}
+    m_size: {x: 0.3333, y: 0.1667}
+    m_aspect: 1.9994
+    m_psize: {x: 10.3323, y: 2.6672}
+    m_paspect: 3.8738377
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.6666, y: 0.8333}
+    m_size: {x: 0.3333, y: 0.1667}
+    m_aspect: 1.9994
+    m_psize: {x: 10.3323, y: 2.6672}
+    m_paspect: 3.8738377
+    m_mirror_u: 0
+    m_mirror_v: 0
+  m_base_line: 2.6672
+  m_centre_line: 1.3336
+  m_top_line: 0
+  m_bottom_line: 2.6672
+  m_widest: 10.3323
+  m_fixed_width: -1
+  m_errors: []

@@ -33,6 +33,9 @@ namespace Iridium.EditorTools
 
 			// Phase 1 refactor: data tables against the original text files (assets, then what the game loaded)
 			Debug.Log( "SMOKE: data table check assets " + DataTableCheck.Check_Assets() + " game " + DataTableCheck.Check_Runtime( app ) );
+
+			// Phase 2 refactor: sprite sheet assets against the original .spr files
+			Debug.Log( "SMOKE: sprite sheet check " + SpriteSheetCheck.Check() );
 			{
 				Shader sh = Shader.Find( "Iridium/Sprite" );
 				UnityEditor.ShaderUtil.CompilePass( new Material( sh ), 0, true );

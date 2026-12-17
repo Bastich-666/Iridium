@@ -1,7 +1,6 @@
 // --------------------------------------------------------------------------------------------------------------
 // Importers for the original data formats Unity doesn't know.
 //
-//   .spr                - SpriteSheet asset holding the original bytes (parsed at runtime by the Sprite::Load port)
 //   .tmx / .tsx / .ass  - TextAsset holding the original bytes (parsed at runtime by the TMX / Assembly ports)
 //
 // Textures under Assets/Iridium/Data get uncompressed, full size import settings so the pixels match the
@@ -17,24 +16,6 @@ using UnityEngine;
 
 namespace Iridium.EditorTools
 {
-	// ==============================================================================================================
-	[ScriptedImporter( 1, "spr" )]
-	public class SprImporter : ScriptedImporter
-	{
-		public override void OnImportAsset( AssetImportContext ctx )
-		{
-			SpriteSheet sheet = ScriptableObject.CreateInstance<SpriteSheet>();
-
-			sheet.m_source = File.ReadAllBytes( ctx.assetPath );
-
-			// NOTE: cell slicing into Unity Sprites (m_cells / m_sprites) is for editor use and the sequel only;
-			// the port reads m_source. Not generated yet.
-
-			ctx.AddObjectToAsset( "spr", sheet );
-			ctx.SetMainObject( sheet );
-		}
-	}
-
 	// ==============================================================================================================
 	[ScriptedImporter( 1, new[] { "tmx", "tsx", "ass" } )]
 	public class RawTextImporter : ScriptedImporter

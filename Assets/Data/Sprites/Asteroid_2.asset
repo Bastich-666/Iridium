@@ -1,0 +1,479 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: abe480713a894f340a507e8551766163, type: 3}
+  m_Name: Asteroid_2
+  m_EditorClassIdentifier: Assembly-CSharp::Iridium.SpriteSheet
+  m_path: data/textures/asteroid_2.spr
+  m_frames: 128
+  m_cb_max: 0
+  m_texture_count: 1
+  m_textures:
+  - asteroid_01softrock
+  m_texture_assets:
+  - {fileID: 2800000, guid: 720e237a36505824ba884e41e0443211, type: 3}
+  m_cell_count: 64
+  m_cells:
+  - m_pos: {x: 0, y: 0}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.125, y: 0}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.25, y: 0}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.375, y: 0}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.5, y: 0}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.625, y: 0}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.75, y: 0}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.875, y: 0}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0, y: 0.125}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.125, y: 0.125}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.25, y: 0.125}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.375, y: 0.125}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.5, y: 0.125}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.625, y: 0.125}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.75, y: 0.125}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.875, y: 0.125}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0, y: 0.25}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.125, y: 0.25}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.25, y: 0.25}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.375, y: 0.25}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.5, y: 0.25}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.625, y: 0.25}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.75, y: 0.25}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.875, y: 0.25}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0, y: 0.375}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.125, y: 0.375}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.25, y: 0.375}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.375, y: 0.375}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.5, y: 0.375}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.625, y: 0.375}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.75, y: 0.375}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.875, y: 0.375}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0, y: 0.5}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.125, y: 0.5}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.25, y: 0.5}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.375, y: 0.5}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.5, y: 0.5}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.625, y: 0.5}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.75, y: 0.5}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.875, y: 0.5}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0, y: 0.625}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.125, y: 0.625}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.25, y: 0.625}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.375, y: 0.625}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.5, y: 0.625}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.625, y: 0.625}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.75, y: 0.625}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.875, y: 0.625}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0, y: 0.75}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.125, y: 0.75}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.25, y: 0.75}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.375, y: 0.75}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.5, y: 0.75}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.625, y: 0.75}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.75, y: 0.75}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.875, y: 0.75}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0, y: 0.875}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.125, y: 0.875}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.25, y: 0.875}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.375, y: 0.875}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.5, y: 0.875}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.625, y: 0.875}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.75, y: 0.875}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  - m_pos: {x: 0.875, y: 0.875}
+    m_size: {x: 0.125, y: 0.125}
+    m_aspect: 1
+    m_psize: {x: 128, y: 128}
+    m_paspect: 1
+    m_mirror_u: 0
+    m_mirror_v: 0
+  m_base_line: 128
+  m_centre_line: 64
+  m_top_line: 0
+  m_bottom_line: 128
+  m_widest: 128
+  m_fixed_width: -1
+  m_errors: []

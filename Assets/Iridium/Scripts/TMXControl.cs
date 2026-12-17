@@ -9,6 +9,8 @@
 // --------------------------------------------------------------------------------------------------------------
 
 using System;
+using UnityEngine;
+using UnityEngine.Tilemaps;
 using static Iridium.MiscMath;
 using static Iridium.SpriteDefs;
 using static Iridium.Spr_PShaders;
@@ -28,6 +30,12 @@ namespace Iridium
 		// m_offset hides TMX_Layer::m_offset (v2d) exactly as in the C++
 		public new float m_offset;
 		public float    m_distort, m_amp1, m_amp2, m_speed1, m_speed2;
+
+		// Refactor Phase 3: the layer's Tilemap in the current level's instance (null: the sections above)
+		public TilemapRenderer m_renderer;
+		public UnityEngine.Vector4 m_tile_map;		// Tilemap local units to the section vertex space (Render_Backend)
+		public bool[]   m_section_used;		// the sections the C++ would have built (any quads)
+		public Texture  m_texture;
 
 		public TMX_TLayer_Ex()
 		{
@@ -231,6 +239,74 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Refactor Phase 3: draw with the layer's Tilemap (from the level prefab) instead of building sections.
+		// Generate_Buffers' sections are what Render draws, so this keeps their limits: a section is drawn only if
+		// it has quads, and tiles past the last section's margin are never drawn. The section vertex space (pixels
+		// of the swap chain when the level was set up) gives the Tilemap's scale. One difference: the C++ drew 90
+		// and 270 degree tiles square (tile width on both sides); a Tilemap gives them the cell's size.
+		public void Setup_Tilemap( TMX_Map tmx, Map_Tile_Layer layer )
+		{
+			App app = App.app;
+
+			uint osw = app.m_level.m_tos_h;
+			int  s;
+
+			m_num_h_sections = m_width / osw;
+			m_section_used   = new bool[ m_num_h_sections ];
+			m_texture        = tmx.m_tileset[0].m_gfx.Get_Texture(0);
+
+			for( s=0; s<(int)m_num_h_sections; s++ )
+			{
+				int x1 = (s * (int)osw) - (int)osw;
+				int x2 = (s * (int)osw) + (2 * (int)osw);
+
+				if( x1 < 0            )    x1 = 0;
+				if( x2 > (int)m_width )    x2 = (int)m_width;
+
+				m_section_used[ s ] = (Count_Quads( (uint)x1, 0, (uint)x2, m_height ) > 0);
+			}
+
+			Tilemap tm = layer.GetComponent<Tilemap>();
+
+			// Tiles past the last section's margin
+			int end = (int)((m_num_h_sections + 1) * osw);
+
+			if( end < (int)m_width )
+			{
+				BoundsInt b = new BoundsInt( end, -(int)m_height, 0, (int)m_width - end, (int)m_height, 1 );
+
+				tm.SetTilesBlock( b, new TileBase[ b.size.x * b.size.y ] );
+			}
+
+			// Tilemap local units to the section vertex space: a tile centre (x, y) was at (x, -y) tiles there
+			v2d   sz   = app.m_jwin.Get_Swap_Chain().Get_Size();
+			float tw   = app.m_level.m_tile_width  * sz.x;
+			float th   = app.m_level.m_tile_height * sz.y;
+			float cell = tm.layoutGrid.cellSize.x;
+
+			m_tile_map = new UnityEngine.Vector4( tw / cell, th / cell, -0.5f * tw, 0.5f * th );
+
+			m_renderer = layer.GetComponent<TilemapRenderer>();
+			m_renderer.enabled = false;
+		}
+
+		// A section draw (Sprite.Render with the same arguments)
+		void Render_Section( Sprite section, v2d pos, v2d size, uint flags )
+		{
+			if( m_renderer == null )
+			{
+				section.Render( pos, size, 0.0f, 0, flags, RGBA.WHITE, 1.0f );
+				return;
+			}
+
+			Render_Backend.Draw_State( flags, out int blend, out int zmode, out bool filter, out int mode );
+
+			Matrix4x4 world = Render_Backend.World_Matrix( App.app.m_jwin, pos, size, 0.0f, flags, 1.0f );
+
+			Render_Backend.Draw_Tilemap( m_renderer, m_tile_map, world, m_texture, RGBA.WHITE, blend, zmode, filter, mode );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public void Render( float scale, bool add, bool glow )
 		{
 			App app = App.app;
@@ -252,9 +328,9 @@ namespace Iridium
 
 			if( idx < m_num_h_sections )
 			{
-				section = m_sections[ idx ];
+				section = (m_sections != null) ? m_sections[ idx ] : null;
 
-				if( section != null )
+				if( (m_renderer != null) ? m_section_used[ idx ] : (section != null) )
 				{
 					// Distort
 					if( m_distort > 0.0f )
@@ -287,7 +363,7 @@ namespace Iridium
 						clr = RGBA.RED;
 
 						app.m_jwin.Glow_Setup();
-						section.Render( -sp, new v2d(scale, scale)*0.125f, 0.0f, 0, S_Alpha|S_Filter|S_Reverse_Z|S_Clamp, RGBA.WHITE, 1.0f );
+						Render_Section( section, -sp, new v2d(scale, scale)*0.125f, S_Alpha|S_Filter|S_Reverse_Z|S_Clamp );
 
 						v2d pos = app.m_player.m_osp;
 						app.m_jwin.Glow_Render( 1, clr, pos );
@@ -295,11 +371,11 @@ namespace Iridium
 
 					// Addition
 					if( add )
-						section.Render( -sp, new v2d(scale, scale), 0.0f, 0, S_Addition|S_Filter|S_Clamp, RGBA.WHITE, 1.0f );
+						Render_Section( section, -sp, new v2d(scale, scale), S_Addition|S_Filter|S_Clamp );
 
 					// Normal
 					else
-						section.Render( -sp, new v2d(scale, scale), 0.0f, 0, S_Alpha|S_Filter|S_Reverse_Z|S_Clamp, RGBA.WHITE, 1.0f );
+						Render_Section( section, -sp, new v2d(scale, scale), S_Alpha|S_Filter|S_Reverse_Z|S_Clamp );
 
 					// Distorted
 					if( m_distort > 0.0f )
@@ -378,6 +454,13 @@ namespace Iridium
 		public TMX_TLayer_Ex m_coll_nme;	// Worth checking shortcut
 
 		public float         m_bottom_offset;
+
+		// Refactor Phase 3: the level prefab this map was built from (null when read from a .tmx), and the one
+		// instance of a level the game draws (the current level's)
+		public Level_Map     m_source;
+
+		static Level_Map     s_instance;
+		static TMX_Map       s_instance_of;
 
 		public TMX_Map()
 		{
@@ -745,12 +828,50 @@ namespace Iridium
 			uint          i;
 			TMX_TLayer_Ex l;
 
+			// Refactor Phase 3: the tile layers are the Tilemaps of an instance of the level prefab
+			if( m_source != null )
+			{
+				Instantiate_Tilemaps();
+				return;
+			}
+
 			for( i=0; i<m_num_tlayers; i++ )
 				if( (m_tlayers[i] != null) && m_tlayers[i].m_visible )
 				{
 					l = (TMX_TLayer_Ex)m_tlayers[i];
 					l.Generate_Buffers( this );
 				}
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		void Instantiate_Tilemaps()
+		{
+			if( (s_instance_of == this) && (s_instance != null) )
+				return;
+
+			if( s_instance != null )
+			{
+				if( Application.isPlaying )
+					UnityEngine.Object.Destroy( s_instance.gameObject );
+				else
+					UnityEngine.Object.DestroyImmediate( s_instance.gameObject );
+			}
+
+			s_instance_of = this;
+			s_instance    = UnityEngine.Object.Instantiate( m_source );
+
+			s_instance.name      = m_source.name;
+			s_instance.hideFlags = HideFlags.DontSave;
+
+			Render_Backend.Adopt( s_instance.transform );
+
+			for( uint i=0; i<m_num_tlayers; i++ )
+			{
+				TMX_TLayer_Ex l = (TMX_TLayer_Ex)m_tlayers[i];
+
+				if( (l != null) && l.m_visible )
+					l.Setup_Tilemap( this, s_instance.m_tile_layers[ i ] );
+			}
 		}
 	}
 }

@@ -1117,55 +1117,10 @@ namespace Iridium
 
 			Unlock();
 
-			D3D_SwapChain swap = m_jwin.Get_Swap_Chain();
-			v2d           sz   = swap.Get_Size();
+			// Render state and world matrix (shared with the Tilemap draws, refactor Phase 3)
+			Render_Backend.Draw_State( flags, out int blend, out int zmode, out bool filter, out int mode );
 
-			int zmode;
-			int blend;
-
-			if( (flags & S_Reverse_Z) != 0 )
-				zmode = Render_Backend.Z_Reverse;
-			else if( (flags & S_Use_Z) == 0 )
-				zmode = Render_Backend.Z_Off;
-			else
-				zmode = Render_Backend.Z_On;		// Left on by the previous Render (Turn_ZBuffer_On)
-
-			if( (flags & S_Alpha) != 0 )
-				blend = Render_Backend.B_Alpha;
-			else if( (flags & S_Addition) != 0 )
-				blend = Render_Backend.B_Add;
-			else if( (flags & S_Subtraction) != 0 )
-				blend = Render_Backend.B_Sub;
-			else
-				blend = Render_Backend.B_Opaque;
-
-			bool filter = ((flags & S_Filter) != 0) ? true : false;
-			int  mode   = ((flags & S_Clamp) != 0) ? Render_Backend.SPR_Clamp : ((flags & S_Mirror) != 0) ? Render_Backend.SPR_Miror : Render_Backend.SPR_Wrap;
-
-			// Convert % to pixels unless already in pixels
-			if( (flags & S_Pixels) == 0 )
-				pos *= sz;
-
-			// Offset to top left
-			pos -= (sz * 0.5f);
-
-			// Create shader vertex matrix
-			// CMatrix::Setup( world, v3d(pos.x, -pos.y, depth), v3d(0.0f, 0.0f, angle), v3d(size.x, size.y, 1.0f), XYZ )
-			// world = S * Rz * T (row vectors). Stored here in column vector form for the shader.
-			float s = 0.0f, c = 1.0f;
-
-			if( angle != 0.0f )
-			{
-				s = MathF.Sin( angle );
-				c = MathF.Cos( angle );
-			}
-
-			Matrix4x4 world = Matrix4x4.identity;
-
-			world.m00 = size.x * c;     world.m01 = -size.y * s;    world.m02 = 0.0f;    world.m03 = pos.x;
-			world.m10 = size.x * s;     world.m11 =  size.y * c;    world.m12 = 0.0f;    world.m13 = -pos.y;
-			world.m20 = 0.0f;           world.m21 = 0.0f;           world.m22 = 1.0f;    world.m23 = depth;
-			world.m30 = 0.0f;           world.m31 = 0.0f;           world.m32 = 0.0f;    world.m33 = 1.0f;
+			Matrix4x4 world = Render_Backend.World_Matrix( m_jwin, pos, size, angle, flags, depth );
 
 			Texture   tex = (m_textures != null) && (texture < m_num_textures) ? m_textures[ texture ] : null;
 

@@ -189,6 +189,7 @@ namespace Iridium
 				}
 			}
 
+			tmx.m_source = this;
 			tmx.Finish_Load();
 
 			return( tmx );

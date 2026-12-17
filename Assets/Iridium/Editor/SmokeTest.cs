@@ -96,7 +96,7 @@ namespace Iridium.EditorTools
 
 					// Phase 2 refactor: the frame as Unity renderers
 					Debug.Log( "SMOKE: render last frame: commands " + Render_Backend.Commands.Count + " renderers " + Render_Backend.s_draws +
-					           " glow sequences " + Render_Backend.s_glow_sequences + " glow draws " + Render_Backend.s_glow_draws +
+					           " glow sequences " + Render_Backend.s_glow_sequences + " glow draws " + Render_Backend.s_glow_draws + " tilemaps " + Render_Backend.s_tilemap_draws + " tilemap glows " + Render_Backend.s_tilemap_glow_draws + " tilemap warnings " + Render_Backend.s_tilemap_warnings +
 					           " meshes built " + Render_Backend.s_meshes_built + " kept " + Render_Backend.s_meshes_kept +
 					           " depth warnings " + Render_Backend.s_depth_warnings + " clear warnings " + Render_Backend.s_clear_warnings +
 					           " target switches " + targets + " stack ok " + (targets % 4 == 0) );

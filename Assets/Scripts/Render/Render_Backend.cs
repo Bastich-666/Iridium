@@ -20,6 +20,7 @@
 //   or the cull side change, so static sprites (level sections, star fields) are uploaded once.
 //   Render state: one material per JEng blend and Z mode (Iridium/Sprite). Shader state (pixel shader, clip
 //   rectangle, colour, effect values) goes in each renderer's MaterialPropertyBlock.
+//   A level's tile layers are Tilemaps, drawn the same way through their TilemapRenderers (Render_Backend.Tilemaps.cs).
 //
 // Depth
 //   App.Render_Game clears depth to 0 before the ground objects, and only draws after that test or write depth.
@@ -39,6 +40,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Tilemaps;
 
 namespace Iridium
 {
@@ -109,6 +111,7 @@ namespace Iridium
 		static Dictionary<Sprite, Sprite_Meshes> s_meshes = new Dictionary<Sprite, Sprite_Meshes>();
 		static List<Sprite> s_prune  = new List<Sprite>();
 		static int          s_frame;
+		static int          s_slots_used;
 
 		static Mesh_Vertex[] s_vtemp = new Mesh_Vertex[ 4096 ];
 		static int[]         s_itemp = new int[ 6144 ];
@@ -163,6 +166,10 @@ namespace Iridium
 			s_meshes_built   = 0;
 			s_meshes_kept    = 0;
 
+			s_slots_used     = 0;
+
+			Begin_Tilemaps();
+
 			float w = Mathf.Max( 1.0f, swap.x );
 			float h = Mathf.Max( 1.0f, swap.y );
 
@@ -198,7 +205,7 @@ namespace Iridium
 						target = c.target;
 
 						if( (target != T_Buffer) && (glow != null) )
-							s_cmd.SetRenderTarget( glow[ target - T_Glow_0 ] );
+							s_cmd.SetRenderTarget( s_current_rt = glow[ target - T_Glow_0 ] );
 						break;
 
 					case Cmd_Type.Clear_Colour:
@@ -255,11 +262,13 @@ namespace Iridium
 			}
 
 			// Hide the slots not used this frame
-			for( int i=order; i<s_slots.Count; i++ )
+			for( int i=s_slots_used; i<s_slots.Count; i++ )
 			{
 				if( s_slots[ i ].renderer.enabled )
 					s_slots[ i ].renderer.enabled = false;
 			}
+
+			End_Tilemaps();
 
 			s_draws = order;
 
@@ -272,6 +281,9 @@ namespace Iridium
 		// ----------------------------------------------------------------------------------------------------------
 		static bool Draw_Screen( Command c, RenderTexture[] glow, int order )
 		{
+			if( c.tilemap != null )
+				return( Draw_Tilemap_Screen( c, glow, order ) );
+
 			float det  = (c.world.m00 * c.world.m11) - (c.world.m01 * c.world.m10);
 			int   cull = (det > 0.0f) ? 1 : (det < 0.0f) ? -1 : 0;
 
@@ -280,10 +292,11 @@ namespace Iridium
 			if( (cm == null) || cm.empty )
 				return( false );
 
-			if( order >= s_slots.Count )
+			// Slots are used in order (Tilemap draws take a place in the order but no slot)
+			if( s_slots_used >= s_slots.Count )
 				s_slots.Add( New_Slot( s_slots.Count ) );
 
-			Slot s = s_slots[ order ];
+			Slot s = s_slots[ s_slots_used++ ];
 
 			// World matrix (scale, rotate about z, translate) as a transform
 			float sx    = Mathf.Sqrt( (c.world.m00 * c.world.m00) + (c.world.m10 * c.world.m10) );
@@ -309,6 +322,12 @@ namespace Iridium
 
 		static void Draw_Glow( Command c, RenderTexture[] glow )
 		{
+			if( c.tilemap != null )
+			{
+				Draw_Tilemap_Glow( c, glow );
+				return;
+			}
+
 			float det  = (c.world.m00 * c.world.m11) - (c.world.m01 * c.world.m10);
 			int   cull = (det > 0.0f) ? 1 : (det < 0.0f) ? -1 : 0;
 

@@ -15,7 +15,7 @@
 // the centre, y up) under a parent that scales JEng space to Unity units (the screen is 16 x 9 units).
 // The vertex shader also passes on
 //   jpos - pixel position as the C++ pixel shaders saw SV_POSITION (top left origin)
-//   vpos - the raw vertex position (heat)
+//   vpos - the raw vertex position (heat; for a Tilemap, mapped to the C++ section's vertex space by _TileMap)
 //   spos - the JEng clip space position (lightmap)
 //
 // Depth: the JEng depth (world z) is written as clip z = 1 - depth. The camera clears depth to
@@ -68,6 +68,8 @@ Shader "Iridium/Sprite"
 			float2   _UVOffset;
 			float4   _JSpace;				// x, y = Unity units per JEng pixel, z, w = swap chain size in pixels
 			float2   _JOrigin;				// Unity position of the JEng space origin (screen centre)
+			float4   _TileMap;				// Tilemap draws: xy scale, zw offset from Tilemap local units to the C++ section's
+										// vertex space (pixels); x = 0 for every other draw
 
 			// Pixel_Params
 			float4   _Clip;					// x1, y1, x2, y2
@@ -136,6 +138,13 @@ Shader "Iridium/Sprite"
 				output.vpos = float4( input.position, 1.0f );
 
 				output.tex  = input.tex + _UVOffset;		// Original (v down) texture coordinates
+
+				// Tilemap: the sprite UVs are v up, and the heat shader reads the section's vertex positions
+				if( _TileMap.x != 0.0f )
+				{
+					output.vpos = float4( (input.position.xy * _TileMap.xy) + _TileMap.zw, input.position.z, 1.0f );
+					output.tex  = float2( input.tex.x, 1.0f - input.tex.y ) + _UVOffset;
+				}
 				output.rgba = input.rgba;
 
 				return( output );

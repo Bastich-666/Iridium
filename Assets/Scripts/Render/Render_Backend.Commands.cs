@@ -13,6 +13,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Tilemaps;
 
 namespace Iridium
 {
@@ -75,6 +76,10 @@ namespace Iridium
 			public int            flags;
 			public int            data;
 			public UnityEngine.Texture lightmap;
+
+			// Tilemap draw (refactor Phase 3): drawn with this renderer instead of a sprite's vertices
+			public TilemapRenderer tilemap;
+			public Vector4        tile_map;     // Tilemap local units to the C++ section's vertex space (scale.xy, offset.zw)
 
 			// Set_Target
 			public int            target;       // T_Buffer, T_Glow_0, T_Glow_1
@@ -147,6 +152,23 @@ namespace Iridium
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
+		// Sprite_Shader's state, which the C++ uploads with each draw
+		static void Capture_Shader( ref Command c )
+		{
+			c.min_alpha = Sprite_Shader.m_min_alpha;
+			c.vshader   = (int)Sprite_Shader.m_vshader;
+			c.pshader   = (int)Sprite_Shader.m_pshader;
+			c.clip      = new Vector4( Sprite_Shader.m_x1, Sprite_Shader.m_y1, Sprite_Shader.m_x2, Sprite_Shader.m_y2 );
+			c.time      = Sprite_Shader.m_time;
+			c.pos_size  = new Vector4( Sprite_Shader.m_pos.x, Sprite_Shader.m_pos.y, Sprite_Shader.m_size.x, Sprite_Shader.m_size.y );
+			c.v12       = new Vector4( Sprite_Shader.m_value1.x, Sprite_Shader.m_value1.y, Sprite_Shader.m_value2.x, Sprite_Shader.m_value2.y );
+			c.v34       = new Vector4( Sprite_Shader.m_value3.x, Sprite_Shader.m_value3.y, Sprite_Shader.m_value4.x, Sprite_Shader.m_value4.y );
+			c.flags     = (int)Sprite_Shader.m_flags;
+			c.data      = Sprite_Shader.m_data;
+			c.lightmap  = (Sprite_Shader.m_lightmap != null) ? Sprite_Shader.m_lightmap.Get_Texture() : null;
+		}
+
+		// ----------------------------------------------------------------------------------------------------------
 		public static void Draw( Sprite spr, int quads, Matrix4x4 world, Texture texture, RGBA colour, v2d uv_offset, int blend, int zmode, bool filter, int mode )
 		{
 			if( quads <= 0 )
@@ -163,17 +185,7 @@ namespace Iridium
 			c.uv_offset = uv_offset;
 			c.pass      = (blend * 3) + zmode;
 			c.sampler   = (filter ? 3 : 0) + mode;
-			c.min_alpha = Sprite_Shader.m_min_alpha;
-			c.vshader   = (int)Sprite_Shader.m_vshader;
-			c.pshader   = (int)Sprite_Shader.m_pshader;
-			c.clip      = new Vector4( Sprite_Shader.m_x1, Sprite_Shader.m_y1, Sprite_Shader.m_x2, Sprite_Shader.m_y2 );
-			c.time      = Sprite_Shader.m_time;
-			c.pos_size  = new Vector4( Sprite_Shader.m_pos.x, Sprite_Shader.m_pos.y, Sprite_Shader.m_size.x, Sprite_Shader.m_size.y );
-			c.v12       = new Vector4( Sprite_Shader.m_value1.x, Sprite_Shader.m_value1.y, Sprite_Shader.m_value2.x, Sprite_Shader.m_value2.y );
-			c.v34       = new Vector4( Sprite_Shader.m_value3.x, Sprite_Shader.m_value3.y, Sprite_Shader.m_value4.x, Sprite_Shader.m_value4.y );
-			c.flags     = (int)Sprite_Shader.m_flags;
-			c.data      = Sprite_Shader.m_data;
-			c.lightmap  = (Sprite_Shader.m_lightmap != null) ? Sprite_Shader.m_lightmap.Get_Texture() : null;
+			Capture_Shader( ref c );
 
 			// Snapshot the vertices
 			int verts = quads * 4;

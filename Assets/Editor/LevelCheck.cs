@@ -109,7 +109,8 @@ namespace Iridium.EditorTools
 		static void Compare( string level, string path, object a, object b, Type type )
 		{
 			// Back links, and what is not map data
-			if( path.EndsWith( ".m_parent", StringComparison.Ordinal ) || path.EndsWith( ".m_map", StringComparison.Ordinal ) )
+			if( path.EndsWith( ".m_parent", StringComparison.Ordinal ) || path.EndsWith( ".m_map", StringComparison.Ordinal ) ||
+			    path.EndsWith( ".m_source", StringComparison.Ordinal ) )
 				return;
 
 			if( (a == null) || (b == null) )

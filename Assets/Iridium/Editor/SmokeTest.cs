@@ -62,6 +62,11 @@ namespace Iridium.EditorTools
 				           " bottom_offset " + app.m_level.m_tmx.m_bottom_offset +
 				           " tos " + app.m_level.m_tos_h + "x" + app.m_level.m_tos_v +
 				           " map " + app.m_level.m_map_width + "x" + app.m_level.m_map_height );
+
+				// Phase 3: assemblies
+				Assembly_Summary( app );
+				Assembly_Kill( app );
+				Assembly_Load_All( app );		// last: silo Init adds children to the live NME list
 			}
 			catch( Exception e )
 			{
@@ -107,6 +112,127 @@ namespace Iridium.EditorTools
 				s += " " + kv.Key + "=" + kv.Value;
 
 			return( s + " ]" );
+		}
+
+		// Every assembly in the current level
+		static void Assembly_Summary( App app )
+		{
+			foreach( NME e in app.m_nme.m_nme )
+			{
+				NME_Asm a = e as NME_Asm;
+
+				if( a == null )
+					continue;
+
+				Debug.Log( "SMOKE: asm '" + a.m_name + "' file " + a.m_filename + " id " + a.m_id + " mode " + a.m_mode +
+				           " objs " + a.m_size + " dlvls " + a.m_num_dlvls + "x" + a.m_dlvl_sz + " delayed " + a.m_delayed +
+				           " clipped " + a.m_clipped + " spos " + a.m_spos + " speed " + a.m_speed +
+				           " pos " + a.m_pos.x + "," + a.m_pos.y + " edges " + a.m_left_edge + ".." + a.m_right_edge +
+				           " eff " + a.m_efficiency + " pwr " + a.m_health + "/" + a.m_max_health );
+			}
+		}
+
+		// Parse every .ass file (no level placement, so it is not added to the game)
+		static void Assembly_Load_All( App app )
+		{
+			string[] files = System.IO.Directory.GetFiles( Application.dataPath + "/Iridium/Data/assemblies", "*.ass" );
+
+			Poly path = new Poly();
+
+			path.Setup( 2 );
+			path.Set_Point( 0, new v3d( 0.0f, 0.0f, 0.0f ) );
+			path.Set_Point( 1, new v3d( app.m_level.m_pos_h * 4.0f, 0.0f, 0.0f ) );
+
+			foreach( string file in files )
+			{
+				string name = System.IO.Path.GetFileNameWithoutExtension( file );
+
+				try
+				{
+					NME_Asm a  = new NME_Asm();
+					bool    ok = a.Load( path, name, 1.0f );
+					uint    systems = 0;
+
+					for( uint i=0; i<a.m_size; i++ )
+						systems += a.m_flat_list[ i ].m_num_systems;
+
+					Debug.Log( "SMOKE: ass '" + name + "' ok " + ok + " name '" + a.m_name + "' objs " + a.m_size +
+					           " systems " + systems + " dlvls " + a.m_num_dlvls + "x" + a.m_dlvl_sz +
+					           " pwr " + a.m_max_health + " clip " + a.m_clip_range );
+				}
+				catch( Exception e )
+				{
+					Debug.LogError( "SMOKE: ass '" + name + "' exception " + e );
+				}
+			}
+		}
+
+		// Park the player near the first active assembly, knock out its power sources, and watch it crash and explode
+		static void Assembly_Kill( App app )
+		{
+			NME_Asm a = null;
+
+			foreach( NME e in app.m_nme.m_nme )
+			{
+				a = e as NME_Asm;
+
+				if( (a != null) && (a.m_size > 0) && (a.m_mode == NME_AMode.BLM_Active) && !a.m_delayed )
+					break;
+
+				a = null;
+			}
+
+			if( a == null )
+			{
+				Debug.Log( "SMOKE: kill test, no active assembly" );
+				return;
+			}
+
+			Debug.Log( "SMOKE: kill test on '" + a.m_name + "' gravity_crash " + a.m_gravity_crash );
+
+			for( int frame=0; frame<400; frame++ )
+			{
+				app.m_player.m_pos.x = a.m_pos.x - 0.6f;
+				app.m_player.m_health = 1.0f;
+
+				if( frame == 20 )
+				{
+					for( uint i=0; i<a.m_size; i++ )
+					{
+						NME_Asm_Object o = a.m_flat_list[ i ];
+
+						for( uint j=0; j<o.m_num_systems; j++ )
+						{
+							NME_Structure s = o.m_systems[ j ] as NME_Structure;
+
+							if( (s != null) && s.m_sub_type.m_power_source )
+								s.m_health = 0.0f;
+						}
+					}
+				}
+
+				Thread.Sleep( 1 );
+
+				Invoke( app, "Update" );
+
+				if( (frame % 25) == 0 )
+				{
+					int ex = 0, sw = 0;
+
+					foreach( Explosion x in app.m_explosions.m_explosions )
+						if( x.m_gfx != null )
+							ex++;
+
+					foreach( Shockwave x in app.m_shockwaves.m_shockwaves )
+						if( x.m_gfx != null )
+							sw++;
+
+					Debug.Log( "SMOKE: kill frame " + frame + " mode " + a.m_mode + " app " + app.m_mode + " eff " + a.m_efficiency +
+					           " crash " + a.m_crash + " cscale " + a.m_cscale + " dlvl " + a.m_dlvl + " clipped " + a.m_clipped +
+					           " explosions " + ex + " shockwaves " + sw + " smoke " + app.m_smoke.m_emitter_max +
+					           " nme " + NME_Count( app ) );
+				}
+			}
 		}
 
 		static string SpriteBatch_Count()

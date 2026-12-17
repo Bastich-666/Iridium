@@ -1,5 +1,5 @@
 // --------------------------------------------------------------------------------------------------------------
-// Phase 1 stand-ins for systems ported in later phases.
+// Stand-ins for systems ported in later phases.
 //
 // Each class keeps the original name and only the members that Phase 1 code calls. Each will be replaced by a
 // full port in its own file (and removed from here) when its phase is done. The enums are the real ones,
@@ -132,74 +132,6 @@ namespace Iridium
 
 		MId_User
 	}
-	// ==============================================================================================================
-	// Phase 3
-	// ==============================================================================================================
-
-	// STUB: Phase 3 (NME Assembly.cpp)
-	public class NME_Asm : NME
-	{
-		public float  m_crash;
-		public bool   m_gravity_crash;
-		public float  m_efficiency;
-
-		public virtual v2d Get_Checkpoint() { return( m_pos ); }
-		public bool Setup( TMX_Object_Ex obj ) { return( false ); }
-	}
-
-	// STUB: Phase 3 (NME Assembly.cpp)
-	public class NME_Asm_Object : Object
-	{
-		public NME_Asm m_assembly;
-	}
-
-	// STUB: Phase 3 (Explosions.cpp)
-	public class Explosions
-	{
-		public void Init()                  { }
-		public void Update( float tscale )  { }
-		public void Render()                { }
-		public void Pause()                 { }
-		public void Resume()                { }
-		public void Add( GFX_Types explosion_gfx, GFX_Types glow_gfx, float rate, v2d location, v2d size, v2d vec, float scale, float delay_seconds = 0.0f, bool relative = true ) { }
-	}
-
-	// STUB: Phase 3 (Smoke.cpp)
-	public class Smoke_Emitter
-	{
-	}
-
-	// STUB: Phase 3 (Smoke.cpp)
-	public class Smoke_Handler
-	{
-		public void Clear()                 { }
-		public void Update( float tscale )  { }
-		public void Render()                { }
-		public void Pause()                 { }
-		public void Resume()                { }
-		public Smoke_Emitter Add_Emitter( float rate, Object parent ) { return( null ); }
-		public Smoke_Emitter Add_Emitter( float rate, v2d location, v2d size, float scale ) { return( null ); }
-		public void Remove_Emitter( Object parent ) { }
-	}
-
-	// STUB: Phase 3 (Shields.cpp)
-	public class Shields
-	{
-		public void Update( float tscale )  { }
-		public void Render()                { }
-		public void Add( GFX_Types gfx, float rate, Object location ) { }
-	}
-
-	// STUB: Phase 3 (Shockwave.cpp)
-	public class Shockwaves
-	{
-		public void Update( float tscale )  { }
-		public void Render()                { }
-		public void Pause()                 { }
-		public void Resume()                { }
-		public void Add( GFX_Types gfx, float rate, v2d location, v2d vec, v2d size, float scale, bool relative = true ) { }
-	}
-
 	// ==============================================================================================================
 	// Phase 4
 	// ==============================================================================================================

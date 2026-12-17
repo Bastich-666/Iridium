@@ -1,0 +1,98 @@
+# Refactor notes (hindsight list)
+
+Started at Phase 3 of the faithful port. This is the list of things to revisit **after** the port is complete
+and tagged (`v1-faithful-port`). Nothing here should be changed during the port itself.
+
+Each phase adds to this file. Sections:
+
+1. Real bugs in the original (each has a `// ORIGINAL BUG:` comment in the port)
+2. Design changes to consider
+3. Awkward code worth restructuring
+
+---
+
+## 1. Real bugs in the original
+
+Grouped by how much they matter in play. File references are to the C# port.
+
+### May affect gameplay (worth checking against the exe)
+
+| Where | Bug |
+|---|---|
+| `Zap.cs` (homing) | Sets the angle to the difference instead of the target angle `va`. |
+| `Zap.cs` (type check) | Compares `m_type` (ZType) with `Z_Player` (a ZMode, value 0, same as `Z_Blaster`). |
+| `NMETurret.cs` | `( 0.075f, 0.1f )` is a comma expression, so the size is `m_size.x + 0.1f`. |
+| `NMETurret.cs` | `tv` is resized before it is set, then overwritten by `tv = v`. |
+| `NMEAsteroid.cs` | `m_speed_min` starts at 0.001, never 0, so every `s` parameter sets the max speed. |
+| `NMEPathWalker.cs` (formations) | `p` is not reset when a line is skipped, so a comment line shifts the column read. |
+| `NME.cs` (CSV loaders) | Lookup loops never break on a match, so they read to the end of the table. |
+| `Upgrades.cs` | `ORT_Beam` is an ORType but is passed to `Get_Option( u32 index )`. |
+| `Controls.cs` | `t` is only set when `m_fire1 != 1`. |
+| `Smoke.cs` `Smoke_Emitter::Pause` | Calls `Paused()` (a query) instead of `Pause()`, so emitter timers run on through the pause menu. |
+| `Player.cs` | Same `Paused()` instead of `Pause()` mistake. |
+| `NMEAssembly.cs` `Rescale` | Checks the `(0, off.y)` floor point twice and never `(0, -off.y)`. The corners are rotated by `m_angle` (local spin), not `m_rot`. Affects the crash scale of systemless assembly objects. |
+| `NMEAssembly.cs` `Load_System` (`silo_mine`) | Default `max_regen` reads the silo's `m_max_child` / `m_shells` before `Init_Mines` has set them (so it is always 0). The locals were probably meant. |
+| `JEng/Timer.cs` | The counter is cached and only refreshed by `Timer::Update()`. |
+| `JEng/JEng.cs` | `m_frame_count` is reset every second by the fps counter. |
+
+### Data loading (latent, or only hit by bad data)
+
+| Where | Bug |
+|---|---|
+| `NMEAssembly.cs` `Load_System` | Comment check tests `buf` (last parameter of the previous line) instead of `line`, so `//` lines inside an `Attach` block are parsed as systems. This is why `rota_nasty.ass` fails with a fatal error (it has a commented-out launcher in an Attach block). No level uses `rota_nasty`. |
+| `NMEAssembly.cs` `NME_Asm_Link::Load` | No `MAX_ALINK` bounds check. |
+| `Level.cs` | `m_custom_layers` is never allocated, so any level with custom layers would crash. |
+| `Level.cs` | `m_shot_speed` not initialised; `buf` is 32 chars but 64 is passed to `Get_String`. |
+| `Level.cs` `Check_Coll` | Returns the tile id (0 for empty), never `0xffffffff`, so some callers' checks never fire. |
+| `JEng/TMX.cs` | Tag parse state not reset; height stored in width; x offset stored in y. |
+| `JEng/File.cs` | String crops to `size` instead of `size-1` (buffer overrun in C++); a check reads `m_offset` instead of `pos`. |
+| `JEng/Config.cs` | Loops forever if the file ends before `}`; the file is never closed. |
+| `JEng/Sprite.cs` | `|A` colour code is not skipped in string length. |
+| `Upgrades.cs` | Wrong `Error()` overload used for the config load failure. |
+| `NMELaserWall.cs` | Buffer size mismatch (harmless). |
+
+### Crashes or undefined behaviour that the shipped data never triggers
+
+| Where | Bug |
+|---|---|
+| `NMEAssembly.cs` `NME_Asm::Remove(Object)` | Deletes the flat list but keeps `m_size`, so the next `Update` dereferences null. Only reachable via the `p` / `o` assembly parameters, which no level uses. |
+| `NMEAssembly.cs` `Set_Engine_Efficiency` | Casts a Pusher (not an `NME_Engine`) to `NME_Engine`. Pushers are never attached by `.ass` files. |
+| `NMEAssembly.cs` `Get_Checkpoint` | `f` (and `b`) uninitialised; only matters for an empty assembly. |
+| `NMEAssembly.cs` `Delete_Object` / `Delete_Part` | `m[i] = m[++i]` is unsequenced; nothing is shunted and the last entry is lost. Editor only. |
+| `NMEAssembly.cs` `Add_Object` | Tests `m_parts` instead of `m_objects`. Editor only. |
+| `NMEPathWalker.cs` | Children removed via `Remove()` are nulled and then dereferenced. |
+| `NMETurret.cs` | `m_anims` read before its null check. |
+| `JEng/Poly.cs` | `m_normals` indexed one past the end; memset of pointer size only. |
+| `JEng/Vector.cs` | v3d (op) v2d operators build from a zero v3d. |
+
+### Harmless / cosmetic
+
+| Where | Bug |
+|---|---|
+| `Player.cs` | `m_cash < 0` clamps on a u32 never fire. |
+| `Bonus.cs` | `c` uninitialised for other bonus types. |
+| `NMETurret.cs` | `idx` offset a second time, never used. |
+| `NMEStructure.cs` | Casts entries to `NME_Mine_Types*` to read `m_name`. |
+| `Object.cs` | `exclude` not passed on to the anim. |
+
+---
+
+## 2. Design changes to consider
+
+- **Assemblies:** a broken part splits off into a new `NME_Asm` that copies only some fields (no spline). This works because the split part is always destroyed, but it is fragile.
+- **Assemblies:** clipping is by the spline's x range (+1 screen + clip range), not by visibility. Large or fast assemblies can pop in.
+- **FX pools:** explosions, shockwaves and shields are fixed 512-entry arrays with linear search. Requests are silently dropped when full. During a big assembly explosion the explosion pool reaches about 130, which is fine, but a pooled or particle-system approach would be simpler.
+- **Smoke:** the positional `Add_Emitter` can never allocate a new slot. Check whether anything relies on it before fixing it.
+- **Dynamic smoke** scans all 1024 NME slots for every particle (O(particles x NMEs)).
+
+---
+
+## 3. Awkward code worth restructuring
+
+- **App god class** (`App.cpp`, about 8.2k lines). Already split into partial classes; split further by responsibility.
+- **Fixed-size arrays everywhere** (`MAX_NME` 1024, FX pools of 512, `MAX_ALINK` 64, `MAX_Smoke_Emitter` 256). Replace them with lists or pools.
+- **CSV data** (`Craft.csv`, `turrets.csv` and the rest) and the `.ass` text format could become ScriptableObjects with editor tooling. That would also replace the out-of-scope in-game `Editor.cpp`.
+- **Parallel name/pointer arrays** in `NME_Asm_Link` (name, index, link). Use a small struct.
+- **Hidden members:** `NME_Asm_Object.m_parent` hides `Object.m_parent`, and `NME_Asm.m_size` hides `Object.m_size`. This is easy to misuse.
+- **Type switches on `m_type`** (Squish, smoke, render passes). Use virtual methods or interfaces.
+- **Assembly rendering** depends on per-assembly sprite batching (`Render_Assembly_Objs` clears and re-buffers each assembly's sheet). Revisit this once rendering is Unity-native.

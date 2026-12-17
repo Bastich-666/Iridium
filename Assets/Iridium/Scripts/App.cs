@@ -169,6 +169,9 @@ namespace Iridium
 
 			Update( m_jwin );
 			Render( m_jwin );
+
+			// m_intuition->Render() runs after the viewports
+			m_jwin.Get_Console().Render();
 		}
 
 		// --------------------------------------------------------------------------------------------------------------
@@ -616,7 +619,12 @@ namespace Iridium
 			m_viewport = m_jwin.Get_Viewport( 0 );
 			m_viewport.Set_Size( new v2d(1,vph) );
 
-			// STUB: Phase 4 - console unknown command handler and cheats (con_catch_all, con_cheat)
+			// The console window is created with the JEng window in the original. It needs the sprite loader, so
+			// it is initialised here, just before App hooks into it.
+			Console console = m_jwin.Get_Console();
+			console.Init( m_jwin );
+			console.m_unknown = con_catch_all;
+			con_cheat.Add( console );
 
 			Log( "OK\n" );
 

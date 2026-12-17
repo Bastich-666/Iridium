@@ -33,8 +33,9 @@ namespace Iridium
 
 		public static void Con( string output )
 		{
-			// STUB: Phase 4 (JEng console)
-			Log( output );
+			Console c = app.m_jwin.Get_Console();
+
+			c.Print( output );
 		}
 
 		public static void Error( bool faital, string output )

@@ -84,6 +84,9 @@ namespace Iridium.EditorTools
 
 				// Phase 4d: HUD state, shop, level intro, game over
 				Shop_Test( app );
+
+				// Phase 4e: console commands and cheats
+				Console_Test( app );
 				Assembly_Load_All( app );		// last: silo Init adds children to the live NME list
 			}
 			catch( Exception e )
@@ -404,6 +407,85 @@ namespace Iridium.EditorTools
 				Thread.Sleep( 1 );
 				Invoke( app, "Update" );
 			}
+		}
+
+		// --------------------------------------------------------------------------------------------------------------
+		// Console: commands go through the same path as Return (Get_String word 0, command list, then m_unknown)
+		static void Console_Test( App app )
+		{
+			Console con = app.m_jwin.Get_Console();
+
+			Con_Run( con, "help" );
+			Debug.Log( "SMOKE: console help -> '" + Con_Line( con, 0 ) + "' state hidden " + con.Get_State() );
+
+			string t = "sl";
+			con.Expand_CLI( ref t );
+			string t2 = "dam";
+			bool alias = con.Expand_CLI( ref t2 );
+			Debug.Log( "SMOKE: console expand 'sl' -> '" + t + "', 'dam' alias " + alias );
+
+			Con_Run( con, "amiga" );
+			Debug.Log( "SMOKE: console amiga -> '" + Con_Line( con, 1 ) + "'" );
+
+			Con_Run( con, "dev walls" );
+			Debug.Log( "SMOKE: console locked dev -> '" + Con_Line( con, 0 ) + "' cheats " + app.m_cheats );
+
+			Con_Run( con, "dev 5734" );
+			Con_Run( con, "dev cash 1234" );
+			Con_Run( con, "dev lives 7" );
+			Debug.Log( "SMOKE: console dev -> '" + Con_Line( con, 0 ) + "' cheats " + app.m_cheats + " lives " + app.m_player.m_lives );
+
+			int before = (int)app.m_player.Get_Cash();
+			Con_Run( con, "kerching" );
+			Con_Run( con, "kerching" );
+			Debug.Log( "SMOKE: console kerching cash " + before + " -> " + app.m_player.Get_Cash() + " second '" + Con_Line( con, 1 ) + "'" );
+
+			Con_Run( con, "plazma" );
+			UOption o = app.m_player.m_upgrades.Get_Option( UTypes.UT_Plasma );
+			Debug.Log( "SMOKE: console plazma weapon " + app.m_player.m_weapon + " option " + ((o != null) ? ("lvl " + o.m_lvl + " max " + o.m_max) : "none") );
+
+			Con_Run( con, "dev sfx list" );
+			Debug.Log( "SMOKE: console sfx list last '" + Con_Line( con, 0 ) + "'" );
+
+			con.Set_State( false );
+			Timer.Update();
+			con.Update();
+			con.Render();
+			Debug.Log( "SMOKE: console open render ok, game controls blocked " + !con.Get_State() );
+			con.Set_State( true );
+
+			app.m_cheats = 0;
+			app.m_player.m_lives = 3;
+		}
+
+		static void Con_Run( Console con, string cmd )
+		{
+			con.m_cli.Set( cmd );
+
+			// Same as the Return branch of Console::Update
+			string buf;
+			bool   found = false;
+			con.Print( cmd );
+			CFile.Get_String( cmd, (uint)cmd.Length, 0, out buf, 1024, CF_Mode.CFM_Standard );
+
+			for( Con_Cmd here = con.m_commands; here != null; here = here.next )
+				if( CRT._strcmpi( here.cmd, buf ) == 0 )
+				{
+					here.Process( cmd, con );
+					found = true;
+					break;
+				}
+
+			if( !found && (con.m_unknown != null) )
+				con.m_unknown.Process( cmd, con );
+
+			con.m_cli.Set( "" );
+		}
+
+		static string Con_Line( Console con, int i )
+		{
+			FieldInfo fi = typeof( Console ).GetField( "m_lines", BindingFlags.Instance | BindingFlags.NonPublic );
+			return( ((string[])fi.GetValue( con ))[ i ] );
 		}
 
 		static void Shop_Press( App app, uint controls )

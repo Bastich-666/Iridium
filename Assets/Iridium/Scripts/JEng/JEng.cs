@@ -316,6 +316,9 @@ namespace Iridium
 		public uint          Get_FPS()           { return( m_fps ); }
 		public Console       Get_Console()       { return( m_console ); }
 
+		public void Set_Slowdown( bool slow_down )  { m_slow_down = slow_down; }
+		public void Set_Refresh_Hz( float hz )      { m_seconds_per_frame = 1.0f / (float)hz; }
+
 		// --------------------------------------------------------------------------------------------------------------
 		// Called once per frame before the game update (JEng_Window::Update)
 		public void Begin_Frame()
@@ -335,6 +338,9 @@ namespace Iridium
 
 			// Update input
 			m_input.Sample();
+
+			// Update Intuition (the console is the only Intuition window Iridium uses)
+			m_console.Update();
 		}
 
 		// --------------------------------------------------------------------------------------------------------------

@@ -542,7 +542,7 @@ namespace Iridium
 			if( m_pause )
 				return;
 
-			// STUB: Phase 4 - con_cheat.Real_Time() (console cheats)
+			con_cheat.Real_Time();
 
 			// Get time scale
 			float tscale = m_jwin.Get_Time_Scale();

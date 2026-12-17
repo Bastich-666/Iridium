@@ -70,6 +70,31 @@ namespace Iridium
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		// Returns the index of substring in string, or -1 (the C++ returns a pointer or NULL)
+		// Compares up to the length of the shorter string, so "dam" matches "damage"
+		public static bool Match_String( string string1, string string2, bool match_case )
+		{
+			int i, l1, l2, l;
+
+			l1 = string1.Length;
+			l2 = string2.Length;
+			l  = (l1 > l2) ? l2 : l1;
+
+			if( match_case )
+			{
+				for( i=0; i<l; i++ )
+					if( string1[i] != string2[i] )
+						return( false );
+			}
+			else
+			{
+				for( i=0; i<l; i++ )
+					if( char.ToUpperInvariant( string1[i] ) != char.ToUpperInvariant( string2[i] ) )
+						return( false );
+			}
+
+			return( true );
+		}
+
 		public static int String_In_String( string str, string substring, bool match_case )
 		{
 			int s, a, b;

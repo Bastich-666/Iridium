@@ -79,6 +79,9 @@ Grouped by how much they matter in play. File references are to the C# port.
 | `App.HUD.cs` `Render_HUD` | The overlay sprites are drawn before `Render_Radar` adds this frame's icons, so the edge radar is one frame behind. |
 | `App.HUD.cs` `Render_Bar` | Uses `g1` before its NULL check. Not called anywhere. |
 | `Menu.cs` mouse support | Before a group is first rendered its items sit at (0,0), so a mouse in the top left corner selects the last item. |
+| `App.Console.cs` `dev sfx play` | No range check on the sound index (reads past the array). Guarded in the port. |
+| `App.Console.cs` `dev sfx list` | The NULL line format has a `%.2f` with no argument. |
+| `Console.cs` tab complete | Expands the word at the cursor but then replaces the whole command line with it. |
 
 ### Harmless / cosmetic
 
@@ -104,6 +107,7 @@ Grouped by how much they matter in play. File references are to the C# port.
 - **Name filter** matches substrings, so innocent names containing "ass", "hate" or "arse" (Glass, Cassie, Chateau) are replaced with a random name.
 - **Save files:** the slot format is a packed C struct written raw, and hiscores use a home-made XOR cipher. A versioned serialiser would be simpler; keep a reader for the old files.
 - **HUD** is rebuilt from sprite frames every frame with hard-coded 1920x1080 ratios (`Stat_Bars`). A UI layer (UI Toolkit or a canvas) would make it resolution independent.
+- **Console** is drawn directly with sprites; the original is an Intuition (JEng GUI) window. `mvol` sets Unity's own output volume, not the Windows master volume. `exec` runs a shell command (dev only); consider removing it for release.
 
 ---
 

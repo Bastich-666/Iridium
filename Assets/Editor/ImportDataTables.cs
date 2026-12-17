@@ -2,7 +2,7 @@
 // Iridium > Import Data Tables
 //
 // Reads the original data files (read only, from the original game folder) with the original parsers
-// (Scripts/Data/Import) and writes the data table assets (Data/Tables) plus the GameData registry
+// (Scripts/Data/Import) and writes the data table assets (Tables) plus the GameData registry
 // (Resources/GameData.asset). After the first import the assets are the master copy: re-running this
 // overwrites any edits made in the inspector, so it asks first.
 //
@@ -20,7 +20,7 @@ namespace Iridium.EditorTools
 	public static class ImportDataTables
 	{
 		public const string ORIGINAL_ROOT = "C:/Dev/Code/Games/Iridium/";
-		public const string TABLE_FOLDER  = "Assets/Data/Tables";
+		public const string TABLE_FOLDER  = "Assets/Tables";
 		public const string GAMEDATA_PATH = "Assets/Resources/GameData.asset";
 
 		// Upgrades::Init load order
@@ -150,12 +150,7 @@ namespace Iridium.EditorTools
 			Parsed p = Parse_All();
 
 			if( !AssetDatabase.IsValidFolder( TABLE_FOLDER ) )
-				{
-				if( !AssetDatabase.IsValidFolder( "Assets/Data" ) )
-					AssetDatabase.CreateFolder( "Assets", "Data" );
-
-				AssetDatabase.CreateFolder( "Assets/Data", "Tables" );
-			}
+				AssetDatabase.CreateFolder( "Assets", "Tables" );
 
 			GameData gd = Get_Or_Create<GameData>( GAMEDATA_PATH );
 

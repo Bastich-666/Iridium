@@ -2,7 +2,7 @@
 // Iridium > Import Sprite Sheets (refactor Phase 2)
 //
 // Runs the original .spr parser (Sprite.Parse, Scripts/Render/Import/SpriteParse.cs) on every .spr file in the
-// original game's data/textures folder (read only) and writes the result to Assets/Data/Sprites/<name>.asset,
+// original game's data/textures folder (read only) and writes the result to Assets/Sprites/<name>.asset,
 // registered in GameData. After the first import the assets are the master copy: importing again replaces them.
 //
 // Textures are looked up as the game does (Texture_Manager through the DataIndex), so cell pixel sizes use the
@@ -21,7 +21,7 @@ namespace Iridium.EditorTools
 {
 	public static class ImportSpriteSheets
 	{
-		public const string SHEET_FOLDER = "Assets/Data/Sprites";
+		public const string SHEET_FOLDER = "Assets/Sprites";
 
 		// ----------------------------------------------------------------------------------------------------------
 		[MenuItem( "Iridium/Import Sprite Sheets" )]

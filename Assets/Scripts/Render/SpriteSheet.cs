@@ -2,7 +2,7 @@
 // A sprite sheet: what JEng5's Sprite::Load made of a .spr file (refactor Phase 2).
 //
 // Iridium > Import Sprite Sheets runs the original parser on each .spr in the original data folder and stores
-// the sprite's state after the parse here (Assets/Data/Sprites). Sprite.Load copies it back in. The assets
+// the sprite's state after the parse here (Assets/Sprites). Sprite.Load copies it back in. The assets
 // are the master copy; re-running the import overwrites edits.
 //
 // Counts of -1 mean the .spr never allocated that part (the array stays null in the Sprite).

@@ -28,7 +28,7 @@ The current work turns that port into a Unity-native game. It will ship as a **f
 
 ## Ground rules
 
-- **Folder split (James):** everything new from the refactor goes directly under `Assets/` (`Assets/Scripts`, `Assets/Data`, `Assets/Editor`, `Assets/Resources`, `Assets/Shaders` and so on), never under `Assets/Iridium`. `Assets/Iridium` holds the faithful port, and old code there is deleted as its replacement lands, so the split shows what is new and what is still the port.
+- **Folder split (James):** everything new from the refactor goes directly under `Assets/` (`Assets/Scripts`, `Assets/Tables`, `Assets/Sprites`, `Assets/Editor`, `Assets/Resources`, `Assets/Shaders` and so on, with no extra `Data` level), never under `Assets/Iridium`. `Assets/Iridium` holds the faithful port, and old code there is deleted as its replacement lands, so the split shows what is new and what is still the port.
 - **Plan before each phase.** Read the code involved first. List the files to create, change and delete, and agree the plan with James before writing code.
 - **No scope creep.** Do only the agreed phase. Ask before adding systems or features that aren't in the original.
 - **Keep the game working at every commit.** Replace one system at a time. Old and new code may coexist during a phase. Remove the old code once the new code is verified.
@@ -71,7 +71,7 @@ Batch mode can't open the project while the Unity editor GUI has it open. Ask Ja
 
 ## Refactor phases (proposed order; agree each phase's plan before starting it)
 
-1. **Data (done):** the CSV tables, `greeble.txt`, formations, upgrades, samples, voices and music lists are ScriptableObjects in `Assets/Data/Tables`, registered in `Assets/Resources/GameData.asset`. The assets are the master copy. `Iridium > Import Data Tables` re-imports from the original files (overwriting edits); `Assets/Editor/DataTableCheck.cs` compares assets and game with a fresh parse. `levels.txt` moved to Phase 3 and the `.ass` assemblies to Phase 4.
+1. **Data (done):** the CSV tables, `greeble.txt`, formations, upgrades, samples, voices and music lists are ScriptableObjects in `Assets/Tables`, registered in `Assets/Resources/GameData.asset`. The assets are the master copy. `Iridium > Import Data Tables` re-imports from the original files (overwriting edits); `Assets/Editor/DataTableCheck.cs` compares assets and game with a fresh parse. `levels.txt` moved to Phase 3 and the `.ass` assemblies to Phase 4.
 2. **Rendering:**
    - Replace `SpriteBatch` / `JEngRenderFeature` / `Sprite` with GameObjects (SpriteRenderer, URP 2D materials for alpha, additive and subtractive blending), a Unity camera mapping, and the shader effects (distort, heat, glow).
    - Remove the `.spr` runtime path and use imported Unity sprites.

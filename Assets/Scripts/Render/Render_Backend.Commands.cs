@@ -80,6 +80,7 @@ namespace Iridium
 			// Tilemap draw (refactor Phase 3): drawn with this renderer instead of a sprite's vertices
 			public TilemapRenderer tilemap;
 			public Vector4        tile_map;     // Tilemap local units to the C++ section's vertex space (scale.xy, offset.zw)
+			public Mesh           tile_mesh;    // its tiles as one mesh, for glow passes
 
 			// Set_Target
 			public int            target;       // T_Buffer, T_Glow_0, T_Glow_1

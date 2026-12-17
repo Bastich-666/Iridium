@@ -32,6 +32,9 @@ namespace Iridium.EditorTools
 				if( args[ i ] == "-captureTag" )
 					s_tag = args[ i+1 ];
 
+			// -captureSections: draw the tile layers with the C++ section sprites (refactor Phase 3c comparison)
+			TMX_Map.s_use_sections = Array.IndexOf( args, "-captureSections" ) >= 0;
+
 			// -captureProbe level,shot,x,y (pixel from the top left)
 			for( int i=0; i<args.Length-1; i++ )
 			{
@@ -83,9 +86,9 @@ namespace Iridium.EditorTools
 				Capture( "hiscores" );
 
 				// Level 1-1 (glow layers), level 2-2 (heat), level 2-4 (assembly)
-				Play_Level( app, 0, new int[] { 300, 1200 } );
-				Play_Level( app, 5, new int[] { 300, 1200 } );
-				Play_Level( app, 7, new int[] { 300, 900, 1500 } );
+				Play_Level( app, 0, new int[] { 10, 30, 60, 300, 1200 } );
+				Play_Level( app, 5, new int[] { 10, 30, 60, 300, 1200 } );
+				Play_Level( app, 7, new int[] { 10, 30, 60, 300, 900, 1500 } );
 			}
 			catch( Exception e )
 			{

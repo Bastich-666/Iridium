@@ -36,6 +36,7 @@ namespace Iridium
 		public UnityEngine.Vector4 m_tile_map;		// Tilemap local units to the section vertex space (Render_Backend)
 		public bool[]   m_section_used;		// the sections the C++ would have built (any quads)
 		public Texture  m_texture;
+		public Mesh     m_glow_mesh;		// the tiles as one mesh for the glow pass (layers that glow)
 
 		public TMX_TLayer_Ex()
 		{
@@ -288,6 +289,24 @@ namespace Iridium
 
 			m_renderer = layer.GetComponent<TilemapRenderer>();
 			m_renderer.enabled = false;
+
+			Free_Glow_Mesh();
+
+			if( m_glow )
+				m_glow_mesh = Render_Backend.Bake_Tilemap( tm );
+		}
+
+		public void Free_Glow_Mesh()
+		{
+			if( m_glow_mesh != null )
+			{
+				if( Application.isPlaying )
+					UnityEngine.Object.Destroy( m_glow_mesh );
+				else
+					UnityEngine.Object.DestroyImmediate( m_glow_mesh );
+
+				m_glow_mesh = null;
+			}
 		}
 
 		// A section draw (Sprite.Render with the same arguments)
@@ -303,7 +322,7 @@ namespace Iridium
 
 			Matrix4x4 world = Render_Backend.World_Matrix( App.app.m_jwin, pos, size, 0.0f, flags, 1.0f );
 
-			Render_Backend.Draw_Tilemap( m_renderer, m_tile_map, world, m_texture, RGBA.WHITE, blend, zmode, filter, mode );
+			Render_Backend.Draw_Tilemap( m_renderer, m_glow_mesh, m_tile_map, world, m_texture, RGBA.WHITE, blend, zmode, filter, mode );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -458,6 +477,8 @@ namespace Iridium
 		// Refactor Phase 3: the level prefab this map was built from (null when read from a .tmx), and the one
 		// instance of a level the game draws (the current level's)
 		public Level_Map     m_source;
+
+		public static bool   s_use_sections;		// draw with the sections even with a prefab (render comparisons)
 
 		static Level_Map     s_instance;
 		static TMX_Map       s_instance_of;
@@ -829,7 +850,7 @@ namespace Iridium
 			TMX_TLayer_Ex l;
 
 			// Refactor Phase 3: the tile layers are the Tilemaps of an instance of the level prefab
-			if( m_source != null )
+			if( (m_source != null) && !s_use_sections )
 			{
 				Instantiate_Tilemaps();
 				return;
@@ -851,6 +872,20 @@ namespace Iridium
 
 			if( s_instance != null )
 			{
+				if( s_instance_of != null )
+				{
+					for( uint i=0; i<s_instance_of.m_num_tlayers; i++ )
+					{
+						TMX_TLayer_Ex l = (TMX_TLayer_Ex)s_instance_of.m_tlayers[i];
+
+						if( l != null )
+						{
+							l.Free_Glow_Mesh();
+							l.m_renderer = null;
+						}
+					}
+				}
+
 				if( Application.isPlaying )
 					UnityEngine.Object.Destroy( s_instance.gameObject );
 				else

@@ -205,7 +205,7 @@ namespace Iridium
 						target = c.target;
 
 						if( (target != T_Buffer) && (glow != null) )
-							s_cmd.SetRenderTarget( s_current_rt = glow[ target - T_Glow_0 ] );
+							s_cmd.SetRenderTarget( glow[ target - T_Glow_0 ] );
 						break;
 
 					case Cmd_Type.Clear_Colour:

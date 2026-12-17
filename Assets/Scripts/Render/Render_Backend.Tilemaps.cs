@@ -11,15 +11,16 @@
 //                   vertex space (pixels at the time the level was set up, as the C++ baked its sections)
 //   material      - the blend and Z mode's material (Iridium/Sprite), with the shader state in a property block
 //                   (_TileMap gives the shader that mapping, for the heat shader and the v up sprite UVs)
-// A glow draw (into the glow buffers) is drawn through the CommandBuffer with DrawRenderer. That uses the
-// renderer's transform and property block when it runs, and the same layer is then drawn to the screen with
-// others, so the buffer is run straight away at that point.
+// A glow draw (into the glow buffers) draws the layer's tiles baked into one mesh (Bake_Tilemap, made when the
+// level is set up for layers that glow) with its own matrix, like any other glow draw. (DrawRenderer on the
+// TilemapRenderer drew with a stale transform: the renderer is moved for the screen draw in the same frame.)
 // TilemapRenderers that were not drawn in a frame are disabled.
 // --------------------------------------------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.Tilemaps;
 using static Iridium.SpriteDefs;
 
@@ -32,8 +33,6 @@ namespace Iridium
 
 		static HashSet<TilemapRenderer> s_tilemaps_drawn = new HashSet<TilemapRenderer>();
 		static HashSet<TilemapRenderer> s_tilemaps_shown = new HashSet<TilemapRenderer>();
-		static RenderTexture            s_current_rt;
-		static List<TilemapRenderer>    s_tilemaps_glow  = new List<TilemapRenderer>();
 
 		static readonly int ID_TileMap = Shader.PropertyToID( "_TileMap" );
 
@@ -109,7 +108,7 @@ namespace Iridium
 
 		// ----------------------------------------------------------------------------------------------------------
 		// Record a Tilemap draw (world has no rotation: tile layers are never rotated)
-		public static void Draw_Tilemap( TilemapRenderer r, Vector4 tile_map, Matrix4x4 world, Texture texture, RGBA colour, int blend, int zmode, bool filter, int mode )
+		public static void Draw_Tilemap( TilemapRenderer r, Mesh glow_mesh, Vector4 tile_map, Matrix4x4 world, Texture texture, RGBA colour, int blend, int zmode, bool filter, int mode )
 		{
 			if( r == null )
 				return;
@@ -119,6 +118,7 @@ namespace Iridium
 			c.type      = Cmd_Type.Draw;
 			c.tilemap   = r;
 			c.tile_map  = tile_map;
+			c.tile_mesh = glow_mesh;
 			c.world     = world;
 			c.texture   = (texture != null) ? texture.Get_Texture() : null;
 			c.glow      = (texture != null) ? texture.Get_Glow_Buffer() : -1;
@@ -133,13 +133,20 @@ namespace Iridium
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
+		// The section's world matrix times the Tilemap units to section vertex space mapping (no rotation)
+		static Matrix4x4 Tilemap_Local( Command c )
+		{
+			return( Matrix4x4.TRS( new Vector3( c.world.m03 + (c.world.m00 * c.tile_map.z), c.world.m13 + (c.world.m11 * c.tile_map.w), c.world.m23 ), Quaternion.identity, new Vector3( c.world.m00 * c.tile_map.x, c.world.m11 * c.tile_map.y, 1.0f ) ) );
+		}
+
 		static void Place_Tilemap( Command c )
 		{
 			Transform t = c.tilemap.transform;
+			Matrix4x4 m = Tilemap_Local( c );
 
-			t.localPosition = new Vector3( c.world.m03 + (c.world.m00 * c.tile_map.z), c.world.m13 + (c.world.m11 * c.tile_map.w), c.world.m23 );
+			t.localPosition = m.GetPosition();
 			t.localRotation = Quaternion.identity;
-			t.localScale    = new Vector3( c.world.m00 * c.tile_map.x, c.world.m11 * c.tile_map.y, 1.0f );
+			t.localScale    = new Vector3( m.m00, m.m11, 1.0f );
 		}
 
 		static bool Draw_Tilemap_Screen( Command c, RenderTexture[] glow, int order )
@@ -173,10 +180,11 @@ namespace Iridium
 
 		static void Draw_Tilemap_Glow( Command c, RenderTexture[] glow )
 		{
-			TilemapRenderer r = c.tilemap;
-
-			if( r == null )
+			if( c.tile_mesh == null )
+			{
+				Warn( ref s_tilemap_warnings, "Tilemap " + ((c.tilemap != null) ? c.tilemap.name : "?") + " drawn into a glow buffer without a glow mesh" );
 				return;
+			}
 
 			// Same view as the screen camera, over the whole glow buffer
 			Matrix4x4 view = s_camera.worldToCameraMatrix;
@@ -185,30 +193,68 @@ namespace Iridium
 			s_cmd.SetViewProjectionMatrices( view, proj );
 			s_cmd.SetGlobalMatrix( ID_MatrixVP, GL.GetGPUProjectionMatrix( proj, true ) * view );
 
-			Place_Tilemap( c );
-
-			MaterialPropertyBlock p = Tilemap_Props( r );
-
-			Set_Props( p, c, glow );
-			p.SetVector( ID_TileMap, c.tile_map );
-			r.SetPropertyBlock( p );
-
-			if( !r.enabled )
-				r.enabled = true;
+			Set_Props( s_glow_props, c, glow );
+			s_glow_props.SetVector( ID_TileMap, c.tile_map );
 
 			int blend = c.pass / 3;
 
-			s_cmd.DrawRenderer( r, s_materials[ (blend * 3) + Z_Off ], 0, 0 );
+			s_cmd.DrawMesh( c.tile_mesh, s_root.localToWorldMatrix * Tilemap_Local( c ), s_materials[ (blend * 3) + Z_Off ], 0, 0, s_glow_props );
 
-			// Run it now, while the renderer holds this draw's transform and properties
-			Graphics.ExecuteCommandBuffer( s_cmd );
-			s_cmd.Clear();
-
-			if( s_current_rt != null )
-				s_cmd.SetRenderTarget( s_current_rt );
-
-			s_tilemaps_glow.Add( r );
 			s_tilemap_glow_draws++;
+		}
+
+		// ----------------------------------------------------------------------------------------------------------
+		// A Tilemap's tiles as one mesh in its local units, as the TilemapRenderer draws them: the glow pass draws
+		// this with its own matrix, as the renderer is drawn to the screen in the same frame
+		public static Mesh Bake_Tilemap( Tilemap tm )
+		{
+			List<Vector3> pos = new List<Vector3>();
+			List<Color>   col = new List<Color>();
+			List<Vector2> uv  = new List<Vector2>();
+			List<int>     idx = new List<int>();
+
+			BoundsInt b = tm.cellBounds;
+
+			foreach( Vector3Int p in b.allPositionsWithin )
+			{
+				UnityEngine.Sprite spr = tm.GetSprite( p );
+
+				if( spr == null )
+					continue;
+
+				Matrix4x4 m      = tm.GetTransformMatrix( p );
+				Vector3   centre = tm.CellToLocalInterpolated( p + tm.tileAnchor );
+				Color     clr    = tm.color * tm.GetColor( p );
+				int       first  = pos.Count;
+
+				Vector2[] v = spr.vertices;
+				Vector2[] t = spr.uv;
+				ushort[]  i = spr.triangles;
+
+				for( int j=0; j<v.Length; j++ )
+				{
+					pos.Add( centre + m.MultiplyPoint3x4( v[ j ] ) );
+					col.Add( clr );
+					uv.Add ( t[ j ] );
+				}
+
+				for( int j=0; j<i.Length; j++ )
+					idx.Add( first + i[ j ] );
+			}
+
+			Mesh mesh = new Mesh();
+
+			mesh.name        = "Iridium glow " + tm.name;
+			mesh.hideFlags   = HideFlags.DontSave;
+			mesh.indexFormat = (pos.Count > 65535) ? IndexFormat.UInt32 : IndexFormat.UInt16;
+
+			mesh.SetVertices ( pos );
+			mesh.SetColors   ( col );
+			mesh.SetUVs      ( 0, uv );
+			mesh.SetTriangles( idx, 0, false );
+			mesh.bounds = s_bounds;
+
+			return( mesh );
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
@@ -230,21 +276,13 @@ namespace Iridium
 		{
 			s_tilemap_draws      = 0;
 			s_tilemap_glow_draws = 0;
-			s_current_rt         = null;
 
 			s_tilemaps_drawn.Clear();
-			s_tilemaps_glow.Clear();
 		}
 
-		// Disable the TilemapRenderers shown last frame, or only glowed in this one, that were not drawn to the screen
+		// Disable the TilemapRenderers shown last frame that were not drawn to the screen
 		static void End_Tilemaps()
 		{
-			foreach( TilemapRenderer r in s_tilemaps_glow )
-			{
-				if( (r != null) && !s_tilemaps_drawn.Contains( r ) && r.enabled )
-					r.enabled = false;
-			}
-
 			foreach( TilemapRenderer r in s_tilemaps_shown )
 			{
 				if( (r != null) && !s_tilemaps_drawn.Contains( r ) && r.enabled )

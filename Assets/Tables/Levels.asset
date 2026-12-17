@@ -1,0 +1,1107 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f908eaf6b8d64304288aab99bb138f46, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Iridium.LevelTable
+  m_count: 24
+  m_tutorials: 3
+  m_levels:
+  - m_name: data/levels/Level 01 Stage 01.tmx
+    m_desc:
+    - Entering  Level 1-1
+    - System  J-Minor
+    - Mission  Colony investigation
+    - Stage  Orbital Approach
+    - Once a prosperous colony on the outskirts of known space. Before contact was
+      lost the
+    - comms channels were flooded with distress calls warning of an overwhelming
+      enemy force.
+    - '|c255000000You can|c255255255 fly over large enemy ships without crashing
+      into them.'
+    - '|c255000000Holding fire|c255255255 will charge the main weapon for a large
+      single blast.'
+    - '|c255000000Rocket reloads are free|c255255255 rememebr to user them.'
+    m_preview: preview_level 01 stage 01
+    m_map: {fileID: 1685527833047299290, guid: f45aae7042f78fa4aa6c1c347329b4b3, type: 3}
+    m_seed: 7878
+    m_stars: 1
+    m_stars_spd: 0
+    m_blobs: 10
+    m_objects:
+    - m_index: 6
+      m_pos: {x: 0.7, y: 0.75, z: 0.1}
+      m_size: {x: 0.8, y: 0.8}
+    - m_index: 9
+      m_pos: {x: 0.7, y: 0.5, z: 0.15}
+      m_size: {x: 0.2, y: 0.2}
+    m_health: 0.8
+    m_shield: 0.8
+    m_detection_range: 1
+    m_fire_rate: 1.1
+    m_shot_speed: 0.8
+    m_damage: 0.8
+    m_regeneration: 1
+    m_score: 1
+    m_tasks:
+    - m_message: Destroy homing missile launcher
+      m_display: 1
+      m_ids: 76010000
+    - m_message: Destroy shield power source
+      m_display: 1
+      m_ids: 2e010000
+    - m_message: Destroy power generators
+      m_display: 1
+      m_ids: 8001000081010000
+  - m_name: data/levels/level 01 stage 02.tmx
+    m_desc:
+    - Entering  Level 1-2
+    - System  J-Minor
+    - Mission  Colony investigation
+    - Stage  Overrun Colony
+    - With all the activity in orbit you fear for the rapidly approaching colony.
+      Long
+    - range sensors reveal wave after wave of enemy ships.
+    - '|c255000000Incoming!!!'
+    - '|c255000000Holding fire|c255255255 will charge the main weapon for a large
+      single blast.'
+    - '|c255000000Rocket reloads are free|c255255255 rememebr to user them.'
+    m_preview: preview_level 01 stage 02
+    m_map: {fileID: 7894917161896823101, guid: c9ed51c874826a74289629226bcae773, type: 3}
+    m_seed: 0
+    m_stars: 0
+    m_stars_spd: 0
+    m_blobs: 0
+    m_objects: []
+    m_health: 0.8
+    m_shield: 0.8
+    m_detection_range: 1
+    m_fire_rate: 1.1
+    m_shot_speed: 0.8
+    m_damage: 0.8
+    m_regeneration: 1
+    m_score: 1
+    m_tasks:
+    - m_message: Destroy homing missile launcher
+      m_display: 1
+      m_ids: 02000000
+    - m_message: Destroy shield power source
+      m_display: 1
+      m_ids: ac010000
+    - m_message: Radar generators
+      m_display: 1
+      m_ids: 2e030000
+    - m_message: Radar installation
+      m_display: 1
+      m_ids: 2b030000
+  - m_name: data/levels/level 01 stage 03.tmx
+    m_desc:
+    - Entering  Level 1-3
+    - System  J-Minor
+    - Mission  Colony investigation
+    - Stage  Concerning Signals
+    - 'While clearing the main colony a new energy signal was detected to the east.
+      You '
+    - head through the storage tunnels towards the docks and desert to investigate.
+    - '|c255255000What could be outputing so much energy?'
+    - '|c255000000Orb power ups|c255255255 will greatly increase overall fire power.'
+    m_preview: preview_level 01 stage 03
+    m_map: {fileID: 310338278095634782, guid: 624e9b89bb572344d8773edc3bf5d2ce, type: 3}
+    m_seed: 0
+    m_stars: 0
+    m_stars_spd: 0
+    m_blobs: 0
+    m_objects: []
+    m_health: 0.8
+    m_shield: 0.8
+    m_detection_range: 1
+    m_fire_rate: 1.1
+    m_shot_speed: 0.8
+    m_damage: 0.8
+    m_regeneration: 1
+    m_score: 1
+    m_tasks:
+    - m_message: Destroy power source
+      m_display: 1
+      m_ids: 4c030000
+    - m_message: Destroy radar stations
+      m_display: 1
+      m_ids: 2603000027030000
+    - m_message: Destroy docked ships' generators
+      m_display: 1
+      m_ids: 7b0100002d010000
+    - m_message: Investigate signal anomaly
+      m_display: 1
+      m_ids: ec030000
+  - m_name: data/levels/level 01 stage 04.tmx
+    m_desc:
+    - Entering  Level 1-4
+    - System  J-Minor
+    - Mission  Colony investigation
+    - Stage  Dreadnought
+    - Enemy dreadnought detected.
+    - Engage and destroy the dreadnought before it leaves the system.
+    - '|c255000000Red Alert...'
+    - '|c255000000Too much speed|c255255255 can make the ship hard to control.'
+    m_preview: preview_level 01 stage 04
+    m_map: {fileID: 7653373315521872578, guid: d2af7b24494c4964481438e056d6981d, type: 3}
+    m_seed: 7878
+    m_stars: 1
+    m_stars_spd: 0.006
+    m_blobs: 12
+    m_objects:
+    - m_index: 6
+      m_pos: {x: 0.35, y: 0.5, z: 0.1}
+      m_size: {x: 1, y: 1}
+    - m_index: 9
+      m_pos: {x: 0.65, y: 0.25, z: 0.15}
+      m_size: {x: 0.2, y: 0.2}
+    m_health: 0.8
+    m_shield: 0.8
+    m_detection_range: 1
+    m_fire_rate: 1.1
+    m_shot_speed: 0.8
+    m_damage: 0.8
+    m_regeneration: 1
+    m_score: 1
+    m_tasks:
+    - m_message: Destroy mid shield power sources
+      m_display: 1
+      m_ids: 2d01000087010000
+    - m_message: Destroy front shield power sources
+      m_display: 1
+      m_ids: 8201000083010000a1010000
+    - m_message: Destroy control systems
+      m_display: 1
+      m_ids: 84010000
+  - m_name: data/levels/level 02 stage 01.tmx
+    m_desc:
+    - Entering  Level 2-1
+    - system  Kepler 32
+    - Mission  Looking for clues
+    - Stage  Asteroids
+    - Using the J-Minor system's Dreadnoughts FTL drive signature as reference the
+    - Kepler 32 system was identified as the primary location to start searching
+      for the
+    - enemy.
+    - '|c255000000Fingers crossed|c255255255 you upgraded to plasam weapons.'
+    m_preview: preview_level 02 stage 01
+    m_map: {fileID: 3638027207199771139, guid: ef4b2af92d67f774f9f7355e6ba17197, type: 3}
+    m_seed: 21313
+    m_stars: 1
+    m_stars_spd: 0
+    m_blobs: 14
+    m_objects:
+    - m_index: 2
+      m_pos: {x: 0.2, y: 0.5, z: 0.1}
+      m_size: {x: 0.8, y: 0.8}
+    - m_index: 8
+      m_pos: {x: 0.5, y: 0.5, z: 0.1}
+      m_size: {x: 0.1, y: 0.1}
+    - m_index: 5
+      m_pos: {x: 0.7, y: 0.6, z: 0.1}
+      m_size: {x: 0.2, y: 0.2}
+    m_health: 0.85
+    m_shield: 0.85
+    m_detection_range: 1
+    m_fire_rate: 1
+    m_shot_speed: 0.9
+    m_damage: 1
+    m_regeneration: 1
+    m_score: 1
+    m_tasks:
+    - m_message: Destroy base guardian
+      m_display: 1
+      m_ids: 44030000
+    - m_message: Destroy shield power source
+      m_display: 1
+      m_ids: 3e030000
+    - m_message: Destroy shield power source
+      m_display: 1
+      m_ids: b8010000
+  - m_name: data/levels/level 02 stage 02.tmx
+    m_desc:
+    - Entering  Level 2-2
+    - system  Kepler 32
+    - Mission  Looking for clues
+    - Stage  Caverns
+    - While battling through the asteroid field an energy spike was detected
+    - within a large planetoid. Further scans reveal a large cave system.
+    - '|c255255000Procced with caution... '
+    m_preview: preview_level 02 stage 02
+    m_map: {fileID: 4825502664822914108, guid: 0a38a3b1f3e18c340b4bee79e679509b, type: 3}
+    m_seed: 21313
+    m_stars: 1
+    m_stars_spd: 0
+    m_blobs: 9
+    m_objects:
+    - m_index: 2
+      m_pos: {x: 0.2, y: 0.5, z: 0.1}
+      m_size: {x: 0.8, y: 0.8}
+    - m_index: 8
+      m_pos: {x: 0.5, y: 0.5, z: 0.1}
+      m_size: {x: 0.1, y: 0.1}
+    - m_index: 5
+      m_pos: {x: 0.7, y: 0.6, z: 0.1}
+      m_size: {x: 0.2, y: 0.2}
+    m_health: 0.85
+    m_shield: 0.85
+    m_detection_range: 1
+    m_fire_rate: 1
+    m_shot_speed: 0.9
+    m_damage: 1
+    m_regeneration: 1
+    m_score: 1
+    m_tasks:
+    - m_message: Destroy shield power source
+      m_display: 1
+      m_ids: 0f020000e5010000e6010000e7010000
+    - m_message: Destroy shield control system
+      m_display: 1
+      m_ids: 89000000
+    - m_message: Destroy shield power source
+      m_display: 1
+      m_ids: 2e010000f40100006a020000
+    - m_message: Destroy shield power source
+      m_display: 1
+      m_ids: 88000000
+  - m_name: data/levels/level 02 stage 03.tmx
+    m_desc:
+    - Entering  Level 2-3
+    - system  Kepler 32
+    - Mission  Looking for clues
+    - Stage  Caverns
+    - Procced further into the cave system and destroy the detected research base.
+    - Close range scans may reveal more information on where the enemy is located.
+    - Expect company when exiting the cave system.
+    m_preview: preview_level 02 stage 03
+    m_map: {fileID: 5063445024529940445, guid: 829c340ab3567c94a821bdbe3416c8fe, type: 3}
+    m_seed: 21313
+    m_stars: 1
+    m_stars_spd: 0
+    m_blobs: 9
+    m_objects:
+    - m_index: 2
+      m_pos: {x: 0.2, y: 0.5, z: 0.1}
+      m_size: {x: 0.8, y: 0.8}
+    - m_index: 8
+      m_pos: {x: 0.5, y: 0.5, z: 0.1}
+      m_size: {x: 0.1, y: 0.1}
+    - m_index: 5
+      m_pos: {x: 0.7, y: 0.6, z: 0.1}
+      m_size: {x: 0.2, y: 0.2}
+    m_health: 0.85
+    m_shield: 0.85
+    m_detection_range: 1
+    m_fire_rate: 1
+    m_shot_speed: 0.9
+    m_damage: 1
+    m_regeneration: 1
+    m_score: 1
+    m_tasks:
+    - m_message: Disable shield power source
+      m_display: 1
+      m_ids: b9020000be020000c5020000
+    - m_message: Disable shield power source
+      m_display: 1
+      m_ids: 77020000
+    - m_message: Destroy Ships
+      m_display: 1
+      m_ids: 96020000b8020000e1020000
+  - m_name: data/levels/level 02 stage 04.tmx
+    m_desc:
+    - Entering  Level 2-4
+    - system  Kepler 32
+    - Mission  Looking for clues
+    - Stage  Dreadnought
+    - Enemy dreadnought detected.
+    - Engage and destroy the dreadnought before it leaves the system.
+    - '|c255000000Red Alert...'
+    m_preview: preview_level 02 stage 04
+    m_map: {fileID: 707106983848372240, guid: 37318c73ebdb05e4da611c7393ec0113, type: 3}
+    m_seed: 21313
+    m_stars: 1
+    m_stars_spd: 0.006
+    m_blobs: 10
+    m_objects:
+    - m_index: 2
+      m_pos: {x: 0.2, y: 0.5, z: 0.1}
+      m_size: {x: 0.8, y: 0.8}
+    - m_index: 8
+      m_pos: {x: 0.5, y: 0.5, z: 0.1}
+      m_size: {x: 0.1, y: 0.1}
+    - m_index: 5
+      m_pos: {x: 0.7, y: 0.6, z: 0.1}
+      m_size: {x: 0.2, y: 0.2}
+    m_health: 0.85
+    m_shield: 0.85
+    m_detection_range: 1
+    m_fire_rate: 1
+    m_shot_speed: 0.9
+    m_damage: 1
+    m_regeneration: 1
+    m_score: 1
+    m_tasks:
+    - m_message: Destroy rear shield power sources
+      m_display: 1
+      m_ids: 2302000024020000
+    - m_message: Destroy mid shield power sources
+      m_display: 1
+      m_ids: 3c02000063020000
+    - m_message: Destroy bridge shield power sources
+      m_display: 1
+      m_ids: 4502000046020000
+    - m_message: Destroy control systems
+      m_display: 1
+      m_ids: 4702000048020000590200004a0200004e020000
+  - m_name: data/levels/level 03 stage 01.tmx
+    m_desc:
+    - Entering  Level 3-1
+    - System  Hades
+    - Mission  First break
+    - Stage  Approach
+    - Analysis of the FTL signals from the J-Minor and Kepler systems have led to
+      the
+    - 'discovery of a nearby enemy staging area. '
+    - '|c255000000Proceed with caution.'
+    m_preview: preview_level 03 stage 01
+    m_map: {fileID: 8893116856020546208, guid: b3fb42a616eae6744950ce91eb4b97d6, type: 3}
+    m_seed: 4375
+    m_stars: 1
+    m_stars_spd: 0
+    m_blobs: 17
+    m_objects:
+    - m_index: 0
+      m_pos: {x: 0.5, y: 0.5, z: 0.1}
+      m_size: {x: 0.5, y: 0.5}
+    m_health: 1
+    m_shield: 1
+    m_detection_range: 1.2
+    m_fire_rate: 1
+    m_shot_speed: 1
+    m_damage: 1
+    m_regeneration: 1.5
+    m_score: 1.4
+    m_tasks:
+    - m_message: Bring down base station shields
+      m_display: 1
+      m_ids: 2e010000
+    - m_message: Drop dock's defence wall
+      m_display: 1
+      m_ids: b8010000f3030000
+    - m_message: Drop defence station shields
+      m_display: 1
+      m_ids: 02020000
+    - m_message: Destroy shield reactors
+      m_display: 1
+      m_ids: 89000000ea030000eb030000
+    - m_message: Destroy level guardian
+      m_display: 1
+      m_ids: e1030000
+  - m_name: data/levels/level 03 stage 02.tmx
+    m_desc:
+    - Entering  Level 3-2
+    - System  Hades
+    - Mission  First break
+    - Stage  Industrial
+    - With its volcanic nature the sole planet in this system looks like hell. Intelligence
+    - suggests that a mining complex may be located within the lava tube network
+    - '|c255000000Proceed with caution.'
+    m_preview: preview_level 03 stage 02
+    m_map: {fileID: 6541220029354800709, guid: e76d3307714f84d47a7a9eed5bd394c6, type: 3}
+    m_seed: 0
+    m_stars: 0
+    m_stars_spd: 0
+    m_blobs: 0
+    m_objects: []
+    m_health: 1
+    m_shield: 1
+    m_detection_range: 1.2
+    m_fire_rate: 1
+    m_shot_speed: 1
+    m_damage: 1
+    m_regeneration: 1.5
+    m_score: 1.4
+    m_tasks:
+    - m_message: Destroy entry shield power sources
+      m_display: 1
+      m_ids: b801000031020000d8020000d9020000
+    - m_message: Destroy shield power sources
+      m_display: 1
+      m_ids: 0202000034020000
+    - m_message: Gain access to the shield controls
+      m_display: 1
+      m_ids: 3c0200003d0200003e020000af020000
+    - m_message: Destroy exit shield power sources
+      m_display: 1
+      m_ids: 3a0200003f020000
+  - m_name: data/levels/level 03 stage 03.tmx
+    m_desc:
+    - Entering  Level 3-3
+    - System  Hades
+    - Mission  First break
+    - Stage  Escape
+    - The mining complex is very old and is held together by structural dampeners.
+    - 'Destroying the power systems will cause a collapse and destroy the complex. '
+    - '|c255000000Destroy the generators and escape before the collapse.'
+    m_preview: preview_level 03 stage 03
+    m_map: {fileID: 968632748544807966, guid: a6a2ad68e7dbec544b84e5c0a5cb62bc, type: 3}
+    m_seed: 0
+    m_stars: 0
+    m_stars_spd: 0
+    m_blobs: 0
+    m_objects: []
+    m_health: 1
+    m_shield: 1
+    m_detection_range: 1.2
+    m_fire_rate: 1
+    m_shot_speed: 1
+    m_damage: 1
+    m_regeneration: 1.5
+    m_score: 1.4
+    m_tasks:
+    - m_message: Destroy entry shield power source
+      m_display: 1
+      m_ids: b8010000
+    - m_message: Destroy secondary shield power sources
+      m_display: 1
+      m_ids: d802000043030000
+    - m_message: Destroy base exit power sources
+      m_display: 1
+      m_ids: 31020000d9020000
+    - m_message: Destroy shield power sources
+      m_display: 1
+      m_ids: 2e0100003c020000af020000
+  - m_name: data/levels/level 03 stage 04.tmx
+    m_desc:
+    - Entering  Level 3-4
+    - System  Hades
+    - Mission  First break
+    - Stage  Dreadnought
+    - Enemy dreadnought detected.
+    - Engage and destroy the dreadnought before it leaves the system.
+    - '|c255000000Red Alert...'
+    m_preview: preview_level 03 stage 04
+    m_map: {fileID: 7490425636193875816, guid: a83d1da532dbe2840ae525b94ac8fa3e, type: 3}
+    m_seed: 4375
+    m_stars: 1
+    m_stars_spd: 0.006
+    m_blobs: 17
+    m_objects:
+    - m_index: 0
+      m_pos: {x: 0.5, y: 0.5, z: 0.1}
+      m_size: {x: 0.5, y: 0.5}
+    m_health: 1
+    m_shield: 1
+    m_detection_range: 1.2
+    m_fire_rate: 1
+    m_shot_speed: 1
+    m_damage: 1
+    m_regeneration: 1.5
+    m_score: 1.4
+    m_tasks:
+    - m_message: Destroy mid shield generators
+      m_display: 1
+      m_ids: 5f01000060010000
+    - m_message: Destroy bridge shield generators
+      m_display: 1
+      m_ids: 6601000067010000
+    - m_message: Access bridge control systems
+      m_display: 1
+      m_ids: 9101000092010000
+    - m_message: Destroy control systems
+      m_display: 1
+      m_ids: a6010000a7010000
+  - m_name: data/levels/level 04 stage 01.tmx
+    m_desc:
+    - Entering  Level 4-1
+    - System  Cassiopeia
+    - Mission  Outpost investigation
+    - Stage  Approach
+    - We have lost contact with a distant research station. There were no warnings
+    - before the comms link was severed.
+    - '|c255000000Expect trouble...'
+    m_preview: preview_level 04 stage 01
+    m_map: {fileID: 7578153099747350657, guid: 8e4bc6ad5a2b413408e010bab7685ebd, type: 3}
+    m_seed: 81296
+    m_stars: 1
+    m_stars_spd: 0
+    m_blobs: 17
+    m_objects:
+    - m_index: 1
+      m_pos: {x: 0.5, y: 0.5, z: 0.1}
+      m_size: {x: 0.5, y: 0.5}
+    m_health: 1.3
+    m_shield: 1.3
+    m_detection_range: 1.4
+    m_fire_rate: 0.9
+    m_shot_speed: 1.05
+    m_damage: 1.1
+    m_regeneration: 2
+    m_score: 1.3
+    m_tasks:
+    - m_message: Bring down base station shields
+      m_display: 1
+      m_ids: 2404000025040000
+    - m_message: Gain access to the docks
+      m_display: 1
+      m_ids: 7704000078040000
+    - m_message: Destroy fleet
+      m_display: 1
+      m_ids: 94040000950400009904000098040000
+    - m_message: Destroy shield reactors
+      m_display: 1
+      m_ids: 270400007f040000
+  - m_name: data/levels/level 04 stage 02.tmx
+    m_desc:
+    - Entering  Level 4-2
+    - System  Cassiopeia
+    - Mission  Outpost investigation
+    - Stage  Surface
+    - 'The research base is lost, there are no survivors. A new structure '
+    - has been built to the north. Investigate and destroy all enemy forces.
+    - '|c255000000Procced with caution...'
+    m_preview: preview_level 04 stage 02
+    m_map: {fileID: 1923436313005186274, guid: 12904a47880793e419a9182d8774d170, type: 3}
+    m_seed: 0
+    m_stars: 0
+    m_stars_spd: 0
+    m_blobs: 0
+    m_objects: []
+    m_health: 1.3
+    m_shield: 1.3
+    m_detection_range: 1.4
+    m_fire_rate: 0.9
+    m_shot_speed: 1.05
+    m_damage: 1.1
+    m_regeneration: 2
+    m_score: 1.3
+    m_tasks:
+    - m_message: Destroy entry shield power sources
+      m_display: 1
+      m_ids: 270400002904000034040000
+    - m_message: Destroy defence wall guardian
+      m_display: 1
+      m_ids: 8b040000
+    - m_message: Destroy shield power sources
+      m_display: 1
+      m_ids: 990400009a0400009b040000
+  - m_name: data/levels/Level 04 Stage 03.tmx
+    m_desc:
+    - Entering  Level 4-3
+    - System  Cassiopeia
+    - Mission  Outpost investigation
+    - Stage  Signals jammed
+    - A large enemy fleet is approaching from the west.
+    - Destroy the command ship and abandon the base.
+    - '|c255000000Fast moving targets incoming...'
+    m_preview: preview_level 04 stage 03
+    m_map: {fileID: 4592527121261517167, guid: 7de1362cc336ca546982fa6cdce76cfc, type: 3}
+    m_seed: 0
+    m_stars: 0
+    m_stars_spd: 0
+    m_blobs: 0
+    m_objects: []
+    m_health: 1.3
+    m_shield: 1.3
+    m_detection_range: 1.4
+    m_fire_rate: 0.9
+    m_shot_speed: 1.05
+    m_damage: 1.1
+    m_regeneration: 2
+    m_score: 1.3
+    m_tasks:
+    - m_message: Destroy Attack Cruiser
+      m_display: 1
+      m_ids: 33030000
+  - m_name: data/levels/level 04 stage 04.tmx
+    m_desc:
+    - Entering  Level 4-4
+    - System  Cassiopeia
+    - Mission  Outpost investigation
+    - Enemy dreadnought detected.
+    - Engage and destroy the dreadnought before it leaves the system.
+    - '|c255000000Red Alert...'
+    m_preview: preview_level 04 stage 04
+    m_map: {fileID: 2981394849797963456, guid: 55d54ad15ee1eb74cb9a6d9dbc4beeee, type: 3}
+    m_seed: 81296
+    m_stars: 1
+    m_stars_spd: 0.006
+    m_blobs: 17
+    m_objects:
+    - m_index: 1
+      m_pos: {x: 0.5, y: 0.5, z: 0.1}
+      m_size: {x: 0.5, y: 0.5}
+    m_health: 1.3
+    m_shield: 1.3
+    m_detection_range: 1.4
+    m_fire_rate: 0.9
+    m_shot_speed: 1.05
+    m_damage: 1.1
+    m_regeneration: 2
+    m_score: 1.3
+    m_tasks:
+    - m_message: Gain access to dreadnought
+      m_display: 1
+      m_ids: c3010000d0010000d1010000d2010000
+    - m_message: Destroy main reactors
+      m_display: 1
+      m_ids: 1702000018020000190200001a0200001b020000
+    - m_message: Gain access to control systems
+      m_display: 1
+      m_ids: 0d0200000e020000
+    - m_message: Destroy dreadnought's AI
+      m_display: 1
+      m_ids: 0c020000
+  - m_name: data/levels/level 05 stage 01.tmx
+    m_desc:
+    - Entering  Level 5-1
+    - System  Epsilon Nance
+    - Mission  Enemy Complex
+    - Stage  Orbital defences
+    - 'From the analysis of all previous FTL signatures we have discovered a |c255255000major '
+    - '|c255255000enemy industrial complex. |c255255255Investigate the complex and
+      search for'
+    - enemy tracking information.
+    m_preview: preview_level 05 stage 01
+    m_map: {fileID: 4955743806691894451, guid: af3edd82c6b47b6409665ed7f60f1a76, type: 3}
+    m_seed: 41099
+    m_stars: 1
+    m_stars_spd: 0
+    m_blobs: 17
+    m_objects:
+    - m_index: 10
+      m_pos: {x: 0.5, y: 0.5, z: 0.1}
+      m_size: {x: 1, y: 1}
+    - m_index: 7
+      m_pos: {x: 0.35, y: 0.5, z: 0.175}
+      m_size: {x: 0.15, y: 0.15}
+    m_health: 1.6
+    m_shield: 1.6
+    m_detection_range: 1.45
+    m_fire_rate: 0.8
+    m_shot_speed: 1.1
+    m_damage: 1.2
+    m_regeneration: 2
+    m_score: 1.5
+    m_tasks:
+    - m_message: Destroy shield reactors
+      m_display: 1
+      m_ids: 4f04000050040000
+    - m_message: Drop defence wall
+      m_display: 1
+      m_ids: 2804000025040000
+    - m_message: Destroy control systems and power plant
+      m_display: 1
+      m_ids: 2404000064040000
+    - m_message: Disable enemy cruisers
+      m_display: 1
+      m_ids: b7040000b8040000
+  - m_name: data/levels/level 05 stage 02.tmx
+    m_desc:
+    - Entering  Level 5-2
+    - System  Epsilon Nance
+    - Mission  Enemy Complex
+    - Stage  Industrial complex
+    - 'The tropical world of EN-2 would once have been a paradise. There now '
+    - appear to be pipes and other processing equipment almost to its core.
+    - Investigate the floating structures.
+    m_preview: preview_level 05 stage 02
+    m_map: {fileID: 8752955363300151924, guid: 5ac7b65873e67204baf9cda733d5f643, type: 3}
+    m_seed: 0
+    m_stars: 0
+    m_stars_spd: 0
+    m_blobs: 0
+    m_objects: []
+    m_health: 1.6
+    m_shield: 1.6
+    m_detection_range: 1.45
+    m_fire_rate: 0.8
+    m_shot_speed: 1.1
+    m_damage: 1.2
+    m_regeneration: 2
+    m_score: 1.5
+    m_tasks:
+    - m_message: Disable base power sources
+      m_display: 1
+      m_ids: ee040000ef040000f0040000f1040000
+    - m_message: Destroy control centre
+      m_display: 1
+      m_ids: c3030000
+    - m_message: Access main structure
+      m_display: 1
+      m_ids: 0a0500000b05000013050000
+    - m_message: Destroy control systems
+      m_display: 1
+      m_ids: 0e0500000f050000
+  - m_name: data/levels/Level 05 Stage 03.tmx
+    m_desc:
+    - Entering  Level 5-3
+    - System  Epsilon Nance
+    - Mission  Enemy Complex
+    - Stage  Escape
+    - The central control complex has been identified on an island.
+    - Destroy all enemy units and gather critical tracking information.
+    - '|c255000000Procced with caution...'
+    m_preview: preview_level 05 stage 03
+    m_map: {fileID: 8769610067788401328, guid: c5a21ece9beafb04ca39e56a57b39bab, type: 3}
+    m_seed: 0
+    m_stars: 0
+    m_stars_spd: 0
+    m_blobs: 0
+    m_objects: []
+    m_health: 1.6
+    m_shield: 1.6
+    m_detection_range: 1.45
+    m_fire_rate: 0.8
+    m_shot_speed: 1.1
+    m_damage: 1.2
+    m_regeneration: 2
+    m_score: 1.5
+    m_tasks:
+    - m_message: Destroy shield generators
+      m_display: 1
+      m_ids: dd030000de030000
+    - m_message: Destroy shield generators
+      m_display: 1
+      m_ids: e2030000e3030000
+    - m_message: Destroy guardian 1
+      m_display: 1
+      m_ids: a6030000
+    - m_message: Destroy guardian 2
+      m_display: 1
+      m_ids: a7030000
+  - m_name: data/levels/level 05 stage 04.tmx
+    m_desc:
+    - Entering  Level 5-4
+    - System  Epsilon Nance
+    - Mission  Enemy Complex
+    - Stage  Dreadnought
+    - Enemy dreadnought detected.
+    - Engage and destroy the dreadnought before it leaves the system.
+    - '|c255000000Red Alert...'
+    m_preview: preview_level 05 stage 04
+    m_map: {fileID: 5122759928784418207, guid: 617d9da866aefec4e8ec808c841e775c, type: 3}
+    m_seed: 41099
+    m_stars: 1
+    m_stars_spd: 0.006
+    m_blobs: 17
+    m_objects:
+    - m_index: 10
+      m_pos: {x: 0.5, y: 0.5, z: 0.1}
+      m_size: {x: 0.75, y: 0.75}
+    - m_index: 7
+      m_pos: {x: 0.35, y: 0.5, z: 0.175}
+      m_size: {x: 0.05, y: 0.05}
+    m_health: 1.6
+    m_shield: 1.6
+    m_detection_range: 1.45
+    m_fire_rate: 0.8
+    m_shot_speed: 1.1
+    m_damage: 1.2
+    m_regeneration: 2
+    m_score: 1.5
+    m_tasks:
+    - m_message: Destroy midship shield generators
+      m_display: 1
+      m_ids: 0102000002020000
+    - m_message: Gain access to the front section
+      m_display: 1
+      m_ids: 1b0200001c0200001d0200001e020000
+    - m_message: Destroy control systems
+      m_display: 1
+      m_ids: 090200000a020000
+  - m_name: data/levels/level 06 stage 01.tmx
+    m_desc:
+    - Entering  Level 6-1
+    - System  SN 1572
+    - Mission  Alien World
+    - Stage  Orbital Assault
+    - All FTL data has pinpointed this system as the source of the enemy menace.
+      Very
+    - 'little is known about the location. Destroy everything and save humanity from '
+    - annihilation!
+    m_preview: preview_level 06 stage 01
+    m_map: {fileID: 4706317496129012839, guid: 58cdbc678b6117f4a92cc55da93bf6b8, type: 3}
+    m_seed: 5743
+    m_stars: 1
+    m_stars_spd: 0
+    m_blobs: 17
+    m_objects:
+    - m_index: 11
+      m_pos: {x: 0.5, y: 0.7, z: 0.1}
+      m_size: {x: 0.85, y: 0.85}
+    - m_index: 4
+      m_pos: {x: 0.25, y: 0.45, z: 0.175}
+      m_size: {x: 0.06, y: 0.06}
+    - m_index: 5
+      m_pos: {x: 0.75, y: 0.65, z: 0.165}
+      m_size: {x: 0.04, y: 0.04}
+    m_health: 2
+    m_shield: 2
+    m_detection_range: 1.5
+    m_fire_rate: 0.6
+    m_shot_speed: 1.2
+    m_damage: 1.4
+    m_regeneration: 2.5
+    m_score: 2
+    m_tasks:
+    - m_message: Disable shields
+      m_display: 1
+      m_ids: 7e040000
+    - m_message: Gain access to the control centre
+      m_display: 1
+      m_ids: 28040000
+    - m_message: Destroy control systems
+      m_display: 1
+      m_ids: 240400004a050000
+    - m_message: Destroy level guardian
+      m_display: 1
+      m_ids: d4040000
+  - m_name: data/levels/level 06 stage 02.tmx
+    m_desc:
+    - Entering  Level 6-2
+    - System  SN 1572
+    - Mission  Alien World
+    - Stage  Base outskirts
+    - The enemy base is located in a huge cave network under the surface
+    - of this bizarre looking |c000255000organic world. |c255255255Destroy the shield
+      generators
+    - and gain access to the enemy stronghold.
+    m_preview: preview_level 06 stage 02
+    m_map: {fileID: 151820280702261536, guid: 92c813f1990c1694c8c80759462b7805, type: 3}
+    m_seed: 0
+    m_stars: 0
+    m_stars_spd: 0
+    m_blobs: 0
+    m_objects: []
+    m_health: 2
+    m_shield: 2
+    m_detection_range: 1.5
+    m_fire_rate: 0.6
+    m_shot_speed: 1.2
+    m_damage: 1.4
+    m_regeneration: 2.5
+    m_score: 2
+    m_tasks:
+    - m_message: Disable entrance shield
+      m_display: 1
+      m_ids: 810100004403000045030000
+    - m_message: Gain access to the main base
+      m_display: 1
+      m_ids: 2e01000080010000
+  - m_name: data/levels/level 06 stage 03.tmx
+    m_desc:
+    - Entering  Level 6-3
+    - System  SN 1572
+    - Mission  Alien World
+    - Stage  Base assault
+    - There is a massive energy signature ahead. Very little is known
+    - but from past encounters a huge enemy ship is suspected.
+    - '|c255000000Destroy everything!'
+    m_preview: preview_level 06 stage 03
+    m_map: {fileID: 1532158385940246757, guid: 31accec7426873f44a721cda29274856, type: 3}
+    m_seed: 0
+    m_stars: 0
+    m_stars_spd: 0
+    m_blobs: 0
+    m_objects: []
+    m_health: 2
+    m_shield: 2
+    m_detection_range: 1.5
+    m_fire_rate: 0.6
+    m_shot_speed: 1.2
+    m_damage: 1.4
+    m_regeneration: 2.5
+    m_score: 2
+    m_tasks:
+    - m_message: Destroy shield control systems
+      m_display: 1
+      m_ids: 2f030000300300003103000032030000
+    - m_message: Gain access to the central base
+      m_display: 1
+      m_ids: 3e0300003f030000
+    - m_message: Destroy central control
+      m_display: 1
+      m_ids: 3803000039030000
+    - m_message: Destroy world guardian
+      m_display: 1
+      m_ids: 17030000
+  - m_name: data/levels/level 06 stage 04.tmx
+    m_desc:
+    - Entering  Level 6-4
+    - System  SN 1572
+    - Mission  Alien World
+    - Stage  Dreadnought
+    - Enemy dreadnought detected.
+    - Engage and destroy the final dreadnought before it leaves the system.
+    - '|c255000000Red Alert...'
+    m_preview: preview_level 06 stage 04
+    m_map: {fileID: 4691322118118895784, guid: 579d39c15b73d7a4e9eb808fcf3e5a83, type: 3}
+    m_seed: 5743
+    m_stars: 1
+    m_stars_spd: 0.006
+    m_blobs: 17
+    m_objects:
+    - m_index: 11
+      m_pos: {x: 0.5, y: 0.7, z: 0.1}
+      m_size: {x: 0.85, y: 0.85}
+    - m_index: 4
+      m_pos: {x: 0.25, y: 0.45, z: 0.175}
+      m_size: {x: 0.06, y: 0.06}
+    - m_index: 5
+      m_pos: {x: 0.75, y: 0.65, z: 0.165}
+      m_size: {x: 0.04, y: 0.04}
+    m_health: 2
+    m_shield: 2
+    m_detection_range: 1.5
+    m_fire_rate: 0.6
+    m_shot_speed: 1.2
+    m_damage: 1.4
+    m_regeneration: 2.5
+    m_score: 2
+    m_tasks:
+    - m_message: Bring down base station shields
+      m_display: 1
+      m_ids: 3f030000400300004103000042030000
+    - m_message: Drop central shields
+      m_display: 1
+      m_ids: 5f03000060030000
+    - m_message: Gain access to bridge shield generators
+      m_display: 1
+      m_ids: 2803000029030000
+    - m_message: Destroy bridge AI
+      m_display: 1
+      m_ids: 12030000
+  - m_name: data/levels/tutorial 1.tmx
+    m_desc:
+    - Tutorial  Walls
+    - system  Training
+    - Mission   Avoid wall collisons
+    - Stage  One
+    - Navigate through the tunnels avoiding crashing into the wall. Walls that you
+      can collide
+    - 'with have a |c255200000red glow|c255255255 which becomes visible as you approach
+      them. As a general rule '
+    - 'if you can shoot through / over an object then you will not crash into it.
+      If you go the '
+    - wrong way use the |c000255255flip button|c255255255 to turn round and go back
+      the way you came.
+    - '|c255000000Holding fire|c255255255 will charge the main weapon for a large
+      single blast.'
+    m_preview: preview_tutorial 1
+    m_map: {fileID: 2424551601451365931, guid: f5a5f4f06a783704b83fef084242bc88, type: 3}
+    m_seed: 21313
+    m_stars: 1
+    m_stars_spd: 0
+    m_blobs: 9
+    m_objects:
+    - m_index: 2
+      m_pos: {x: 0.2, y: 0.5, z: 0.1}
+      m_size: {x: 0.8, y: 0.8}
+    - m_index: 8
+      m_pos: {x: 0.5, y: 0.5, z: 0.1}
+      m_size: {x: 0.1, y: 0.1}
+    - m_index: 5
+      m_pos: {x: 0.7, y: 0.6, z: 0.1}
+      m_size: {x: 0.2, y: 0.2}
+    m_health: 0.85
+    m_shield: 0.85
+    m_detection_range: 1
+    m_fire_rate: 1
+    m_shot_speed: 0.9
+    m_damage: 1
+    m_regeneration: 1
+    m_score: 1
+    m_tasks:
+    - m_message: 'The red glow shows close by walls, '
+      m_display: 0
+      m_ids: 
+  - m_name: data/levels/tutorial 2.tmx
+    m_desc:
+    - Tutorial  Flight
+    - System  Training
+    - Mission   Basic flight
+    - Stage  Two
+    - Follow the |c255255000flashing yellow star|c255255255 that will be visible
+      around the edge of the screen to find
+    - the |c000255255level critical targets|c255255255 that you will |c000255255need
+      to destroy|c255255255. You will need to use the |c000255255flip button|c255255255
+    - to turn the ship round in order to find and destroy all targets and finish
+      the level.
+    - '|c255000000Holding fire|c255255255 will charge the main weapon for a large
+      single blast.'
+    - '|c255000000Rocket reloads are free|c255255255 remember to user them.'
+    m_preview: preview_tutorial 2
+    m_map: {fileID: 6658847404569696366, guid: bbb9fd1637582d0469aa2ceca09c4c9d, type: 3}
+    m_seed: 0
+    m_stars: 0
+    m_stars_spd: 0
+    m_blobs: 0
+    m_objects: []
+    m_health: 0.8
+    m_shield: 0.8
+    m_detection_range: 1
+    m_fire_rate: 1.1
+    m_shot_speed: 0.8
+    m_damage: 0.8
+    m_regeneration: 1
+    m_score: 1
+    m_tasks:
+    - m_message: Destroy primary power generator
+      m_display: 1
+      m_ids: ac010000
+    - m_message: Destroy secondary power generator
+      m_display: 1
+      m_ids: ef030000
+  - m_name: data/levels/tutorial 3.tmx
+    m_desc:
+    - Tutorial  Upgrades
+    - system  Training
+    - Mission   Purchase upgrades
+    - Stage  Three
+    - '|c255255000All targets|c255255255 on this level will release an upgrade credit
+      when destroyed. The available '
+    - upgrade is shown at the bottom of the screen. Make sure to |c000255255upgrade
+      your ship|c255255255 before
+    - engaging the enemy boss!!!
+    - '|c255000000You can|c255255255 fly over large enemy ships without crashing
+      into them.'
+    - '|c255000000Holding fire|c255255255 will charge the main weapon for a large
+      single blast.'
+    m_preview: preview_tutorial 3
+    m_map: {fileID: 8505894887195568585, guid: 142ac4f7f4163c14c8aaeaec3f37e5ae, type: 3}
+    m_seed: 0
+    m_stars: 0
+    m_stars_spd: 0
+    m_blobs: 0
+    m_objects: []
+    m_health: 0.8
+    m_shield: 0.8
+    m_detection_range: 1
+    m_fire_rate: 1.1
+    m_shot_speed: 0.8
+    m_damage: 0.8
+    m_regeneration: 1
+    m_score: 1
+    m_tasks:
+    - m_message: Destroy targets in area 1 and collect upgrade credits
+      m_display: 1
+      m_ids: 40060000330600000b0600000c0600000d060000120600000e060000
+    - m_message: Destroy targets in area 2 and collect upgrade credits
+      m_display: 1
+      m_ids: 34060000100600001906000011060000180600000f0600001a060000
+    - m_message: Destroy targets in area 3 and collect upgrade credits
+      m_display: 1
+      m_ids: 360600003a060000370600003b060000380600003906000035060000
+    - m_message: Destroy level guardians
+      m_display: 1
+      m_ids: 0606000041060000

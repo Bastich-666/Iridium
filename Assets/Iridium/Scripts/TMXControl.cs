@@ -389,29 +389,35 @@ namespace Iridium
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public virtual bool Load( JEng_Window jwin, string filename, uint max_tlayers, uint max_olayers )
 		{
-			uint          i;
-			TMX_TLayer_Ex bottom;
-
 			if( base.Load( jwin, filename, max_tlayers, max_olayers, 0 ) )
 			{
-				// Find paths layer if any
-				for( i=0; i<m_num_tlayers; i++ )
-				{
-					if( (m_tlayers[i] != null) && string.Equals( m_tlayers[i].m_name, "Coll_Player", StringComparison.OrdinalIgnoreCase ) )
-						m_coll_player = (TMX_TLayer_Ex)m_tlayers[i];
-
-					if( (m_tlayers[i] != null) && string.Equals( m_tlayers[i].m_name, "Coll_NME", StringComparison.OrdinalIgnoreCase ) )
-						m_coll_nme = (TMX_TLayer_Ex)m_tlayers[i];
-				}
-
-				// Bottom offset
-				bottom          = (TMX_TLayer_Ex)m_tlayers[0];
-				m_bottom_offset = 1.01f - bottom.m_scale;
+				Finish_Load();
 
 				return( true );
 			}
 
 			return( false );
+		}
+
+		// After the layers are in (from the file, or from a level prefab: Level_Map.Build_TMX)
+		public void Finish_Load()
+		{
+			uint          i;
+			TMX_TLayer_Ex bottom;
+
+			// Find paths layer if any
+			for( i=0; i<m_num_tlayers; i++ )
+			{
+				if( (m_tlayers[i] != null) && string.Equals( m_tlayers[i].m_name, "Coll_Player", StringComparison.OrdinalIgnoreCase ) )
+					m_coll_player = (TMX_TLayer_Ex)m_tlayers[i];
+
+				if( (m_tlayers[i] != null) && string.Equals( m_tlayers[i].m_name, "Coll_NME", StringComparison.OrdinalIgnoreCase ) )
+					m_coll_nme = (TMX_TLayer_Ex)m_tlayers[i];
+			}
+
+			// Bottom offset
+			bottom          = (TMX_TLayer_Ex)m_tlayers[0];
+			m_bottom_offset = 1.01f - bottom.m_scale;
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

@@ -25,6 +25,8 @@ namespace Iridium
 		public SpriteSheet[]  m_sprite_sheets;        // sheets that need more than their Unity sprites
 		public SpriteSet[]    m_sprite_sets;          // plain sheets
 
+		public LevelTable     m_levels;               // levels.txt and the level prefabs
+
 		static GameData s_data;
 		Dictionary<string, SpriteSheet> m_sheet_lookup;
 		Dictionary<string, SpriteSet>   m_set_lookup;

@@ -321,10 +321,17 @@ namespace Iridium.EditorTools
 			ISpriteEditorDataProvider dp = factories.GetSpriteEditorDataProviderFromObject( ti );
 			dp.InitSpriteEditorDataProvider();
 
-			Dictionary<string, GUID> ids = new Dictionary<string, GUID>();
+			Dictionary<string, GUID> ids  = new Dictionary<string, GUID>();
+			List<SpriteRect>         keep = new List<SpriteRect>();
 
+			// The level import's tile slices on tileset textures stay (ImportLevels)
 			foreach( SpriteRect r in dp.GetSpriteRects() )
+			{
 				ids[ r.name ] = r.spriteID;
+
+				if( r.name.StartsWith( ImportLevels.TILE_PREFIX, StringComparison.Ordinal ) )
+					keep.Add( r );
+			}
 
 			SpriteRect[]               rects = new SpriteRect[ list.Count ];
 			List<SpriteNameFileIdPair> pairs = new List<SpriteNameFileIdPair>();
@@ -345,7 +352,12 @@ namespace Iridium.EditorTools
 				pairs.Add( new SpriteNameFileIdPair( rects[ i ].name, rects[ i ].spriteID ) );
 			}
 
-			dp.SetSpriteRects( rects );
+			foreach( SpriteRect r in keep )
+				pairs.Add( new SpriteNameFileIdPair( r.name, r.spriteID ) );
+
+			keep.InsertRange( 0, rects );
+
+			dp.SetSpriteRects( keep.ToArray() );
 			dp.GetDataProvider<ISpriteNameFileIdDataProvider>().SetNameFileIdPairs( pairs );
 			dp.Apply();
 

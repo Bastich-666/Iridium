@@ -345,6 +345,27 @@ namespace Iridium
 			m_name = name;
 		}
 
+		// Refactor Phase 3: the whole union as stored in the level prefabs (Map_Property)
+		public void Get_Raw( out string s, out float f, out int i, out RGBA c, out bool b )
+		{
+			s = m_string;
+			f = m_float;
+			i = m_s32;
+			c = m_colour;
+			b = m_bool;
+		}
+
+		public void Set_Raw( PType type, string name, string s, float f, int i, RGBA c, bool b )
+		{
+			m_type   = type;
+			m_name   = name;
+			m_string = s;
+			m_float  = f;
+			m_s32    = i;
+			m_colour = c;
+			m_bool   = b;
+		}
+
 		public void Set_Date( PType type, string data )
 		{
 			m_type = type;

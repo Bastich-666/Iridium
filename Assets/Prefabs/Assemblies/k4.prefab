@@ -1,0 +1,947 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &590265149228949262
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7035118679006502540}
+  - component: {fileID: 3894639980769877581}
+  m_Layer: 0
+  m_Name: object front bottom
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7035118679006502540
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 590265149228949262}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2342352233518098009}
+  - {fileID: 5330370602633752703}
+  m_Father: {fileID: 2189223242573373763}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3894639980769877581
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 590265149228949262}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 55f0ab42706c75c4591d966dde3186eb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Iridium.Asm_Object_Def
+  m_name: front bottom
+  m_damage: []
+  m_spridx: 1
+  m_scale: 1
+  m_offset: {x: 0, y: 0.0235}
+  m_angle: 0
+  m_size: {x: 0.128, y: -0.512}
+  m_spin: 0
+  m_relative: 1
+  m_hidden_by: 
+  m_attach:
+  - {fileID: 8527736268874827508}
+  - {fileID: 4392675497197608624}
+--- !u!1 &621991003891842731
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2617201634334955570}
+  - component: {fileID: 2175273108201204054}
+  m_Layer: 0
+  m_Name: object front top
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2617201634334955570
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 621991003891842731}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1025074393116119922}
+  - {fileID: 7787215492485373723}
+  m_Father: {fileID: 2189223242573373763}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2175273108201204054
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 621991003891842731}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 55f0ab42706c75c4591d966dde3186eb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Iridium.Asm_Object_Def
+  m_name: front top
+  m_damage: []
+  m_spridx: 0
+  m_scale: 1
+  m_offset: {x: 0, y: -0.0235}
+  m_angle: 0
+  m_size: {x: 0.128, y: -0.512}
+  m_spin: 0
+  m_relative: 1
+  m_hidden_by: 
+  m_attach:
+  - {fileID: 4856182970556770643}
+  - {fileID: 1087456319042204560}
+--- !u!1 &1505596097403047082
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6166303082293054413}
+  - component: {fileID: 3365229460086858301}
+  m_Layer: 0
+  m_Name: Engine
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6166303082293054413
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1505596097403047082}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5819429371166154869}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3365229460086858301
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1505596097403047082}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6b2f0ff877340b4595415175ae76ced, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Iridium.Asm_Attach
+  m_kind: 7
+  m_pos: {x: 0, y: 0}
+  m_size: {x: 0.104, y: -2.53}
+  m_angle: 180
+  m_sub_type: 
+  m_greeble: 0
+  m_has_max_regen: 0
+  m_max_regen: 0
+  m_max_child: 0
+  m_radius: 0
+  m_speed: 0
+  m_shells: 0
+  m_gap: 0
+  m_has_credits: 0
+  m_credits: 0
+--- !u!1 &2016175858866353650
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5996196328827189942}
+  - component: {fileID: 8908905005123956357}
+  m_Layer: 0
+  m_Name: part tail
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5996196328827189942
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2016175858866353650}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 5819429371166154869}
+  m_Father: {fileID: 2189223242573373763}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8908905005123956357
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2016175858866353650}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39ba1f77d9d9bba40a92925aa131de4f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Iridium.Asm_Part_Def
+  m_name: tail
+  m_break: []
+  m_explode: 0
+  m_has_spline: 1
+  m_spline: 0
+  m_facing: 1
+  m_offset: {x: 0, y: 0}
+  m_angle: 0
+  m_spin: 0
+  m_num_objects: 1
+  m_num_parts: 0
+  m_children:
+  - {fileID: 1856745209364290000}
+--- !u!1 &4546626684072217122
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5695042141133609135}
+  - component: {fileID: 2495056857449551954}
+  m_Layer: 0
+  m_Name: Turret SM_Medium_Pulse
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5695042141133609135
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4546626684072217122}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8708938112064798631}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2495056857449551954
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4546626684072217122}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6b2f0ff877340b4595415175ae76ced, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Iridium.Asm_Attach
+  m_kind: 1
+  m_pos: {x: 0.341, y: 0.068}
+  m_size: {x: 0.046, y: -1.778}
+  m_angle: 0
+  m_sub_type: SM_Medium_Pulse
+  m_greeble: 0
+  m_has_max_regen: 0
+  m_max_regen: 0
+  m_max_child: 0
+  m_radius: 0
+  m_speed: 0
+  m_shells: 0
+  m_gap: 0
+  m_has_credits: 0
+  m_credits: 0
+--- !u!1 &5293076111637671284
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5330370602633752703}
+  - component: {fileID: 4392675497197608624}
+  m_Layer: 0
+  m_Name: Silo_Turret SM_Medium_Pulse
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5330370602633752703
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5293076111637671284}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7035118679006502540}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4392675497197608624
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5293076111637671284}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6b2f0ff877340b4595415175ae76ced, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Iridium.Asm_Attach
+  m_kind: 3
+  m_pos: {x: -0.117, y: 0}
+  m_size: {x: 0.04, y: -1.778}
+  m_angle: 0
+  m_sub_type: SM_Medium_Pulse
+  m_greeble: 0
+  m_has_max_regen: 1
+  m_max_regen: 65533
+  m_max_child: 0
+  m_radius: 0
+  m_speed: 0
+  m_shells: 0
+  m_gap: 0
+  m_has_credits: 0
+  m_credits: 0
+--- !u!1 &5977961883467904013
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1025074393116119922}
+  - component: {fileID: 4856182970556770643}
+  m_Layer: 0
+  m_Name: Structure Reactor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1025074393116119922
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5977961883467904013}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2617201634334955570}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4856182970556770643
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5977961883467904013}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6b2f0ff877340b4595415175ae76ced, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Iridium.Asm_Attach
+  m_kind: 10
+  m_pos: {x: 0.187, y: -0.031}
+  m_size: {x: 0.028, y: -16.182}
+  m_angle: 0
+  m_sub_type: Reactor
+  m_greeble: 0
+  m_has_max_regen: 0
+  m_max_regen: 0
+  m_max_child: 0
+  m_radius: 0
+  m_speed: 0
+  m_shells: 0
+  m_gap: 0
+  m_has_credits: 0
+  m_credits: 0
+--- !u!1 &6073713657081060721
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1278014526164010468}
+  - component: {fileID: 4384115370547636621}
+  m_Layer: 0
+  m_Name: object front top lower
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1278014526164010468
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6073713657081060721}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 296368031435744808}
+  m_Father: {fileID: 2189223242573373763}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4384115370547636621
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6073713657081060721}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 55f0ab42706c75c4591d966dde3186eb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Iridium.Asm_Object_Def
+  m_name: front top lower
+  m_damage:
+  - m_name: front top
+    m_index: -1
+  m_spridx: 2
+  m_scale: 0.9999
+  m_offset: {x: 0.064, y: -0.0282}
+  m_angle: 0
+  m_size: {x: 0.1408, y: -0.512}
+  m_spin: 0
+  m_relative: 1
+  m_hidden_by: 
+  m_attach:
+  - {fileID: 6819608460897256080}
+--- !u!1 &6307270978981402598
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7841045062661168903}
+  - component: {fileID: 3691977924558607866}
+  m_Layer: 0
+  m_Name: k4
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7841045062661168903
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6307270978981402598}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2189223242573373763}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3691977924558607866
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6307270978981402598}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b245394e8a72d247a714eae1ea8940b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Iridium.Asm_Def
+  m_file: k4
+  m_name: K4 Frigate
+  m_num_levels: 4
+  m_clip_range: 0.5
+  m_root: {fileID: 1688679318313822767}
+--- !u!1 &7045731450012187157
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 296368031435744808}
+  - component: {fileID: 6819608460897256080}
+  m_Layer: 0
+  m_Name: Turret SM_Medium_Pulse
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &296368031435744808
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7045731450012187157}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1278014526164010468}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6819608460897256080
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7045731450012187157}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6b2f0ff877340b4595415175ae76ced, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Iridium.Asm_Attach
+  m_kind: 1
+  m_pos: {x: 0.341, y: -0.068}
+  m_size: {x: 0.046, y: -1.778}
+  m_angle: 0
+  m_sub_type: SM_Medium_Pulse
+  m_greeble: 0
+  m_has_max_regen: 0
+  m_max_regen: 0
+  m_max_child: 0
+  m_radius: 0
+  m_speed: 0
+  m_shells: 0
+  m_gap: 0
+  m_has_credits: 0
+  m_credits: 0
+--- !u!1 &7188451670939053626
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8708938112064798631}
+  - component: {fileID: 6618962929288356232}
+  m_Layer: 0
+  m_Name: object front bottom lower
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8708938112064798631
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7188451670939053626}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 5695042141133609135}
+  m_Father: {fileID: 2189223242573373763}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6618962929288356232
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7188451670939053626}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 55f0ab42706c75c4591d966dde3186eb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Iridium.Asm_Object_Def
+  m_name: front bottom lower
+  m_damage:
+  - m_name: front bottom
+    m_index: -1
+  m_spridx: 3
+  m_scale: 0.9999
+  m_offset: {x: 0.064, y: 0.0282}
+  m_angle: 0
+  m_size: {x: 0.1408, y: -0.512}
+  m_spin: 0
+  m_relative: 1
+  m_hidden_by: 
+  m_attach:
+  - {fileID: 2495056857449551954}
+--- !u!1 &7639694101390825276
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2342352233518098009}
+  - component: {fileID: 8527736268874827508}
+  m_Layer: 0
+  m_Name: Structure Reactor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2342352233518098009
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7639694101390825276}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7035118679006502540}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8527736268874827508
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7639694101390825276}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6b2f0ff877340b4595415175ae76ced, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Iridium.Asm_Attach
+  m_kind: 10
+  m_pos: {x: 0.187, y: 0.031}
+  m_size: {x: 0.028, y: -16.182}
+  m_angle: 0
+  m_sub_type: Reactor
+  m_greeble: 0
+  m_has_max_regen: 0
+  m_max_regen: 0
+  m_max_child: 0
+  m_radius: 0
+  m_speed: 0
+  m_shells: 0
+  m_gap: 0
+  m_has_credits: 0
+  m_credits: 0
+--- !u!1 &7798561691844256749
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2189223242573373763}
+  - component: {fileID: 1688679318313822767}
+  m_Layer: 0
+  m_Name: part body
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2189223242573373763
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7798561691844256749}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2617201634334955570}
+  - {fileID: 1278014526164010468}
+  - {fileID: 7035118679006502540}
+  - {fileID: 8708938112064798631}
+  - {fileID: 5996196328827189942}
+  m_Father: {fileID: 7841045062661168903}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1688679318313822767
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7798561691844256749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39ba1f77d9d9bba40a92925aa131de4f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Iridium.Asm_Part_Def
+  m_name: body
+  m_break: []
+  m_explode: 0
+  m_has_spline: 1
+  m_spline: 0
+  m_facing: 1
+  m_offset: {x: 0, y: 0}
+  m_angle: 0
+  m_spin: 0
+  m_num_objects: 4
+  m_num_parts: 1
+  m_children:
+  - {fileID: 2175273108201204054}
+  - {fileID: 4384115370547636621}
+  - {fileID: 3894639980769877581}
+  - {fileID: 6618962929288356232}
+  - {fileID: 8908905005123956357}
+--- !u!1 &8373396879138248739
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5388370908784269787}
+  - component: {fileID: 2774352953533110524}
+  m_Layer: 0
+  m_Name: Silo_Rocket homing_small
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5388370908784269787
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8373396879138248739}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5819429371166154869}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2774352953533110524
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8373396879138248739}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6b2f0ff877340b4595415175ae76ced, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Iridium.Asm_Attach
+  m_kind: 6
+  m_pos: {x: 0, y: 0}
+  m_size: {x: 0.045, y: -1}
+  m_angle: 0
+  m_sub_type: homing_small
+  m_greeble: 0
+  m_has_max_regen: 1
+  m_max_regen: 100
+  m_max_child: 0
+  m_radius: 0
+  m_speed: 0
+  m_shells: 0
+  m_gap: 0
+  m_has_credits: 0
+  m_credits: 0
+--- !u!1 &9003260222299840279
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7787215492485373723}
+  - component: {fileID: 1087456319042204560}
+  m_Layer: 0
+  m_Name: Silo_Turret SM_Medium_Pulse
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7787215492485373723
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9003260222299840279}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2617201634334955570}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1087456319042204560
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9003260222299840279}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6b2f0ff877340b4595415175ae76ced, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Iridium.Asm_Attach
+  m_kind: 3
+  m_pos: {x: -0.117, y: 0}
+  m_size: {x: 0.04, y: -1.778}
+  m_angle: 0
+  m_sub_type: SM_Medium_Pulse
+  m_greeble: 0
+  m_has_max_regen: 1
+  m_max_regen: 65533
+  m_max_child: 0
+  m_radius: 0
+  m_speed: 0
+  m_shells: 0
+  m_gap: 0
+  m_has_credits: 0
+  m_credits: 0
+--- !u!1 &9036888099099166601
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5819429371166154869}
+  - component: {fileID: 1856745209364290000}
+  m_Layer: 0
+  m_Name: object tail body
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5819429371166154869
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9036888099099166601}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 5388370908784269787}
+  - {fileID: 6166303082293054413}
+  m_Father: {fileID: 5996196328827189942}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1856745209364290000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9036888099099166601}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 55f0ab42706c75c4591d966dde3186eb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Iridium.Asm_Object_Def
+  m_name: tail body
+  m_damage:
+  - m_name: front top
+    m_index: -1
+  - m_name: front bottom
+    m_index: -1
+  m_spridx: 4
+  m_scale: 0.9999
+  m_offset: {x: 0.0614, y: 0}
+  m_angle: 0
+  m_size: {x: 0.0704, y: -0.512}
+  m_spin: 0
+  m_relative: 1
+  m_hidden_by: 
+  m_attach:
+  - {fileID: 2774352953533110524}
+  - {fileID: 3365229460086858301}

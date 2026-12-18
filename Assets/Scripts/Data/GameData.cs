@@ -4,7 +4,8 @@
 // The tables were imported once from the original text files (Iridium > Import Data Tables) and are now the
 // master copy: edit them in the inspector. Re-running the import overwrites any edits.
 // The sprite sheets come from the .spr files (Iridium > Import Sprite Sheets) and are found by their path: plain
-// ones as SpriteSets here, the rest as SpriteSheet assets.
+// ones as SpriteSets here, the rest as SpriteSheet assets. The assembly prefabs (Iridium > Import Assemblies) are
+// found by their file name.
 // --------------------------------------------------------------------------------------------------------------
 
 using System.Collections.Generic;
@@ -26,10 +27,12 @@ namespace Iridium
 		public SpriteSet[]    m_sprite_sets;          // plain sheets
 
 		public LevelTable     m_levels;               // levels.txt and the level prefabs
+		public Asm_Def[]      m_assemblies;           // the assembly prefabs (Iridium > Import Assemblies)
 
 		static GameData s_data;
 		Dictionary<string, SpriteSheet> m_sheet_lookup;
 		Dictionary<string, SpriteSet>   m_set_lookup;
+		Dictionary<string, Asm_Def>     m_asm_lookup;
 
 		public static GameData Get()
 		{
@@ -85,11 +88,37 @@ namespace Iridium
 			return( set );
 		}
 
-		// Forget the lookup (the import replaced the list)
+		// file: the assembly's file name without .ass, as the levels give it (any case: the game ran on Windows)
+		public Asm_Def Find_Assembly( string file )
+		{
+			if( m_asm_lookup == null )
+			{
+				m_asm_lookup = new Dictionary<string, Asm_Def>( System.StringComparer.OrdinalIgnoreCase );
+
+				if( m_assemblies != null )
+				{
+					foreach( Asm_Def a in m_assemblies )
+					{
+						if( a != null )
+							m_asm_lookup[ a.m_file ] = a;
+					}
+				}
+			}
+
+			if( file == null )
+				return( null );
+
+			m_asm_lookup.TryGetValue( file, out Asm_Def def );
+
+			return( def );
+		}
+
+		// Forget the lookups (an import replaced a list)
 		public void Reset_Lookup()
 		{
 			m_sheet_lookup = null;
 			m_set_lookup   = null;
+			m_asm_lookup   = null;
 		}
 	}
 }

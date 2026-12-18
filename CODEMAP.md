@@ -116,6 +116,10 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **Enemy spawn kinds**: `new/Level/Spawns/Spawn_*.cs` (prefabs in `Assets/Prefabs/Spawns`). C++: the matching `NME *.cpp` setup
 - **Tiles and palettes**: `Assets/Tiles/<tileset>`. C++: none
 
+## Refactor: enemies (Phase 4, new)
+
+- **Assembly prefabs**: `new/Enemies/Assembly/Asm_Def.cs`, `Asm_Part_Def.cs`, `Asm_Object_Def.cs`, `Asm_Attach.cs` (prefabs in `Assets/Prefabs/Assemblies`, listed in `GameData.m_assemblies`; built by `NME_Asm.Load( Poly, string, Asm_Def, float )`). C++: `NME Assembly.cpp` (`Load`)
+
 ## Editor tools and checks
 
 - **Import Data Tables / check**: `Assets/Editor/ImportDataTables.cs`, `DataTableCheck.cs`
@@ -123,6 +127,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **Import Levels / check**: `Assets/Editor/ImportLevels.cs`, `LevelCheck.cs`
 - **Bake Level Grids**: `Assets/Editor/BakeLevelGrids.cs`
 - **Import Level Spawns**: `Assets/Editor/ImportSpawns.cs`
+- **Import Assemblies / check**: `Assets/Editor/ImportAssemblies.cs`, `AssemblyCheck.cs`
 - **Render captures**: `Assets/Editor/RenderCapture.cs`
 - **Original data import (port)**: `Assets/Iridium/Editor/ImportOriginalData.cs`, `DataImporters.cs`
 - **Scene setup**: `Assets/Iridium/Editor/SceneSetup.cs` (scene: `Assets/Iridium/Scenes/Main.unity`)

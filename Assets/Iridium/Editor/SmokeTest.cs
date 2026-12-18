@@ -118,6 +118,9 @@ namespace Iridium.EditorTools
 				// Phase 4e: console commands and cheats
 				Console_Test( app );
 				Assembly_Load_All( app );		// silo Init adds children to the live NME list
+
+				// Refactor Phase 4a: the assembly prefabs against the .ass files (last: it sets up each level)
+				Debug.Log( "SMOKE: assembly check " + AssemblyCheck.Check( app ) );
 			}
 			catch( Exception e )
 			{
@@ -725,25 +728,23 @@ namespace Iridium.EditorTools
 			}
 		}
 
-		// Parse every .ass file (no level placement, so it is not added to the game)
+		// Load every assembly prefab (no level placement, so it is not added to the game)
 		static void Assembly_Load_All( App app )
 		{
-			string[] files = System.IO.Directory.GetFiles( Application.dataPath + "/Iridium/Data/assemblies", "*.ass" );
-
 			Poly path = new Poly();
 
 			path.Setup( 2 );
 			path.Set_Point( 0, new v3d( 0.0f, 0.0f, 0.0f ) );
 			path.Set_Point( 1, new v3d( app.m_level.m_pos_h * 4.0f, 0.0f, 0.0f ) );
 
-			foreach( string file in files )
+			foreach( Asm_Def d in GameData.Get().m_assemblies )
 			{
-				string name = System.IO.Path.GetFileNameWithoutExtension( file );
+				string name = d.m_file;
 
 				try
 				{
 					NME_Asm a  = new NME_Asm();
-					bool    ok = a.Load( path, name, 1.0f );
+					bool    ok = a.Load( path, name, d, 1.0f );
 					uint    systems = 0;
 
 					for( uint i=0; i<a.m_size; i++ )

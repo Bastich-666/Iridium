@@ -184,6 +184,16 @@ namespace Iridium
 			m_count++;
 		}
 
+		// Refactor Phase 4a: a line from the assembly prefab (index -1 when the line gave none, as Load leaves it)
+		public void Load( Asm_Link link )
+		{
+			m_name [ m_count ] = link.m_name;
+			m_index[ m_count ] = link.m_index;
+
+			// NOTE: no MAX_ALINK bounds check, as the original (Import Assemblies refuses more)
+			m_count++;
+		}
+
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public void Resolve( NME_Asm assembly, bool critical )
 		{
@@ -677,6 +687,193 @@ namespace Iridium
 
 			// Skip close bracket
 			f.Get_Line( out buf, 512 );
+
+			// All done
+			return( true );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Refactor Phase 4a: Load from the assembly prefab. The prefab holds the values as the file wrote them, and
+		// each is applied as the file loader applied it ("attach" comes last in every object: Import Assemblies).
+		public bool Load( Asm_Object_Def d, NME_Asm assembly, NME_Asm_Part part, float scale )
+		{
+			m_gfx      = assembly.m_gfx;
+			m_assembly = assembly;
+			m_part     = part;
+
+			m_name = Asm_Def.Name_Or_Null( d.m_name );
+
+			foreach( Asm_Link link in d.m_damage )
+				m_damage.Load( link );
+
+			m_icell = d.m_spridx;
+			m_scale = d.m_scale;
+
+			m_offset  = new v2d( d.m_offset.x, d.m_offset.y );
+			m_offset *= scale;
+
+			m_irot  = d.m_angle;
+			m_irot *= Deg2Rad;
+
+			m_size  = new v2d( d.m_size.x, d.m_size.y );
+			m_size *= scale;
+
+			m_spin      = d.m_spin;
+			m_relative  = d.m_relative;
+			m_hidden_by = Asm_Def.Name_Or_Null( d.m_hidden_by );
+
+			Load_System( d.m_attach, scale );
+
+			// Block end
+			if( m_name == null )
+				m_name = string.Format( "NoName{0,3}", ++NSM.no_name_counter );
+
+			return( true );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Refactor Phase 4a: Load_System from the assembly prefab's attach lines
+		public bool Load_System( System.Collections.Generic.List<Asm_Attach> attach, float scale )
+		{
+			App           app = App.app;
+			uint          i;
+			v2d           p, sz;
+			float         aspect, angle;
+			Object        n;
+			NME_Turret    nme_turret;
+			NME_Launcher  nme_launcher;
+			NME_Silo      nme_silo;
+			NME_Engine    nme_engine;
+			NME_Greeble   nme_greeble;
+			NME_Structure nme_structure;
+			uint          max_regen;
+
+			// Find number required
+			m_num_systems = (uint)attach.Count;
+
+			if( m_num_systems == 0 )
+			{
+				return( true );
+			}
+
+			// Allocate
+			m_systems = new Object[ m_num_systems ];
+
+			// Load m_num_attach object definitions
+			aspect = app.m_jwin.Get_Viewport(0xffffffff).Get_Aspect();
+
+			for( i=0; i<m_num_systems; )
+			{
+				Asm_Attach a = attach[ (int)i ];
+
+				p  = new v2d( a.m_pos.x,  a.m_pos.y  );
+				sz = new v2d( a.m_size.x, a.m_size.y );
+
+				sz *= scale;
+
+				if( sz.y > 0 )
+				{
+					sz.y *= aspect;
+				}
+
+				p *= m_size.x;
+
+				angle = a.m_angle * -Deg2Rad;
+
+				switch( a.m_kind )
+				{
+					case Asm_Attach_Kind.Reactor:
+						n = nme_structure = new NME_Structure();
+						nme_structure.Init( this, "Reactor", p, sz, 0xffffffff, 1.0f, 0 );
+
+						nme_structure.m_critical = true;
+						break;
+
+					case Asm_Attach_Kind.Turret:
+						n = nme_turret = new NME_Turret();
+						nme_turret.Init( this, a.m_sub_type, p, sz, 0xffffffff, 1.0f, 0 );
+						break;
+
+					case Asm_Attach_Kind.Launcher:
+						n = nme_launcher = new NME_Launcher();
+						nme_launcher.Init( this, a.m_sub_type, p, 0.0f, sz, 0xffffffff, 1.0f, 0 );
+						break;
+
+					case Asm_Attach_Kind.Silo_Turret:
+						n = nme_silo = new NME_Silo();
+						max_regen = a.m_has_max_regen ? a.m_max_regen : 0xffff;
+						nme_silo.Init_Turret( this, a.m_sub_type, p, sz, 0xffffffff, 1.0f, 0, max_regen );
+						break;
+
+					case Asm_Attach_Kind.Silo_Launcher:
+						n = nme_silo = new NME_Silo();
+						max_regen = a.m_has_max_regen ? a.m_max_regen : 0xffff;
+						nme_silo.Init_Launcher( this, a.m_sub_type, p, sz, 0xffffffff, 1.0f, 0, max_regen );
+						break;
+
+					case Asm_Attach_Kind.Silo_Mine:
+						n = nme_silo = new NME_Silo();
+
+						if( a.m_has_max_regen )
+							max_regen = a.m_max_regen;
+						else
+							// ORIGINAL BUG: reads the silo's m_max_child / m_shells before Init_Mines has set them
+							// (the local max_child / shells were probably meant).
+							max_regen = (nme_silo.m_max_child >> 1) * nme_silo.m_shells;
+
+						nme_silo.Init_Mines( this, a.m_sub_type, p, sz, 0xffffffff, 1.0f, 0, max_regen, a.m_max_child, a.m_radius, a.m_speed, a.m_shells, a.m_gap );
+						break;
+
+					case Asm_Attach_Kind.Silo_Rocket:
+						n = nme_silo = new NME_Silo();
+						max_regen = a.m_has_max_regen ? a.m_max_regen : 0xffff;
+						nme_silo.Init_Rocket( this, a.m_sub_type, p, sz, 0xffffffff, 1.0f, 0, max_regen );
+						break;
+
+					case Asm_Attach_Kind.Engine:
+						n = nme_engine = new NME_Engine();
+						nme_engine.Init( this, p, angle, sz, 0, 1.0f, 0 );
+						break;
+
+					case Asm_Attach_Kind.Radar:
+						n = nme_structure = new NME_Structure();
+						nme_structure.Init( this, "Radar_Track", p, sz, 0xffffffff, 1.0f, 0 );
+						break;
+
+					case Asm_Attach_Kind.Greeble:
+						n = nme_greeble = new NME_Greeble();
+						nme_greeble.Init( this, a.m_greeble, p, 0.0f, sz, 0xffffffff, m_scale, 0 );
+						break;
+
+					case Asm_Attach_Kind.Structure:
+						n = nme_structure = new NME_Structure();
+						nme_structure.Init( this, a.m_sub_type, p, sz, 0xffffffff, 1.0f, 0 );
+
+						if( nme_structure.m_sub_type.m_power_source )
+							nme_structure.m_critical = true;
+						break;
+
+					default:
+						App.Error( true, "Unknown assembly system kind " + a.m_kind + " in " + m_assembly.m_filename + "\n" );
+						return( false );
+				}
+
+				// Last parameter is number of crdits to drop if any
+				if( a.m_has_credits )
+				{
+					n.m_drop_credits = a.m_credits;
+				}
+
+				// Set ID
+				n.m_id = m_id;
+
+				// Setup scale to match object the sytem is attached to
+				n.m_iscale  =
+				n.m_scale   = m_scale;
+
+				// Add it
+				m_systems[ i++ ] = n;
+			}
 
 			// All done
 			return( true );
@@ -1599,6 +1796,84 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Refactor Phase 4a: Load from the assembly prefab. The objects and sub-parts are made in the file's order
+		// (making an object makes its systems); the arrays are declared before them in every file (Import Assemblies).
+		public bool Load( Asm_Part_Def d, NME_Asm assembly, NME_Asm_Part parent, float scale )
+		{
+			uint           cidx, pidx, i;
+			NME_Asm_Object obj;
+			NME_Asm_Part   part;
+
+			cidx = 0;
+			pidx = 0;
+
+			m_assembly = assembly;
+			m_parent   = parent;
+
+			m_name = Asm_Def.Name_Or_Null( d.m_name );
+
+			foreach( Asm_Link link in d.m_break )
+				m_break.Load( link );
+
+			m_explode = d.m_explode;
+
+			if( d.m_has_spline )
+			{
+				m_ispline  = d.m_spline;
+				m_ispline *= scale;
+				m_spline   = m_ispline * m_assembly.m_unit;
+			}
+
+			m_face_heading = d.m_facing;
+
+			m_offset  = new v2d( d.m_offset.x, d.m_offset.y );
+			m_offset *= scale;
+
+			m_angle  = d.m_angle;
+			m_angle *= Deg2Rad;
+
+			m_spin = d.m_spin;
+
+			m_num_objects = d.m_num_objects;
+
+			if( m_num_objects > 0 )
+				m_objects = new NME_Asm_Object[ m_num_objects ];
+
+			for( i=0; i<m_num_objects; i++ )
+				m_objects[ i ] = null;
+
+			m_num_parts = d.m_num_parts;
+
+			if( m_num_parts > 0 )
+			{
+				m_parts = new NME_Asm_Part[ m_num_parts ];
+
+				for( i=0; i<m_num_parts; i++ )
+				{
+					m_parts[ i ] = null;
+				}
+			}
+
+			foreach( UnityEngine.Component c in d.m_children )
+			{
+				if( c is Asm_Object_Def od )
+				{
+					obj = new NME_Asm_Object();
+					if( obj.Load( od, assembly, this, scale ) )
+						m_objects[ cidx++ ] = obj;
+				}
+				else if( c is Asm_Part_Def pd )
+				{
+					part = new NME_Asm_Part();
+					if( part.Load( pd, assembly, this, scale ) )
+						m_parts[ pidx++ ] = part;
+				}
+			}
+
+			return( true );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public void Resolve()
 		{
 			m_break.Resolve( m_assembly, true );
@@ -2232,6 +2507,70 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Refactor Phase 4a: Load from the assembly prefab (Assets/Prefabs/Assemblies), as the file loader above
+		// loads data/assemblies/<assembly>.ass. AssemblyCheck compares the two.
+		public bool Load( Poly path, string assembly, Asm_Def d, float scale )
+		{
+			App app = App.app;
+
+			if( d == null )
+			{
+				return( false );
+			}
+
+			m_filename = assembly;
+
+			// Build spline
+			m_slen = NMEUtil.Make_Spline( path, m_loop, m_spline, ref m_unit, m_reverse );
+			m_gfx  = app.Add_Extra_GFX( assembly );
+
+			// Default parameters
+			m_spline.Get_Position( 0.0f, out m_pos );
+
+			m_vec        = new v2d(0,0);
+			m_efficiency = 1.0f;
+			m_mode       = BLM_Active;
+
+			// The assembly's values (none depends on another)
+			m_name = Asm_Def.Name_Or_Null( d.m_name );
+
+			m_num_dlvls = d.m_num_levels;
+			if( m_num_dlvls > MAX_DLevel )
+				App.Error( false, "Error reading damage levels in " + assembly + " ???" );
+			else
+				if( (m_gfx != null) && (m_num_dlvls > 0) )
+					m_dlvl_sz = (uint)m_gfx.Get_Num_Cells() / m_num_dlvls;
+
+			if( d.m_root != null )
+			{
+				m_root = new NME_Asm_Part();
+
+				m_root.Load( d.m_root, this, null, scale );
+			}
+
+			m_clip_range = d.m_clip_range;
+
+			// Block end
+			if( m_root != null )
+			{
+				Flatten();
+			}
+
+			// Scale factor to bottom layer
+			m_scale_offset -= app.m_level.m_bottom_offset;
+
+			Get_Engine_Efficiency();
+
+			m_initial_pwr = m_max_health;
+
+			Setup_Edges();
+			return( true );
+		}
+
+		// Refactor Phase 4a: true to load the original .ass file instead of the prefab (AssemblyCheck only)
+		public static bool s_from_file;
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		// Refactor Phase 3e: from the level prefab (the path from the spline)
 		public bool Setup( Spawn_Assembly s )
 		{
@@ -2258,7 +2597,10 @@ namespace Iridium
 			if( !s.Assembly_Mode_Ok() )
 				return( false );
 
-			if( !Load( poly, s.m_assembly, s.m_zoom ) )
+			bool loaded = s_from_file ? Load( poly, s.m_assembly, s.m_zoom )
+			                          : Load( poly, s.m_assembly, GameData.Get().Find_Assembly( s.m_assembly ), s.m_zoom );
+
+			if( !loaded )
 			{
 				App.Error( false, "Failed to load external assembly setup file \"" + s.m_assembly + "\"\n" );
 				return( false );

@@ -3,6 +3,9 @@
 //
 // Original: Iridium (c) J.S.Roberts 2016 - 2019
 // Description: NME Laser Wall
+//
+// Refactor Phase 4c: NME_Laser_Wall is the component on the LaserWall prefab (Assets/Prefabs/Enemies/LaserWall.prefab,
+// made by Iridium > Make Enemy Prefabs). Objects.Make puts a fresh one on a pooled instance of the prefab; App drives it.
 // --------------------------------------------------------------------------------------------------------------
 
 using static Iridium.MiscMath;

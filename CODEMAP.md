@@ -41,7 +41,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 ## Enemies (port)
 
 - **Enemy base and handler**: `port/NME.cs`: `NME`, `NME_Handler`, `NMEUtil`. C++: `NME.cpp`
-- **Assemblies (.ass)**: `port/NMEAssembly.cs`: `NME_Asm`, `NME_Asm_Part`, `NME_Asm_Object`, `NME_Asm_Link`. C++: `NME Assembly.cpp`
+- **Assemblies (.ass)**: `new/Enemies/Assembly/NME_Asm.cs`: `NME_Asm`, `NME_Asm_Part`, `NME_Asm_Link`, `NME_AMode`, `NSM`; `NME_Asm_Object.cs`: `NME_Asm_Object`. `NME_Asm` and `NME_Asm_Object` are the components on `Assets/Prefabs/Enemies/Assembly.prefab` and `AssemblyObject.prefab` (4c). C++: `NME Assembly.cpp`
 - **Asteroids**: `new/Enemies/Asteroid/NME_Asteroid.cs` and `NME_Asteroid_Spawner.cs`, the components on `Assets/Prefabs/Enemies/Asteroid.prefab` and `AsteroidSpawner.prefab` (4c). C++: `NME Asteroid.cpp`
 - **Engines**: `new/Enemies/Engine/NME_Engine.cs`: `NME_Engine`, the component on `Assets/Prefabs/Enemies/Engine.prefab` (4c). C++: `NME Engine.cpp`
 - **Greebles**: `new/Enemies/Greeble/NME_Greeble.cs`: `NME_Greeble`, the component on `Assets/Prefabs/Enemies/Greeble.prefab` (4c). C++: `NME Greeble.cpp`

@@ -39,6 +39,8 @@ namespace Iridium.EditorTools
 			( typeof( NME_Asteroid_Spawner ), "AsteroidSpawner" ),
 			( typeof( NME_Path_Walker ), "PathWalker" ),
 			( typeof( NME_Path ),   "Path"    ),
+			( typeof( NME_Asm_Object ), "AssemblyObject" ),
+			( typeof( NME_Asm ),    "Assembly" ),
 		};
 
 		[MenuItem( "Iridium/Make Enemy Prefabs" )]

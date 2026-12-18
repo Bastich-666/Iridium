@@ -33,6 +33,7 @@ namespace Iridium
 	// ==============================================================================================================
 	public class NME_Asm_Object : NME
 	{
+		[NonSerialized]		// hides Object.m_parent: Unity cannot serialize two fields of one name
 		public new NME_Asm_Object m_parent;			// Parent object
 
 		public NME_Asm_Link    m_damage = new NME_Asm_Link();	// Objets that determine the damage level

@@ -780,6 +780,7 @@ namespace Iridium
 		public NME_Asm_Part     m_root;
 
 		// Flatterned hierarchy sorted by scale
+		[NonSerialized]		// hides Object.m_size: Unity cannot serialize two fields of one name
 		public new uint         m_size;
 		public NME_Asm_Object[] m_flat_list;
 

@@ -47,7 +47,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **Greebles**: `new/Enemies/Greeble/NME_Greeble.cs`: `NME_Greeble`, the component on `Assets/Prefabs/Enemies/Greeble.prefab` (4c). C++: `NME Greeble.cpp`
 - **Laser walls**: `port/NMELaserWall.cs`: `NME_Laser_Wall`. C++: `NME Laser Wall.cpp`
 - **Launchers**: `port/NMELauncher.cs`: `NME_Launcher`, `NME_Launcher_Types`. C++: `NME Launcher.cpp`
-- **Mines**: `port/NMEMine.cs`: `NME_Mine`, `NME_Mine_Types`. C++: `NME Mine.cpp`
+- **Mines**: `new/Enemies/Mine/NME_Mine.cs`: `NME_Mine`, `NME_Mine_Types`; `NME_Mine` is the component on `Assets/Prefabs/Enemies/Mine.prefab` (4c). C++: `NME Mine.cpp`
 - **Paths and formations**: `port/NMEPathWalker.cs`: `NME_Path_Walker`, `NME_Path`, `NME_Formation`, `NME_Craft_Types`. C++: `NME Path Walker.cpp`
 - **Pushers**: `new/Enemies/Pusher/NME_Pusher.cs`: `NME_Pusher`, the component on `Assets/Prefabs/Enemies/Pusher.prefab` (4c). C++: `NME Pusher.cpp`
 - **Rockets**: `port/NMERocket.cs`: `NME_Rocket`, `NME_Rocket_Types`. C++: `NME Rocket.cpp`

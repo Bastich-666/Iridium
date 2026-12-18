@@ -3,6 +3,9 @@
 //
 // Original: Iridium (c) J.S.Roberts 2016 - 2019
 // Description: NME Mines
+//
+// Refactor Phase 4c: NME_Mine is the component on the Mine prefab (Assets/Prefabs/Enemies/Mine.prefab, made by
+// Iridium > Make Enemy Prefabs). Objects.Make puts a fresh one on a pooled instance of the prefab; App drives it.
 // --------------------------------------------------------------------------------------------------------------
 
 using System;

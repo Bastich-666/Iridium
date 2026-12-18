@@ -1,8 +1,8 @@
 // --------------------------------------------------------------------------------------------------------------
-// Importers for the original data formats Unity doesn't know.
+// Import settings for the original data copied under Assets/Iridium/Data.
 //
-//   .ass  - TextAsset holding the original bytes (parsed at runtime by the Assembly port). The .tmx / .tsx levels
-//           are not copied any more (refactor Phase 3f): the level importers read the original files.
+// The raw text importer for .tmx / .tsx / .ass is gone: the levels (refactor Phase 3f) and assemblies (Phase 4b)
+// are not copied any more, their importers read the original files.
 //
 // Textures under Assets/Iridium/Data get uncompressed, full size import settings so the pixels match the
 // original DDS / PNG data. The JEng sprite shader uses its own samplers, so wrap / filter settings here only
@@ -10,27 +10,11 @@
 // --------------------------------------------------------------------------------------------------------------
 
 using System;
-using System.IO;
 using UnityEditor;
-using UnityEditor.AssetImporters;
 using UnityEngine;
 
 namespace Iridium.EditorTools
 {
-	// ==============================================================================================================
-	[ScriptedImporter( 1, new[] { "ass" } )]
-	public class RawTextImporter : ScriptedImporter
-	{
-		public override void OnImportAsset( AssetImportContext ctx )
-		{
-			byte[]    data = File.ReadAllBytes( ctx.assetPath );
-			TextAsset ta   = new TextAsset( new ReadOnlySpan<byte>( data ) );
-
-			ctx.AddObjectToAsset( "text", ta );
-			ctx.SetMainObject( ta );
-		}
-	}
-
 	// ==============================================================================================================
 	public class DataTexturePostprocessor : AssetPostprocessor
 	{

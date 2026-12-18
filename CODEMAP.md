@@ -127,7 +127,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **Import Levels / check**: `Assets/Editor/ImportLevels.cs`, `LevelCheck.cs`
 - **Bake Level Grids**: `Assets/Editor/BakeLevelGrids.cs`
 - **Import Level Spawns**: `Assets/Editor/ImportSpawns.cs`
-- **Import Assemblies / check**: `Assets/Editor/ImportAssemblies.cs`, `AssemblyCheck.cs`
+- **Import Assemblies / check**: `Assets/Editor/ImportAssemblies.cs`, `AssemblyCheck.cs`, `Assembly/AssemblyFileLoader.cs` (the original .ass loader and tokens, editor only since 4b)
 - **Render captures**: `Assets/Editor/RenderCapture.cs`
 - **Original data import (port)**: `Assets/Iridium/Editor/ImportOriginalData.cs`, `DataImporters.cs`
 - **Scene setup**: `Assets/Iridium/Editor/SceneSetup.cs` (scene: `Assets/Iridium/Scenes/Main.unity`)

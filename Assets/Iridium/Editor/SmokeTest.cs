@@ -119,7 +119,7 @@ namespace Iridium.EditorTools
 				Console_Test( app );
 				Assembly_Load_All( app );		// silo Init adds children to the live NME list
 
-				// Refactor Phase 4a: the assembly prefabs against the .ass files (last: it sets up each level)
+				// Refactor Phase 4a: the assembly prefabs against the original .ass files (last: it sets up each level)
 				Debug.Log( "SMOKE: assembly check " + AssemblyCheck.Check( app ) );
 			}
 			catch( Exception e )

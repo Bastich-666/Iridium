@@ -41,10 +41,11 @@ namespace Iridium.EditorTools
 		};
 
 		// Extensions copied as is (.spr files are now SpriteSheet assets: Iridium > Import Sprite Sheets reads them from the
-		// original folder; .tmx / .tsx levels are the level prefabs: Iridium > Import Levels reads them from there)
+		// original folder; .tmx / .tsx levels are the level prefabs: Iridium > Import Levels reads them from there; .ass
+		// assemblies are the assembly prefabs: Iridium > Import Assemblies)
 		static readonly HashSet<string> s_copy_ext = new HashSet<string>( StringComparer.OrdinalIgnoreCase )
 		{
-			".txt", ".csv", ".ass", ".png", ".jpg", ".wav", ".ogg"
+			".txt", ".csv", ".png", ".jpg", ".wav", ".ogg"
 		};
 
 		// --------------------------------------------------------------------------------------------------------------

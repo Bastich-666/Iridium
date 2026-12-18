@@ -163,25 +163,25 @@ namespace Iridium.EditorTools
 					break;
 
 				// Skip comments
-				if( NSM.Is_Comment( buf ) )
+				if( Asm_Tokens.Is_Comment( buf ) )
 				{
 					f.Set_Position( fp );
 					f.Get_Line( out buf, 512 );
 					continue;
 				}
 
-				token = NSM.nsm_tokens.Match( buf );
+				token = Asm_Tokens.nsm_tokens.Match( buf );
 
 				switch( token )
 				{
-					case NSM.NSM_comment_begin:    ignore++;    break;
-					case NSM.NSM_comment_end:      ignore--;    break;
+					case Asm_Tokens.NSM_comment_begin:    ignore++;    break;
+					case Asm_Tokens.NSM_comment_end:      ignore--;    break;
 				}
 
 				if( ignore != 0 )
 					continue;
 
-				if( token == NSM.NSM_block_end )
+				if( token == Asm_Tokens.NSM_block_end )
 				{
 					closed = true;
 					break;
@@ -189,25 +189,25 @@ namespace Iridium.EditorTools
 
 				switch( token )
 				{
-					case NSM.NSM_name:
+					case Asm_Tokens.NSM_name:
 						f.Get_String( out buf, 512 );
 						d.m_name = Name( buf, "assembly name" );
 						break;
 
-					case NSM.NSM_num_levels:
+					case Asm_Tokens.NSM_num_levels:
 						f.Get_u32( out d.m_num_levels );
 						if( d.m_num_levels > NME_Asm.MAX_DLevel )
 							s_notes.Add( "num_levels " + d.m_num_levels + " is over " + NME_Asm.MAX_DLevel + " (the loader reports it and has no damage levels)" );
 						break;
 
-					case NSM.NSM_part:
+					case Asm_Tokens.NSM_part:
 						if( ++parts > 1 )
 							Refuse( "more than one root part" );
 
 						d.m_root = Parse_Part( f, go.transform );
 						break;
 
-					case NSM.NSM_clip_range:
+					case Asm_Tokens.NSM_clip_range:
 						f.Get_Float( out d.m_clip_range );
 						break;
 				}
@@ -240,25 +240,25 @@ namespace Iridium.EditorTools
 				if( f.Get_String( out buf, 512 ) == 0 )
 					break;
 
-				if( NSM.Is_Comment( buf ) )
+				if( Asm_Tokens.Is_Comment( buf ) )
 				{
 					f.Set_Position( fp );
 					f.Get_Line( out buf, 512 );
 					continue;
 				}
 
-				token = NSM.nsm_tokens.Match( buf );
+				token = Asm_Tokens.nsm_tokens.Match( buf );
 
 				switch( token )
 				{
-					case NSM.NSM_comment_begin:    ignore++;    break;
-					case NSM.NSM_comment_end:      ignore--;    break;
+					case Asm_Tokens.NSM_comment_begin:    ignore++;    break;
+					case Asm_Tokens.NSM_comment_end:      ignore--;    break;
 				}
 
 				if( ignore != 0 )
 					continue;
 
-				if( token == NSM.NSM_block_end )
+				if( token == Asm_Tokens.NSM_block_end )
 				{
 					if( cidx < p.m_num_objects )
 						s_notes.Add( "part " + p.m_name + " declares " + p.m_num_objects + " objects and has " + cidx );
@@ -272,12 +272,12 @@ namespace Iridium.EditorTools
 
 				switch( token )
 				{
-					case NSM.NSM_name:
+					case Asm_Tokens.NSM_name:
 						f.Get_String( out buf, 512 );
 						p.m_name = Name( buf, "part name" );
 						break;
 
-					case NSM.NSM_break:
+					case Asm_Tokens.NSM_break:
 						f.Get_Line( out buf, 512 );
 						p.m_break.Add( Parse_Link( buf ) );
 
@@ -285,33 +285,33 @@ namespace Iridium.EditorTools
 							Refuse( "part " + p.m_name + " has more than " + NME_Asm_Link.MAX_ALINK + " break lines" );
 						break;
 
-					case NSM.NSM_Explode:
+					case Asm_Tokens.NSM_Explode:
 						f.Get_Bool( out p.m_explode );
 						break;
 
-					case NSM.NSM_spline:
+					case Asm_Tokens.NSM_spline:
 						f.Get_Float( out p.m_spline );
 						p.m_has_spline = true;
 						break;
 
-					case NSM.NSM_facing:
+					case Asm_Tokens.NSM_facing:
 						f.Get_Bool( out p.m_facing );
 						break;
 
-					case NSM.NSM_offset:
+					case Asm_Tokens.NSM_offset:
 						f.Get_v2d( ref v );
 						p.m_offset = new Vector2( v.x, v.y );
 						break;
 
-					case NSM.NSM_angle:
+					case Asm_Tokens.NSM_angle:
 						f.Get_Float( out p.m_angle );
 						break;
 
-					case NSM.NSM_spin:
+					case Asm_Tokens.NSM_spin:
 						f.Get_Float( out p.m_spin );
 						break;
 
-					case NSM.NSM_num_objects:
+					case Asm_Tokens.NSM_num_objects:
 						if( objects_given || (cidx > 0) )
 							Refuse( "part " + p.m_name + " declares num_objects again or after its objects" );
 
@@ -319,7 +319,7 @@ namespace Iridium.EditorTools
 						f.Get_u32( out p.m_num_objects );
 						break;
 
-					case NSM.NSM_object:
+					case Asm_Tokens.NSM_object:
 					{
 						Asm_Object_Def o = Parse_Object( f, go.transform );
 
@@ -333,7 +333,7 @@ namespace Iridium.EditorTools
 						break;
 					}
 
-					case NSM.NSM_num_parts:
+					case Asm_Tokens.NSM_num_parts:
 						if( parts_given || (pidx > 0) )
 							Refuse( "part " + p.m_name + " declares num_parts again or after its parts" );
 
@@ -341,7 +341,7 @@ namespace Iridium.EditorTools
 						f.Get_u32( out p.m_num_parts );
 						break;
 
-					case NSM.NSM_part:
+					case Asm_Tokens.NSM_part:
 					{
 						Asm_Part_Def c = Parse_Part( f, go.transform );
 
@@ -382,25 +382,25 @@ namespace Iridium.EditorTools
 				if( f.Get_String( out buf, 512 ) == 0 )
 					break;
 
-				if( NSM.Is_Comment( buf ) )
+				if( Asm_Tokens.Is_Comment( buf ) )
 				{
 					f.Set_Position( fp );
 					f.Get_Line( out buf, 512 );
 					continue;
 				}
 
-				token = NSM.nsm_tokens.Match( buf );
+				token = Asm_Tokens.nsm_tokens.Match( buf );
 
 				switch( token )
 				{
-					case NSM.NSM_comment_begin:    ignore++;    break;
-					case NSM.NSM_comment_end:      ignore--;    break;
+					case Asm_Tokens.NSM_comment_begin:    ignore++;    break;
+					case Asm_Tokens.NSM_comment_end:      ignore--;    break;
 				}
 
 				if( ignore != 0 )
 					continue;
 
-				if( token == NSM.NSM_block_end )
+				if( token == Asm_Tokens.NSM_block_end )
 				{
 					if( string.IsNullOrEmpty( o.m_name ) )
 						s_notes.Add( "an object has no name (the game names it NoName<n>)" );
@@ -411,17 +411,17 @@ namespace Iridium.EditorTools
 
 				// The systems are made with the object's values as they stand at "attach": the prefab gives them the
 				// final values, so nothing may follow it
-				if( attached && (token != 0xffffffff) && (token <= NSM.NSM_attach) )
+				if( attached && (token != 0xffffffff) && (token <= Asm_Tokens.NSM_attach) )
 					Refuse( "object " + o.m_name + " gives " + buf + " after attach" );
 
 				switch( token )
 				{
-					case NSM.NSM_name:
+					case Asm_Tokens.NSM_name:
 						f.Get_String( out buf, 512 );
 						o.m_name = Name( buf, "object name" );
 						break;
 
-					case NSM.NSM_damage:
+					case Asm_Tokens.NSM_damage:
 						f.Get_Line( out buf, 512 );
 						o.m_damage.Add( Parse_Link( buf ) );
 
@@ -429,37 +429,37 @@ namespace Iridium.EditorTools
 							Refuse( "object " + o.m_name + " has more than " + NME_Asm_Link.MAX_ALINK + " damage lines" );
 						break;
 
-					case NSM.NSM_spridx:
+					case Asm_Tokens.NSM_spridx:
 						f.Get_s32( out o.m_spridx );
 						break;
 
-					case NSM.NSM_scale:
+					case Asm_Tokens.NSM_scale:
 						f.Get_Float( out o.m_scale );
 						break;
 
-					case NSM.NSM_offset:
+					case Asm_Tokens.NSM_offset:
 						f.Get_v2d( ref v );
 						o.m_offset = new Vector2( v.x, v.y );
 						break;
 
-					case NSM.NSM_angle:
+					case Asm_Tokens.NSM_angle:
 						f.Get_Float( out o.m_angle );
 						break;
 
-					case NSM.NSM_size:
+					case Asm_Tokens.NSM_size:
 						f.Get_v2d( ref v );
 						o.m_size = new Vector2( v.x, v.y );
 						break;
 
-					case NSM.NSM_spin:
+					case Asm_Tokens.NSM_spin:
 						f.Get_Float( out o.m_spin );
 						break;
 
-					case NSM.MSM_relative:
+					case Asm_Tokens.MSM_relative:
 						f.Get_Bool( out o.m_relative );
 						break;
 
-					case NSM.NSM_attach:
+					case Asm_Tokens.NSM_attach:
 						if( attached )
 							Refuse( "object " + o.m_name + " has two attach blocks" );
 
@@ -467,7 +467,7 @@ namespace Iridium.EditorTools
 						Parse_Systems( f, o );
 						break;
 
-					case NSM.NSM_hidden_by:
+					case Asm_Tokens.NSM_hidden_by:
 						f.Get_String( out buf, 512 );
 						o.m_hidden_by = Name( buf, "hidden_by" );
 						break;
@@ -505,7 +505,7 @@ namespace Iridium.EditorTools
 
 				// ORIGINAL BUG: tests buf (the previous line's last parameter) instead of line. As buf does not change,
 				// the loader would skip lines for ever
-				if( NSM.Is_Comment( buf ) )
+				if( Asm_Tokens.Is_Comment( buf ) )
 				{
 					Refuse( "object " + o.m_name + ": attach line after one ending in a comment (the loader never ends)" );
 					return;

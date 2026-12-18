@@ -1,10 +1,12 @@
 // --------------------------------------------------------------------------------------------------------------
-// Assembly check (refactor Phase 4a): the game's assemblies built from the prefabs (Asm_Def, Iridium > Import
-// Assemblies) against the original loader reading the .ass files, compared field by field (floats bit for bit):
+// Assembly check (refactor Phase 4a, 4b): the game's assemblies built from the prefabs (Asm_Def, Iridium > Import
+// Assemblies) against the original loader reading the original .ass files (AssemblyFileLoader, the editor copy of
+// the loader the game had until 4b), compared field by field (floats bit for bit):
 //   - every imported assembly loaded on its own (zoom 1, a straight path), with the objects its loading made
 //     (silos make their children);
-//   - every level set up both ways (NME_Asm.s_from_file) in each difficulty: the assemblies with the levels' zoom,
-//     paths and settings, and everything else the setup made.
+//   - every assembly spawn of every level, in each difficulty: the level is set up (from the prefabs), then each
+//     of its assembly spawns is set up again both ways from the same state (the levels' zoom, paths and settings),
+//     and what each made is compared and taken out of the game's lists before the next.
 //
 // Each build is dumped to text before the next one runs (a dump follows every object once; the game's object list
 // is named by place; tables shared by both builds by identity). The random seed, the clock and the assembly name
@@ -33,11 +35,10 @@ namespace Iridium.EditorTools
 			s_differences = 0;
 			s_compared    = 0;
 
-			bool  from_file = NME_Asm.s_from_file;
 			bool  tutorial  = app.m_tutorial;
 			GMode mode      = app.m_gmode;
 			long  clock     = Timer.s_manual_clock;
-			int   loads     = 0, setups = 0;
+			int   loads     = 0, spawns = 0, setups = 0;
 
 			try
 			{
@@ -57,7 +58,7 @@ namespace Iridium.EditorTools
 					loads++;
 				}
 
-				// Each level's setup, both ways, in each difficulty
+				// Each level's assembly spawns, both ways, in each difficulty
 				foreach( bool tut in new bool[] { false, true } )
 				{
 					app.m_tutorial = tut;
@@ -70,18 +71,30 @@ namespace Iridium.EditorTools
 						{
 							app.m_gmode = m;
 
-							List<string> a = Setup_Dump( app, level, true );
-							List<string> b = Setup_Dump( app, level, false );
+							Reset();
 
-							Compare( (tut ? "tutorial " : "level ") + level + " " + m, a, b );
+							app.m_level.Setup( level );
+							app.m_coll.Setup();
+							app.m_nme.Setup();
 							setups++;
+
+							int k = 0;
+
+							foreach( Spawn_Assembly s in app.m_level.m_tiles.m_map.GetComponentsInChildren<Spawn_Assembly>( true ) )
+							{
+								List<string> a = Spawn_Dump( app, s, true );
+								List<string> b = Spawn_Dump( app, s, false );
+
+								Compare( (tut ? "tutorial " : "level ") + level + " " + m + " assembly spawn " + k + " (" + s.m_assembly + ")", a, b );
+								spawns++;
+								k++;
+							}
 						}
 					}
 				}
 			}
 			finally
 			{
-				NME_Asm.s_from_file  = from_file;
 				app.m_tutorial       = tutorial;
 				app.m_gmode          = mode;
 				Timer.s_manual_clock = clock;
@@ -89,7 +102,7 @@ namespace Iridium.EditorTools
 			}
 
 			Debug.Log( "CHECK: assemblies from the prefabs vs the .ass files: " + s_differences + " differences in " + s_compared +
-			           " lines (" + loads + " assemblies, " + setups + " level setups)" );
+			           " lines (" + loads + " assemblies, " + spawns + " level spawns in " + setups + " level setups)" );
 
 			return( s_differences );
 		}
@@ -109,11 +122,11 @@ namespace Iridium.EditorTools
 			Reset();
 
 			NME_Asm a  = new NME_Asm();
-			bool    ok = from_file ? a.Load( path, d.m_file, 1.0f ) : a.Load( path, d.m_file, d, 1.0f );
+			bool    ok = from_file ? AssemblyFileLoader.Load( a, path, d.m_file, 1.0f ) : a.Load( path, d.m_file, d, 1.0f );
 
 			Dumper dump = new Dumper();
 
-			dump.Objects( app );
+			dump.Objects( app, null );
 			dump.Value( "loaded", ok, typeof( bool ) );
 			dump.Value( "assembly", a, typeof( NME_Asm ) );
 
@@ -122,20 +135,52 @@ namespace Iridium.EditorTools
 			return( dump.m_lines );
 		}
 
-		static List<string> Setup_Dump( App app, uint level, bool from_file )
+		// An assembly spawn set up as Spawn_Assembly.Spawn does (or with the file loader), what it made dumped and
+		// taken out of the game's lists again
+		static List<string> Spawn_Dump( App app, Spawn_Assembly s, bool from_file )
 		{
-			NME_Asm.s_from_file = from_file;
+			Object last = app.m_active;
+
+			while( last.m_next != null )
+				last = last.m_next;
+
+			NME[]  list = app.m_nme.m_nme;
+			bool[] used = new bool[ list.Length ];
+
+			for( int i=0; i<list.Length; i++ )
+				used[ i ] = (list[ i ] != null);
+
 			Reset();
 
-			app.m_level.Setup( level );
-			app.m_coll.Setup();
-			app.m_nme.Setup();
+			NME_Asm a  = new NME_Asm();
+			bool    ok = from_file ? AssemblyFileLoader.Setup( a, s ) : a.Setup( s );
+
+			if( ok )
+				app.m_nme.Add( a );
 
 			Dumper dump = new Dumper();
 
-			dump.Objects( app );
-			dump.Contents( "coll", app.m_coll );
-			dump.Value( "nme", app.m_nme.m_nme, typeof( NME[] ) );
+			dump.Objects( app, last );
+			dump.Value( "set up", ok, typeof( bool ) );
+			dump.Value( "assembly", a, typeof( NME_Asm ) );
+
+			// Take out what it made
+			for( Object o = last.m_next; o != null; )
+			{
+				Object next = o.m_next;
+
+				app.m_smoke.Remove_Emitter( o );
+				o.m_next = null;
+				o        = next;
+			}
+
+			last.m_next = null;
+
+			for( int i=0; i<list.Length; i++ )
+			{
+				if( !used[ i ] )
+					list[ i ] = null;
+			}
 
 			return( dump.m_lines );
 		}
@@ -193,19 +238,24 @@ namespace Iridium.EditorTools
 			};
 
 			// ------------------------------------------------------------------------------------------------------
-			public void Objects( App app )
+			// The game's object list, named by place; the fields of the objects after "after" (null: all of them)
+			public void Objects( App app, Object after )
 			{
-				List<Object> list = new List<Object>();
+				List<Object> list  = new List<Object>();
+				int          first = (after == null) ? 0 : -1;
 
 				for( Object o = app.m_active; o != null; o = o.m_next )
 				{
 					m_objects[ o ] = list.Count;
 					list.Add( o );
+
+					if( ReferenceEquals( o, after ) )
+						first = list.Count;
 				}
 
-				m_lines.Add( "objects " + list.Count );
+				m_lines.Add( "objects " + list.Count + " from " + first );
 
-				for( int i=0; i<list.Count; i++ )
+				for( int i=Math.Max( first, 0 ); i<list.Count; i++ )
 				{
 					Fields( "#" + i, list[ i ], list[ i ].GetType() );
 					Drain();

@@ -381,11 +381,13 @@ namespace Iridium
 					{
 						clr = RGBA.RED;
 
+						// Refactor (James): the Thrusters 2 style outline instead of the blurred glow. The layer goes into the
+						// glow buffer at its screen size (the buffer covers the whole screen), not the C++ eighth.
 						app.m_jwin.Glow_Setup();
-						Render_Section( section, -sp, new v2d(scale, scale)*0.125f, S_Alpha|S_Filter|S_Reverse_Z|S_Clamp );
+						Render_Section( section, -sp, new v2d(scale, scale), S_Alpha|S_Filter|S_Reverse_Z|S_Clamp );
 
 						v2d pos = app.m_player.m_osp;
-						app.m_jwin.Glow_Render( 1, clr, pos );
+						app.m_jwin.Glow_Outline( clr, pos );
 					}
 
 					// Addition

@@ -9,7 +9,7 @@
 // The pixel shaders are the original HLSL (data/shaders/sprite*.ps), unchanged from the port. _VShader picks
 // the vertex shader (Spr_VShaders: 0 sprite.vs, 1 blur h, 2 blur v) and _PShader the pixel shader
 // (Spr_PShaders: 0 normal, 1 lightmap, 2 colour, 3 blur, 4 blur more, 5 distort, 6 heat, 7 sine v,
-// 8 non zero, 9 liquid, 10 shockwave).
+// 8 non zero, 9 liquid, 10 shockwave; refactor: 11 outline).
 //
 // Coordinates: the renderer's transform holds the JEng world matrix (pixels of the swap chain, origin at
 // the centre, y up) under a parent that scales JEng space to Unity units (the screen is 16 x 9 units).
@@ -545,6 +545,54 @@ Shader "Iridium/Sprite"
 	}
 
 	// ==========================================================================================================
+	// Refactor: tile layer glow outline (JEng_Window.Glow_Outline), after Thrusters 2's Sprites/Outline Glow.
+	// The texture is the glow buffer holding the layer's silhouette. A soft halo just outside it (rings of
+	// samples, _V12.xy = radius in UV, _V12.z = softness), in _Colour, faded in within half a screen of _PosSize.xy
+	// (the player, 0-1 of the screen) as the original glow's SPS_Colour did. Drawn additively.
+	// ==========================================================================================================
+	#define OUTLINE_DIRS  12
+	#define OUTLINE_RINGS 3
+
+	float4 PS_Outline( PixelInputType input )
+	{
+		float2 p = JPos( input );
+
+		// Fade in according to range
+		float dx = (p.x / _PosSize.z) - _PosSize.x;
+		float dy = (p.y / _PosSize.w) - _PosSize.y;
+		float r  = sqrt( dx*dx + dy*dy );
+
+		clip( r > 0.5f ? -1 : 1 );
+
+		r = 1.0f - (r * 2.0f);
+
+		float centre = Sample_Texture( input.tex ).a;
+		float glow   = 0.0f;
+
+		[unroll]
+		for( int ring=1; ring<=OUTLINE_RINGS; ring++ )
+		{
+			float  t      = ring / (float)OUTLINE_RINGS;
+			float  weight = 1.0f - (_V12.z * t);
+			float2 radius = _V12.xy * t;
+
+			[unroll]
+			for( int d=0; d<OUTLINE_DIRS; d++ )
+			{
+				float  a   = (d * (6.2831853f / OUTLINE_DIRS)) + (ring * 0.26f);		// stagger the rings
+				float2 dir = float2( cos( a ), sin( a ) );
+
+				glow = max( glow, Sample_Texture( input.tex + (dir * radius) ).a * weight );
+			}
+		}
+
+		// Only outside the layer's own pixels
+		float alpha = glow * (1.0f - centre) * r;
+
+		return( float4( _Colour.rgb * alpha, alpha ) );
+	}
+
+	// ==========================================================================================================
 	// sprite shockwave.ps
 	// ==========================================================================================================
 	float4 PS_Shockwave( PixelInputType input )
@@ -597,6 +645,7 @@ Shader "Iridium/Sprite"
 			case 8:  return( PS_Non_Zero ( input ) );
 			case 9:  return( PS_Liquid   ( input ) );
 			case 10: return( PS_Shockwave( input ) );
+			case 11: return( PS_Outline  ( input ) );
 			default: return( PS_Normal   ( input ) );
 		}
 	}

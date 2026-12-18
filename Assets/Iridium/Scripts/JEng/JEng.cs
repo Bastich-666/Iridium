@@ -405,8 +405,8 @@ namespace Iridium
 		void Setup_Glow_Buffers()
 		{
 			v2d sz = m_d3d_swap_chain.Get_Size();
-			int hw = Math.Max( 1, (int)sz.x >> 3 );
-			int hh = Math.Max( 1, (int)sz.y >> 3 );
+			int hw = Math.Max( 1, (int)sz.x >> 2 );		// refactor: quarter size (was an eighth) for the glow outline
+			int hh = Math.Max( 1, (int)sz.y >> 2 );
 
 			if( (m_gfx != null) && (hw == m_glow_w) && (hh == m_glow_h) )
 				return;
@@ -497,6 +497,35 @@ namespace Iridium
 			Sprite_Shader.Set_Time( JEng.Get_Seconds_Active() );
 			Sprite_Shader.Set_Size( m_d3d_swap_chain.Get_Size().x, m_d3d_swap_chain.Get_Size().y );
 			Sprite_Shader.Set_Position( position );
+
+			m_gfx.Render( new v2d(0,0), new v2d(1,1), 0.0f, 1, S_Top_Left|S_Addition|S_Filter|S_Clamp, colour );
+
+			Sprite_Shader.Set_Pixel_Shader( Spr_PShaders.SPS_Normal );
+		}
+
+		// --------------------------------------------------------------------------------------------------------------
+		// Refactor (James): the tile layer glow as a soft outline just outside the layer drawn into the glow buffer
+		// (after Glow_Setup), in place of Glow_Render's blur. After Thrusters 2's sprite outline glow (Sprites/Outline
+		// Glow); the colour and the fade in near the player are the original glow's.
+		public const float OUTLINE_WIDTH    = 16.0f / 1080.0f;		// halo width, of the screen height
+		public const float OUTLINE_SOFTNESS = 1.0f;					// 0 hard edge, 1 fades to nothing at the outer edge
+
+		public void Glow_Outline( RGBA colour, v2d position )
+		{
+			v2d sz = m_d3d_swap_chain.Get_Size();
+
+			Sprite_Shader.Clear_Textures();
+
+			m_d3d_swap_chain.Pop_Render_Target( true );
+
+			m_gfx.Clear_Frames();
+			m_gfx.Set_Frame( -1, 0, new v2d(0,0), new v2d(1,1), 0.0f, RGBA.WHITE, S_Top_Left );
+
+			Sprite_Shader.Set_Vertex_Shader( Spr_VShaders.SVS_Normal );
+			Sprite_Shader.Set_Pixel_Shader( Spr_PShaders.SPS_Outline );
+			Sprite_Shader.Set_Size( sz.x, sz.y );
+			Sprite_Shader.Set_Position( position );
+			Sprite_Shader.Set_Values( new v2d( OUTLINE_WIDTH * (sz.y / sz.x), OUTLINE_WIDTH ), new v2d( OUTLINE_SOFTNESS, 0.0f ), new v2d(0,0), new v2d(0,0) );
 
 			m_gfx.Render( new v2d(0,0), new v2d(1,1), 0.0f, 1, S_Top_Left|S_Addition|S_Filter|S_Clamp, colour );
 

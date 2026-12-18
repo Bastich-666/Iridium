@@ -26,6 +26,7 @@ namespace Iridium
 		SPS_Non_Zero,
 		SPS_Liquid,
 		SPS_Shockwave,
+		SPS_Outline,			// refactor: tile layer glow outline (JEng_Window.Glow_Outline)
 	}
 
 	public static class Sprite_Shader

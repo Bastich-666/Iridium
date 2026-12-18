@@ -869,7 +869,7 @@ namespace Iridium
 
 		// Refactor Phase 3e: set the level up from the TMX map objects instead of what is placed in the level prefab
 		// (SpawnCheck compares the two)
-		public static bool  s_from_tmx = true;
+		public static bool  s_from_tmx = false;
 
 		// Cached values
 		public Level_Data   m_current;										// Current level data

@@ -1,7 +1,7 @@
 // --------------------------------------------------------------------------------------------------------------
 // Iridium > Import Original Data
 //
-// Copies the original game data (read only, never modified) from C:\Dev\Code\Games\Iridium\data into
+// Copies the original game data (read only, never modified) from the original game's data folder into
 // Assets/Iridium/Data, keeping the same relative paths, then builds Resources/DataIndex which maps each
 // original path ("data/levels.txt", "data/textures/player x360.dds") to its imported asset. That index
 // stands in for the JEng 7z resource file.
@@ -22,7 +22,7 @@ namespace Iridium.EditorTools
 {
 	public static class ImportOriginalData
 	{
-		public const string Source_Root = @"C:\Dev\Code\Games\Iridium\data";
+		public static readonly string Source_Root = ImportDataTables.ORIGINAL_ROOT + "data";
 		public const string Dest_Root   = "Assets/Iridium/Data";
 		public const string Index_Path  = "Assets/Iridium/Resources/DataIndex.asset";
 

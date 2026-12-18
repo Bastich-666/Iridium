@@ -19,7 +19,22 @@ namespace Iridium.EditorTools
 {
 	public static class ImportDataTables
 	{
-		public const string ORIGINAL_ROOT = "C:/Dev/Code/Games/Iridium/";
+		// The original game folder (read only): the first of these that exists (James's machines keep it on C: or D:)
+		static readonly string[] ORIGINAL_ROOTS = { "C:/Dev/Code/Games/Iridium/", "D:/Code/Games/Iridium/" };
+
+		public static readonly string ORIGINAL_ROOT = Find_Original_Root();
+
+		static string Find_Original_Root()
+		{
+			foreach( string r in ORIGINAL_ROOTS )
+			{
+				if( Directory.Exists( r + "data" ) )
+					return( r );
+			}
+
+			return( ORIGINAL_ROOTS[ 0 ] );
+		}
+
 		public const string TABLE_FOLDER  = "Assets/Tables";
 		public const string GAMEDATA_PATH = "Assets/Resources/GameData.asset";
 

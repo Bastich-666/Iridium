@@ -6,12 +6,14 @@ The current work turns that port into a Unity-native game. It will ship as a **f
 
 ## Paths
 
+James works on two machines: paths are under `C:\Dev\` on one and `D:\` on the other (`D:\Unity\Iridium`, `D:\Code\...`). The editor tools find the original data on either (`ImportDataTables.ORIGINAL_ROOT`).
+
 | What | Path | Access |
 |---|---|---|
-| Unity project (this folder) | `C:\Dev\Unity\Iridium` | write |
-| Original game source + data | `C:\Dev\Code\Games\Iridium` | **read only, never modify** |
-| JEng5 engine source | `C:\Dev\Code\Library\JEng5` | **read only, never modify** |
-| Original exe (for comparison) | `C:\Dev\Code\Games\Iridium\Iridium.exe` | run only |
+| Unity project (this folder) | `C:\Dev\Unity\Iridium` or `D:\Unity\Iridium` | write |
+| Original game source + data | `C:\Dev\Code\Games\Iridium` or `D:\Code\Games\Iridium` | **read only, never modify** |
+| JEng5 engine source | `C:\Dev\Code\Library\JEng5` or `D:\Code\Library\JEng5` | **read only, never modify** |
+| Original exe (for comparison) | `Iridium.exe` in the original game folder | run only |
 
 ## Goals (decided by James)
 
@@ -55,7 +57,7 @@ The current work turns that port into a Unity-native game. It will ship as a **f
 - Keep `Editor/SmokeTest.cs` and `Editor/TutorialTest.cs` passing while they still apply, and update them as systems change.
 - James play-tests each phase. Compare against the tag or the original exe when behaviour is in doubt.
 
-Compile with Unity in batch mode:
+Compile with Unity in batch mode (use the project path of the machine):
 
 ```
 "C:\Program Files\Unity\Hub\Editor\6000.3.9f1\Editor\Unity.exe" -batchmode -nographics -projectPath "C:\Dev\Unity\Iridium" -quit -logFile "C:\Dev\Unity\Iridium\Logs\batch.log"

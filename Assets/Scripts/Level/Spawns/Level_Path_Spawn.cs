@@ -14,6 +14,9 @@ namespace Iridium
 	[RequireComponent( typeof( SplineContainer ) )]
 	public abstract class Level_Path_Spawn : Level_Spawn
 	{
+		// Not serialized: a domain reload in the editor would otherwise bring a null cache back as an empty Spline
+		// (Unity cannot store null for a serializable class) on the prefab asset, and every path would have no points
+		[System.NonSerialized]
 		Spline m_spline_cache;
 
 		Spline Path()

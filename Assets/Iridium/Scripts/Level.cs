@@ -266,33 +266,6 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public bool Load( CFile f, TMX_Map level )
-		{
-			uint   i;
-			string buf;
-
-			if( !LevelUtil.Get_Line( f, out buf, 256 ) )
-				return( false );
-
-			m_count = (uint)CRT.atoi( buf );
-			m_tasks = new Level_Task [ m_count ];
-
-			for( i=0; i<m_count; i++ )
-			{
-				m_tasks[i] = new Level_Task();
-
-				if( !LevelUtil.Get_Line( f, out buf, 256 ) )
-					return( false );
-
-				m_tasks[i].Setup( buf );
-			}
-
-			Set_Exit( level );
-
-			return( true );
-		}
-
-		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public void Allocate_Tasks( uint count )
 		{
 			m_current = 0;
@@ -309,17 +282,6 @@ namespace Iridium
 		{
 			if( (m_tasks != null) && (task_index < m_count) )
 				m_tasks[ task_index ].Setup( task_desc );
-		}
-
-		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Set_Exit( TMX_Map level )
-		{
-			TMX_Object_Ex obj = (TMX_Object_Ex)level.Find_Object_Name( "Exit" );
-
-			if( obj != null )
-				m_exit = obj.Make_Poly();
-			else
-				App.Error( false, "Unable to find exit area!!!" );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -457,39 +419,6 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Setup( TMX_Object_Ex obj )
-		{
-			App    app = App.app;
-			v3d    v3;
-			string param;
-			uint   l, r;
-
-			m_pos = obj.Get_Centre() / (float)app.m_level.m_pos_h;
-
-			v3 = obj.m_poly.m_bounds.m_xyz1 / (float)app.m_level.m_pos_h;
-			m_xz1 = new v2d( v3.x, v3.z );
-
-			v3 = obj.m_poly.m_bounds.m_xyz2 / (float)app.m_level.m_pos_h;
-			m_xz2 = new v2d( v3.x, v3.z );
-
-			if( obj.m_type != null )
-			{
-				l = (uint)obj.m_type.Length;
-
-				param = LevelUtil.Get_String( obj.m_type, l, 0, out r );
-
-				if( r > 0 )
-				{
-					if( string.Equals( param, "dynamic", StringComparison.OrdinalIgnoreCase ) )
-					{
-						param = LevelUtil.Get_String( obj.m_type, l, 1, out _ );
-						m_dynamic_id = (uint)CRT.atoi( param );
-					}
-				}
-			}
-		}
-
-		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		// Refactor Phase 3e: from a checkpoint placed in the level prefab
 		public void Setup( Level_Checkpoint c )
 		{
@@ -575,7 +504,6 @@ namespace Iridium
 		public uint            m_desc_lines;
 		public string[]        m_desc;
 		public Sprite          m_preview;
-		public TMX_Map         m_data;			// the map objects, read at setup (refactor Phase 3d: until 3e)
 		public Level_Tiles     m_tiles;			// the tile layers (refactor Phase 3d)
 		public uint            m_seed;
 		public bool            m_stars;
@@ -595,7 +523,6 @@ namespace Iridium
 			m_desc_lines        = 0;
 			m_desc              = null;
 			m_preview           = null;
-			m_data              = null;
 			m_tiles             = null;
 			m_seed              = 0;
 			m_stars             = true;
@@ -614,80 +541,6 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public bool Load( CFile f )
-		{
-			App           app = App.app;
-			string        buf, tmx;
-			uint          i;
-
-			// Level intro text
-			if( !LevelUtil.Get_Line( f, out buf, 256 ) ) return( false );
-			m_desc_lines = (uint)CRT.atoi( buf );
-			m_desc = new string[ m_desc_lines ];
-
-			for( i=0; i<m_desc_lines; i++ )
-			{
-				if( !LevelUtil.Get_Line( f, out buf, 256 ) ) return( false );
-				m_desc[ i ] = buf;
-			}
-
-			// Load preview sprite
-			if( !LevelUtil.Get_Line( f, out buf, 256 ) ) return( false );
-			m_preview = App.Safe_GFX_Loader( buf );
-
-			// Load TMX
-			if( !LevelUtil.Get_Line( f, out tmx, 256 ) ) return( false );
-			m_data = new TMX_Map();
-			if( !m_data.Load( app.m_jwin, tmx, 64, 8 ) )
-				App.Error( true, "Unable to load: " + tmx );
-
-			// Random number seed
-			if( !LevelUtil.Get_Line( f, out buf, 256 ) ) return( false );
-			m_seed = (uint)CRT.atoi( buf );
-
-			// Star field
-			if( !LevelUtil.Get_Line( f, out buf, 256 ) ) return( false );
-			m_stars = string.Equals( buf, "true", StringComparison.OrdinalIgnoreCase ) ? true : false;
-
-			// Stars auto movement speed
-			if( !LevelUtil.Get_Line( f, out buf, 256 ) ) return( false );
-			m_stars_spd = (float)CRT.atof( buf );
-
-			// Number of blobs
-			if( !LevelUtil.Get_Line( f, out buf, 256 ) ) return( false );
-			m_blobs = (uint)CRT.atoi( buf );
-
-			// Objects
-			f.Get_u32( out m_num_objects );
-
-			if( m_num_objects > 16 )
-				App.Error( true, "To many objects background allocated for level \"" + tmx + "\"\n" );
-
-			for( i=0; i<m_num_objects; i++ )
-				m_objects[i].Load( f );
-
-			// Overrides
-			if( !LevelUtil.Get_Line( f, out buf, 256 ) ) return( false );
-			m_overrides.Setup( buf );
-
-			// Tasks
-			m_tasks.Load( f, m_data );
-
-			// Custom layers
-			if( !LevelUtil.Get_Line( f, out buf, 256 ) ) return( false );
-			m_num_custom_layers = (uint)CRT.atoi( buf );
-
-			// ORIGINAL BUG: m_custom_layers is never allocated, so any level with custom layers would crash.
-			// Every level in levels.txt has a count of 0.
-			for( i=0; i<m_num_custom_layers; i++ )
-				m_custom_layers[i].Load( f );
-
-			Setup_Check_Points();
-
-			return( true );
-		}
-
-		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		// Refactor Phase 3: the level from its LevelTable entry and prefab, in the order Load read levels.txt
 		public void Setup( LevelTable.Entry e )
 		{
@@ -701,7 +554,6 @@ namespace Iridium
 			if( e.m_map == null )
 				App.Error( true, "Unable to load: " + e.m_name );
 
-			m_data  = e.m_map.Build_TMX( app.m_jwin );
 			m_tiles = new Level_Tiles( e.m_map, e.m_grids, app.m_jwin );
 
 			m_seed      = e.m_seed;
@@ -738,55 +590,14 @@ namespace Iridium
 				m_tasks.m_tasks[ i ].Setup( e.m_tasks[ i ].m_message, e.m_tasks[ i ].m_display, e.m_tasks[ i ].m_ids ?? new int[ 0 ] );
 
 			// Refactor Phase 3e: the exit and checkpoints placed in the level prefab
-			if( !Level.s_from_tmx )
-			{
-				m_tasks.Set_Exit( e.m_map );
+			m_tasks.Set_Exit( e.m_map );
 
-				foreach( Level_Checkpoint c in e.m_map.GetComponentsInChildren<Level_Checkpoint>( true ) )
+			foreach( Level_Checkpoint c in e.m_map.GetComponentsInChildren<Level_Checkpoint>( true ) )
+			{
+				if( m_num_check_points < MAX_CHECK_POINT )
 				{
-					if( m_num_check_points < MAX_CHECK_POINT )
-					{
-						m_check_data[ m_num_check_points ].Setup( c );
-						m_num_check_points++;
-					}
-				}
-			}
-			else
-			{
-				m_tasks.Set_Exit( m_data );
-
-				Setup_Check_Points();
-			}
-		}
-
-		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		// Setup checkpoint info from the loaded TMX
-		void Setup_Check_Points()
-		{
-			uint          i, o;
-			TMX_Object_Ex obj;
-			Level_CP      cp;
-
-			if( m_data.m_num_olayers > 0 )
-			{
-				for( i=0, o=0; o<m_data.m_num_olayers; o++ )
-				{
-					obj = (TMX_Object_Ex)m_data.m_olayers[ o ].m_objects;
-
-					while( obj != null )
-					{
-						if( (obj.m_name != null) && string.Equals( obj.m_name, "Check", StringComparison.OrdinalIgnoreCase ) )
-						{
-							if( m_num_check_points < MAX_CHECK_POINT )
-							{
-								cp = m_check_data[ m_num_check_points ];
-								cp.Setup( obj );
-								m_num_check_points++;
-							}
-						}
-
-						obj = (TMX_Object_Ex)obj.m_next;
-					}
+					m_check_data[ m_num_check_points ].Setup( c );
+					m_num_check_points++;
 				}
 			}
 		}
@@ -867,13 +678,8 @@ namespace Iridium
 		public uint         m_pos_h, m_pos_v;								// Pixels on screen (Horizontally and Vertiacally)
 		public float        m_tile_width, m_tile_height;					// Size in screen percentages
 
-		// Refactor Phase 3e: set the level up from the TMX map objects instead of what is placed in the level prefab
-		// (SpawnCheck compares the two)
-		public static bool  s_from_tmx = false;
-
 		// Cached values
 		public Level_Data   m_current;										// Current level data
-		public TMX_Map      m_tmx;											// Current TMX cached pointer (map objects at setup, until refactor Phase 3e)
 		public Level_Tiles  m_tiles;										// Current tile layers (refactor Phase 3d)
 		public float        m_bottom_offset;								// m_tiles.m_bottom_offset (the C++ read it on the TMX)
 		public uint         m_map_width, m_map_height;						// Number of tiles
@@ -898,7 +704,6 @@ namespace Iridium
 
 			// Cached values
 			m_current       = null;
-			m_tmx           = null;
 			m_tiles         = null;
 			m_bottom_offset = 0.0f;
 
@@ -947,50 +752,6 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		// The original Init's reading of data/levels.txt and the .tmx files (refactor Phase 3: for LevelCheck, which
-		// compares the result with Init)
-		public void Init_From_File()
-		{
-			CFile  f = new CFile();
-			string line;
-			uint   i;
-
-			if( !f.Load( "data/levels.txt" ) )
-			{
-				App.Error( true, "Unable to load level setup file!!!" );
-			}
-
-			m_count = 0;
-
-			while( f.Get_Line( out line, 256 ) != 0 )
-			{
-				// Skip comments
-				if( (line.Length >= 2) && (line[0]=='/') && (line[1]=='/') )
-					continue;
-
-				// How many game levels
-				m_count = (uint)CRT.atoi( line );
-
-				// How may tutorial levels
-				f.Get_Line( out line, 256 );
-				m_tutorials = (uint)CRT.atoi( line );
-
-				// Total level requirements
-				m_total = m_count + m_tutorials;
-
-				m_data = new Level_Data[ m_total ];
-
-				for( i=0; i<m_total; i++ )
-				{
-					m_data[i] = new Level_Data();
-					m_data[i].Load( f );
-				}
-
-				break;
-			}
-		}
-
-		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public void Setup( uint level )
 		{
 			App app = App.app;
@@ -1005,7 +766,6 @@ namespace Iridium
 			else
 				m_current = m_data[ level ];
 
-			m_tmx   = m_current.m_data;
 			m_tiles = m_current.m_tiles;
 
 			m_bottom_offset = m_tiles.m_bottom_offset;

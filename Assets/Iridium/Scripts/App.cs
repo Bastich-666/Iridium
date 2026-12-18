@@ -149,8 +149,6 @@ namespace Iridium
 		{
 			app = this;
 
-			TMX.TMX_flags = TMX.TMX_Textures;
-
 			JEng.Setup_Data_Path( "Nebula-Design", "Iridium" );
 			JEng.Initialize( "config.txt" );
 

@@ -118,9 +118,6 @@ namespace Iridium.EditorTools
 				// Phase 4e: console commands and cheats
 				Console_Test( app );
 				Assembly_Load_All( app );		// silo Init adds children to the live NME list
-
-				// Refactor Phase 3e: every level set up from the prefabs against the TMX objects (last: it sets up each level)
-				Debug.Log( "SMOKE: spawn check " + SpawnCheck.Check( app ) );
 			}
 			catch( Exception e )
 			{

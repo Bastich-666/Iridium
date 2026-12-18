@@ -32,18 +32,19 @@ namespace Iridium.EditorTools
 		// Folders left for later phases (or never used at runtime)
 		static readonly string[] s_skip_dirs = { "shaders", "upgrades" };
 
-		// Files now held in the data table assets (Iridium > Import Data Tables reads them from the original folder)
+		// Files now held in the data table assets (Iridium > Import Data Tables reads them from the original folder;
+		// levels.txt is the LevelTable, Iridium > Import Levels)
 		static readonly HashSet<string> s_table_files = new HashSet<string>( StringComparer.OrdinalIgnoreCase )
 		{
 			"Craft.csv", "Turrets.csv", "Launchers.csv", "Mines.csv", "Rockets.csv", "Structures.csv",
-			"greeble.txt", "formations.txt", "samples.txt", "voices.txt", "music.txt"
+			"greeble.txt", "formations.txt", "samples.txt", "voices.txt", "music.txt", "levels.txt"
 		};
 
 		// Extensions copied as is (.spr files are now SpriteSheet assets: Iridium > Import Sprite Sheets reads them from the
-		// original folder)
+		// original folder; .tmx / .tsx levels are the level prefabs: Iridium > Import Levels reads them from there)
 		static readonly HashSet<string> s_copy_ext = new HashSet<string>( StringComparer.OrdinalIgnoreCase )
 		{
-			".txt", ".csv", ".tmx", ".tsx", ".ass", ".png", ".jpg", ".wav", ".ogg"
+			".txt", ".csv", ".ass", ".png", ".jpg", ".wav", ".ogg"
 		};
 
 		// --------------------------------------------------------------------------------------------------------------

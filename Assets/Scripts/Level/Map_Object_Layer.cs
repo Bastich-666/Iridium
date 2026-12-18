@@ -1,6 +1,6 @@
 // --------------------------------------------------------------------------------------------------------------
-// One object layer of a level prefab (refactor Phase 3): a TMX object group. Its objects are its children
-// (Map_Object) in the order the game walks them (by id, as TMX_OLayer.Sort leaves them).
+// One object layer of a level prefab (refactor Phase 3): a TMX object group. What was placed from its objects
+// is under its "Spawns" child (Import Level Spawns, refactor Phase 3e), in the order the game walks them (by id).
 // --------------------------------------------------------------------------------------------------------------
 
 using UnityEngine;

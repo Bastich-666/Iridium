@@ -1,6 +1,6 @@
 // --------------------------------------------------------------------------------------------------------------
 // Plain data the level prefabs store for the TMX map structures (refactor Phase 3): properties, tilesets and the
-// tile layer cells a Tilemap does not hold. Level_Map_Build turns them back into the TMX classes the game uses.
+// tile layer cells a Tilemap does not hold. Iridium > Import Levels fills them from the parse.
 // --------------------------------------------------------------------------------------------------------------
 
 using System;
@@ -20,49 +20,6 @@ namespace Iridium
 		public int     m_int;
 		public Vector4 m_colour;
 		public bool    m_bool;
-
-		public static Map_Property[] From( TMX_Properties props )
-		{
-			Map_Property[] list = new Map_Property[ (props.m_properties != null) ? props.m_num_properties : 0 ];
-
-			for( int i=0; i<list.Length; i++ )
-			{
-				TMX_Property p = props.m_properties[ i ];
-
-				p.Get_Raw( out string s, out float f, out int n, out RGBA c, out bool b );
-
-				list[ i ] = new Map_Property
-				{
-					m_name   = p.m_name,
-					m_type   = p.m_type,
-					m_string      = s,
-					m_string_null = (s == null),
-					m_float  = f,
-					m_int    = n,
-					m_colour = new Vector4( c.x, c.y, c.z, c.w ),
-					m_bool   = b,
-				};
-			}
-
-			return( list );
-		}
-
-		// has_array: whether the parse allocated the array (a <properties> block, even an empty one)
-		public static void To( Map_Property[] list, bool has_array, TMX_Properties props )
-		{
-			if( !has_array )
-				return;
-
-			props.Allocate_Properties( (uint)list.Length );
-
-			for( int i=0; i<list.Length; i++ )
-			{
-				Map_Property m = list[ i ];
-
-				props.m_properties[ i ].Set_Raw( m.m_type, Level_Map.N( m.m_name ), m.m_string_null ? null : (m.m_string ?? ""), m.m_float, m.m_int,
-				                                 new RGBA( m.m_colour.x, m.m_colour.y, m.m_colour.z, m.m_colour.w ), m.m_bool );
-			}
-		}
 	}
 
 	// A tileset slot (TMX_Tileset); the sprite is loaded by name as the parse did

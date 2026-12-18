@@ -6,6 +6,9 @@
 //
 // Get_Property() is not ported (not referenced by Iridium).
 //
+// Refactor Phase 3f: editor only (the level importers and checks read the original .tmx files with it). The
+// PType and TMX_Types enums are in Assets/Scripts/Level/Map_Types.cs, as the level prefabs store them.
+//
 // Original: Iridium (c) J.S.Roberts 2016 - 2022
 // --------------------------------------------------------------------------------------------------------------
 
@@ -14,23 +17,6 @@ using static Iridium.MiscMath;
 
 namespace Iridium
 {
-	public enum PType
-	{
-		PT_String,
-		PT_File,
-		PT_Float,
-		PT_Int,
-		PT_Colour,
-		PT_Bool
-	}
-
-	public enum TMX_Types
-	{
-		TMX_Tile_Layer,
-		TMX_Object_Layer,
-		TMX_Unknown
-	}
-
 	// ==============================================================================================================
 	public static class TMX
 	{

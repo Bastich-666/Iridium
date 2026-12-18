@@ -43,56 +43,6 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public bool Setup( TMX_Object_Ex obj )
-		{
-			App app = App.app;
-
-			if( obj.m_poly.m_count == 0 )
-			{
-				App.Error( false, "Laser defense walls require a poly with at least 1 section / 2 points\n" );
-				return( false );
-			}
-
-			m_active        = true;
-			m_coll          = obj.m_poly;
-			m_gfx           = app.m_gfx[ GFX_NME_Laser_Wall ];
-			m_coll.m_damage = 100.0f;
-			m_id            = obj.m_id;
-			m_scale         = obj.m_scale;
-
-			if( obj.m_type != null )
-			{
-				// ORIGINAL BUG: buf is 16 chars but Get_String is told it is 256 (harmless here)
-				string buf;
-				uint   i, n;
-
-				CFile.Get_String( obj.m_type, (uint)obj.m_type.Length, 0, out buf, 256, CF_Mode.CFM_Standard );
-				n = (uint)atoi( buf );
-
-				if( n > MAX_LDendancies )
-					n = MAX_LDendancies;
-
-				for( i=0; i<n; i++ )
-				{
-					CFile.Get_String( obj.m_type, (uint)obj.m_type.Length, (int)(i+1), out buf, 256, CF_Mode.CFM_Standard );
-
-					// Use pointer as an index number for later pointer caching
-					m_children_id[ i ] = (uint)atoi( buf );
-				}
-
-				m_permanent = false;
-			}
-			else
-			{
-				m_permanent = true;
-			}
-
-			m_cidx = app.m_coll.Add_Clone( m_coll );
-
-			return( true );
-		}
-
-		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		// Refactor Phase 3e: from the level prefab
 		public bool Setup( Spawn_Laser_Wall s )
 		{

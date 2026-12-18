@@ -4,8 +4,9 @@
 // Reads the original data/levels.txt and data/levels/*.tmx (read only) with the original parsers and makes:
 //   - Tile sprites "tile <n>" on each tileset texture (a 64 pixel grid; the sprite sheet slices on the same
 //     textures are kept), a Tile asset per tile in Assets/Tiles/<tileset>, and a Tile Palette per tileset.
-//   - A prefab per level in Assets/Levels: a Grid with a Tilemap per TMX tile layer and the object groups with
-//     their objects (Level_Map, Map_Tile_Layer, Map_Object_Layer, Map_Object).
+//   - A prefab per level in Assets/Levels: a Grid with a Tilemap per TMX tile layer and an object layer per TMX
+//     object group (Level_Map, Map_Tile_Layer, Map_Object_Layer). Iridium > Import Level Spawns places the
+//     objects in them; the tile grids are baked (Level_Grids, Iridium > Bake Level Grids).
 //   - Assets/Tables/Levels.asset (LevelTable) with what levels.txt held, registered in GameData.
 //
 // After the first import the prefabs and the table are the master copy: importing again replaces them.
@@ -226,7 +227,7 @@ namespace Iridium.EditorTools
 			Make_Folder( TILE_FOLDER );
 
 			Dictionary<string, TileBase[]> tilesets = new Dictionary<string, TileBase[]>();
-			int                            layers   = 0, tiles = 0, cells = 0, objects = 0;
+			int                            layers   = 0, tiles = 0, cells = 0;
 
 			try
 			{
@@ -258,7 +259,7 @@ namespace Iridium.EditorTools
 						tilesets.Add( ts.m_gfx.Get_Name(), set );
 					}
 
-					e.m_map = Make_Level( e.m_name, tmx, set, ref layers, ref tiles, ref cells, ref objects );
+					e.m_map = Make_Level( e.m_name, tmx, set, ref layers, ref tiles, ref cells );
 
 					if( e.m_map != null )
 						e.m_grids = BakeLevelGrids.Bake( e.m_map );
@@ -288,7 +289,7 @@ namespace Iridium.EditorTools
 			AssetDatabase.SaveAssets();
 
 			Debug.Log( "IMPORT: " + table.m_levels.Length + " levels (" + table.m_count + " game, " + table.m_tutorials + " tutorial) written to " + LEVEL_FOLDER + ": " +
-			           layers + " tile layers, " + tiles + " tiles in Tilemaps, " + cells + " other cells, " + objects + " objects; " + tilesets.Count + " tilesets in " + TILE_FOLDER );
+			           layers + " tile layers, " + tiles + " tiles in Tilemaps, " + cells + " other cells; " + tilesets.Count + " tilesets in " + TILE_FOLDER );
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
@@ -468,7 +469,7 @@ namespace Iridium.EditorTools
 
 		// ----------------------------------------------------------------------------------------------------------
 		// A level prefab from a parsed map
-		static Level_Map Make_Level( string filename, TMX_Map tmx, TileBase[] tiles, ref int layers, ref int tile_count, ref int cell_count, ref int objects )
+		static Level_Map Make_Level( string filename, TMX_Map tmx, TileBase[] tiles, ref int layers, ref int tile_count, ref int cell_count )
 		{
 			string name = Disk_Name( filename );
 			string path = LEVEL_FOLDER + "/" + name + ".prefab";
@@ -548,7 +549,7 @@ namespace Iridium.EditorTools
 					m.m_offset         = new Vector2( ((TMX_Layer)l).m_offset.x, ((TMX_Layer)l).m_offset.y );
 					m.m_type           = l.m_type;
 					m.m_has_properties = (l.m_properties != null);
-					m.m_properties     = Map_Property.From( l );
+					m.m_properties     = Properties( l );
 					m.m_visible        = l.m_visible;
 					m.m_width          = l.m_width;
 					m.m_height         = l.m_height;
@@ -618,35 +619,9 @@ namespace Iridium.EditorTools
 					m.m_offset         = new Vector2( l.m_offset.x, l.m_offset.y );
 					m.m_type           = l.m_type;
 					m.m_has_properties = (l.m_properties != null);
-					m.m_properties     = Map_Property.From( l );
+					m.m_properties     = Properties( l );
 
-					for( TMX_Object_Ex o = (TMX_Object_Ex)l.m_objects; o != null; o = (TMX_Object_Ex)o.m_next )
-					{
-						GameObject og = new GameObject( o.m_id + " " + (o.m_name ?? "") );
-
-						og.transform.SetParent( go.transform, false );
-						og.transform.localPosition = lm.Pixel_To_Local( o.m_pos.x, o.m_pos.y );
-
-						Map_Object mo = og.AddComponent<Map_Object>();
-
-						mo.m_id             = o.m_id;
-						mo.m_name           = o.m_name;
-						mo.m_type           = o.m_type;
-						mo.m_pos            = new Vector2( o.m_pos.x,  o.m_pos.y );
-						mo.m_size           = new Vector2( o.m_size.x, o.m_size.y );
-						mo.m_rot            = o.m_rot;
-						mo.m_points         = new Vector3[ o.m_poly.m_count ];
-						mo.m_has_properties = (o.m_properties != null);
-						mo.m_properties     = Map_Property.From( o );
-						mo.m_scale          = o.m_scale;
-						mo.m_colour_ex      = new Vector4( o.m_colour.x, o.m_colour.y, o.m_colour.z, o.m_colour.w );
-						mo.m_drop_credits   = o.m_drop_credits;
-
-						for( uint p=0; p<o.m_poly.m_count; p++ )
-							mo.m_points[ p ] = new Vector3( o.m_poly.m_points[ p ].x, o.m_poly.m_points[ p ].y, o.m_poly.m_points[ p ].z );
-
-						objects++;
-					}
+					// The objects are placed by Iridium > Import Level Spawns (refactor Phase 3e)
 
 					ol.Add( m );
 				}
@@ -661,6 +636,33 @@ namespace Iridium.EditorTools
 			{
 				UnityEngine.Object.DestroyImmediate( root );
 			}
+		}
+
+		// A TMX property list as the prefab stores it: the whole union as parsed
+		public static Map_Property[] Properties( TMX_Properties props )
+		{
+			Map_Property[] list = new Map_Property[ (props.m_properties != null) ? props.m_num_properties : 0 ];
+
+			for( int i=0; i<list.Length; i++ )
+			{
+				TMX_Property p = props.m_properties[ i ];
+
+				p.Get_Raw( out string s, out float f, out int n, out RGBA c, out bool b );
+
+				list[ i ] = new Map_Property
+				{
+					m_name        = p.m_name,
+					m_type        = p.m_type,
+					m_string      = s,
+					m_string_null = (s == null),
+					m_float       = f,
+					m_int         = n,
+					m_colour      = new Vector4( c.x, c.y, c.z, c.w ),
+					m_bool        = b,
+				};
+			}
+
+			return( list );
 		}
 
 		// The map file's name as it is on disk (levels.txt writes some in lower case)

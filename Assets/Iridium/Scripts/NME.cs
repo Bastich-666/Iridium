@@ -643,8 +643,6 @@ namespace Iridium
 		public void Setup()
 		{
 			App     app = App.app;
-			uint    o;
-			string  lname;
 
 			Clear();
 
@@ -653,220 +651,29 @@ namespace Iridium
 
 			m_max_path = 0;
 
-			TMX_Map              tmx;
-			NME_Launcher         launcher;
-			NME_Turret           turret;
-			NME_Engine           engine;
-			NME_Pusher           pusher;
-			NME_Silo             silo;
-			NME_Path             path;
-			NME_Laser_Wall       wall;
-			NME_Mine             mine;
-			NME_Greeble          greeble;
-			NME_Asm              assembly;
-			NME_Asteroid_Spawner asteroids;
-			NME_Structure        structure;
-			NME_Rocket           rocket;
-
 			float aspect = app.m_jwin.Get_Viewport(0xffffffff).Get_Aspect();
 
-			tmx   = app.m_level.m_tmx;
-			lname = app.m_level.m_tmx.m_filename;
+			// Refactor Phase 3e: the enemies placed in the level prefab, in the order of the TMX objects (each spawn
+			// component makes its enemy as the C++ did from the object: Level_Spawn.Spawn)
+			v2d   p, sz;
+			float s;
 
-			// Refactor Phase 3e: the enemies placed in the level prefab, in the order of the TMX objects
-			if( !Level.s_from_tmx )
+			foreach( Level_Spawn spawn in app.m_level.m_tiles.m_map.GetComponentsInChildren<Level_Spawn>( true ) )
 			{
-				v2d   p, sz;
-				float s;
+				// Tile index
+				s = (float)app.m_level.m_tile_pixel_width;
+				p = spawn.Pixel_Pos() / s;
 
-				foreach( Level_Spawn spawn in app.m_level.m_tiles.m_map.GetComponentsInChildren<Level_Spawn>( true ) )
-				{
-					// Tile index
-					s = (float)app.m_level.m_tile_pixel_width;
-					p = spawn.Pixel_Pos() / s;
+				// Tile position
+				p *= app.m_level.m_tile_width;
 
-					// Tile position
-					p *= app.m_level.m_tile_width;
+				// Map is shifted instead of the objects as of 15/5/20
 
-					// Tile size
-					sz  = new v2d( spawn.m_size.x, spawn.m_size.y ) / s;
-					sz *= app.m_level.m_tile_width;
+				// Tile size
+				sz  = new v2d( spawn.m_size.x, spawn.m_size.y ) / s;
+				sz *= app.m_level.m_tile_width;
 
-					spawn.Spawn( this, p, sz );
-				}
-			}
-
-			else if( tmx.m_num_olayers > 0 )
-			{
-				TMX_Object_Ex obj;
-				v2d           p, sz;
-				float         s;
-
-				for( o=0; o<tmx.m_num_olayers; o++ )
-				{
-					obj = (TMX_Object_Ex)tmx.m_olayers[ o ].m_objects;
-
-					while( obj != null )
-					{
-						if( obj.m_name != null )
-						{
-							// Tile index
-							s = (float)app.m_level.m_tile_pixel_width;
-							p = obj.m_pos / s;
-
-							// Tile position
-							p *= app.m_level.m_tile_width;
-
-							// Map is shifted instead of the objects as of 15/5/20
-
-							// Tile size
-							sz  = obj.m_size / s;
-							sz *= app.m_level.m_tile_width;
-
-							if( _strcmpi( obj.m_name, "Launcher") == 0 )
-							{
-								launcher = new NME_Launcher();
-
-								if( launcher.Setup( p, sz, obj ) )
-									Add( launcher );
-							}
-							else if( _strcmpi( obj.m_name, "Turret") == 0 )
-							{
-								turret = new NME_Turret();
-
-								if( turret.Setup( p, sz, obj ) )
-									Add( turret );
-							}
-
-							else if( _strcmpi( obj.m_name, "Mine") == 0 )
-							{
-								mine = new NME_Mine();
-
-								if( mine.Setup( p, obj ) )
-									Add( mine );
-							}
-							else if( _strcmpi( obj.m_name, "Engine") == 0 )
-							{
-								engine = new NME_Engine();
-
-								if( engine.Setup( p, sz, obj ) )
-									Add( engine );
-							}
-							else if( _strcmpi( obj.m_name, "Pusher") == 0 )
-							{
-								pusher = new NME_Pusher();
-
-								if( pusher.Setup( p, sz, obj ) )
-									Add( pusher );
-							}
-							else if( _strcmpi( obj.m_name, "Silo_Launcher") == 0 )
-							{
-								silo = new NME_Silo();
-
-								if( silo.Setup( ST_Homer, p, sz, obj ) )
-									Add( silo );
-							}
-							else if( _strcmpi( obj.m_name, "Silo_Turret") == 0 )
-							{
-								silo = new NME_Silo();
-
-								if( silo.Setup( ST_Turret, p, sz, obj ) )
-									Add( silo );
-							}
-							else if( _strcmpi( obj.m_name, "Silo_Mine") == 0 )
-							{
-								silo = new NME_Silo();
-
-								if( silo.Setup( ST_Mine, p, sz, obj ) )
-									Add( silo );
-							}
-							else if( _strcmpi( obj.m_name, "Silo_Rocket") == 0 )
-							{
-								silo = new NME_Silo();
-
-								if( silo.Setup( ST_Rocket, p, sz, obj ) )
-									Add( silo );
-							}
-							else if( _strcmpi( obj.m_name, "Path") == 0 )
-							{
-								path = new NME_Path();
-
-								if( path.Setup( obj ) )
-									Add( path );
-							}
-							else if( _strcmpi( obj.m_name, "Formation") == 0 )
-							{
-								path = new NME_Path();
-
-								if( path.Setup_Formation( obj ) )
-									Add( path );
-							}
-							else if( _strcmpi( obj.m_name, "Laser_Wall") == 0 )
-							{
-								wall = new NME_Laser_Wall();
-
-								if( wall.Setup( obj ) )
-									Add( wall );
-							}
-
-							else if( _strcmpi( obj.m_name, "Greeble") == 0 )
-							{
-								greeble = new NME_Greeble();
-
-								if( greeble.Setup( p, sz, obj ) )
-									Add( greeble );
-							}
-
-							else if( _strcmpi( obj.m_name, "Assembly") == 0 )
-							{
-								assembly = new NME_Asm();
-
-								if( assembly.Setup( obj ) )
-									Add( assembly );
-							}
-
-							else if( _strcmpi( obj.m_name, "Asteroids") == 0 )
-							{
-								asteroids = new NME_Asteroid_Spawner();
-
-								if( asteroids.Setup( obj ) )
-									Add( asteroids );
-							}
-							else if( _strcmpi( obj.m_name, "Radar") == 0 )
-							{
-								p += (sz * 0.5f);
-								sz.y = -1;
-								structure = new NME_Structure();
-								structure.Init( null, "Radar", p, sz, obj.m_id, obj.m_scale, obj.m_drop_credits );
-								Add( structure );
-							}
-							else if( _strcmpi( obj.m_name, "Reactor") == 0 )
-							{
-								p += (sz * 0.5f);
-								sz.y = -1;
-								structure = new NME_Structure();
-								structure.Init( null, "Reactor", p, sz, obj.m_id, obj.m_scale, obj.m_drop_credits );
-								Add( structure );
-							}
-							else if( _strcmpi( obj.m_name, "Structure") == 0 )
-							{
-								structure = new NME_Structure();
-
-								if( structure.Setup( p, sz, obj ) )
-									Add( structure );
-							}
-							else if( _strcmpi( obj.m_name, "Rocket") == 0 )
-							{
-								rocket = new NME_Rocket();
-
-								if( rocket.Setup( p, sz, obj ) )
-									Add( rocket );
-							}
-						}
-
-						obj = (TMX_Object_Ex)obj.m_next;
-					}
-				}
+				spawn.Spawn( this, p, sz );
 			}
 
 			app.m_level.m_current.Cache();

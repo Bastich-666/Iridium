@@ -11,7 +11,8 @@
 // its pixel position (x, -y). Only the Spawns children are replaced; the rest of the prefab is not touched.
 //
 // Checks while placing: every object's position and polygon rebuilt from the prefab (Level_Placed.Make_Poly) must
-// equal the parse bit for bit. The game's use of them is checked by SpawnCheck.
+// equal the parse bit for bit. SpawnCheck compared the game's setup from them with the old setup from the TMX
+// objects (0 differences in all 81 level setups, refactor Phase 3e) until the old setup was removed in 3f.
 // --------------------------------------------------------------------------------------------------------------
 
 using System;

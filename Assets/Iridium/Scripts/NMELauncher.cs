@@ -227,15 +227,6 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public bool Setup( v2d p, v2d sz, TMX_Object_Ex obj )
-		{
-			// Tile centring
-			p += (sz * 0.5f);
-
-			return( Init( null, obj.m_type, p, obj.m_rot, sz, obj.m_id, obj.m_scale, obj.m_drop_credits ) );
-		}
-
-		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		// Refactor Phase 3e: from the level prefab (the settings parsed by the importer; Init's own parameter loop
 		// sees only the type name, so its 'h' / 'n' checks are made here)
 		public bool Setup( v2d p, v2d sz, Spawn_Launcher s )

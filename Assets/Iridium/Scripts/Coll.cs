@@ -24,90 +24,41 @@ namespace Iridium
 		public void Setup()
 		{
 			App     app = App.app;
-			TMX_Map tmx;
-			uint    l, i;
+			uint    i;
 			Poly    p;
 
 			Free();
 
-			tmx = app.m_level.m_tmx;
-
 			// Refactor Phase 3e: the collision polygons placed in the level prefab
-			if( !Level.s_from_tmx )
+			Level_Map map = app.m_level.m_tiles.m_map;
+			float     tw  = app.m_level.m_tile_width;
+
+			foreach( Level_Coll c in map.GetComponentsInChildren<Level_Coll>( true ) )
 			{
-				Level_Map map = app.m_level.m_tiles.m_map;
-				float     tw  = app.m_level.m_tile_width;
+				Poly src = c.Make_Poly();
 
-				foreach( Level_Coll c in map.GetComponentsInChildren<Level_Coll>( true ) )
+				p = src.Clone( 0, src.m_count+1 );
+				p.m_bounds.Reset();
+
+				// Convert pixel location into a % screen size
+				for( i=0; i<p.m_count-1; i++ )
 				{
-					Poly src = c.Make_Poly();
+					// Tile index
+					p.m_points[ i ] /= (float)map.m_tile_width;
 
-					p = src.Clone( 0, src.m_count+1 );
-					p.m_bounds.Reset();
+					// Tile position
+					p.m_points[ i ] *= tw;
 
-					// Convert pixel location into a % screen size
-					for( i=0; i<p.m_count-1; i++ )
-					{
-						// Tile index
-						p.m_points[ i ] /= (float)map.m_tile_width;
-
-						// Tile position
-						p.m_points[ i ] *= tw;
-
-						p.m_bounds.Expand( p.m_points[ i ] );
-					}
-					p.m_points[ i ] = p.m_points[ 0 ];
-
-					// Make 1 tile bigger all around (2 on x & y)
-					p.m_bounds.m_xyz1 -= new v3d(tw, tw, 0.0f );
-					p.m_bounds.m_xyz2 += new v3d(tw, tw, 0.0f );
-					p.m_bounds.Update();
-
-					Add( p );
+					p.m_bounds.Expand( p.m_points[ i ] );
 				}
-			}
+				p.m_points[ i ] = p.m_points[ 0 ];
 
-			else if( tmx.m_num_olayers > 0 )
-			{
-				TMX_Object obj;
-				float      tw;
+				// Make 1 tile bigger all around (2 on x & y)
+				p.m_bounds.m_xyz1 -= new v3d(tw, tw, 0.0f );
+				p.m_bounds.m_xyz2 += new v3d(tw, tw, 0.0f );
+				p.m_bounds.Update();
 
-				for( l=0; l<app.m_level.m_tmx.m_num_olayers; l++ )
-				{
-					obj = tmx.m_olayers[ l ].m_objects;
-					tw  = app.m_level.m_tile_width;
-
-					while( obj != null )
-					{
-						if( (obj.m_name != null) && string.Equals( obj.m_name, "Coll", StringComparison.OrdinalIgnoreCase ) )
-						{
-							p = obj.m_poly.Clone( 0, obj.m_poly.m_count+1 );
-							p.m_bounds.Reset();
-
-							// Convert pixel location into a % screen size
-							for( i=0; i<p.m_count-1; i++ )
-							{
-								// Tile index
-								p.m_points[ i ] /= (float)tmx.m_tile_width;
-
-								// Tile position
-								p.m_points[ i ] *= tw;
-
-								p.m_bounds.Expand( p.m_points[ i ] );
-							}
-							p.m_points[ i ] = p.m_points[ 0 ];
-
-							// Make 1 tile bigger all around (2 on x & y)
-							p.m_bounds.m_xyz1 -= new v3d(tw, tw, 0.0f );
-							p.m_bounds.m_xyz2 += new v3d(tw, tw, 0.0f );
-							p.m_bounds.Update();
-
-							Add( p );
-						}
-
-						obj = obj.m_next;
-					}
-				}
+				Add( p );
 			}
 		}
 

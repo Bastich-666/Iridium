@@ -44,14 +44,6 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public bool Setup( v2d p, v2d sz, TMX_Object_Ex obj )
-		{
-			Init( null, p, obj.m_rot, sz, obj.m_id, obj.m_scale, obj.m_drop_credits );
-
-			return( true );
-		}
-
-		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		// Refactor Phase 3e: from the level prefab
 		public bool Setup( v2d p, v2d sz, Spawn_Pusher s )
 		{

@@ -1,11 +1,16 @@
 // --------------------------------------------------------------------------------------------------------------
-// Level check (refactor Phase 3): for every level in the LevelTable, builds the game's TMX_Map from the level
-// prefab (Level_Map.Build_TMX, from the Tilemaps and the map objects) and parses the original .tmx file into a second
-// one (the original parser), then compares every field of the two. Floats bit for bit, textures by reference,
-// sprites by sheet name; the parent links are not followed. Also compares the LevelTable with a fresh read of the
-// original levels.txt, and each level's Level_Tiles (what the game plays with, refactor Phase 3d: built from the
-// prefab asset and its baked grids as the game builds it) with the same values worked out from the parsed map (the
-// collision values, Find_Scale's layer per cell and the columns with a value, with the original loops, 3f).
+// Level check (refactor Phase 3): for every level in the LevelTable, builds a TMX_Map from the level prefab
+// (Build_TMX: the map, tilesets, tile layers from the Tilemaps and the object layers, without their objects) and
+// parses the original .tmx file into a second one (the original parser), then compares every field of the two.
+// Floats bit for bit, textures by reference, sprites by sheet name; the parent links are not followed. The map
+// objects are what Import Level Spawns placed (checked bit for bit when it places them). Also compares the
+// LevelTable with a fresh read of the original levels.txt, and each level's Level_Tiles (what the game plays with,
+// refactor Phase 3d: built from the prefab asset and its baked grids as the game builds it) with the same values
+// worked out from the parsed map (the collision values, Find_Scale's layer per cell and the columns with a value,
+// with the original loops, 3f).
+//
+// Check_Game compares the booted game's levels with levels made from a fresh read of levels.txt, with the exit and
+// the checkpoints set up from the parsed map objects as the original did (refactor Phase 3f).
 //
 // Returns the number of differences; the smoke test logs it.
 // --------------------------------------------------------------------------------------------------------------
@@ -21,7 +26,8 @@ namespace Iridium.EditorTools
 	{
 		static int s_compared;
 		static int s_differences;
-		static bool s_skip_tiles;		// Check_Game: the file reading does not build Level_Tiles (Check compares them per map)
+		static bool s_skip_tiles;		// Check_Game: Level_Tiles are compared per map by Check
+		static bool s_skip_objects;		// Check: the prefab holds no map objects (they are the spawns)
 
 		public static int Check()
 		{
@@ -66,12 +72,14 @@ namespace Iridium.EditorTools
 
 					try
 					{
-						TMX_Map built = instance.Build_TMX( null );
+						TMX_Map built = Build_TMX( instance );
 
+						s_skip_objects = true;
 						Compare( e.m_name, "", parsed, built, typeof( TMX_Map ) );
 					}
 					finally
 					{
+						s_skip_objects = false;
 						UnityEngine.Object.DestroyImmediate( instance.gameObject );
 					}
 
@@ -201,24 +209,63 @@ namespace Iridium.EditorTools
 			s_compared    = 0;
 			s_differences = 0;
 
-			Level original = new Level();
+			Level      game     = app.m_level;
+			LevelTable table    = GameData.Get().m_levels;
+			LevelTable original = ImportLevels.Parse_Table();
 
-			original.m_tos_h       = app.m_level.m_tos_h;
-			original.m_pos_h       = app.m_level.m_pos_h;
-			original.m_tile_width  = app.m_level.m_tile_width;
-			original.m_tile_height = app.m_level.m_tile_height;
-
-			ImportLevels.With_Originals( () => { original.Init_From_File(); return( true ); } );
-
-			s_skip_tiles = true;
-
-			try
+			if( original == null )
 			{
-				Compare( "levels", "", original, app.m_level, typeof( Level ) );
+				Report( "levels.txt", "original not readable" );
 			}
-			finally
+			else
 			{
-				s_skip_tiles = false;
+				Compare( "levels", ".m_count",     original.m_count,                        game.m_count,     typeof( uint ) );
+				Compare( "levels", ".m_tutorials", original.m_tutorials,                    game.m_tutorials, typeof( uint ) );
+				Compare( "levels", ".m_total",     original.m_count + original.m_tutorials, game.m_total,     typeof( uint ) );
+
+				s_skip_tiles = true;
+
+				try
+				{
+					for( int i=0; (i<original.m_levels.Length) && (i<game.m_data.Length) && (i<table.m_levels.Length); i++ )
+					{
+						// The game's setup of the freshly read entry, with this level's prefab and grids
+						LevelTable.Entry e = original.m_levels[ i ];
+
+						e.m_map   = table.m_levels[ i ].m_map;
+						e.m_grids = table.m_levels[ i ].m_grids;
+
+						TMX_Map parsed = ImportLevels.Parse_Map( e.m_name );
+
+						if( (e.m_map == null) || (parsed == null) )
+						{
+							Report( e.m_name, (e.m_map == null) ? "no level prefab" : "original not readable" );
+							continue;
+						}
+
+						Level_Data expected = new Level_Data();
+
+						expected.Setup( e );
+
+						// The exit and the checkpoints from the parsed map objects, as the original set them up
+						expected.m_tasks.m_exit = Exit_From_TMX( parsed );
+
+						expected.m_num_check_points = 0;
+
+						for( int c=0; c<Level_Data.MAX_CHECK_POINT; c++ )
+							expected.m_check_data[ c ] = new Level_CP();
+
+						Check_Points_From_TMX( parsed, expected );
+
+						Compare( e.m_name, "", expected, game.m_data[ i ], typeof( Level_Data ) );
+					}
+				}
+				finally
+				{
+					s_skip_tiles = false;
+				}
+
+				UnityEngine.Object.DestroyImmediate( original );
 			}
 
 			Debug.Log( "CHECK: game levels vs original levels.txt and .tmx files: " + s_differences + " differences in " + s_compared + " values" );
@@ -227,12 +274,192 @@ namespace Iridium.EditorTools
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
+		// The exit area as Level_Tasks::Set_Exit read it from the loaded TMX (the first object named "Exit")
+		static Poly Exit_From_TMX( TMX_Map tmx )
+		{
+			TMX_Object_Ex obj = (TMX_Object_Ex)tmx.Find_Object_Name( "Exit" );
+
+			return( (obj != null) ? obj.Make_Poly() : null );
+		}
+
+		// ----------------------------------------------------------------------------------------------------------
+		// The checkpoints as Level_Data::Setup_Check_Points and Level_CP::Setup read them from the loaded TMX
+		static void Check_Points_From_TMX( TMX_Map tmx, Level_Data d )
+		{
+			App app = App.app;
+
+			for( uint o=0; o<tmx.m_num_olayers; o++ )
+			{
+				for( TMX_Object_Ex obj = (TMX_Object_Ex)tmx.m_olayers[ o ].m_objects; obj != null; obj = (TMX_Object_Ex)obj.m_next )
+				{
+					if( (obj.m_name == null) || !string.Equals( obj.m_name, "Check", StringComparison.OrdinalIgnoreCase ) )
+						continue;
+
+					if( d.m_num_check_points >= Level_Data.MAX_CHECK_POINT )
+						continue;
+
+					Level_CP cp = d.m_check_data[ d.m_num_check_points ];
+					v3d      v3;
+
+					cp.m_pos = obj.Get_Centre() / (float)app.m_level.m_pos_h;
+
+					v3 = obj.m_poly.m_bounds.m_xyz1 / (float)app.m_level.m_pos_h;
+					cp.m_xz1 = new v2d( v3.x, v3.z );
+
+					v3 = obj.m_poly.m_bounds.m_xyz2 / (float)app.m_level.m_pos_h;
+					cp.m_xz2 = new v2d( v3.x, v3.z );
+
+					if( obj.m_type != null )
+					{
+						uint   l     = (uint)obj.m_type.Length;
+						string param = LevelUtil.Get_String( obj.m_type, l, 0, out uint r );
+
+						if( (r > 0) && string.Equals( param, "dynamic", StringComparison.OrdinalIgnoreCase ) )
+						{
+							param = LevelUtil.Get_String( obj.m_type, l, 1, out _ );
+							cp.m_dynamic_id = (uint)CRT.atoi( param );
+						}
+					}
+
+					d.m_num_check_points++;
+				}
+			}
+		}
+
+		// ----------------------------------------------------------------------------------------------------------
+		// The prefab as the game's TMX classes (what Level_Map.Build_TMX did until refactor Phase 3f), without the map
+		// objects: they are the spawns now
+		static TMX_Map Build_TMX( Level_Map map )
+		{
+			TMX_Map tmx = new TMX_Map();
+
+			tmx.m_filename     = Level_Map.N( map.m_filename );
+			tmx.m_version      = Level_Map.N( map.m_version );
+			tmx.m_orientation  = Level_Map.N( map.m_orientation );
+			tmx.m_render_order = Level_Map.N( map.m_render_order );
+			tmx.m_width        = map.m_width;
+			tmx.m_height       = map.m_height;
+			tmx.m_tile_width   = map.m_tile_width;
+			tmx.m_tile_height  = map.m_tile_height;
+			tmx.m_pixel_width  = map.m_pixel_width;
+			tmx.m_pixel_height = map.m_pixel_height;
+
+			// Tilesets
+			for( int i=0; i<map.m_tilesets.Length && i<TMX_Base.MAX_TILESET; i++ )
+			{
+				Map_Tileset s = map.m_tilesets[ i ];
+				TMX_Tileset t = tmx.m_tileset[ i ];
+
+				t.m_base_index   = s.m_base_index;
+				t.m_name         = Level_Map.N( s.m_name );
+				t.m_tile_width   = s.m_tile_width;
+				t.m_tile_height  = s.m_tile_height;
+				t.m_total        = s.m_total;
+				t.m_columns      = s.m_columns;
+				t.m_filename     = Level_Map.N( s.m_filename );
+				t.m_image_width  = s.m_image_width;
+				t.m_image_height = s.m_image_height;
+
+				if( s.m_has_tiles )
+					t.Allocate_Tiles( s.m_total );
+
+				if( !string.IsNullOrEmpty( s.m_gfx ) )
+				{
+					t.m_gfx = new Sprite( null );
+
+					if( !t.m_gfx.Load( s.m_gfx ) )
+						Report( map.name, "unable to load tileset sprite " + s.m_gfx );
+				}
+			}
+
+			// Tile layers
+			Dictionary<UnityEngine.Tilemaps.TileBase, uint> ids = map.Tile_Ids();
+
+			tmx.m_max_tlayers = map.m_max_tlayers;
+			tmx.m_tlayers     = new TMX_TLayer[ map.m_max_tlayers ];
+
+			foreach( Map_Tile_Layer m in map.m_tile_layers )
+			{
+				TMX_TLayer_Ex l = (TMX_TLayer_Ex)tmx.Alloc_TLayer();
+
+				tmx.m_tlayers[ tmx.m_num_tlayers++ ] = l;
+
+				l.m_parent  = tmx;
+				l.m_name    = Level_Map.N( m.m_name );
+				l.m_colour  = new RGBA( m.m_colour.x, m.m_colour.y, m.m_colour.z, m.m_colour.w );
+				((TMX_Layer)l).m_offset = new v2d( m.m_offset.x, m.m_offset.y );
+				l.m_type    = m.m_type;
+
+				Properties_To( m.m_properties, m.m_has_properties, l );
+
+				l.m_visible = m.m_visible;
+				l.m_width   = m.m_width;
+				l.m_height  = m.m_height;
+				l.m_sz      = m.m_sz;
+				l.m_data    = Level_Map.Layer_Data( m, ids );
+
+				l.m_scale   = m.m_scale;
+				l.m_add     = m.m_add;
+				l.m_glow    = m.m_glow;
+				l.m_freq1   = new v2d( m.m_freq1.x, m.m_freq1.y );
+				l.m_freq2   = new v2d( m.m_freq2.x, m.m_freq2.y );
+				l.m_offset  = m.m_offset_ex;
+				l.m_distort = m.m_distort;
+				l.m_amp1    = m.m_amp1;
+				l.m_amp2    = m.m_amp2;
+				l.m_speed1  = m.m_speed1;
+				l.m_speed2  = m.m_speed2;
+			}
+
+			// Object layers (their objects are not compared: s_skip_objects)
+			tmx.m_max_olayers = map.m_max_olayers;
+			tmx.m_olayers     = new TMX_OLayer[ map.m_max_olayers ];
+
+			foreach( Map_Object_Layer m in map.m_object_layers )
+			{
+				TMX_OLayer l = new TMX_OLayer();
+
+				tmx.m_olayers[ tmx.m_num_olayers++ ] = l;
+
+				l.m_parent = tmx;
+				l.m_name   = Level_Map.N( m.m_name );
+				l.m_colour = new RGBA( m.m_colour.x, m.m_colour.y, m.m_colour.z, m.m_colour.w );
+				l.m_offset = new v2d( m.m_offset.x, m.m_offset.y );
+				l.m_type   = m.m_type;
+
+				Properties_To( m.m_properties, m.m_has_properties, l );
+			}
+
+			tmx.Finish_Load();
+
+			return( tmx );
+		}
+
+		// A stored property list back into the parser's (has_array: whether the parse allocated the array)
+		static void Properties_To( Map_Property[] list, bool has_array, TMX_Properties props )
+		{
+			if( !has_array )
+				return;
+
+			props.Allocate_Properties( (uint)list.Length );
+
+			for( int i=0; i<list.Length; i++ )
+			{
+				Map_Property m = list[ i ];
+
+				props.m_properties[ i ].Set_Raw( m.m_type, Level_Map.N( m.m_name ), m.m_string_null ? null : (m.m_string ?? ""), m.m_float, m.m_int,
+				                                 new RGBA( m.m_colour.x, m.m_colour.y, m.m_colour.z, m.m_colour.w ), m.m_bool );
+			}
+		}
+
+		// ----------------------------------------------------------------------------------------------------------
 		static void Compare( string level, string path, object a, object b, Type type )
 		{
 			// Back links, and what is not map data
 			if( path.EndsWith( ".m_parent", StringComparison.Ordinal ) || path.EndsWith( ".m_map", StringComparison.Ordinal ) ||
 			    path.EndsWith( ".m_grids", StringComparison.Ordinal ) ||
-			    (s_skip_tiles && path.EndsWith( ".m_tiles", StringComparison.Ordinal )) )
+			    (s_skip_tiles && path.EndsWith( ".m_tiles", StringComparison.Ordinal )) ||
+			    (s_skip_objects && path.EndsWith( ".m_objects", StringComparison.Ordinal )) )
 				return;
 
 			if( (a == null) || (b == null) )

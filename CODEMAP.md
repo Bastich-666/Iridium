@@ -30,7 +30,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **Upgrades (player side)**: `port/Upgrades.cs`: `Upgrades`, `Upgrade`, `UTypes`, `WType`. C++: `Upgrades.cpp`
 - **Collision (polys vs tiles)**: `port/Coll.cs`: `Coll_Handler`. C++: `Coll.cpp`
 - **Level, tasks, checkpoints**: `port/Level.cs`: `Level`, `Level_Data`, `Level_Tasks`, `Level_CP`. C++: `Level.cpp`
-- **TMX game helpers (being removed in 3f)**: `port/TMXControl.cs`: `TMX_Map`, `TMX_Object_Ex`, `TMX_TLayer_Ex`. C++: `TMX Control.cpp`
+- **TMX game helpers (editor only since 3f)**: `Assets/Editor/TMX/TMXControl.cs`: `TMX_Map`, `TMX_Object_Ex`, `TMX_TLayer_Ex`. C++: `TMX Control.cpp`
 - **Background, stars, blobs**: `port/Background.cs`: `Background`, `Star_Layer`, `Blob`. C++: `Background.cpp`
 - **Bonuses and awards**: `port/Bonus.cs`: `Bonus`, `Awards`. C++: `Bonus.cpp`
 - **Explosions**: `port/Explosions.cs`: `Explosions`, `Explosion`. C++: `Explosions.cpp`
@@ -71,7 +71,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **Sprite drawing API**: `jeng/Sprite.cs`: `Sprite`, `Sprite_Cell`. JEng5: `Sprite.cpp`
 - **Sprite shader state**: `jeng/SpriteShader.cs`: `Sprite_Shader`. JEng5: `Shader/`
 - **Textures**: `jeng/Texture.cs`: `Texture`, `Texture_Manager`. JEng5: `Texture.cpp`, `Texture Manager.cpp`
-- **TMX loader**: `jeng/TMX.cs`: `TMX`, `TMX_TLayer`, `TMX_OLayer`, `TMX_Object`. JEng5: `TMX.cpp`
+- **TMX loader (editor only since 3f)**: `Assets/Editor/TMX/TMX.cs`: `TMX`, `TMX_TLayer`, `TMX_OLayer`, `TMX_Object`. JEng5: `TMX.cpp`
 - **Input (DirectInput style)**: `jeng/Input.cs`: `Input`, `Controller`, `DIK`. JEng5: `Input.cpp`
 - **Key map**: `jeng/KeyCon.cs`: `Key_Con`. JEng5: `Edit.cpp`
 - **Sound system**: `jeng/SoundSystem.cs`: `Sound_System`, `Sound`, `Channel`. JEng5: `Sound System.cpp` (DirectSound rules)
@@ -107,8 +107,8 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 
 ## Refactor: levels (Phase 3, new)
 
-- **Level prefab root**: `new/Level/Level_Map.cs`: `Level_Map` (`Build_TMX`, `Layer_Data`; prefabs in `Assets/Levels`). C++: `TMX.cpp` (map)
-- **Prefab map data**: `new/Level/Map_Tile_Layer.cs`, `Map_Object_Layer.cs`, `Map_Object.cs`, `Map_Data.cs`, `Map_Tiles.cs`. C++: `TMX.cpp`
+- **Level prefab root**: `new/Level/Level_Map.cs`: `Level_Map` (`Layer_Data`, `Tile_Ids` editor only; prefabs in `Assets/Levels`). C++: `TMX.cpp` (map)
+- **Prefab map data**: `new/Level/Map_Tile_Layer.cs`, `Map_Object_Layer.cs`, `Map_Data.cs`, `Map_Tiles.cs`, `Map_Types.cs`. C++: `TMX.cpp`
 - **Tiles in play**: `new/Level/Level_Tiles.cs`, `Level_Tile_Layer.cs`: `Level_Tiles`, `Level_Tile_Layer`. C++: `TMX Control.cpp`
 - **Baked tile grids**: `new/Level/Level_Grids.cs`: `Level_Grids` (assets in `Assets/Levels/Grids`, linked from `LevelTable`). C++: `TMX Control.cpp` (`Check_Coll`, `Find_Scale`, `Count_Quads`)
 - **Placed objects base**: `new/Level/Spawns/Level_Placed.cs`, `Level_Spawn.cs`, `Level_Path_Spawn.cs`. C++: `TMX Control.cpp`, `NME.cpp` (setup)
@@ -122,7 +122,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **Import Sprite Sheets / check**: `Assets/Editor/ImportSpriteSheets.cs`, `SpriteSheetCheck.cs`
 - **Import Levels / check**: `Assets/Editor/ImportLevels.cs`, `LevelCheck.cs`
 - **Bake Level Grids**: `Assets/Editor/BakeLevelGrids.cs`
-- **Import Level Spawns / check**: `Assets/Editor/ImportSpawns.cs`, `SpawnCheck.cs`
+- **Import Level Spawns**: `Assets/Editor/ImportSpawns.cs`
 - **Render captures**: `Assets/Editor/RenderCapture.cs`
 - **Original data import (port)**: `Assets/Iridium/Editor/ImportOriginalData.cs`, `DataImporters.cs`
 - **Scene setup**: `Assets/Iridium/Editor/SceneSetup.cs` (scene: `Assets/Iridium/Scenes/Main.unity`)

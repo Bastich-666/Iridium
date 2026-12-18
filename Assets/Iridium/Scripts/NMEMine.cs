@@ -147,38 +147,6 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public bool Setup( v2d p, TMX_Object_Ex obj )
-		{
-			App    app = App.app;
-			string type, buf;
-			int    idx = 0;
-			uint   l   = (uint)obj.m_type.Length;
-
-			CFile.Get_String( obj.m_type, l, idx++, out type, 64, CF_Mode.CFM_Standard );
-
-			// Read parameters if any
-			while( CFile.Get_String( obj.m_type, l, idx++, out buf, 64, CF_Mode.CFM_Standard ) != 0 )
-			{
-				switch( buf[0] )
-				{
-					case 'h':
-					case 'H':
-						if( app.m_gmode != GM_Hard )
-							return( false );
-						break;
-
-					case 'n':
-					case 'N':
-						if( app.m_gmode == GM_Hard )
-							return( false );
-						break;
-				}
-			}
-
-			return( Init( type, p, obj.m_id, obj.m_scale, obj.m_drop_credits ) );
-		}
-
-		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		// Refactor Phase 3e: from the level prefab
 		public bool Setup( v2d p, Spawn_Mine s )
 		{

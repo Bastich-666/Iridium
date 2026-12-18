@@ -50,21 +50,6 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public bool Setup( v2d p, v2d sz, TMX_Object_Ex obj )
-		{
-			v2d coff;
-
-			// Apply end centring only
-			coff = new v2d(0.0f, sz.y * 0.5f);
-			coff.Rotate( -obj.m_rot );
-			p += coff;
-
-			Init( null, p, obj.m_rot + D180, sz, obj.m_id, obj.m_scale, obj.m_drop_credits );
-
-			return( true );
-		}
-
-		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		// Refactor Phase 3e: from the level prefab
 		public bool Setup( v2d p, v2d sz, Spawn_Engine s )
 		{

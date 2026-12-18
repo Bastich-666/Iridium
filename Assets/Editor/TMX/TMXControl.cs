@@ -4,8 +4,8 @@
 // Original: Iridium (c) J.S.Roberts 2016 - 2019
 // Description: TMX (Tiled) map loader and setup controller
 //
-// Refactor Phase 3d: the game plays with Level_Tiles (the tile layers from the level prefab); this is what the
-// parser (the level importer and checks) and the setup code that reads the map objects still use, until 3e.
+// Refactor Phase 3f: editor only. The game plays from the level prefabs (Level_Tiles, Level_Grids, the spawns);
+// the level importers and checks parse the original .tmx files with this and TMX.cs.
 //
 // NOTE: the C++ class "TMX" is named TMX_Map here, as the static class Iridium.TMX already holds the
 // JEng TMX parser constants and flags (TMX_flags, TMX_Textures, ...).

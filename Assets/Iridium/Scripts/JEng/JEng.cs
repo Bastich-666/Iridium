@@ -507,7 +507,7 @@ namespace Iridium
 		// Refactor (James): the tile layer glow as a soft outline just outside the layer drawn into the glow buffer
 		// (after Glow_Setup), in place of Glow_Render's blur. After Thrusters 2's sprite outline glow (Sprites/Outline
 		// Glow); the colour and the fade in near the player are the original glow's.
-		public const float OUTLINE_WIDTH    = 16.0f / 1080.0f;		// halo width, of the screen height
+		public const float OUTLINE_WIDTH    = 56.0f / 1080.0f;		// halo width, of the screen height
 		public const float OUTLINE_SOFTNESS = 1.0f;					// 0 hard edge, 1 fades to nothing at the outer edge
 
 		public void Glow_Outline( RGBA colour, v2d position )

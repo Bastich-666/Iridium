@@ -551,7 +551,7 @@ Shader "Iridium/Sprite"
 	// (the player, 0-1 of the screen) as the original glow's SPS_Colour did. Drawn additively.
 	// ==========================================================================================================
 	#define OUTLINE_DIRS  12
-	#define OUTLINE_RINGS 3
+	#define OUTLINE_RINGS 6		// Thrusters 2 uses 3; more rings keep the wider halo smooth
 
 	float4 PS_Outline( PixelInputType input )
 	{

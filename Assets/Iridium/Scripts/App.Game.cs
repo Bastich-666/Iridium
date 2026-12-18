@@ -993,7 +993,7 @@ namespace Iridium
 		// --------------------------------------------------------------------------------------------------------------
 		public v2d Get_OSP( v2d pos, float scale )
 		{
-			v2d osp = Rel( pos ) * (scale + m_level.m_tmx.m_bottom_offset);
+			v2d osp = Rel( pos ) * (scale + m_level.m_bottom_offset);
 
 			osp.y /= m_jwin.Get_Swap_Chain().Get_Aspect();
 

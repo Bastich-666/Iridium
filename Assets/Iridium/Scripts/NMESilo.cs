@@ -720,7 +720,7 @@ namespace Iridium
 
 			// Open so draw the gfx behind
 			m_size.y = -1;
-			s = app.m_level.m_tmx.m_bottom_offset + m_scale;
+			s = app.m_level.m_bottom_offset + m_scale;
 
 			if( m_silo_mode == SM_Wait )
 				spr = m_gfx;

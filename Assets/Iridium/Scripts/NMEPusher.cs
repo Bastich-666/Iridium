@@ -119,7 +119,7 @@ namespace Iridium
 			if( m_gfx != null )
 			{
 				int   f = m_gfx.Add_Frame();
-				float s = app.m_level.m_tmx.m_bottom_offset + m_scale;
+				float s = app.m_level.m_bottom_offset + m_scale;
 
 				m_gfx.Set_Frame( f, m_cell, m_osp, m_size * s, m_rot, m_colour, S_Centre );
 

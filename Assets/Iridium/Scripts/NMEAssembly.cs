@@ -2190,7 +2190,7 @@ namespace Iridium
 					}
 
 					// Scale factor to bottom layer
-					m_scale_offset -= app.m_level.m_tmx.m_bottom_offset;
+					m_scale_offset -= app.m_level.m_bottom_offset;
 
 					Get_Engine_Efficiency();
 

@@ -160,7 +160,7 @@ namespace Iridium
 				m_pos.y += (m_vec.y * tscale);
 
 				// On screen position
-				m_osp = app.Rel( m_pos ) * (app.m_level.m_tmx.m_bottom_offset + m_scale);
+				m_osp = app.Rel( m_pos ) * (app.m_level.m_bottom_offset + m_scale);
 				m_osp.y /= app.m_jwin.Get_Swap_Chain().Get_Aspect();
 				m_osp += new v2d(0.5f,0.5f);
 			}

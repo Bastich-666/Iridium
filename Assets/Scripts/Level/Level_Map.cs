@@ -5,7 +5,8 @@
 // in the original order. Iridium > Import Levels makes them from the original files; Editor/LevelCheck.cs compares
 // Build_TMX with a fresh parse of the originals.
 //
-// Build_TMX gives the game the TMX_Map it used to parse from the file, so the level code reads it unchanged.
+// Level_Tiles is what the game plays with (the tile layers, refactor Phase 3d). Build_TMX gives the TMX_Map the
+// game used to parse from the file, for the code that still reads the map objects from it at setup.
 // --------------------------------------------------------------------------------------------------------------
 
 using System.Collections.Generic;
@@ -85,13 +86,7 @@ namespace Iridium
 			}
 
 			// Tile layers
-			Dictionary<TileBase, uint> ids = new Dictionary<TileBase, uint>();
-
-			for( int i=0; i<m_tiles.Length; i++ )
-			{
-				if( m_tiles[ i ] != null )
-					ids[ m_tiles[ i ] ] = (uint)i + 1;
-			}
+			Dictionary<TileBase, uint> ids = Tile_Ids();
 
 			tmx.m_max_tlayers = m_max_tlayers;
 			tmx.m_tlayers     = new TMX_TLayer[ m_max_tlayers ];
@@ -196,6 +191,21 @@ namespace Iridium
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
+		// The TMX tile id of each tile asset (Layer_Data)
+		public Dictionary<TileBase, uint> Tile_Ids()
+		{
+			Dictionary<TileBase, uint> ids = new Dictionary<TileBase, uint>();
+
+			for( int i=0; i<m_tiles.Length; i++ )
+			{
+				if( m_tiles[ i ] != null )
+					ids[ m_tiles[ i ] ] = (uint)i + 1;
+			}
+
+			return( ids );
+		}
+
+		// ----------------------------------------------------------------------------------------------------------
 		// Unity keeps a null string as an empty one; the parse never makes an empty one (LevelCheck would show it)
 		public static string N( string s )
 		{
@@ -205,7 +215,7 @@ namespace Iridium
 		// ----------------------------------------------------------------------------------------------------------
 		// A layer's TMX values: the Tilemap's tiles (id from the tile asset, flip flags from the transform) plus the
 		// cells kept outside it
-		static uint[] Layer_Data( Map_Tile_Layer m, Dictionary<TileBase, uint> ids )
+		public static uint[] Layer_Data( Map_Tile_Layer m, Dictionary<TileBase, uint> ids )
 		{
 			uint[]  data = new uint[ m.m_sz ];
 			Tilemap tm   = m.GetComponent<Tilemap>();

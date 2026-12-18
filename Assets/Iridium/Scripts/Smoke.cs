@@ -62,7 +62,7 @@ namespace Iridium
 					{
 						pct    = m_timer.Percent_Elapsed();
 						scl    = m_scale + (0.15f * pct);
-						m_osp *= (scl + app.m_level.m_tmx.m_bottom_offset);
+						m_osp *= (scl + app.m_level.m_bottom_offset);
 						spr    = app.m_gfx[ (scl > 1.06) ? GFX_Smoke : GFX_Smoke_Back ];
 						rot    = (D45 * pct) + m_bang;
 

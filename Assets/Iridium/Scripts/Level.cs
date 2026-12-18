@@ -544,7 +544,8 @@ namespace Iridium
 		public uint            m_desc_lines;
 		public string[]        m_desc;
 		public Sprite          m_preview;
-		public TMX_Map         m_data;
+		public TMX_Map         m_data;			// the map objects, read at setup (refactor Phase 3d: until 3e)
+		public Level_Tiles     m_tiles;			// the tile layers (refactor Phase 3d)
 		public uint            m_seed;
 		public bool            m_stars;
 		public float           m_stars_spd;
@@ -564,6 +565,7 @@ namespace Iridium
 			m_desc              = null;
 			m_preview           = null;
 			m_data              = null;
+			m_tiles             = null;
 			m_seed              = 0;
 			m_stars             = true;
 			m_stars_spd         = 0.0f;
@@ -668,7 +670,8 @@ namespace Iridium
 			if( e.m_map == null )
 				App.Error( true, "Unable to load: " + e.m_name );
 
-			m_data = e.m_map.Build_TMX( app.m_jwin );
+			m_data  = e.m_map.Build_TMX( app.m_jwin );
+			m_tiles = new Level_Tiles( e.m_map, app.m_jwin );
 
 			m_seed      = e.m_seed;
 			m_stars     = e.m_stars;
@@ -758,13 +761,13 @@ namespace Iridium
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public uint Check_Coll_Player( v2d pos )
 		{
-			return( m_data.Check_Coll( m_data.m_coll_player, pos ) );
+			return( m_tiles.Check_Coll_Player( pos ) );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public uint Check_Coll_NME( v2d pos )
 		{
-			return( m_data.Check_Coll( m_data.m_coll_nme, pos ) );
+			return( m_tiles.Check_Coll_NME( pos ) );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -780,7 +783,7 @@ namespace Iridium
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public float Find_Floor_Scale( v2d pos )
 		{
-			return( m_data.Find_Scale( pos ) );
+			return( m_tiles.Find_Scale( pos ) );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -818,7 +821,9 @@ namespace Iridium
 
 		// Cached values
 		public Level_Data   m_current;										// Current level data
-		public TMX_Map      m_tmx;											// Current TMX cached pointer
+		public TMX_Map      m_tmx;											// Current TMX cached pointer (map objects at setup, until refactor Phase 3e)
+		public Level_Tiles  m_tiles;										// Current tile layers (refactor Phase 3d)
+		public float        m_bottom_offset;								// m_tiles.m_bottom_offset (the C++ read it on the TMX)
 		public uint         m_map_width, m_map_height;						// Number of tiles
 		public uint         m_map_pixel_width, m_map_pixel_height;			// Total number of pixels for all tiles
 		public uint         m_tile_pixel_width, m_tile_pixel_height;		// True pixel size per tile
@@ -840,8 +845,10 @@ namespace Iridium
 			m_tile_height = 1.0f / (float)m_tos_v;
 
 			// Cached values
-			m_current = null;
-			m_tmx     = null;
+			m_current       = null;
+			m_tmx           = null;
+			m_tiles         = null;
+			m_bottom_offset = 0.0f;
 
 			m_map_width        =
 			m_map_height       =
@@ -946,17 +953,20 @@ namespace Iridium
 			else
 				m_current = m_data[ level ];
 
-			m_tmx = m_current.m_data;
+			m_tmx   = m_current.m_data;
+			m_tiles = m_current.m_tiles;
 
-			m_tmx.Generate_Buffers();
+			m_bottom_offset = m_tiles.m_bottom_offset;
+
+			m_tiles.Instantiate();
 
 			// Number of tiles
-			m_map_width  = m_tmx.m_width;
-			m_map_height = m_tmx.m_height;
+			m_map_width  = m_tiles.m_width;
+			m_map_height = m_tiles.m_height;
 
 			// True pixel size per tile
-			m_tile_pixel_width  = m_tmx.m_tile_width;
-			m_tile_pixel_height = m_tmx.m_tile_height;
+			m_tile_pixel_width  = m_tiles.m_tile_width;
+			m_tile_pixel_height = m_tiles.m_tile_height;
 
 			// Total number of pixels for all tiles
 			m_map_pixel_width  = m_map_width  * m_tile_pixel_width;
@@ -1054,22 +1064,22 @@ namespace Iridium
 
 		public void Render_Background()
 		{
-			m_tmx.Render_Background();
+			m_tiles.Render_Background();
 		}
 
 		public void Render_Middle_First()
 		{
-			m_tmx.Render_Middle_First();
+			m_tiles.Render_Middle_First();
 		}
 
 		public void Render_Middle_Remaining()
 		{
-			m_tmx.Render_Middle_Remaining();
+			m_tiles.Render_Middle_Remaining();
 		}
 
 		public void Render_Foreground()
 		{
-			m_tmx.Render_Foreground();
+			m_tiles.Render_Foreground();
 		}
 
 		public v2d Get_Checkpoint( uint index )

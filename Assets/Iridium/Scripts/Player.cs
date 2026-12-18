@@ -140,7 +140,7 @@ namespace Iridium
 				{
 					f    = g.Add_Frame();
 					p    = app.Rel( m_pos[ i ] );
-					p   *= (1.0f + app.m_level.m_tmx.m_bottom_offset);
+					p   *= (1.0f + app.m_level.m_bottom_offset);
 					p.y /= a;
 
 					p += new v2d(0.5f,0.5f);
@@ -353,7 +353,7 @@ namespace Iridium
 
 			f    = g.Add_Frame();
 			p    = app.Rel( m_pos );
-			p   *= (1.0f + app.m_level.m_tmx.m_bottom_offset);
+			p   *= (1.0f + app.m_level.m_bottom_offset);
 			p.y /= a;
 
 			p += new v2d(0.5f,0.5f);
@@ -1134,7 +1134,7 @@ namespace Iridium
 
 			// Make on screen position relative to view location
 			m_osp  = m_pos - app.m_pos;
-			m_osp *= (1.0f + app.m_level.m_tmx.m_bottom_offset);
+			m_osp *= (1.0f + app.m_level.m_bottom_offset);
 
 			m_osp.y /= app.m_jwin.Get_Swap_Chain().Get_Aspect();
 			m_osp += new v2d(0.5f,0.5f);
@@ -1340,7 +1340,7 @@ namespace Iridium
 				// The actual intersection test already has its y axis scaled
 				cp  = m_pos;
 				cp -= app.m_pos;
-				cp /= app.m_level.m_tmx.m_coll_player.m_scale;
+				cp /= app.m_level.m_tiles.m_coll_player.m_scale;
 				cp += app.m_pos;
 
 				if( app.m_level.Check_Coll_Player( cp, mv2 ) != 0xffffffff )
@@ -1379,12 +1379,12 @@ namespace Iridium
 
 			// Clamp to level size
 			float tw,th;
-			TMX_Map tmx;
+			Level_Tiles tmx;
 			float w,h;
 
 			tw  = 1.0f / (float)app.m_level.m_tos_h;
 			th  = 1.0f / (float)app.m_level.m_tos_v;
-			tmx = app.m_level.m_current.m_data;
+			tmx = app.m_level.m_current.m_tiles;
 
 			w  = (float)tmx.m_width  * tw;
 			h  = (float)tmx.m_height * th;
@@ -1393,7 +1393,7 @@ namespace Iridium
 			h  = (float)tmx.m_height * app.m_level.m_tile_width;
 
 			// Clamp player location
-			float ho = app.m_level.m_tmx.m_bottom_offset + m_size.x;
+			float ho = app.m_level.m_bottom_offset + m_size.x;
 			float vo = ho * app.m_jwin.Get_Swap_Chain().Get_Aspect();
 
 			ho *= 0.5f;

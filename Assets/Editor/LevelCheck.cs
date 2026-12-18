@@ -3,7 +3,8 @@
 // prefab (Level_Map.Build_TMX, from the Tilemaps and the map objects) and parses the original .tmx file into a second
 // one (the original parser), then compares every field of the two. Floats bit for bit, textures by reference,
 // sprites by sheet name; the parent links are not followed. Also compares the LevelTable with a fresh read of the
-// original levels.txt.
+// original levels.txt, and each level's Level_Tiles (what the game plays with, refactor Phase 3d: built from the
+// prefab asset as the game builds it) with the same values worked out from the parsed map.
 //
 // Returns the number of differences; the smoke test logs it.
 // --------------------------------------------------------------------------------------------------------------
@@ -19,6 +20,7 @@ namespace Iridium.EditorTools
 	{
 		static int s_compared;
 		static int s_differences;
+		static bool s_skip_tiles;		// Check_Game: the file reading does not build Level_Tiles (Check compares them per map)
 
 		public static int Check()
 		{
@@ -72,6 +74,8 @@ namespace Iridium.EditorTools
 						UnityEngine.Object.DestroyImmediate( instance.gameObject );
 					}
 
+					Compare( e.m_name, ".tiles", Tiles_From_TMX( parsed ), new Level_Tiles( e.m_map, null ), typeof( Level_Tiles ) );
+
 					levels++;
 				}
 			}
@@ -79,6 +83,70 @@ namespace Iridium.EditorTools
 			Debug.Log( "CHECK: levels vs original levels.txt and .tmx files: " + s_differences + " differences in " + s_compared + " values (" + levels + " maps)" );
 
 			return( s_differences );
+		}
+
+		// ----------------------------------------------------------------------------------------------------------
+		// A parsed map's tile layers as Level_Tiles, from what the C++ kept on its TMX layers (the property callback)
+		static Level_Tiles Tiles_From_TMX( TMX_Map tmx )
+		{
+			Level_Tiles t = new Level_Tiles();
+
+			t.m_width       = tmx.m_width;
+			t.m_height      = tmx.m_height;
+			t.m_tile_width  = tmx.m_tile_width;
+			t.m_tile_height = tmx.m_tile_height;
+			t.m_gfx         = tmx.m_tileset[ 0 ].m_gfx;
+			t.m_num_layers  = tmx.m_num_tlayers;
+			t.m_layers      = new Level_Tile_Layer[ t.m_num_layers ];
+
+			for( uint i=0; i<t.m_num_layers; i++ )
+			{
+				TMX_TLayer_Ex    l = (TMX_TLayer_Ex)tmx.m_tlayers[ i ];
+				Level_Tile_Layer o = new Level_Tile_Layer();
+
+				o.m_name    = l.m_name;
+				o.m_visible = l.m_visible;
+				o.m_width   = l.m_width;
+				o.m_height  = l.m_height;
+				o.m_sz      = l.m_sz;
+				o.m_data    = l.m_data;
+				o.m_scale   = l.m_scale;
+				o.m_add     = l.m_add;
+				o.m_glow    = l.m_glow;
+				o.m_freq1   = l.m_freq1;
+				o.m_freq2   = l.m_freq2;
+				o.m_offset  = l.m_offset;
+				o.m_distort = l.m_distort;
+				o.m_amp1    = l.m_amp1;
+				o.m_amp2    = l.m_amp2;
+				o.m_speed1  = l.m_speed1;
+				o.m_speed2  = l.m_speed2;
+
+				t.m_layers[ i ] = o;
+			}
+
+			t.Find_Layers();
+
+			// The C++ shortcuts, by layer
+			if( Index_Of( t, t.m_coll_player ) != Index_Of_TMX( tmx, tmx.m_coll_player ) )
+				Report( tmx.m_filename, ".tiles.m_coll_player is not the parse's layer" );
+
+			if( Index_Of( t, t.m_coll_nme ) != Index_Of_TMX( tmx, tmx.m_coll_nme ) )
+				Report( tmx.m_filename, ".tiles.m_coll_nme is not the parse's layer" );
+
+			s_compared += 2;
+
+			return( t );
+		}
+
+		static int Index_Of( Level_Tiles t, Level_Tile_Layer l )
+		{
+			return( (l == null) ? -1 : Array.IndexOf( t.m_layers, l ) );
+		}
+
+		static int Index_Of_TMX( TMX_Map tmx, TMX_TLayer_Ex l )
+		{
+			return( (l == null) ? -1 : Array.IndexOf( tmx.m_tlayers, l ) );
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
@@ -98,7 +166,16 @@ namespace Iridium.EditorTools
 
 			ImportLevels.With_Originals( () => { original.Init_From_File(); return( true ); } );
 
-			Compare( "levels", "", original, app.m_level, typeof( Level ) );
+			s_skip_tiles = true;
+
+			try
+			{
+				Compare( "levels", "", original, app.m_level, typeof( Level ) );
+			}
+			finally
+			{
+				s_skip_tiles = false;
+			}
 
 			Debug.Log( "CHECK: game levels vs original levels.txt and .tmx files: " + s_differences + " differences in " + s_compared + " values" );
 
@@ -110,7 +187,8 @@ namespace Iridium.EditorTools
 		{
 			// Back links, and what is not map data
 			if( path.EndsWith( ".m_parent", StringComparison.Ordinal ) || path.EndsWith( ".m_map", StringComparison.Ordinal ) ||
-			    path.EndsWith( ".m_source", StringComparison.Ordinal ) )
+			    path.EndsWith( ".m_source", StringComparison.Ordinal ) ||
+			    (s_skip_tiles && path.EndsWith( ".m_tiles", StringComparison.Ordinal )) )
 				return;
 
 			if( (a == null) || (b == null) )

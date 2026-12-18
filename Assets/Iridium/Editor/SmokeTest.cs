@@ -104,7 +104,7 @@ namespace Iridium.EditorTools
 
 				Debug.Log( "SMOKE: finished " + frame + " frames, right edge " + app.m_right_edge +
 				           " top " + app.m_top_edge + " bottom " + app.m_bottom_edge +
-				           " bottom_offset " + app.m_level.m_tmx.m_bottom_offset +
+				           " bottom_offset " + app.m_level.m_bottom_offset +
 				           " tos " + app.m_level.m_tos_h + "x" + app.m_level.m_tos_v +
 				           " map " + app.m_level.m_map_width + "x" + app.m_level.m_map_height );
 

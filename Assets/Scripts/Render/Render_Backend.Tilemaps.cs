@@ -2,8 +2,8 @@
 // Render backend, Tilemap draws (refactor Phase 3).
 //
 // A level's tile layers are the Tilemaps of its prefab (Assets/Levels). The game instantiates the current level
-// (TMX_Map.Generate_Buffers) and puts it under the backend's root here. Where the C++ drew a tile layer section
-// (TMX_TLayer_Ex.Render) the game records a Tilemap draw instead, with the world matrix and render state the
+// (Level_Tiles.Instantiate) and puts it under the backend's root here. Where the C++ drew a tile layer section
+// (Level_Tile_Layer.Render) the game records a Tilemap draw instead, with the world matrix and render state the
 // section's Sprite.Render would have had. The backend then drives that layer's TilemapRenderer the way it drives
 // its own MeshRenderer slots:
 //   sortingOrder  - the draw's position in the frame

@@ -32,9 +32,6 @@ namespace Iridium.EditorTools
 				if( args[ i ] == "-captureTag" )
 					s_tag = args[ i+1 ];
 
-			// -captureSections: draw the tile layers with the C++ section sprites (refactor Phase 3c comparison)
-			TMX_Map.s_use_sections = Array.IndexOf( args, "-captureSections" ) >= 0;
-
 			// -captureProbe level,shot,x,y (pixel from the top left)
 			for( int i=0; i<args.Length-1; i++ )
 			{

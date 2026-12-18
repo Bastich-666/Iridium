@@ -289,7 +289,7 @@ namespace Iridium.EditorTools
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
-		// Tiles of a tileset: "tile <n>" sprites on its texture (the grid TMX_TLayer_Ex.Generate_Buffers draws with:
+		// Tiles of a tileset: "tile <n>" sprites on its texture (the grid the C++ TMX_TLayer_Ex::Generate_Buffers drew with:
 		// the texture width over the tileset's columns), a Tile asset each, and a palette. Index = TMX tile id - 1.
 		static TileBase[] Make_Tiles( TMX_Tileset ts )
 		{

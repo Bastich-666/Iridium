@@ -187,7 +187,6 @@ namespace Iridium.EditorTools
 		{
 			// Back links, and what is not map data
 			if( path.EndsWith( ".m_parent", StringComparison.Ordinal ) || path.EndsWith( ".m_map", StringComparison.Ordinal ) ||
-			    path.EndsWith( ".m_source", StringComparison.Ordinal ) ||
 			    (s_skip_tiles && path.EndsWith( ".m_tiles", StringComparison.Ordinal )) )
 				return;
 

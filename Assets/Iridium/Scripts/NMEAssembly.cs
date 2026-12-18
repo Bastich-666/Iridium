@@ -2353,6 +2353,44 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Refactor Phase 3e: from the level prefab (the path from the spline)
+		public bool Setup( Spawn_Assembly s )
+		{
+			App  app  = App.app;
+			Poly poly = s.Make_Poly();
+
+			if( poly.m_count == 0 )
+			{
+				App.Error( false, "Assembly ships require a poly with at least 1 section / 2 points\n" );
+				return( false );
+			}
+
+			// Default paramter values
+			m_id            = s.m_id;
+			m_loop          = s.m_loop;
+			m_ground_based  = s.m_ground_based;
+			m_gravity_crash = s.m_gravity_crash;
+			m_speed         = s.m_has_speed ? s.m_speed : 0.001f;
+			m_parent        = s.m_has_parent ? app.Find_Object( s.m_parent_id ) : null;
+
+			if( s.m_reverse )           m_reverse       = true;
+			if( s.m_has_delayed_by )    m_delayed_by_id = s.m_delayed_by_id;
+
+			if( !s.Assembly_Mode_Ok() )
+				return( false );
+
+			if( !Load( poly, s.m_assembly, s.m_zoom ) )
+			{
+				App.Error( false, "Failed to load external assembly setup file \"" + s.m_assembly + "\"\n" );
+				return( false );
+			}
+
+			Delayed( null, s.m_delay_range, s.m_delay_seconds );
+
+			return( true );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public void Delayed( Object delayed_by, float delay_range, float delay_start )
 		{
 			// Setup delay if any

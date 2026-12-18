@@ -59,6 +59,18 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Refactor Phase 3e: from the level prefab
+		public bool Setup( v2d p, v2d sz, Spawn_Greeble s )
+		{
+			// Tile centring
+			p  += (sz * 0.5f);
+
+			Init( null, s.m_cell, p, s.m_rot, sz, s.m_id, s.m_scale, s.m_drop_credits );
+
+			return( true );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public override void Update( float tscale )
 		{
 			m_vec  = m_pos - m_lpos;

@@ -245,6 +245,21 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Refactor Phase 3e: from the level prefab (structures, radars and reactors)
+		public bool Setup( v2d p, v2d sz, Spawn_Structure s )
+		{
+			// Tile centring
+			p += (sz * 0.5f);
+
+			// Aspect fix
+			sz.y = -1;
+
+			Init( null, s.m_structure, p, sz, s.m_id, s.m_scale, s.m_drop_credits );
+
+			return( true );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public override void Update( float tscale )
 		{
 			App app = App.app;

@@ -323,6 +323,18 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Refactor Phase 3e: the first exit placed in the level prefab
+		public void Set_Exit( Level_Map map )
+		{
+			Level_Exit[] exits = map.GetComponentsInChildren<Level_Exit>( true );
+
+			if( exits.Length > 0 )
+				m_exit = exits[ 0 ].Make_Exit_Poly();
+			else
+				App.Error( false, "Unable to find exit area!!!" );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public void Reset()
 		{
 			m_current = 0;
@@ -475,6 +487,25 @@ namespace Iridium
 					}
 				}
 			}
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Refactor Phase 3e: from a checkpoint placed in the level prefab
+		public void Setup( Level_Checkpoint c )
+		{
+			App  app  = App.app;
+			Poly poly = c.Make_Poly();
+			v3d  v3;
+
+			m_pos = Level_Placed.Get_Centre( poly, c.Pixel_Pos() ) / (float)app.m_level.m_pos_h;
+
+			v3 = poly.m_bounds.m_xyz1 / (float)app.m_level.m_pos_h;
+			m_xz1 = new v2d( v3.x, v3.z );
+
+			v3 = poly.m_bounds.m_xyz2 / (float)app.m_level.m_pos_h;
+			m_xz2 = new v2d( v3.x, v3.z );
+
+			m_dynamic_id = c.m_dynamic_id;
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -706,9 +737,26 @@ namespace Iridium
 			for( uint i=0; i<m_tasks.m_count; i++ )
 				m_tasks.m_tasks[ i ].Setup( e.m_tasks[ i ].m_message, e.m_tasks[ i ].m_display, e.m_tasks[ i ].m_ids ?? new int[ 0 ] );
 
-			m_tasks.Set_Exit( m_data );
+			// Refactor Phase 3e: the exit and checkpoints placed in the level prefab
+			if( !Level.s_from_tmx )
+			{
+				m_tasks.Set_Exit( e.m_map );
 
-			Setup_Check_Points();
+				foreach( Level_Checkpoint c in e.m_map.GetComponentsInChildren<Level_Checkpoint>( true ) )
+				{
+					if( m_num_check_points < MAX_CHECK_POINT )
+					{
+						m_check_data[ m_num_check_points ].Setup( c );
+						m_num_check_points++;
+					}
+				}
+			}
+			else
+			{
+				m_tasks.Set_Exit( m_data );
+
+				Setup_Check_Points();
+			}
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -818,6 +866,10 @@ namespace Iridium
 		public uint         m_tos_h, m_tos_v;								// Tiles on screen (Horizontally and Vertiacally)
 		public uint         m_pos_h, m_pos_v;								// Pixels on screen (Horizontally and Vertiacally)
 		public float        m_tile_width, m_tile_height;					// Size in screen percentages
+
+		// Refactor Phase 3e: set the level up from the TMX map objects instead of what is placed in the level prefab
+		// (SpawnCheck compares the two)
+		public static bool  s_from_tmx = true;
 
 		// Cached values
 		public Level_Data   m_current;										// Current level data

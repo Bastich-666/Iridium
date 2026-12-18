@@ -32,7 +32,42 @@ namespace Iridium
 
 			tmx = app.m_level.m_tmx;
 
-			if( tmx.m_num_olayers > 0 )
+			// Refactor Phase 3e: the collision polygons placed in the level prefab
+			if( !Level.s_from_tmx )
+			{
+				Level_Map map = app.m_level.m_tiles.m_map;
+				float     tw  = app.m_level.m_tile_width;
+
+				foreach( Level_Coll c in map.GetComponentsInChildren<Level_Coll>( true ) )
+				{
+					Poly src = c.Make_Poly();
+
+					p = src.Clone( 0, src.m_count+1 );
+					p.m_bounds.Reset();
+
+					// Convert pixel location into a % screen size
+					for( i=0; i<p.m_count-1; i++ )
+					{
+						// Tile index
+						p.m_points[ i ] /= (float)map.m_tile_width;
+
+						// Tile position
+						p.m_points[ i ] *= tw;
+
+						p.m_bounds.Expand( p.m_points[ i ] );
+					}
+					p.m_points[ i ] = p.m_points[ 0 ];
+
+					// Make 1 tile bigger all around (2 on x & y)
+					p.m_bounds.m_xyz1 -= new v3d(tw, tw, 0.0f );
+					p.m_bounds.m_xyz2 += new v3d(tw, tw, 0.0f );
+					p.m_bounds.Update();
+
+					Add( p );
+				}
+			}
+
+			else if( tmx.m_num_olayers > 0 )
 			{
 				TMX_Object obj;
 				float      tw;

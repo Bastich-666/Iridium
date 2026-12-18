@@ -236,6 +236,20 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Refactor Phase 3e: from the level prefab (the settings parsed by the importer; Init's own parameter loop
+		// sees only the type name, so its 'h' / 'n' checks are made here)
+		public bool Setup( v2d p, v2d sz, Spawn_Launcher s )
+		{
+			// Tile centring
+			p += (sz * 0.5f);
+
+			if( !Init( null, s.m_launcher, p, s.m_rot, sz, s.m_id, s.m_scale, s.m_drop_credits ) )
+				return( false );
+
+			return( s.Mode_Ok() );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public override void Update( float tscale )
 		{
 			App app = App.app;

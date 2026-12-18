@@ -65,6 +65,22 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Refactor Phase 3e: from the level prefab
+		public bool Setup( v2d p, v2d sz, Spawn_Engine s )
+		{
+			v2d coff;
+
+			// Apply end centring only
+			coff = new v2d(0.0f, sz.y * 0.5f);
+			coff.Rotate( -s.m_rot );
+			p += coff;
+
+			Init( null, p, s.m_rot + D180, sz, s.m_id, s.m_scale, s.m_drop_credits );
+
+			return( true );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public override void Update( float tscale )
 		{
 			App app = App.app;

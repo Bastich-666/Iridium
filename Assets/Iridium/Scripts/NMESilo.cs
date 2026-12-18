@@ -336,6 +336,34 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Refactor Phase 3e: from the level prefab (the importer leaves out silos without a sub type)
+		public bool Setup( v2d p, v2d sz, Spawn_Silo s )
+		{
+			// Tile centring
+			p  += (sz * 0.5f);
+
+			if( !s.Mode_Ok() )
+				return( false );
+
+			switch( s.m_silo_type )
+			{
+				case ST_Homer:
+					return( Init_Launcher( null, s.m_sub_type, p,sz, s.m_id, s.m_scale, s.m_drop_credits, s.m_max_regen ) );
+
+				case ST_Turret:
+					return( Init_Turret( null, s.m_sub_type, p,sz, s.m_id, s.m_scale, s.m_drop_credits, s.m_max_regen ) );
+
+				case ST_Mine:
+					return( Init_Mines( null, s.m_sub_type, p,sz, s.m_id, s.m_scale, s.m_drop_credits, s.m_max_regen, s.m_max_child, s.m_radius, s.m_speed, s.m_shells, s.m_gap ) );
+
+				case ST_Rocket:
+					return( Init_Rocket( null, s.m_sub_type, p,sz, s.m_id, s.m_scale, s.m_drop_credits, s.m_max_regen ) );
+			}
+
+			return( false );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public bool Deploy( float t )
 		{
 			App                app = App.app;

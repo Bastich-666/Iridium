@@ -215,6 +215,16 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Refactor Phase 3e: from the level prefab
+		public bool Setup( v2d p, v2d sz, Spawn_Rocket s )
+		{
+			if( !s.Mode_Ok() )
+				return( false );
+
+			return( Init( s.m_rocket, p, s.m_rot, s.m_id, s.m_scale ) );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public override void Update( float tscale )
 		{
 			App             app = App.app;

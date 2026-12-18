@@ -280,6 +280,19 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Refactor Phase 3e: from the level prefab
+		public bool Setup( v2d p, v2d sz, Spawn_Turret s )
+		{
+			// Tile centring
+			p  += (sz * 0.5f);
+
+			if( !s.Mode_Ok() )
+				return( false );
+
+			return( Init( null, s.m_turret, p, sz, s.m_id, s.m_scale, s.m_drop_credits ) );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		void Fire_Shot( float damage, v2d vec, v2d pos, float ang )
 		{
 			App app = App.app;

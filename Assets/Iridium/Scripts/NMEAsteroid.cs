@@ -421,10 +421,21 @@ namespace Iridium
 				i++;
 			}
 
+			return( Setup_Area( obj.m_poly ) );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Refactor Phase 3e: the end of Setup (the spawn area from the polygon), shared with the prefab setup
+		bool Setup_Area( Poly poly )
+		{
+			App   app = App.app;
+			int   i;
+			v2d   v1, v2;
+
 			// Setup
-			m_pos = obj.m_poly.Get_Point_XZ( 1 ) / (float)app.m_level.m_pos_h;
-			v1    = obj.m_poly.Get_Point_XZ( 0 ) / (float)app.m_level.m_pos_h;
-			v2    = obj.m_poly.Get_Point_XZ( 2 ) / (float)app.m_level.m_pos_h;
+			m_pos = poly.Get_Point_XZ( 1 ) / (float)app.m_level.m_pos_h;
+			v1    = poly.Get_Point_XZ( 0 ) / (float)app.m_level.m_pos_h;
+			v2    = poly.Get_Point_XZ( 2 ) / (float)app.m_level.m_pos_h;
 
 			m_start_vec = v2 - m_pos;
 
@@ -452,6 +463,37 @@ namespace Iridium
 			m_timer.Reset();
 
 			return( true );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Refactor Phase 3e: from the level prefab (the settings in the order Setup applied them)
+		public bool Setup( Spawn_Asteroids s )
+		{
+			Poly poly = s.Make_Poly();
+
+			if( poly.m_count == 0 )
+			{
+				App.Error( false, "Asteroid spawners require a poly with 2 section / 3 points\n" );
+				return( false );
+			}
+
+			// ORIGINAL BUG: m_speed_min starts at 0.001f so it is never 0, every 's' sets the max speed
+			foreach( float speed in s.m_speeds )
+			{
+				if( m_speed_min == 0.0f )
+					m_speed_min = speed;
+				else
+					m_speed_max = speed;
+			}
+
+			if( s.m_has_spawn_rate )     m_spawn_rate     = s.m_spawn_rate;
+			if( s.m_has_disabled_by )    m_disabled_by_id = s.m_disabled_by_id;
+			if( s.m_has_max_child )      m_max_child      = s.m_max_child;
+
+			if( !s.Mode_Ok() )
+				return( false );
+
+			return( Setup_Area( poly ) );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

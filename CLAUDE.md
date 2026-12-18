@@ -79,10 +79,10 @@ Batch mode can't open the project while the Unity editor GUI has it open. Ask Ja
    - `levels.txt` (intro text, seeds, objects, checkpoints, custom layers, tasks, overrides) goes into the level prefabs or scenes.
    - Turn the TMX levels into prefabs or scenes: Tilemaps for the tile layers (keeping scale, add, glow and distort), objects as prefab instances, and the collision layers kept as data grids.
    - Use an editor importer from `data/levels`.
+   - The TMX map objects become spawn prefab instances in the level prefabs (one prefab per enemy kind, with the settings parsed once), and their paths (Path, Formation, Assembly) Unity Splines. This comes before the TMX leaves the runtime, as the TMX is the source of that information (James).
 4. **Enemies and paths:**
-   - The `.ass` assemblies become prefabs (parts, objects, attachments).
-   - NME types become prefabs, and `m_type` switches become components.
-   - Path Walker formations and assembly splines become Unity Splines.
+   - The `.ass` assemblies become prefabs (parts, objects, attachments), and the assembly splines Unity Splines.
+   - The NME classes become components on the enemy prefabs, and `m_type` switches become components.
    - Fixed-size arrays become pools.
 5. **Front end and HUD:** menus, options, key redefine, shop, hiscores, name entry, HUD and radar in UI Toolkit (resolution independent).
 6. **Input, audio, saves:**

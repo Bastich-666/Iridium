@@ -1,7 +1,7 @@
 // --------------------------------------------------------------------------------------------------------------
 // One map object of a level prefab (refactor Phase 3): a TMX object as parsed (enemy placements, paths,
-// formations, collision polygons, checkpoints, the exit). The game still reads them through TMX_Object_Ex;
-// Phase 4 turns the enemies into prefabs and the paths into splines.
+// formations, collision polygons, checkpoints, the exit). Kept for Build_TMX and LevelCheck until refactor Phase
+// 3f; the game uses the spawn prefab instances under each object layer's "Spawns" (Level_Placed, Phase 3e).
 //
 // Positions are in map pixels (64 per tile, y down) as in the TMX file. The GameObject is placed at the object's
 // position for viewing in the editor only.

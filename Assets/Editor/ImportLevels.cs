@@ -32,8 +32,8 @@ namespace Iridium.EditorTools
 		public const string TABLE_PATH   = "Assets/Tables/Levels.asset";
 		public const string TILE_PREFIX  = "tile ";
 
-		const uint MAX_TLAYERS = 64;		// Level_Data.Load: m_data.Load( jwin, tmx, 64, 8 )
-		const uint MAX_OLAYERS = 8;
+		public const uint MAX_TLAYERS = 64;		// Level_Data.Load: m_data.Load( jwin, tmx, 64, 8 )
+		public const uint MAX_OLAYERS = 8;
 
 		// ----------------------------------------------------------------------------------------------------------
 		[MenuItem( "Iridium/Import Levels" )]

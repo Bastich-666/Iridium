@@ -93,6 +93,46 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Refactor Phase 3e: from the level prefab
+		public bool Setup( Spawn_Laser_Wall s )
+		{
+			App  app  = App.app;
+			Poly poly = s.Make_Poly();
+
+			if( poly.m_count == 0 )
+			{
+				App.Error( false, "Laser defense walls require a poly with at least 1 section / 2 points\n" );
+				return( false );
+			}
+
+			m_active        = true;
+			m_coll          = poly;
+			m_gfx           = app.m_gfx[ GFX_NME_Laser_Wall ];
+			m_coll.m_damage = 100.0f;
+			m_id            = s.m_id;
+			m_scale         = s.m_scale;
+
+			if( !s.m_permanent )
+			{
+				for( uint i=0; i<s.m_children.Length; i++ )
+				{
+					// Use pointer as an index number for later pointer caching
+					m_children_id[ i ] = s.m_children[ i ];
+				}
+
+				m_permanent = false;
+			}
+			else
+			{
+				m_permanent = true;
+			}
+
+			m_cidx = app.m_coll.Add_Clone( m_coll );
+
+			return( true );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public void Clear()
 		{
 			m_timer.Reset();

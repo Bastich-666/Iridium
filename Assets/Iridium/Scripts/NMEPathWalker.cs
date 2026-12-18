@@ -696,6 +696,43 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Refactor Phase 3e: from the level prefab (the path from the spline)
+		public bool Setup( Spawn_Path s )
+		{
+			App  app  = App.app;
+			Poly poly = s.Make_Poly();
+
+			if( poly.m_count == 0 )
+			{
+				App.Error( false, "Paths require a poly with at least 1 section / 2 points\n" );
+				return( false );
+			}
+
+			Clear();
+
+			m_active = true;
+
+			m_craft_type = app.m_nme.Find_Craft( s.m_craft );
+
+			if( s.m_loop )               m_loop           = true;
+			if( s.m_has_delayed_by )     m_delayed_by_id  = s.m_delayed_by_id;
+			if( s.m_has_disabled_by )    m_disabled_by_id = s.m_disabled_by_id;
+			if( s.m_reverse )            m_reverse        = true;
+
+			if( s.m_hard_only && (app.m_gmode != GM_Hard) )
+				return( false );
+
+			Setup_Spline( poly, m_loop, m_reverse );
+			Setup_Edges();
+			Setup_Children( s.m_child_gap, s.m_batch_count, s.m_batch_size, null, s.m_delay_seconds, null );
+
+			m_timer.Set_Seconds( s.m_duration );
+			m_id  = s.m_id;
+
+			return( true );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public bool Setup_Formation( TMX_Object_Ex obj )
 		{
 			App app = App.app;
@@ -797,6 +834,47 @@ namespace Iridium
 
 			m_timer.Set_Seconds( duration );
 			m_id  = obj.m_id;
+
+			return( true );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Refactor Phase 3e: from the level prefab (the path from the spline)
+		public bool Setup_Formation( Spawn_Formation s )
+		{
+			App  app  = App.app;
+			Poly poly = s.Make_Poly();
+
+			if( poly.m_count == 0 )
+			{
+				App.Error( false, "Paths require a poly with at least 1 section / 2 points\n" );
+				return( false );
+			}
+
+			Object        delay_object, disable_object;
+			NME_Formation formation;
+
+			Clear();
+
+			m_active = true;
+
+			formation = app.m_nme.m_formation.Find( s.m_formation );
+
+			delay_object   = s.m_has_delayed_by  ? app.Find_Object( s.m_delayed_by_id )  : null;
+			disable_object = s.m_has_disabled_by ? app.Find_Object( s.m_disabled_by_id ) : null;
+
+			if( s.m_loop )       m_loop    = true;
+			if( s.m_reverse )    m_reverse = true;
+
+			if( !s.Mode_Ok() )
+				return( false );
+
+			Setup_Spline( poly, m_loop, m_reverse );
+			Setup_Edges();
+			Setup_Children( s.m_batch_count, formation, delay_object, s.m_delay_seconds, disable_object );
+
+			m_timer.Set_Seconds( s.m_duration );
+			m_id  = s.m_id;
 
 			return( true );
 		}

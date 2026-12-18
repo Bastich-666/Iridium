@@ -1,0 +1,75 @@
+// --------------------------------------------------------------------------------------------------------------
+// An enemy placed in a level prefab (refactor Phase 3e). One component per kind (Spawn_Turret, Spawn_Path, ...)
+// holds the settings the TMX object packed into its type string ("12 1 4 1 Scorpion loop"), parsed once by the
+// importer (Parse, the setup code's own parsing) instead of every time the level is set up.
+//
+// NME_Handler.Setup walks the level's spawns in order and calls Spawn, which creates the enemy as the old setup
+// from the TMX object did. The enemies themselves are still the game's NME classes, driven by App.
+//
+// Difficulty: 'h' / 'n' in the settings. The setup code read them as it went and gave up on the object in the
+// wrong mode; here they are flags, checked where the setup checked them. 'h' is hard only everywhere; 'n' is "not
+// hard" except for assemblies, where it is "normal only" (Spawn_Assembly).
+// --------------------------------------------------------------------------------------------------------------
+
+using static Iridium.GMode;
+
+namespace Iridium
+{
+	public abstract class Level_Spawn : Level_Placed
+	{
+		public bool m_hard_only;		// 'h'
+		public bool m_not_hard;			// 'n'
+
+		// ----------------------------------------------------------------------------------------------------------
+		// The settings from a TMX object's type string; false (with the reason) if the setup would have refused it
+		// whatever the mode. Called by the importer.
+		public abstract bool Parse( string type, out string error );
+
+		// Create and add the enemy (p, sz: the object's position and size in screen units, as NME_Handler.Setup
+		// worked them out)
+		public abstract void Spawn( NME_Handler nme, v2d p, v2d sz );
+
+		// ----------------------------------------------------------------------------------------------------------
+		// The 'h' / 'n' checks of the setup code
+		public bool Mode_Ok()
+		{
+			GMode mode = App.app.m_gmode;
+
+			if( m_hard_only && (mode != GM_Hard) )
+				return( false );
+
+			if( m_not_hard && (mode == GM_Hard) )
+				return( false );
+
+			return( true );
+		}
+
+		// The parameter loop of most setups: 'h' / 'n' tokens from index first on (other tokens are ignored)
+		protected void Parse_Mode_Flags( string type, int first, uint size )
+		{
+			string buf;
+			int    idx = first;
+
+			while( Token( type, idx++, size, out buf ) != 0 )
+			{
+				switch( buf[0] )
+				{
+					case 'h':
+					case 'H':
+						m_hard_only = true;
+						break;
+
+					case 'n':
+					case 'N':
+						m_not_hard = true;
+						break;
+				}
+			}
+		}
+
+		protected override UnityEngine.Color Gizmo_Colour()
+		{
+			return( new UnityEngine.Color( 1.0f, 0.25f, 0.25f, 0.8f ) );
+		}
+	}
+}

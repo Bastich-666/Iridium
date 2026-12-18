@@ -673,7 +673,30 @@ namespace Iridium
 			tmx   = app.m_level.m_tmx;
 			lname = app.m_level.m_tmx.m_filename;
 
-			if( tmx.m_num_olayers > 0 )
+			// Refactor Phase 3e: the enemies placed in the level prefab, in the order of the TMX objects
+			if( !Level.s_from_tmx )
+			{
+				v2d   p, sz;
+				float s;
+
+				foreach( Level_Spawn spawn in app.m_level.m_tiles.m_map.GetComponentsInChildren<Level_Spawn>( true ) )
+				{
+					// Tile index
+					s = (float)app.m_level.m_tile_pixel_width;
+					p = spawn.Pixel_Pos() / s;
+
+					// Tile position
+					p *= app.m_level.m_tile_width;
+
+					// Tile size
+					sz  = new v2d( spawn.m_size.x, spawn.m_size.y ) / s;
+					sz *= app.m_level.m_tile_width;
+
+					spawn.Spawn( this, p, sz );
+				}
+			}
+
+			else if( tmx.m_num_olayers > 0 )
 			{
 				TMX_Object_Ex obj;
 				v2d           p, sz;

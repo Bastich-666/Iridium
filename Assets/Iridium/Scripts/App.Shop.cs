@@ -67,9 +67,11 @@ namespace Iridium
 				u    = m_player.m_upgrades.m_upgrade[ m_shop_sel ];
 				o    = m_player.m_upgrades.Get_Option( u.m_type );
 				lu   = (o != null) ? o.m_max : 0;
-				cost = u.m_price[ lu ];
+				// ORIGINAL BUG: m_price and m_level hold m_max entries, so a fully upgraded option (lu == m_max) is read
+				// past the end. C++ read whatever followed; every value leads to "Fully Loaded", so read nothing (C# throws)
+				cost = (lu < u.m_max) ? u.m_price[ lu ] : 0;
 				h    = 0.06f;
-				ul   = u.m_level[ lu ];
+				ul   = (lu < u.m_max) ? u.m_level[ lu ] : 0;
 
 				// Ignore Lower level main weapons
 				bool plasma = (m_player.m_upgrades.Get_Option( UT_Plasma ) != null) ? true : false;
@@ -312,7 +314,7 @@ namespace Iridium
 					lp = (uint)(m_player.m_level >> 2);
 					o  = m_player.m_upgrades.Get_Option( u.m_type );
 					lu = (o != null) ? o.m_max : 0;
-					ul = u.m_level[ lu ];
+					ul = (lu < u.m_max) ? u.m_level[ lu ] : 0;		// ORIGINAL BUG: read past the end when fully upgraded (see Render_Shop); nothing is bought either way
 
 					// Upgrade available at current level
 					if( lp >= ul )

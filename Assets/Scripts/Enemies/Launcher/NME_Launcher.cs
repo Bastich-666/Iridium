@@ -3,6 +3,10 @@
 //
 // Original: Iridium (c) J.S.Roberts 2016 - 2019
 // Description: NME Launchers
+//
+// Refactor Phase 4c: NME_Launcher is the component on the Launcher prefab (Assets/Prefabs/Enemies/Launcher.prefab,
+// made by Iridium > Make Enemy Prefabs). Objects.Make puts a fresh one on a pooled instance of the prefab; App
+// drives it.
 // --------------------------------------------------------------------------------------------------------------
 
 using System;

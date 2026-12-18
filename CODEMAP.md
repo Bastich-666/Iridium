@@ -53,7 +53,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **Rockets**: `new/Enemies/Rocket/NME_Rocket.cs`: `NME_Rocket`, `NME_Rocket_Types`; `NME_Rocket` is the component on `Assets/Prefabs/Enemies/Rocket.prefab` (4c). C++: `NME Rocket.cpp`
 - **Silos**: `port/NMESilo.cs`: `NME_Silo`, `Silo_Type`, `Silo_Mode`. C++: `NME Silo.cpp`
 - **Structures (radar, reactor)**: `new/Enemies/Structure/NME_Structure.cs`: `NME_Structure`, `NME_Structure_Types`, `ST_Mode`; `NME_Structure` is the component on `Assets/Prefabs/Enemies/Structure.prefab` (4c). C++: `NME Structure.cpp`
-- **Turrets**: `port/NMETurret.cs`: `NME_Turret`, `NME_Turret_Types`. C++: `NME Turret.cpp`
+- **Turrets**: `new/Enemies/Turret/NME_Turret.cs`: `NME_Turret`, `NME_Turret_Types`, `TType`; `NME_Turret` is the component on `Assets/Prefabs/Enemies/Turret.prefab` (4c). C++: `NME Turret.cpp`
 
 ## Audio, saves, hiscores (port)
 

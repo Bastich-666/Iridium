@@ -3,6 +3,9 @@
 //
 // Original: Iridium (c) J.S.Roberts 2016 - 2019
 // Description: NME Turrets
+//
+// Refactor Phase 4c: NME_Turret is the component on the Turret prefab (Assets/Prefabs/Enemies/Turret.prefab, made by
+// Iridium > Make Enemy Prefabs). Objects.Make puts a fresh one on a pooled instance of the prefab; App drives it.
 // --------------------------------------------------------------------------------------------------------------
 
 #define Relative_Shots

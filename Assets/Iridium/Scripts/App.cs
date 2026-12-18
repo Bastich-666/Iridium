@@ -1049,12 +1049,14 @@ namespace Iridium
 					{
 						m_active = o.m_next;
 						o.m_next = null;
+						Objects.Release( o );		// delete o
 						o = m_active;
 					}
 					else
 					{
 						l.m_next = o.m_next;
 						o.m_next = null;
+						Objects.Release( o );		// delete o
 						o = l.m_next;
 					}
 				}
@@ -1124,11 +1126,15 @@ namespace Iridium
 			{
 				n = h.m_next;
 				h.m_next = null;
+				Objects.Release( h );		// delete h
 				h = n;
 			}
 
 			// Clear players next pointer
 			m_active.m_next = null;
+
+			// Refactor Phase 4c: and the objects the level made that never joined the list (see Objects)
+			Objects.Release_All_But( m_active );
 		}
 
 		// --------------------------------------------------------------------------------------------------------------

@@ -111,9 +111,19 @@ namespace Iridium
 
 	// ==============================================================================================================
 	// Base object class
+	//
+	// A Unity component since refactor Phase 4c, made and given back by Objects (on a GameObject from
+	// Object_Pool) and still driven by App (Tick, Render), with no Unity messages of its own.
 	// ==============================================================================================================
-	public class Object
+	public class Object : UnityEngine.MonoBehaviour
 	{
+		// The game's objects compare by reference, as the C++ pointers did. (Unity's == would also take an
+		// object whose component has been given back for null, and costs more.)
+		public static bool operator ==( Object a, Object b )    { return( ReferenceEquals( a, b ) ); }
+		public static bool operator !=( Object a, Object b )    { return( !ReferenceEquals( a, b ) ); }
+		public override bool Equals( object o )                 { return( ReferenceEquals( this, o ) ); }
+		public override int  GetHashCode()                      { return( System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode( this ) ); }
+
 		public string   m_name;
 		public uint     m_id;
 		public OType    m_type;

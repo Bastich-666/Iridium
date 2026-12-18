@@ -3,6 +3,9 @@
 //
 // Original: Iridium (c) J.S.Roberts 2016 - 2019
 // Description: NME Rockets
+//
+// Refactor Phase 4c: NME_Rocket is the component on the Rocket prefab (Assets/Prefabs/Enemies/Rocket.prefab, made by
+// Iridium > Make Enemy Prefabs). Objects.Make puts a fresh one on a pooled instance of the prefab; App drives it.
 // --------------------------------------------------------------------------------------------------------------
 
 using System;

@@ -50,7 +50,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **Mines**: `new/Enemies/Mine/NME_Mine.cs`: `NME_Mine`, `NME_Mine_Types`; `NME_Mine` is the component on `Assets/Prefabs/Enemies/Mine.prefab` (4c). C++: `NME Mine.cpp`
 - **Paths and formations**: `port/NMEPathWalker.cs`: `NME_Path_Walker`, `NME_Path`, `NME_Formation`, `NME_Craft_Types`. C++: `NME Path Walker.cpp`
 - **Pushers**: `new/Enemies/Pusher/NME_Pusher.cs`: `NME_Pusher`, the component on `Assets/Prefabs/Enemies/Pusher.prefab` (4c). C++: `NME Pusher.cpp`
-- **Rockets**: `port/NMERocket.cs`: `NME_Rocket`, `NME_Rocket_Types`. C++: `NME Rocket.cpp`
+- **Rockets**: `new/Enemies/Rocket/NME_Rocket.cs`: `NME_Rocket`, `NME_Rocket_Types`; `NME_Rocket` is the component on `Assets/Prefabs/Enemies/Rocket.prefab` (4c). C++: `NME Rocket.cpp`
 - **Silos**: `port/NMESilo.cs`: `NME_Silo`, `Silo_Type`, `Silo_Mode`. C++: `NME Silo.cpp`
 - **Structures (radar, reactor)**: `port/NMEStructure.cs`: `NME_Structure`, `NME_Structure_Types`. C++: `NME Structure.cpp`
 - **Turrets**: `port/NMETurret.cs`: `NME_Turret`, `NME_Turret_Types`. C++: `NME Turret.cpp`

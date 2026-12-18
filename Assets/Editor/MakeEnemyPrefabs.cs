@@ -30,6 +30,7 @@ namespace Iridium.EditorTools
 			( typeof( NME_Engine ),  "Engine"  ),
 			( typeof( NME_Mine ),    "Mine"    ),
 			( typeof( NME_Launcher ), "Launcher" ),
+			( typeof( NME_Rocket ),  "Rocket"  ),
 		};
 
 		[MenuItem( "Iridium/Make Enemy Prefabs" )]

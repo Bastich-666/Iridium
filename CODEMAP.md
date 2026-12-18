@@ -1,0 +1,127 @@
+# Code map
+
+One line per system: main files, key classes, and the original C++ file.
+`port/` = `Assets/Iridium/Scripts`, `jeng/` = `Assets/Iridium/Scripts/JEng`, `new/` = `Assets/Scripts`.
+C++ game files are in the original game folder; JEng5 files are in the JEng5 folder (paths in CLAUDE.md).
+
+## App (driver and front end, port)
+
+- **Boot, members, Update / Render dispatch**: `port/App.cs`: `App`, `GFX_Array`. C++: `App.h`, `App.cpp`
+- **Enums and defines**: `port/AppDefs.cs`: `IMode`, `GMode`, `FState`, `OType`, `GFX_Types`, `AppDefs`. C++: `App.h`, `Object.h`
+- **Game flow, level setup, camera**: `port/App.Game.cs`: `App`. C++: `App.cpp`
+- **HUD, stat bars, radar, task info, game over**: `port/App.HUD.cs`: `App`, `Stat_Bars`. C++: `App.cpp`
+- **Menus, options, redefine, title, resolutions**: `port/App.Menus.cs`: `App`, `Mode`, `Resolutions`. C++: `App.cpp`
+- **Hiscore tables, name entry, Game_Finished**: `port/App.Hiscores.cs`: `App`. C++: `App.cpp`
+- **Shop and game completion**: `port/App.Shop.cs`: `App`. C++: `App.cpp`
+- **Sound and voice wrappers**: `port/App.Audio.cs`: `App`. C++: `App.cpp`
+- **Console hooks and cheats**: `port/App.Console.cs`: `Con_Catch_All`, `Con_Cheat`. C++: `App.cpp`
+- **Video playback**: `port/App.Video.cs`: `Video_Playback`. C++: `App.cpp`
+- **Logging**: `port/App.Log.cs`: `App`. C++: `App.cpp`
+- **MI enum (leftover stubs file)**: `port/App.Stubs.cs`: `MI`. C++: `App.cpp`
+- **Menu widgets**: `port/Menu.cs`: `Menu_Controller`, `Menu_Group`, `Menu_Item`. C++: `Menu.cpp`
+- **Scrolling text pages**: `port/Scroller.cs`: `Scroller`. C++: `Scroller.cpp`
+
+## Gameplay (port)
+
+- **Base game object, animation**: `port/Object.cs`: `Object`, `Anim`. C++: `Object.cpp`
+- **Player, orbs, outriggers**: `port/Player.cs`: `Player`, `Orbs`, `OutRiggers`. C++: `Player.cpp`
+- **Controls**: `port/Controls.cs`: `Controls`. C++: `Controls.cpp`
+- **Weapons and shots**: `port/Zap.cs`: `Zap`, `Weapons`, `ZType`, `ZMode`. C++: `Zap.cpp`
+- **Upgrades (player side)**: `port/Upgrades.cs`: `Upgrades`, `Upgrade`, `UTypes`, `WType`. C++: `Upgrades.cpp`
+- **Collision (polys vs tiles)**: `port/Coll.cs`: `Coll_Handler`. C++: `Coll.cpp`
+- **Level, tasks, checkpoints**: `port/Level.cs`: `Level`, `Level_Data`, `Level_Tasks`, `Level_CP`. C++: `Level.cpp`
+- **TMX game helpers (being removed in 3f)**: `port/TMXControl.cs`: `TMX_Map`, `TMX_Object_Ex`, `TMX_TLayer_Ex`. C++: `TMX Control.cpp`
+- **Background, stars, blobs**: `port/Background.cs`: `Background`, `Star_Layer`, `Blob`. C++: `Background.cpp`
+- **Bonuses and awards**: `port/Bonus.cs`: `Bonus`, `Awards`. C++: `Bonus.cpp`
+- **Explosions**: `port/Explosions.cs`: `Explosions`, `Explosion`. C++: `Explosions.cpp`
+- **Shields**: `port/Shields.cs`: `Shields`, `Shield`. C++: `Shields.cpp`
+- **Shockwaves**: `port/Shockwave.cs`: `Shockwaves`, `Shockwave`. C++: `Shockwave.cpp`
+- **Smoke particles**: `port/Smoke.cs`: `Smoke_Handler`, `Smoke_Emitter`. C++: `Smoke.cpp`
+
+## Enemies (port)
+
+- **Enemy base and handler**: `port/NME.cs`: `NME`, `NME_Handler`, `NMEUtil`. C++: `NME.cpp`
+- **Assemblies (.ass)**: `port/NMEAssembly.cs`: `NME_Asm`, `NME_Asm_Part`, `NME_Asm_Object`, `NME_Asm_Link`. C++: `NME Assembly.cpp`
+- **Asteroids**: `port/NMEAsteroid.cs`: `NME_Asteroid`, `NME_Asteroid_Spawner`. C++: `NME Asteroid.cpp`
+- **Engines**: `port/NMEEngine.cs`: `NME_Engine`. C++: `NME Engine.cpp`
+- **Greebles**: `port/NMEGreeble.cs`: `NME_Greeble`. C++: `NME Greeble.cpp`
+- **Laser walls**: `port/NMELaserWall.cs`: `NME_Laser_Wall`. C++: `NME Laser Wall.cpp`
+- **Launchers**: `port/NMELauncher.cs`: `NME_Launcher`, `NME_Launcher_Types`. C++: `NME Launcher.cpp`
+- **Mines**: `port/NMEMine.cs`: `NME_Mine`, `NME_Mine_Types`. C++: `NME Mine.cpp`
+- **Paths and formations**: `port/NMEPathWalker.cs`: `NME_Path_Walker`, `NME_Path`, `NME_Formation`, `NME_Craft_Types`. C++: `NME Path Walker.cpp`
+- **Pushers**: `port/NMEPusher.cs`: `NME_Pusher`. C++: `NME Pusher.cpp`
+- **Rockets**: `port/NMERocket.cs`: `NME_Rocket`, `NME_Rocket_Types`. C++: `NME Rocket.cpp`
+- **Silos**: `port/NMESilo.cs`: `NME_Silo`, `Silo_Type`, `Silo_Mode`. C++: `NME Silo.cpp`
+- **Structures (radar, reactor)**: `port/NMEStructure.cs`: `NME_Structure`, `NME_Structure_Types`. C++: `NME Structure.cpp`
+- **Turrets**: `port/NMETurret.cs`: `NME_Turret`, `NME_Turret_Types`. C++: `NME Turret.cpp`
+
+## Audio, saves, hiscores (port)
+
+- **Sound effects**: `port/Samples.cs`: `Sounds`, `SFX`, `SFX_Types`. C++: `Samples.cpp`
+- **Voices**: `port/Voice.cs`: `Voice_Bank`, `Voice`, `VFX_Types`. C++: `Voice.cpp`
+- **Music**: `port/MusicHandler.cs`: `Music_Handler`, `Audio_Track`, `MId`. C++: `Music Handler.cpp`
+- **Save slots**: `port/State.cs`: `Save_Manager`, `Save_State`, `SData`. C++: `State.cpp`
+- **Hiscore IO**: `port/Hiscore.cs`: `Hiscore`, `HTable`, `HSdata`. C++: `Hiscore.cpp`
+- **Steam**: not ported. C++: `Steam.cpp`
+- **In-game editor**: out of scope. C++: `Editor.cpp`
+
+## JEng layer (port, to be removed)
+
+- **Engine globals, window, viewport**: `jeng/JEng.cs`: `JEng`, `JEng_Window`, `JEng_Viewport`. JEng5: `JEng.cpp`, `D3D Device.cpp`
+- **Sprite drawing API**: `jeng/Sprite.cs`: `Sprite`, `Sprite_Cell`. JEng5: `Sprite.cpp`
+- **Sprite shader state**: `jeng/SpriteShader.cs`: `Sprite_Shader`. JEng5: `Shader/`
+- **Textures**: `jeng/Texture.cs`: `Texture`, `Texture_Manager`. JEng5: `Texture.cpp`, `Texture Manager.cpp`
+- **TMX loader**: `jeng/TMX.cs`: `TMX`, `TMX_TLayer`, `TMX_OLayer`, `TMX_Object`. JEng5: `TMX.cpp`
+- **Input (DirectInput style)**: `jeng/Input.cs`: `Input`, `Controller`, `DIK`. JEng5: `Input.cpp`
+- **Key map**: `jeng/KeyCon.cs`: `Key_Con`. JEng5: `Edit.cpp`
+- **Sound system**: `jeng/SoundSystem.cs`: `Sound_System`, `Sound`, `Channel`. JEng5: `Sound System.cpp` (DirectSound rules)
+- **Console (F1)**: `jeng/Console.cs`: `Console`, `Con_Cmd`, `Con_Var`, `Input_Field`. JEng5: `Console.cpp`, `Edit.cpp`
+- **Video stream**: `jeng/VLCStream.cs`: `VLC_Stream`. JEng5: `VLC Stream.cpp`
+- **Config files**: `jeng/Config.cs`: `Config`, `Param`. JEng5: `Misc/Config.cpp`
+- **File IO**: `jeng/File.cs`: `CFile`, `Latin1`. JEng5: `Misc/File.cpp`
+- **Asset lookup**: `jeng/DataIndex.cs`: `DataIndex`. JEng5: none (port only)
+- **Tokeniser**: `jeng/Token.cs`: `IOToken`. JEng5: `Misc/Token.cpp`
+- **Timer**: `jeng/Timer.cs`: `Timer`. JEng5: `Misc/Timer.cpp`
+- **Misc helpers, encryption**: `jeng/Misc.cs`: `Misc`. JEng5: `Misc/Misc.cpp`, `Misc/Encryption.cpp`
+- **Maths, CRT rand**: `jeng/MiscMath.cs`: `MiscMath`. JEng5: `Math/Misc Math.cpp`
+- **Vectors**: `jeng/Vector.cs`: `v2d`, `v3d`. JEng5: `Math/Vector.cpp`
+- **Bounds, planes**: `jeng/Bounds.cs`: `AABB`, `CPlane`. JEng5: `Math/Bounds.cpp`, `Math/Plane.cpp`
+- **Polygons**: `jeng/Poly.cs`: `Poly`. JEng5: `Math/Poly.cpp`
+- **Splines**: `jeng/Spline.cs`: `Spline2`, `SplineMath`. JEng5: `Math/Spline.cpp`
+- **Colours**: `jeng/Colour.cs`: `RGBA`. JEng5: `Misc/Colour.cpp`
+
+## Refactor: data (Phase 1, new)
+
+- **Table registry**: `new/Data/GameData.cs`: `GameData` (`Assets/Resources/GameData.asset`). C++: none
+- **Table assets**: `new/Data/*Table.cs`, `NMETypeTables.cs`: `LevelTable`, `FormationTable`, `UpgradeTable`, `StructureTable`, `SampleTable`, `VoiceTable`, `MusicTable` (assets in `Assets/Tables`). C++: the loaders in `NME*.cpp`, `Upgrades.cpp`, `Samples.cpp`, `Voice.cpp`, `Music Handler.cpp`, `Level.cpp`
+- **Runtime copies of rows**: `new/Data/DataClone.cs`. C++: none
+- **Original parsers (editor only)**: `new/Data/Import/*.cs`: `NMEImport`, `AudioImport`, `*_Types` partials. C++: same loaders
+
+## Refactor: rendering (Phase 2, new)
+
+- **Render backend**: `new/Render/Render_Backend.cs`, `Render_Backend.Commands.cs`: `Render_Backend`, `Command`, `Slot`. JEng5: `Sprite.cpp`, `GFX Buffer.cpp`
+- **Tilemap draws**: `new/Render/Render_Backend.Tilemaps.cs`: `Render_Backend`. C++: `TMX Control.cpp` (section drawing)
+- **Sprite sheets**: `new/Render/SpriteSheet.cs`, `SpriteSet.cs`, `SpriteSheetLoad.cs`: `SpriteSheet`, `SpriteSet`. JEng5: `Sprite.cpp` (`Load`)
+- **.spr parser (editor only)**: `new/Render/Import/SpriteParse.cs`, `SpriteSheetStore.cs`: `Sprite` partial. JEng5: `Sprite.cpp`
+- **Shader**: `Assets/Shaders/Sprite.shader` (`Iridium/Sprite`). JEng5: `Shader/`
+
+## Refactor: levels (Phase 3, new)
+
+- **Level prefab root**: `new/Level/Level_Map.cs`: `Level_Map` (`Build_TMX`, `Layer_Data`; prefabs in `Assets/Levels`). C++: `TMX.cpp` (map)
+- **Prefab map data**: `new/Level/Map_Tile_Layer.cs`, `Map_Object_Layer.cs`, `Map_Object.cs`, `Map_Data.cs`, `Map_Tiles.cs`. C++: `TMX.cpp`
+- **Tiles in play**: `new/Level/Level_Tiles.cs`, `Level_Tile_Layer.cs`: `Level_Tiles`, `Level_Tile_Layer`. C++: `TMX Control.cpp`
+- **Placed objects base**: `new/Level/Spawns/Level_Placed.cs`, `Level_Spawn.cs`, `Level_Path_Spawn.cs`. C++: `TMX Control.cpp`, `NME.cpp` (setup)
+- **Level markers**: `new/Level/Spawns/Level_Coll.cs`, `Level_Checkpoint.cs`, `Level_Exit.cs`. C++: `Coll.cpp`, `Level.cpp`
+- **Enemy spawn kinds**: `new/Level/Spawns/Spawn_*.cs` (prefabs in `Assets/Prefabs/Spawns`). C++: the matching `NME *.cpp` setup
+- **Tiles and palettes**: `Assets/Tiles/<tileset>`. C++: none
+
+## Editor tools and checks
+
+- **Import Data Tables / check**: `Assets/Editor/ImportDataTables.cs`, `DataTableCheck.cs`
+- **Import Sprite Sheets / check**: `Assets/Editor/ImportSpriteSheets.cs`, `SpriteSheetCheck.cs`
+- **Import Levels / check**: `Assets/Editor/ImportLevels.cs`, `LevelCheck.cs`
+- **Import Level Spawns / check**: `Assets/Editor/ImportSpawns.cs`, `SpawnCheck.cs`
+- **Render captures**: `Assets/Editor/RenderCapture.cs`
+- **Original data import (port)**: `Assets/Iridium/Editor/ImportOriginalData.cs`, `DataImporters.cs`
+- **Scene setup**: `Assets/Iridium/Editor/SceneSetup.cs` (scene: `Assets/Iridium/Scenes/Main.unity`)
+- **Smoke and tutorial tests**: `Assets/Iridium/Editor/SmokeTest.cs`, `TutorialTest.cs`

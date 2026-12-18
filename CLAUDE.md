@@ -47,6 +47,11 @@ James works on two machines: paths are under `C:\Dev\` on one and `D:\` on the o
   - `m_` for member variables.
   - Write complete files, not fragments.
   - No em dashes in comments or docs.
+- **Finding code:**
+  - Check `CODEMAP.md` before searching the codebase.
+  - Use the C# language server for definitions and references before grep.
+  - Read only the relevant part of large files.
+  - Update `CODEMAP.md` when files are moved, split or renamed.
 - **Notes:**
   - Keep `docs/refactor-notes.md` up to date. Tick items off when they are done, and add new ones.
   - Out of scope: the original in-game editor (`Editor.cpp`), which is replaced by Unity editor tooling.

@@ -44,7 +44,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **Assemblies (.ass)**: `port/NMEAssembly.cs`: `NME_Asm`, `NME_Asm_Part`, `NME_Asm_Object`, `NME_Asm_Link`. C++: `NME Assembly.cpp`
 - **Asteroids**: `port/NMEAsteroid.cs`: `NME_Asteroid`, `NME_Asteroid_Spawner`. C++: `NME Asteroid.cpp`
 - **Engines**: `port/NMEEngine.cs`: `NME_Engine`. C++: `NME Engine.cpp`
-- **Greebles**: `port/NMEGreeble.cs`: `NME_Greeble`. C++: `NME Greeble.cpp`
+- **Greebles**: `new/Enemies/Greeble/NME_Greeble.cs`: `NME_Greeble`, the component on `Assets/Prefabs/Enemies/Greeble.prefab` (4c). C++: `NME Greeble.cpp`
 - **Laser walls**: `port/NMELaserWall.cs`: `NME_Laser_Wall`. C++: `NME Laser Wall.cpp`
 - **Launchers**: `port/NMELauncher.cs`: `NME_Launcher`, `NME_Launcher_Types`. C++: `NME Launcher.cpp`
 - **Mines**: `port/NMEMine.cs`: `NME_Mine`, `NME_Mine_Types`. C++: `NME Mine.cpp`
@@ -119,7 +119,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 ## Refactor: enemies (Phase 4, new)
 
 - **Assembly prefabs**: `new/Enemies/Assembly/Asm_Def.cs`, `Asm_Part_Def.cs`, `Asm_Object_Def.cs`, `Asm_Attach.cs` (prefabs in `Assets/Prefabs/Assemblies`, listed in `GameData.m_assemblies`; built by `NME_Asm.Load( Poly, string, Asm_Def, float )`). C++: `NME Assembly.cpp` (`Load`)
-- **Object factory**: `new/Enemies/Objects.cs`: `Objects.Make<T>()` makes the player and every enemy and runs `On_Make()`, `Objects.Release` gives it back; `Object_Pool.cs` holds the GameObjects ("Iridium Objects") (4c)
+- **Object factory**: `new/Enemies/Objects.cs`: `Objects.Make<T>()` makes the player and every enemy and runs `On_Make()`, `Objects.Release` gives it back; `Object_Pool.cs` holds the GameObjects ("Iridium Objects"): enemy prefab instances (`GameData.Find_Enemy`) with a fresh component each time, or plain GameObjects for classes not moved yet (4c)
 
 ## Editor tools and checks
 
@@ -129,6 +129,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **Bake Level Grids**: `Assets/Editor/BakeLevelGrids.cs`
 - **Import Level Spawns**: `Assets/Editor/ImportSpawns.cs`
 - **Import Assemblies / check**: `Assets/Editor/ImportAssemblies.cs`, `AssemblyCheck.cs`, `Assembly/AssemblyFileLoader.cs` (the original .ass loader and tokens, editor only since 4b)
+- **Make Enemy Prefabs**: `Assets/Editor/MakeEnemyPrefabs.cs` (one prefab per moved enemy class in `Assets/Prefabs/Enemies`, listed in `GameData.m_enemies`)
 - **Play check** (fixed clock, seed and input; every object dumped at set frames and compared with a recorded run): `Assets/Editor/PlayCheck.cs`, with the field dumper `Assets/Editor/ObjectDumper.cs` (shared with AssemblyCheck)
 - **Render captures**: `Assets/Editor/RenderCapture.cs`
 - **Original data import (port)**: `Assets/Iridium/Editor/ImportOriginalData.cs`, `DataImporters.cs`

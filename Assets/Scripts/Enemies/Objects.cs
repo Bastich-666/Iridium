@@ -3,11 +3,14 @@
 // Every "new NME_x()" of the port goes through Make, and the two places the C++ deletes an object (App's
 // Update_Objects and Clear_Objects) go through Release.
 //
-// An object is a component (Object is a MonoBehaviour) on a GameObject from Object_Pool. Make adds the component,
-// which runs the field initialisers, then runs the constructor body (On_Make). Release removes the component and
-// gives the GameObject back. Object compares by reference (see Object's == operator), so a reference the game
-// still holds to a released object behaves as the dangling C++ pointer did as far as compares go, and its fields
-// can still be read.
+// An object is a component (Object is a MonoBehaviour) on a GameObject from Object_Pool: an instance of the
+// class's enemy prefab (GameData.m_enemies), or a plain GameObject for a class without one yet. Make always puts
+// a fresh component on it (a new prefab instance loses the prefab's copy first; that copy is the inspector's
+// template and is not read in play), so the object starts from its field initialisers and its constructor body
+// (On_Make) exactly as it did with new. Release removes the component and gives the GameObject back.
+//
+// Object compares by reference (see Object's == operator), so a reference the game still holds to a released
+// object behaves as the dangling C++ pointer did as far as compares go, and its fields can still be read.
 //
 // Some objects never join the game's list (path walkers waiting to fly, assemblies and their parts that are not
 // placed, silo children not yet launched): the C++ leaked them or freed them with their owner, the port left
@@ -22,17 +25,35 @@ namespace Iridium
 {
 	public static class Objects
 	{
-		static HashSet<Object> s_live = new HashSet<Object>();		// made and not released
+		static HashSet<Object>            s_live   = new HashSet<Object>();					// made and not released
+		static Dictionary<Object, Object> s_prefab = new Dictionary<Object, Object>();		// live object > its prefab
 
 		public static int Live_Count()		{ return( s_live.Count ); }
 
 		// ----------------------------------------------------------------------------------------------------------
 		public static T Make<T>() where T : Object
 		{
-			GameObject go = Object_Pool.Take( typeof( T ).Name );
-			T          o  = go.AddComponent<T>();
+			Object     prefab = GameData.Get().Find_Enemy( typeof( T ) );
+			GameObject go;
+
+			if( !ReferenceEquals( prefab, null ) )
+			{
+				go = Object_Pool.Take( prefab, out bool fresh );
+
+				if( fresh )
+					UnityEngine.Object.DestroyImmediate( go.GetComponent<T>() );
+			}
+			else
+			{
+				go = Object_Pool.Take( typeof( T ).Name );
+			}
+
+			T o = go.AddComponent<T>();
 
 			s_live.Add( o );
+
+			if( !ReferenceEquals( prefab, null ) )
+				s_prefab[ o ] = prefab;
 
 			o.On_Make();
 
@@ -44,18 +65,19 @@ namespace Iridium
 			if( !s_live.Remove( o ) )
 				return;
 
+			s_prefab.TryGetValue( o, out Object prefab );
+			s_prefab.Remove( o );
+
 			// Gone with its scene (Unity's null test, not Object's)
 			if( (UnityEngine.Object)o == null )
 				return;
 
 			GameObject go = o.gameObject;
 
-			if( Application.isPlaying )
-				UnityEngine.Object.Destroy( o );
-			else
-				UnityEngine.Object.DestroyImmediate( o );
+			// At once, so the GameObject can take its next component in the same frame
+			UnityEngine.Object.DestroyImmediate( o );
 
-			Object_Pool.Give_Back( go );
+			Object_Pool.Give_Back( go, prefab );
 		}
 
 		// Every live object but keep

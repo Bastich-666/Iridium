@@ -3,6 +3,9 @@
 //
 // Original: Iridium (c) J.S.Roberts 2016 - 2019
 // Description: NME Greeble / Logo term for added surface detail
+//
+// Refactor Phase 4c: the component on the Greeble prefab (Assets/Prefabs/Enemies/Greeble.prefab, made by
+// Iridium > Make Enemy Prefabs). Objects.Make puts a fresh one on a pooled instance of the prefab; App drives it.
 // --------------------------------------------------------------------------------------------------------------
 
 using static Iridium.CRT;

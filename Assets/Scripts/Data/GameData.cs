@@ -5,7 +5,7 @@
 // master copy: edit them in the inspector. Re-running the import overwrites any edits.
 // The sprite sheets come from the .spr files (Iridium > Import Sprite Sheets) and are found by their path: plain
 // ones as SpriteSets here, the rest as SpriteSheet assets. The assembly prefabs (Iridium > Import Assemblies) are
-// found by their file name.
+// found by their file name, the enemy prefabs (Iridium > Make Enemy Prefabs) by their component class.
 // --------------------------------------------------------------------------------------------------------------
 
 using System.Collections.Generic;
@@ -28,11 +28,13 @@ namespace Iridium
 
 		public LevelTable     m_levels;               // levels.txt and the level prefabs
 		public Asm_Def[]      m_assemblies;           // the assembly prefabs (Iridium > Import Assemblies)
+		public Object[]       m_enemies;              // the enemy prefabs, one per class (Iridium > Make Enemy Prefabs)
 
 		static GameData s_data;
 		Dictionary<string, SpriteSheet> m_sheet_lookup;
 		Dictionary<string, SpriteSet>   m_set_lookup;
 		Dictionary<string, Asm_Def>     m_asm_lookup;
+		Dictionary<System.Type, Object> m_enemy_lookup;
 
 		public static GameData Get()
 		{
@@ -113,12 +115,35 @@ namespace Iridium
 			return( def );
 		}
 
+		// The enemy prefab whose component is of this class (null: the class has no prefab yet)
+		public Object Find_Enemy( System.Type type )
+		{
+			if( m_enemy_lookup == null )
+			{
+				m_enemy_lookup = new Dictionary<System.Type, Object>();
+
+				if( m_enemies != null )
+				{
+					foreach( Object e in m_enemies )
+					{
+						if( !ReferenceEquals( e, null ) && ((UnityEngine.Object)e != null) )
+							m_enemy_lookup[ e.GetType() ] = e;
+					}
+				}
+			}
+
+			m_enemy_lookup.TryGetValue( type, out Object prefab );
+
+			return( prefab );
+		}
+
 		// Forget the lookups (an import replaced a list)
 		public void Reset_Lookup()
 		{
 			m_sheet_lookup = null;
 			m_set_lookup   = null;
 			m_asm_lookup   = null;
+			m_enemy_lookup = null;
 		}
 	}
 }

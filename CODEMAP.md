@@ -48,7 +48,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **Laser walls**: `new/Enemies/LaserWall/NME_Laser_Wall.cs`: `NME_Laser_Wall`, the component on `Assets/Prefabs/Enemies/LaserWall.prefab` (4c). C++: `NME Laser Wall.cpp`
 - **Launchers**: `new/Enemies/Launcher/NME_Launcher.cs`: `NME_Launcher`, `NME_Launcher_Types`; `NME_Launcher` is the component on `Assets/Prefabs/Enemies/Launcher.prefab` (4c). C++: `NME Launcher.cpp`
 - **Mines**: `new/Enemies/Mine/NME_Mine.cs`: `NME_Mine`, `NME_Mine_Types`; `NME_Mine` is the component on `Assets/Prefabs/Enemies/Mine.prefab` (4c). C++: `NME Mine.cpp`
-- **Paths and formations**: `port/NMEPathWalker.cs`: `NME_Path_Walker`, `NME_Path`, `NME_Formation`, `NME_Craft_Types`. C++: `NME Path Walker.cpp`
+- **Paths and formations**: `new/Enemies/PathWalker/NME_Path_Walker.cs`: `NME_Path_Walker`, `NME_Formation`, `NME_Formations`, `NME_Form`, `NME_Craft_Types`; `NME_Path.cs`: `NME_Path`. `NME_Path_Walker` and `NME_Path` are the components on `Assets/Prefabs/Enemies/PathWalker.prefab` and `Path.prefab` (4c). C++: `NME Path Walker.cpp`
 - **Pushers**: `new/Enemies/Pusher/NME_Pusher.cs`: `NME_Pusher`, the component on `Assets/Prefabs/Enemies/Pusher.prefab` (4c). C++: `NME Pusher.cpp`
 - **Rockets**: `new/Enemies/Rocket/NME_Rocket.cs`: `NME_Rocket`, `NME_Rocket_Types`; `NME_Rocket` is the component on `Assets/Prefabs/Enemies/Rocket.prefab` (4c). C++: `NME Rocket.cpp`
 - **Silos**: `new/Enemies/Silo/NME_Silo.cs`: `NME_Silo`, `Silo_Type`, `Silo_Mode`; `NME_Silo` is the component on `Assets/Prefabs/Enemies/Silo.prefab` (4c). C++: `NME Silo.cpp`

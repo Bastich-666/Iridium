@@ -110,6 +110,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **Level prefab root**: `new/Level/Level_Map.cs`: `Level_Map` (`Build_TMX`, `Layer_Data`; prefabs in `Assets/Levels`). C++: `TMX.cpp` (map)
 - **Prefab map data**: `new/Level/Map_Tile_Layer.cs`, `Map_Object_Layer.cs`, `Map_Object.cs`, `Map_Data.cs`, `Map_Tiles.cs`. C++: `TMX.cpp`
 - **Tiles in play**: `new/Level/Level_Tiles.cs`, `Level_Tile_Layer.cs`: `Level_Tiles`, `Level_Tile_Layer`. C++: `TMX Control.cpp`
+- **Baked tile grids**: `new/Level/Level_Grids.cs`: `Level_Grids` (assets in `Assets/Levels/Grids`, linked from `LevelTable`). C++: `TMX Control.cpp` (`Check_Coll`, `Find_Scale`, `Count_Quads`)
 - **Placed objects base**: `new/Level/Spawns/Level_Placed.cs`, `Level_Spawn.cs`, `Level_Path_Spawn.cs`. C++: `TMX Control.cpp`, `NME.cpp` (setup)
 - **Level markers**: `new/Level/Spawns/Level_Coll.cs`, `Level_Checkpoint.cs`, `Level_Exit.cs`. C++: `Coll.cpp`, `Level.cpp`
 - **Enemy spawn kinds**: `new/Level/Spawns/Spawn_*.cs` (prefabs in `Assets/Prefabs/Spawns`). C++: the matching `NME *.cpp` setup
@@ -120,6 +121,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **Import Data Tables / check**: `Assets/Editor/ImportDataTables.cs`, `DataTableCheck.cs`
 - **Import Sprite Sheets / check**: `Assets/Editor/ImportSpriteSheets.cs`, `SpriteSheetCheck.cs`
 - **Import Levels / check**: `Assets/Editor/ImportLevels.cs`, `LevelCheck.cs`
+- **Bake Level Grids**: `Assets/Editor/BakeLevelGrids.cs`
 - **Import Level Spawns / check**: `Assets/Editor/ImportSpawns.cs`, `SpawnCheck.cs`
 - **Render captures**: `Assets/Editor/RenderCapture.cs`
 - **Original data import (port)**: `Assets/Iridium/Editor/ImportOriginalData.cs`, `DataImporters.cs`

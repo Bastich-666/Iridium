@@ -2,15 +2,14 @@
 // A level's tile layers during play (refactor Phase 3d): what the game used the loaded TMX map for once the level
 // was set up (C++ TMX Control.cpp): the collision and floor scale lookups, the bottom offset, and drawing the layers.
 //
-// Built from the level prefab (Level_Map) when the levels are set up. The current level's prefab is instantiated
-// when it is set up (Instantiate), one instance at a time, and its Tilemaps are what the layers draw.
+// Built from the level prefab (Level_Map) and its baked grids (Level_Grids, refactor Phase 3f) when the levels are
+// set up. The current level's prefab is instantiated when it is set up (Instantiate), one instance at a time, and
+// its Tilemaps are what the layers draw.
 // Editor/LevelCheck.cs compares this with the same values worked out from a fresh parse of the original .tmx.
 // --------------------------------------------------------------------------------------------------------------
 
 using System;
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Tilemaps;
 
 namespace Iridium
 {
@@ -26,6 +25,8 @@ namespace Iridium
 
 		public Level_Tile_Layer   m_coll_player;				// Worth checking shortcut
 		public Level_Tile_Layer   m_coll_nme;					// Worth checking shortcut
+
+		public byte[]             m_scale_layer;				// per cell: the layer whose scale Find_Scale gives (Level_Grids)
 
 		public float              m_bottom_offset;
 
@@ -45,12 +46,16 @@ namespace Iridium
 			m_layers        = null;
 			m_coll_player   = null;
 			m_coll_nme      = null;
+			m_scale_layer   = null;
 			m_bottom_offset = 0.0f;
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public Level_Tiles( Level_Map map, JEng_Window jwin ) : this()
+		public Level_Tiles( Level_Map map, Level_Grids grids, JEng_Window jwin ) : this()
 		{
+			if( (grids == null) || (grids.m_width != map.m_width) || (grids.m_height != map.m_height) || (grids.m_num_layers != map.m_tile_layers.Length) )
+				App.Error( true, "Level grids missing or out of date for \"" + map.name + "\" (run Iridium > Bake Level Grids)" );
+
 			m_map         = map;
 			m_width       = map.m_width;
 			m_height      = map.m_height;
@@ -65,15 +70,47 @@ namespace Iridium
 					App.Error( false, "Unable to load texture \"" + map.m_tilesets[ 0 ].m_gfx + "\"\n" );
 			}
 
-			Dictionary<TileBase, uint> ids = map.Tile_Ids();
-
 			m_num_layers = (uint)map.m_tile_layers.Length;
 			m_layers     = new Level_Tile_Layer[ m_num_layers ];
 
 			for( int i=0; i<m_num_layers; i++ )
-				m_layers[ i ] = new Level_Tile_Layer( map.m_tile_layers[ i ], Level_Map.Layer_Data( map.m_tile_layers[ i ], ids ) );
+			{
+				// The layer's own width (layer 0 of Level 05 Stage 01 is narrower than the map), in slots of the map's
+				bool[] columns = new bool[ map.m_tile_layers[ i ].m_width ];
+
+				for( int x=0; x<columns.Length; x++ )
+					columns[ x ] = (grids.m_columns[ (i * m_width) + x ] != 0);
+
+				m_layers[ i ] = new Level_Tile_Layer( map.m_tile_layers[ i ], columns );
+			}
 
 			Find_Layers();
+
+			// The collision layers' values
+			if( m_coll_player != null )
+				m_coll_player.m_data = (uint[])grids.m_coll_player.Clone();
+
+			if( m_coll_nme != null )
+				m_coll_nme.m_data = (uint[])grids.m_coll_nme.Clone();
+
+			m_scale_layer = (byte[])grids.m_scale_layer.Clone();
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// The collision layers by name, the last match of each (Find_Layers; the grid bake uses the same rule)
+		public static void Find_Coll_Layers( string[] names, out int player, out int nme )
+		{
+			player = -1;
+			nme    = -1;
+
+			for( int i=0; i<names.Length; i++ )
+			{
+				if( string.Equals( names[ i ], "Coll_Player", StringComparison.OrdinalIgnoreCase ) )
+					player = i;
+
+				if( string.Equals( names[ i ], "Coll_NME", StringComparison.OrdinalIgnoreCase ) )
+					nme = i;
+			}
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -237,28 +274,14 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// The C++ walked the layers from 1 up and took the scale of the last with a value in the cell (else layer 0's);
+		// that layer is baked per cell. ORIGINAL BUG: it read every layer at the map's offsets, so a layer narrower than
+		// the map (Level 05 Stage 01: 700 of 720 tiles) is read with its rows shifted (baked as the C++ read it)
 		public float Find_Scale( uint ix, uint iy )
 		{
-			uint             l, offset;
-			Level_Tile_Layer lyr;
-			float            scale;
+			uint offset = (iy * m_width) + ix;
 
-			offset = (iy * m_width) + ix;
-
-			lyr   = m_layers[ 0 ];
-			scale = lyr.m_scale;
-
-			for( l=1; l<m_num_layers; l++ )
-			{
-				lyr = m_layers[ l ];
-
-				if( lyr.m_data[ offset ] > 0 )
-				{
-					scale = lyr.m_scale;
-				}
-			}
-
-			return( scale );
+			return( m_layers[ m_scale_layer[ offset ] ].m_scale );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

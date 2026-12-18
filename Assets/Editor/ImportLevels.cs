@@ -259,6 +259,9 @@ namespace Iridium.EditorTools
 					}
 
 					e.m_map = Make_Level( e.m_name, tmx, set, ref layers, ref tiles, ref cells, ref objects );
+
+					if( e.m_map != null )
+						e.m_grids = BakeLevelGrids.Bake( e.m_map );
 				}
 			}
 			finally
@@ -677,7 +680,7 @@ namespace Iridium.EditorTools
 			return( want );
 		}
 
-		static void Make_Folder( string folder )
+		public static void Make_Folder( string folder )
 		{
 			if( AssetDatabase.IsValidFolder( folder ) )
 				return;

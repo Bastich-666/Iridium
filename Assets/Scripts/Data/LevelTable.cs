@@ -1,5 +1,6 @@
 // --------------------------------------------------------------------------------------------------------------
-// The level list (refactor Phase 3): what data/levels.txt held for each level, plus the level's prefab.
+// The level list (refactor Phase 3): what data/levels.txt held for each level, plus the level's prefab and its
+// baked tile grids (Level_Grids, refactor Phase 3f).
 //
 // Game levels come first, then the tutorials (m_count + m_tutorials entries), as levels.txt ordered them. Made by
 // Iridium > Import Levels; the asset is the master copy after that.
@@ -38,6 +39,7 @@ namespace Iridium
 			public string[]            m_desc;             // intro screen lines
 			public string              m_preview;          // preview sprite sheet
 			public Level_Map           m_map;              // the level prefab
+			public Level_Grids         m_grids;            // the prefab's baked tile grids (Iridium > Bake Level Grids)
 			public uint                m_seed;             // nebula seed, 0 for none
 			public bool                m_stars;
 			public float               m_stars_spd;

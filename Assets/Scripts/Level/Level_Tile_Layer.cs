@@ -2,10 +2,11 @@
 // One tile layer of the current level during play (refactor Phase 3d): what TMX_TLayer_Ex was to the game once the
 // map was loaded.
 //
-// The settings come from the prefab's Map_Tile_Layer (Iridium's layer property callback, applied at import), the
-// grid holds the layer's TMX values (Level_Map.Layer_Data: the Tilemap's tiles and the cells kept outside it) for
-// the collision and scale lookups. The layer is drawn with its Tilemap in the current level's instance; the C++
-// section limits are kept (m_section_used, and tiles past the last section's margin are cleared from the instance).
+// The settings come from the prefab's Map_Tile_Layer (Iridium's layer property callback, applied at import). From
+// the level's baked grids (Level_Grids, refactor Phase 3f): the columns that hold a value (for the section limits)
+// and, for the two collision layers only, the TMX values (Check_Coll). The layer is drawn with its Tilemap in the
+// current level's instance; the C++ section limits are kept (m_section_used, and tiles past the last section's
+// margin are cleared from the instance).
 // --------------------------------------------------------------------------------------------------------------
 
 using UnityEngine;
@@ -21,7 +22,8 @@ namespace Iridium
 		public string  m_name;
 		public bool    m_visible;
 		public uint    m_width, m_height, m_sz;
-		public uint[]  m_data;
+		public uint[]  m_data;					// TMX values, collision layers only (Level_Grids), null for the others
+		public bool[]  m_columns;				// per column: holds any value (Level_Grids.m_columns)
 		public float   m_scale;
 		public bool    m_add;
 		public bool    m_glow;
@@ -45,6 +47,7 @@ namespace Iridium
 			m_height  =
 			m_sz      = 0;
 			m_data    = null;
+			m_columns = null;
 			m_scale   = 1.0f;
 			m_add     = false;
 			m_glow    = false;
@@ -66,14 +69,14 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public Level_Tile_Layer( Map_Tile_Layer m, uint[] data ) : this()
+		public Level_Tile_Layer( Map_Tile_Layer m, bool[] columns ) : this()
 		{
 			m_name    = Level_Map.N( m.m_name );
 			m_visible = m.m_visible;
 			m_width   = m.m_width;
 			m_height  = m.m_height;
 			m_sz      = m.m_sz;
-			m_data    = data;
+			m_columns = columns;
 			m_scale   = m.m_scale;
 			m_add     = m.m_add;
 			m_glow    = m.m_glow;
@@ -88,36 +91,26 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		// TMX_TLayer::Count_Quads( x1, y1, x2, y2 ): the cells in the area with a value
-		public uint Count_Quads( uint x1, uint y1, uint x2, uint y2 )
+		// Whether TMX_TLayer::Count_Quads( x1, 0, x2, height ) is above 0: any cell with a value in the columns
+		// x1 .. x2 - 1 (the same limits), from the baked column flags
+		public bool Columns_Used( uint x1, uint x2 )
 		{
-			uint x, y, o, c;
+			uint x;
 
 			if( x2 >= m_width  ) x2 = m_width;
-			if( y2 >= m_height ) y2 = m_height;
 
-			if( x1 >= m_width  ) return( 0 );
-			if( y1 >= m_height ) return( 0 );
+			if( x1 >= m_width  ) return( false );
+			if( m_height == 0  ) return( false );
 
-			if( x1 >= x2 ) return( 0 );
-			if( y1 >= y2 ) return( 0 );
+			if( x1 >= x2 ) return( false );
 
-			c = 0;
-
-			for( y=y1; y<y2; y++ )
+			for( x=x1; x<x2; x++ )
 			{
-				for( x=x1; x<x2; x++ )
-				{
-					o = (y * m_width) + x;
-
-					if( m_data[ o ] > 0 )
-					{
-						c++;
-					}
-				}
+				if( m_columns[ x ] )
+					return( true );
 			}
 
-			return( c );
+			return( false );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -146,7 +139,7 @@ namespace Iridium
 				if( x1 < 0            )    x1 = 0;
 				if( x2 > (int)m_width )    x2 = (int)m_width;
 
-				m_section_used[ s ] = (Count_Quads( (uint)x1, 0, (uint)x2, m_height ) > 0);
+				m_section_used[ s ] = Columns_Used( (uint)x1, (uint)x2 );
 			}
 
 			Tilemap tm = layer.GetComponent<Tilemap>();

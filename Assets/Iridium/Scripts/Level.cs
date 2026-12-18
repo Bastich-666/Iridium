@@ -702,7 +702,7 @@ namespace Iridium
 				App.Error( true, "Unable to load: " + e.m_name );
 
 			m_data  = e.m_map.Build_TMX( app.m_jwin );
-			m_tiles = new Level_Tiles( e.m_map, app.m_jwin );
+			m_tiles = new Level_Tiles( e.m_map, e.m_grids, app.m_jwin );
 
 			m_seed      = e.m_seed;
 			m_stars     = e.m_stars;

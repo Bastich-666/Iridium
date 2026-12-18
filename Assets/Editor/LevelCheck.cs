@@ -4,7 +4,8 @@
 // one (the original parser), then compares every field of the two. Floats bit for bit, textures by reference,
 // sprites by sheet name; the parent links are not followed. Also compares the LevelTable with a fresh read of the
 // original levels.txt, and each level's Level_Tiles (what the game plays with, refactor Phase 3d: built from the
-// prefab asset as the game builds it) with the same values worked out from the parsed map.
+// prefab asset and its baked grids as the game builds it) with the same values worked out from the parsed map (the
+// collision values, Find_Scale's layer per cell and the columns with a value, with the original loops, 3f).
 //
 // Returns the number of differences; the smoke test logs it.
 // --------------------------------------------------------------------------------------------------------------
@@ -74,7 +75,10 @@ namespace Iridium.EditorTools
 						UnityEngine.Object.DestroyImmediate( instance.gameObject );
 					}
 
-					Compare( e.m_name, ".tiles", Tiles_From_TMX( parsed ), new Level_Tiles( e.m_map, null ), typeof( Level_Tiles ) );
+					if( e.m_grids == null )
+						Report( e.m_name, "no level grids" );
+					else
+						Compare( e.m_name, ".tiles", Tiles_From_TMX( parsed ), new Level_Tiles( e.m_map, e.m_grids, null ), typeof( Level_Tiles ) );
 
 					levels++;
 				}
@@ -110,6 +114,7 @@ namespace Iridium.EditorTools
 				o.m_height  = l.m_height;
 				o.m_sz      = l.m_sz;
 				o.m_data    = l.m_data;
+				o.m_columns = new bool[ l.m_width ];
 				o.m_scale   = l.m_scale;
 				o.m_add     = l.m_add;
 				o.m_glow    = l.m_glow;
@@ -122,10 +127,49 @@ namespace Iridium.EditorTools
 				o.m_speed1  = l.m_speed1;
 				o.m_speed2  = l.m_speed2;
 
+				// Columns with a value: TMX_TLayer::Count_Quads over one column, the whole height
+				for( uint x=0; x<l.m_width; x++ )
+				{
+					for( uint y=0; y<l.m_height; y++ )
+					{
+						if( l.m_data[ (y * l.m_width) + x ] > 0 )
+						{
+							o.m_columns[ x ] = true;
+							break;
+						}
+					}
+				}
+
 				t.m_layers[ i ] = o;
 			}
 
 			t.Find_Layers();
+
+			// The game keeps the values of the collision layers only
+			foreach( Level_Tile_Layer o in t.m_layers )
+			{
+				if( (o != t.m_coll_player) && (o != t.m_coll_nme) )
+					o.m_data = null;
+			}
+
+			// Find_Scale's layer per cell, as the C++ walked the layers (TMX Control.cpp), at the map's offsets; past the
+			// end of a narrower layer (an ORIGINAL BUG, undefined in the C++) counts as no value
+			t.m_scale_layer = new byte[ t.m_width * t.m_height ];
+
+			for( uint c=0; c<t.m_scale_layer.Length; c++ )
+			{
+				uint layer = 0;
+
+				for( uint l=1; l<tmx.m_num_tlayers; l++ )
+				{
+					uint[] d = tmx.m_tlayers[ l ].m_data;
+
+					if( (c < d.Length) && (d[ c ] > 0) )
+						layer = l;
+				}
+
+				t.m_scale_layer[ c ] = (byte)layer;
+			}
 
 			// The C++ shortcuts, by layer
 			if( Index_Of( t, t.m_coll_player ) != Index_Of_TMX( tmx, tmx.m_coll_player ) )
@@ -187,6 +231,7 @@ namespace Iridium.EditorTools
 		{
 			// Back links, and what is not map data
 			if( path.EndsWith( ".m_parent", StringComparison.Ordinal ) || path.EndsWith( ".m_map", StringComparison.Ordinal ) ||
+			    path.EndsWith( ".m_grids", StringComparison.Ordinal ) ||
 			    (s_skip_tiles && path.EndsWith( ".m_tiles", StringComparison.Ordinal )) )
 				return;
 

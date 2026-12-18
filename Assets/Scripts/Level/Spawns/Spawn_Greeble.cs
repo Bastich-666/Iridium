@@ -27,7 +27,7 @@ namespace Iridium
 
 		public override void Spawn( NME_Handler nme, v2d p, v2d sz )
 		{
-			NME_Greeble greeble = new NME_Greeble();
+			NME_Greeble greeble = Objects.Make<NME_Greeble>();
 
 			if( greeble.Setup( p, sz, this ) )
 				nme.Add( greeble );

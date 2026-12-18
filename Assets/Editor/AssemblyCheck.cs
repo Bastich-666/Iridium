@@ -118,7 +118,7 @@ namespace Iridium.EditorTools
 			app.m_nme.Clear();
 			Reset();
 
-			NME_Asm a  = new NME_Asm();
+			NME_Asm a  = Objects.Make<NME_Asm>();
 			bool    ok = from_file ? AssemblyFileLoader.Load( a, path, d.m_file, 1.0f ) : a.Load( path, d.m_file, d, 1.0f );
 
 			ObjectDumper dump = new ObjectDumper();
@@ -149,7 +149,7 @@ namespace Iridium.EditorTools
 
 			Reset();
 
-			NME_Asm a  = new NME_Asm();
+			NME_Asm a  = Objects.Make<NME_Asm>();
 			bool    ok = from_file ? AssemblyFileLoader.Setup( a, s ) : a.Setup( s );
 
 			if( ok )

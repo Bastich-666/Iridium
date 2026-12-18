@@ -19,8 +19,10 @@ namespace Iridium
 		public float         m_efficiency;
 		public Smoke_Emitter m_emitter;
 
-		public NME_Engine()
+		public override void On_Make()
 		{
+			base.On_Make();
+
 			m_type       = O_NME_Engine;
 			m_max_health =
 			m_health     = 1.0f;
@@ -66,7 +68,7 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public override void Update( float tscale )
+		public override void Tick( float tscale )
 		{
 			App app = App.app;
 

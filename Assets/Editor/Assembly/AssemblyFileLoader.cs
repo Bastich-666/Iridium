@@ -368,7 +368,7 @@ namespace Iridium.EditorTools
 						break;
 
 					case Asm_Tokens.NSM_object:
-						obj = new NME_Asm_Object();
+						obj = Objects.Make<NME_Asm_Object>();
 						if( Load_Object( obj, f, assembly, p, scale ) )
 							p.m_objects[ cidx++ ] = obj;
 						break;
@@ -597,14 +597,14 @@ namespace Iridium.EditorTools
 
 				if( _strcmpi( buf, "reactor") == 0 )
 				{
-					n = nme_structure = new NME_Structure();
+					n = nme_structure = Objects.Make<NME_Structure>();
 					nme_structure.Init( o, "Reactor", p, sz, 0xffffffff, 1.0f, 0 );
 
 					nme_structure.m_critical = true;
 				}
 				else if( _strcmpi( buf, "turret") == 0 )
 				{
-					n = nme_turret = new NME_Turret();
+					n = nme_turret = Objects.Make<NME_Turret>();
 
 					CFile.Get_String( line, l, para++, out buf, 256, CF_Mode.CFM_Standard );
 
@@ -612,7 +612,7 @@ namespace Iridium.EditorTools
 				}
 				else if( _strcmpi( buf, "launcher") == 0 )
 				{
-					n = nme_launcher = new NME_Launcher();
+					n = nme_launcher = Objects.Make<NME_Launcher>();
 
 					CFile.Get_String( line, l, para++, out buf, 256, CF_Mode.CFM_Standard );
 
@@ -620,7 +620,7 @@ namespace Iridium.EditorTools
 				}
 				else if( _strcmpi( buf, "silo_turret") == 0 )
 				{
-					n = nme_silo = new NME_Silo();
+					n = nme_silo = Objects.Make<NME_Silo>();
 
 					CFile.Get_String( line, l, para++, out sub_type, 64, CF_Mode.CFM_Standard );
 
@@ -633,7 +633,7 @@ namespace Iridium.EditorTools
 				}
 				else if( _strcmpi( buf, "silo_launcher") == 0 )
 				{
-					n = nme_silo = new NME_Silo();
+					n = nme_silo = Objects.Make<NME_Silo>();
 
 					CFile.Get_String( line, l, para++, out sub_type, 64, CF_Mode.CFM_Standard );
 
@@ -646,7 +646,7 @@ namespace Iridium.EditorTools
 				}
 				else if( _strcmpi( buf, "silo_mine") == 0 )
 				{
-					n = nme_silo = new NME_Silo();
+					n = nme_silo = Objects.Make<NME_Silo>();
 
 					CFile.Get_String( line, l, para++, out buf, 256, CF_Mode.CFM_Standard );
 					max_child = (uint)atoi( buf );
@@ -676,7 +676,7 @@ namespace Iridium.EditorTools
 				}
 				else if( _strcmpi( buf, "silo_rocket") == 0 )
 				{
-					n = nme_silo = new NME_Silo();
+					n = nme_silo = Objects.Make<NME_Silo>();
 
 					CFile.Get_String( line, l, para++, out sub_type, 64, CF_Mode.CFM_Standard );
 
@@ -689,19 +689,19 @@ namespace Iridium.EditorTools
 				}
 				else if( _strcmpi( buf, "engine") == 0 )
 				{
-					n = nme_engine = new NME_Engine();
+					n = nme_engine = Objects.Make<NME_Engine>();
 
 					nme_engine.Init( o, p, angle, sz, 0, 1.0f, 0 );
 				}
 
 				else if( _strcmpi( buf, "Radar") == 0 )
 				{
-					n = nme_structure = new NME_Structure();
+					n = nme_structure = Objects.Make<NME_Structure>();
 					nme_structure.Init( o, "Radar_Track", p, sz, 0xffffffff, 1.0f, 0 );
 				}
 				else if( _strcmpi( buf, "Greeble") == 0 )
 				{
-					n = nme_greeble = new NME_Greeble();
+					n = nme_greeble = Objects.Make<NME_Greeble>();
 
 					CFile.Get_String( line, l, para++, out buf, 256, CF_Mode.CFM_Standard );
 
@@ -709,7 +709,7 @@ namespace Iridium.EditorTools
 				}
 				else if( _strcmpi( buf, "structure") == 0 )
 				{
-					n = nme_structure = new NME_Structure();
+					n = nme_structure = Objects.Make<NME_Structure>();
 
 					CFile.Get_String( line, l, para++, out buf, 256, CF_Mode.CFM_Standard );
 

@@ -22,8 +22,10 @@ namespace Iridium
 		public float m_damage;
 		public v2d   m_ivec;
 
-		public NME_Asteroid()
+		public override void On_Make()
 		{
+			base.On_Make();
+
 			m_type             = O_NME_Asteroid;
 			m_vec              = new v2d(0,0);
 			m_size.x           = 0.125f;
@@ -39,7 +41,7 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public override void Update( float tscale )
+		public override void Tick( float tscale )
 		{
 			App app = App.app;
 
@@ -221,7 +223,7 @@ namespace Iridium
 					for( i=0; i<amnt; i++ )
 					{
 						rdir = new v2d( frand(-0.001f, 0.001f), frand(-0.001f, 0.001f) );
-						ast  = new NME_Asteroid();
+						ast  = Objects.Make<NME_Asteroid>();
 
 						ast.m_max_health =
 						ast.m_health     = m_max_health * 0.5f;
@@ -293,8 +295,10 @@ namespace Iridium
 		public float    m_left_edge, m_right_edge;
 
 
-		public NME_Asteroid_Spawner()
+		public override void On_Make()
 		{
+			base.On_Make();
+
 			m_type      = O_NME_Asteroid_Spawner;
 			m_max_child = 50;
 
@@ -334,7 +338,7 @@ namespace Iridium
 			else
 				v = m_vec * frand();
 
-			a = new NME_Asteroid();
+			a = Objects.Make<NME_Asteroid>();
 
 			a.m_ipos = p;
 			a.m_pos  = p + v;
@@ -431,7 +435,7 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public override void Update( float tscale )
+		public override void Tick( float tscale )
 		{
 			App app = App.app;
 

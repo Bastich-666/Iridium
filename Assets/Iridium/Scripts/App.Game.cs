@@ -44,7 +44,7 @@ namespace Iridium
 
 				// Reset and force player position
 				m_player.Setup();
-				m_player.Update(0.0f);
+				m_player.Tick(0.0f);
 
 				m_explosions.Update(0.0f);
 				m_smoke.Update(0.0f);

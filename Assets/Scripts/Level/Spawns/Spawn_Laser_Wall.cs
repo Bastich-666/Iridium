@@ -52,7 +52,7 @@ namespace Iridium
 		// ----------------------------------------------------------------------------------------------------------
 		public override void Spawn( NME_Handler nme, v2d p, v2d sz )
 		{
-			NME_Laser_Wall wall = new NME_Laser_Wall();
+			NME_Laser_Wall wall = Objects.Make<NME_Laser_Wall>();
 
 			if( wall.Setup( this ) )
 				nme.Add( wall );

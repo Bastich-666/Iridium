@@ -146,8 +146,10 @@ namespace Iridium
 
 		public Sprite             m_pre;
 
-		public NME_Launcher()
+		public override void On_Make()
 		{
+			base.On_Make();
+
 			App app = App.app;
 
 			m_type            = O_NME_Launcher;
@@ -241,7 +243,7 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public override void Update( float tscale )
+		public override void Tick( float tscale )
 		{
 			App app = App.app;
 

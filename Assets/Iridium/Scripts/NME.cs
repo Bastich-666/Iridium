@@ -245,8 +245,10 @@ namespace Iridium
 		             m_vec;
 		public BType m_bonus;
 
-		public NME()
+		public override void On_Make()
 		{
+			base.On_Make();
+
 			m_type        = O_Invalid;
 
 			m_score       = 100;
@@ -271,7 +273,7 @@ namespace Iridium
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		// Update position and on screen location
-		public override void Update( float tscale )
+		public override void Tick( float tscale )
 		{
 			NME_OSP( tscale );
 
@@ -332,13 +334,13 @@ namespace Iridium
 		// Non virtual Object::Update (the C++ calls Object::Update explicitly from derived classes)
 		protected void Object_Update( float tscale )
 		{
-			base.Update( tscale );
+			base.Tick( tscale );
 		}
 
 		// Non virtual NME::OSP (the C++ calls NME::OSP explicitly)
 		protected void NME_OSP( float tscale )
 		{
-			base.Update( tscale );
+			base.Tick( tscale );
 
 			m_osp += new v2d(0.5f,0.5f);
 		}

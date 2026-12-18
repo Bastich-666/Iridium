@@ -743,7 +743,7 @@ namespace Iridium.EditorTools
 
 				try
 				{
-					NME_Asm a  = new NME_Asm();
+					NME_Asm a  = Objects.Make<NME_Asm>();
 					bool    ok = a.Load( path, name, d, 1.0f );
 					uint    systems = 0;
 

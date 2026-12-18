@@ -135,7 +135,9 @@ namespace Iridium
 		public bool     m_disable;
 		public bool     m_critical;			// If this is destroyed it can potentually split an assembly (pre calc lookup)
 
-		public Object()
+		// The constructor (Object::Object and each derived class's): Objects.Make calls it once the object exists.
+		// A derived class calls base.On_Make() first, so the order is the C++ constructor order.
+		public virtual void On_Make()
 		{
 			m_name    = null;
 			m_id      = 0xffffffff;
@@ -180,7 +182,8 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public virtual void Update( float tscale )
+		// Object::Update (named Tick so it is not taken for Unity's Update message)
+		public virtual void Tick( float tscale )
 		{
 			m_osp = App.app.Get_OSP( m_pos, m_scale );
 		}

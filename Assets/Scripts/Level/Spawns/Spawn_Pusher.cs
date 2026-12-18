@@ -16,7 +16,7 @@ namespace Iridium
 
 		public override void Spawn( NME_Handler nme, v2d p, v2d sz )
 		{
-			NME_Pusher pusher = new NME_Pusher();
+			NME_Pusher pusher = Objects.Make<NME_Pusher>();
 
 			if( pusher.Setup( p, sz, this ) )
 				nme.Add( pusher );

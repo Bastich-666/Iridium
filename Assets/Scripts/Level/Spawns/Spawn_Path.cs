@@ -101,7 +101,7 @@ namespace Iridium
 		// ----------------------------------------------------------------------------------------------------------
 		public override void Spawn( NME_Handler nme, v2d p, v2d sz )
 		{
-			NME_Path path = new NME_Path();
+			NME_Path path = Objects.Make<NME_Path>();
 
 			if( path.Setup( this ) )
 				nme.Add( path );

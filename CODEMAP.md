@@ -23,7 +23,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 
 ## Gameplay (port)
 
-- **Base game object, animation**: `port/Object.cs`: `Object`, `Anim`. C++: `Object.cpp`
+- **Base game object, animation**: `port/Object.cs`: `Object`, `Anim`. Constructors are `On_Make()`, `Update( float )` is `Tick( float )` (4c). C++: `Object.cpp`
 - **Player, orbs, outriggers**: `port/Player.cs`: `Player`, `Orbs`, `OutRiggers`. C++: `Player.cpp`
 - **Controls**: `port/Controls.cs`: `Controls`. C++: `Controls.cpp`
 - **Weapons and shots**: `port/Zap.cs`: `Zap`, `Weapons`, `ZType`, `ZMode`. C++: `Zap.cpp`
@@ -119,6 +119,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 ## Refactor: enemies (Phase 4, new)
 
 - **Assembly prefabs**: `new/Enemies/Assembly/Asm_Def.cs`, `Asm_Part_Def.cs`, `Asm_Object_Def.cs`, `Asm_Attach.cs` (prefabs in `Assets/Prefabs/Assemblies`, listed in `GameData.m_assemblies`; built by `NME_Asm.Load( Poly, string, Asm_Def, float )`). C++: `NME Assembly.cpp` (`Load`)
+- **Object factory**: `new/Enemies/Objects.cs`: `Objects.Make<T>()` makes the player and every enemy and runs `On_Make()` (4c step 2; a pool from step 3)
 
 ## Editor tools and checks
 

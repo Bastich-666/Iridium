@@ -111,8 +111,10 @@ namespace Iridium
 		public float               m_aim;
 		public Timer               m_glow_timer = new Timer();
 
-		public NME_Structure()
+		public override void On_Make()
 		{
+			base.On_Make();
+
 			m_type       = O_NME_Structure;
 			m_max_health =
 			m_health     = 10.0f;
@@ -246,7 +248,7 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public override void Update( float tscale )
+		public override void Tick( float tscale )
 		{
 			App app = App.app;
 

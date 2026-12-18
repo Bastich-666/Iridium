@@ -28,7 +28,7 @@ namespace Iridium
 
 		public override void Spawn( NME_Handler nme, v2d p, v2d sz )
 		{
-			NME_Turret turret = new NME_Turret();
+			NME_Turret turret = Objects.Make<NME_Turret>();
 
 			if( turret.Setup( p, sz, this ) )
 				nme.Add( turret );

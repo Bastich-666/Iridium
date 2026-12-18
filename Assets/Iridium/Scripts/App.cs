@@ -309,7 +309,7 @@ namespace Iridium
 			m_controls     = new Controls();
 			m_hiscore      = new Hiscore();
 			m_ref_axis     = new float[ MAX_Ref_Axis ];
-			m_player       = new Player();
+			m_player       = Objects.Make<Player>();
 			m_background   = new Background();
 			m_nme          = new NME_Handler();
 			m_weapons      = new Weapons();
@@ -1038,7 +1038,7 @@ namespace Iridium
 
 			while( o != null )
 			{
-				o.Update( tscale );
+				o.Tick( tscale );
 
 				if( m_level.m_current == null )
 					break;

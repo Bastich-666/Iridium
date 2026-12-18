@@ -28,7 +28,7 @@ namespace Iridium
 
 		public override void Spawn( NME_Handler nme, v2d p, v2d sz )
 		{
-			NME_Mine mine = new NME_Mine();
+			NME_Mine mine = Objects.Make<NME_Mine>();
 
 			if( mine.Setup( p, this ) )
 				nme.Add( mine );

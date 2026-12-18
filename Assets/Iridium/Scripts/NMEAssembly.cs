@@ -225,8 +225,10 @@ namespace Iridium
 
 		public bool            m_exploded;
 
-		public NME_Asm_Object()
+		public override void On_Make()
 		{
+			base.On_Make();
+
 			m_type          = O_NME_Asm_Object;
 			m_name          = null;
 			m_parent        = null;
@@ -341,36 +343,36 @@ namespace Iridium
 				switch( a.m_kind )
 				{
 					case Asm_Attach_Kind.Reactor:
-						n = nme_structure = new NME_Structure();
+						n = nme_structure = Objects.Make<NME_Structure>();
 						nme_structure.Init( this, "Reactor", p, sz, 0xffffffff, 1.0f, 0 );
 
 						nme_structure.m_critical = true;
 						break;
 
 					case Asm_Attach_Kind.Turret:
-						n = nme_turret = new NME_Turret();
+						n = nme_turret = Objects.Make<NME_Turret>();
 						nme_turret.Init( this, a.m_sub_type, p, sz, 0xffffffff, 1.0f, 0 );
 						break;
 
 					case Asm_Attach_Kind.Launcher:
-						n = nme_launcher = new NME_Launcher();
+						n = nme_launcher = Objects.Make<NME_Launcher>();
 						nme_launcher.Init( this, a.m_sub_type, p, 0.0f, sz, 0xffffffff, 1.0f, 0 );
 						break;
 
 					case Asm_Attach_Kind.Silo_Turret:
-						n = nme_silo = new NME_Silo();
+						n = nme_silo = Objects.Make<NME_Silo>();
 						max_regen = a.m_has_max_regen ? a.m_max_regen : 0xffff;
 						nme_silo.Init_Turret( this, a.m_sub_type, p, sz, 0xffffffff, 1.0f, 0, max_regen );
 						break;
 
 					case Asm_Attach_Kind.Silo_Launcher:
-						n = nme_silo = new NME_Silo();
+						n = nme_silo = Objects.Make<NME_Silo>();
 						max_regen = a.m_has_max_regen ? a.m_max_regen : 0xffff;
 						nme_silo.Init_Launcher( this, a.m_sub_type, p, sz, 0xffffffff, 1.0f, 0, max_regen );
 						break;
 
 					case Asm_Attach_Kind.Silo_Mine:
-						n = nme_silo = new NME_Silo();
+						n = nme_silo = Objects.Make<NME_Silo>();
 
 						if( a.m_has_max_regen )
 							max_regen = a.m_max_regen;
@@ -383,28 +385,28 @@ namespace Iridium
 						break;
 
 					case Asm_Attach_Kind.Silo_Rocket:
-						n = nme_silo = new NME_Silo();
+						n = nme_silo = Objects.Make<NME_Silo>();
 						max_regen = a.m_has_max_regen ? a.m_max_regen : 0xffff;
 						nme_silo.Init_Rocket( this, a.m_sub_type, p, sz, 0xffffffff, 1.0f, 0, max_regen );
 						break;
 
 					case Asm_Attach_Kind.Engine:
-						n = nme_engine = new NME_Engine();
+						n = nme_engine = Objects.Make<NME_Engine>();
 						nme_engine.Init( this, p, angle, sz, 0, 1.0f, 0 );
 						break;
 
 					case Asm_Attach_Kind.Radar:
-						n = nme_structure = new NME_Structure();
+						n = nme_structure = Objects.Make<NME_Structure>();
 						nme_structure.Init( this, "Radar_Track", p, sz, 0xffffffff, 1.0f, 0 );
 						break;
 
 					case Asm_Attach_Kind.Greeble:
-						n = nme_greeble = new NME_Greeble();
+						n = nme_greeble = Objects.Make<NME_Greeble>();
 						nme_greeble.Init( this, a.m_greeble, p, 0.0f, sz, 0xffffffff, m_scale, 0 );
 						break;
 
 					case Asm_Attach_Kind.Structure:
-						n = nme_structure = new NME_Structure();
+						n = nme_structure = Objects.Make<NME_Structure>();
 						nme_structure.Init( this, a.m_sub_type, p, sz, 0xffffffff, 1.0f, 0 );
 
 						if( nme_structure.m_sub_type.m_power_source )
@@ -1285,7 +1287,7 @@ namespace Iridium
 			{
 				if( c is Asm_Object_Def od )
 				{
-					obj = new NME_Asm_Object();
+					obj = Objects.Make<NME_Asm_Object>();
 					if( obj.Load( od, assembly, this, scale ) )
 						m_objects[ cidx++ ] = obj;
 				}
@@ -1436,7 +1438,7 @@ namespace Iridium
 //										m_assembly->Reveal( new_asm->m_flat_list[i] );
 
 									// Add an extra bang
-									new_asm.Update( 1.0f );
+									new_asm.Tick( 1.0f );
 									new_asm.Explode();
 								}
 							}
@@ -1770,8 +1772,10 @@ namespace Iridium
 
 		public NME_Asm          m_original;
 
-		public NME_Asm()
+		public override void On_Make()
 		{
+			base.On_Make();
+
 			m_type               = O_NME_Asm;
 
 			m_filename           = null;
@@ -2131,7 +2135,7 @@ namespace Iridium
 			// duplicate neccesary data (not all)
 			buf = "Broken_" + here.m_name;
 
-			NME_Asm new_asm = new NME_Asm();
+			NME_Asm new_asm = Objects.Make<NME_Asm>();
 
 			new_asm.m_name          = buf;
 			new_asm.m_gfx           = m_gfx;
@@ -2273,7 +2277,7 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public override void Update( float tscale )
+		public override void Tick( float tscale )
 		{
 			App app = App.app;
 

@@ -29,7 +29,7 @@ namespace Iridium
 
 		public override void Spawn( NME_Handler nme, v2d p, v2d sz )
 		{
-			NME_Structure structure = new NME_Structure();
+			NME_Structure structure = Objects.Make<NME_Structure>();
 
 			if( structure.Setup( p, sz, this ) )
 				nme.Add( structure );

@@ -225,8 +225,10 @@ namespace Iridium
 		public bool            m_drop_cash;
 		public float           m_ihealth;
 
-		public NME_Path_Walker()
+		public override void On_Make()
 		{
+			base.On_Make();
+
 			m_type       = O_NME_Path_Walker;
 
 			m_craft_type = null;
@@ -293,7 +295,7 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public override void Update( float tscale )
+		public override void Tick( float tscale )
 		{
 			App app = App.app;
 
@@ -555,8 +557,10 @@ namespace Iridium
 		public float             m_left_edge, m_right_edge;
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public NME_Path()
+		public override void On_Make()
 		{
+			base.On_Make();
+
 			m_type         = O_NME_Path;
 
 			m_num_children = 0;
@@ -695,7 +699,7 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public override void Update( float tscale )
+		public override void Tick( float tscale )
 		{
 			App app = App.app;
 
@@ -928,7 +932,7 @@ namespace Iridium
 				{
 					form = m_formation.m_data[c];
 
-					n = m_children[ i++ ] = new NME_Path_Walker();
+					n = m_children[ i++ ] = Objects.Make<NME_Path_Walker>();
 
 					n.Set_Craft_Type( form.m_type );
 					nc = (uint)n.m_anims.m_gfx.Get_Num_Cells();
@@ -999,7 +1003,7 @@ namespace Iridium
 			{
 				for( c=0; c<batch_size; c++ )
 				{
-					n = m_children[ i++ ] = new NME_Path_Walker();
+					n = m_children[ i++ ] = Objects.Make<NME_Path_Walker>();
 
 					n.Set_Craft_Type( m_craft_type );
 

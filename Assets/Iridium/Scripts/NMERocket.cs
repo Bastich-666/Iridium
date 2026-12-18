@@ -128,8 +128,10 @@ namespace Iridium
 		public bool             m_detected, m_launched;
 		public Timer            m_dumb = new Timer();
 
-		public NME_Rocket()
+		public override void On_Make()
 		{
+			base.On_Make();
+
 			m_type       = O_NME_Rocket;
 			m_vec        = new v2d(0,0);
 			m_size.x     = 1.0f / (float)(App.app.m_level.m_tos_h >> 1);
@@ -193,7 +195,7 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public override void Update( float tscale )
+		public override void Tick( float tscale )
 		{
 			App             app = App.app;
 			Level_Overrides lo  = app.m_level.m_current.m_overrides;
@@ -373,7 +375,7 @@ namespace Iridium
 
 						for( i=0; i<m_sub_type.m_split_count; i++ )
 						{
-							r = new NME_Rocket();
+							r = Objects.Make<NME_Rocket>();
 							f = m_rot + @as + (a * (float)i);
 
 							r.Init( m_sub_type.m_split_type, m_pos, f, m_id, m_scale );

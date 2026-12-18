@@ -16,7 +16,7 @@ namespace Iridium
 
 		public override void Spawn( NME_Handler nme, v2d p, v2d sz )
 		{
-			NME_Engine engine = new NME_Engine();
+			NME_Engine engine = Objects.Make<NME_Engine>();
 
 			if( engine.Setup( p, sz, this ) )
 				nme.Add( engine );

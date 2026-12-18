@@ -28,7 +28,7 @@ namespace Iridium
 
 		public override void Spawn( NME_Handler nme, v2d p, v2d sz )
 		{
-			NME_Launcher launcher = new NME_Launcher();
+			NME_Launcher launcher = Objects.Make<NME_Launcher>();
 
 			if( launcher.Setup( p, sz, this ) )
 				nme.Add( launcher );

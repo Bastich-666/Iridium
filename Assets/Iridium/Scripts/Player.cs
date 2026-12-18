@@ -668,8 +668,10 @@ namespace Iridium
 		                   m_pulse          = new Timer(),
 		                   m_invulnerable_t = new Timer();
 
-		public Player()
+		public override void On_Make()
 		{
+			base.On_Make();
+
 			m_type         = O_Player;
 			m_focus        = true;
 
@@ -1141,7 +1143,7 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public override void Update( float tscale )
+		public override void Tick( float tscale )
 		{
 			App         app = App.app;
 			DX_Keyboard kb  = app.m_jwin.Get_Input().Get_Keyboard();

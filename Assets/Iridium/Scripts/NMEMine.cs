@@ -100,8 +100,10 @@ namespace Iridium
 		public float m_speed, m_max_speed, m_radius, m_cradius, m_damage, m_spin;
 		public bool  m_explode;
 
-		public NME_Mine()
+		public override void On_Make()
 		{
+			base.On_Make();
+
 			m_type             = O_NME_Mine;
 			m_vec              = new v2d(0,0);
 			m_speed            = 0.0001f;
@@ -157,7 +159,7 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public override void Update( float tscale )
+		public override void Tick( float tscale )
 		{
 			App app = App.app;
 

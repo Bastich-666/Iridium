@@ -89,7 +89,7 @@ namespace Iridium
 		// ----------------------------------------------------------------------------------------------------------
 		public override void Spawn( NME_Handler nme, v2d p, v2d sz )
 		{
-			NME_Asteroid_Spawner asteroids = new NME_Asteroid_Spawner();
+			NME_Asteroid_Spawner asteroids = Objects.Make<NME_Asteroid_Spawner>();
 
 			if( asteroids.Setup( this ) )
 				nme.Add( asteroids );

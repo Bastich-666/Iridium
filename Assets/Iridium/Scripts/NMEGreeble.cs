@@ -15,8 +15,10 @@ namespace Iridium
 	// ==============================================================================================================
 	public class NME_Greeble : NME
 	{
-		public NME_Greeble()
+		public override void On_Make()
 		{
+			base.On_Make();
+
 			m_type       = O_NME_Greeble;
 			m_max_health =
 			m_health     = 0.5f;
@@ -60,7 +62,7 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public override void Update( float tscale )
+		public override void Tick( float tscale )
 		{
 			m_vec  = m_pos - m_lpos;
 			m_lpos = m_pos;

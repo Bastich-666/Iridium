@@ -27,8 +27,10 @@ namespace Iridium
 		public Object[]  m_children    = new Object[ MAX_LDendancies ];
 		public bool      m_permanent;
 
-		public NME_Laser_Wall()
+		public override void On_Make()
 		{
+			base.On_Make();
+
 			m_type      = O_NME_Laser_Wall;
 			m_cidx      = 0xffffffff;
 			m_active    = false;
@@ -95,7 +97,7 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public override void Update( float tscale )
+		public override void Tick( float tscale )
 		{
 			App app = App.app;
 

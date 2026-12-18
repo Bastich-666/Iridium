@@ -94,7 +94,7 @@ namespace Iridium
 		// ----------------------------------------------------------------------------------------------------------
 		public override void Spawn( NME_Handler nme, v2d p, v2d sz )
 		{
-			NME_Silo silo = new NME_Silo();
+			NME_Silo silo = Objects.Make<NME_Silo>();
 
 			if( silo.Setup( p, sz, this ) )
 				nme.Add( silo );

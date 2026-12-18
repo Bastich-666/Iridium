@@ -70,8 +70,10 @@ namespace Iridium
 		// Extents for orbit
 		public float     m_left_edge, m_right_edge;
 
-		public NME_Silo()
+		public override void On_Make()
 		{
+			base.On_Make();
+
 			m_type            = O_NME_Silo;
 
 			m_open            = false;
@@ -270,7 +272,7 @@ namespace Iridium
 			switch( m_silo_type )
 			{
 				case ST_Turret:
-					turret          = new NME_Turret();
+					turret          = Objects.Make<NME_Turret>();
 					turret.m_ipos   =
 					turret.m_pos    = new v2d(0,0);
 					turret.m_parent = this;
@@ -292,7 +294,7 @@ namespace Iridium
 					return( true );
 
 				case ST_Homer:
-					launcher          = new NME_Launcher();
+					launcher          = Objects.Make<NME_Launcher>();
 					launcher.m_gfx    = app.m_gfx[ (m_parent != null) ? GFX_NME_Pilon2      : GFX_NME_Pilon      ];
 					launcher.m_pre    = app.m_gfx[ (m_parent != null) ? GFX_NME_Homer_Back2 : GFX_NME_Homer_Back ];
 					launcher.m_ipos   =
@@ -316,7 +318,7 @@ namespace Iridium
 					return( true );
 
 				case ST_Rocket:
-					rocket          = new NME_Rocket();
+					rocket          = Objects.Make<NME_Rocket>();
 					rocket.m_ipos   =
 					rocket.m_pos    = m_pos;
 					rocket.m_parent = this;
@@ -370,7 +372,7 @@ namespace Iridium
 							{
 								r = (m_radius * t) - (j * m_gap);
 
-								mine  = new NME_Mine();
+								mine  = Objects.Make<NME_Mine>();
 
 								mine.m_ipos    = m_ipos;
 								mine.m_pos     = m_pos;
@@ -488,7 +490,7 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public override void Update( float tscale )
+		public override void Tick( float tscale )
 		{
 			App app = App.app;
 

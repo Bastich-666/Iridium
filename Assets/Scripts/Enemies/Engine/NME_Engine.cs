@@ -3,6 +3,9 @@
 //
 // Original: Iridium (c) J.S.Roberts 2016 - 2019
 // Description: Blue NME engine control
+//
+// Refactor Phase 4c: the component on the Engine prefab (Assets/Prefabs/Enemies/Engine.prefab, made by
+// Iridium > Make Enemy Prefabs). Objects.Make puts a fresh one on a pooled instance of the prefab; App drives it.
 // --------------------------------------------------------------------------------------------------------------
 
 using System;

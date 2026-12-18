@@ -43,7 +43,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **Enemy base and handler**: `port/NME.cs`: `NME`, `NME_Handler`, `NMEUtil`. C++: `NME.cpp`
 - **Assemblies (.ass)**: `port/NMEAssembly.cs`: `NME_Asm`, `NME_Asm_Part`, `NME_Asm_Object`, `NME_Asm_Link`. C++: `NME Assembly.cpp`
 - **Asteroids**: `port/NMEAsteroid.cs`: `NME_Asteroid`, `NME_Asteroid_Spawner`. C++: `NME Asteroid.cpp`
-- **Engines**: `port/NMEEngine.cs`: `NME_Engine`. C++: `NME Engine.cpp`
+- **Engines**: `new/Enemies/Engine/NME_Engine.cs`: `NME_Engine`, the component on `Assets/Prefabs/Enemies/Engine.prefab` (4c). C++: `NME Engine.cpp`
 - **Greebles**: `new/Enemies/Greeble/NME_Greeble.cs`: `NME_Greeble`, the component on `Assets/Prefabs/Enemies/Greeble.prefab` (4c). C++: `NME Greeble.cpp`
 - **Laser walls**: `port/NMELaserWall.cs`: `NME_Laser_Wall`. C++: `NME Laser Wall.cpp`
 - **Launchers**: `port/NMELauncher.cs`: `NME_Launcher`, `NME_Launcher_Types`. C++: `NME Launcher.cpp`

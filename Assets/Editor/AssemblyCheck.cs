@@ -10,16 +10,13 @@
 //
 // Each build is dumped to text before the next one runs (a dump follows every object once; the game's object list
 // is named by place; tables shared by both builds by identity). The random seed, the clock and the assembly name
-// counter are the same for both. The dumper is SpawnCheck's (refactor Phase 3e).
+// counter are the same for both. The dumper is ObjectDumper (SpawnCheck's in refactor Phase 3e).
 //
 // Returns the number of differences; the smoke test logs it. Run after the boot (it sets up every level).
 // --------------------------------------------------------------------------------------------------------------
 
 using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.Reflection;
-using System.Runtime.CompilerServices;
 using UnityEngine;
 using static Iridium.GMode;
 
@@ -124,7 +121,7 @@ namespace Iridium.EditorTools
 			NME_Asm a  = new NME_Asm();
 			bool    ok = from_file ? AssemblyFileLoader.Load( a, path, d.m_file, 1.0f ) : a.Load( path, d.m_file, d, 1.0f );
 
-			Dumper dump = new Dumper();
+			ObjectDumper dump = new ObjectDumper();
 
 			dump.Objects( app, null );
 			dump.Value( "loaded", ok, typeof( bool ) );
@@ -158,7 +155,7 @@ namespace Iridium.EditorTools
 			if( ok )
 				app.m_nme.Add( a );
 
-			Dumper dump = new Dumper();
+			ObjectDumper dump = new ObjectDumper();
 
 			dump.Objects( app, last );
 			dump.Value( "set up", ok, typeof( bool ) );
@@ -206,190 +203,6 @@ namespace Iridium.EditorTools
 					if( a.Count != b.Count )
 						return;
 				}
-			}
-		}
-
-		// ==========================================================================================================
-		class Identity : IEqualityComparer<object>
-		{
-			public static readonly Identity s_instance = new Identity();
-
-			public new bool Equals( object a, object b )    { return( ReferenceEquals( a, b ) ); }
-			public int GetHashCode( object o )              { return( RuntimeHelpers.GetHashCode( o ) ); }
-		}
-
-		// ==========================================================================================================
-		// Text dump of what a build made
-		class Dumper
-		{
-			public List<string> m_lines = new List<string>();
-
-			Dictionary<object, int> m_objects = new Dictionary<object, int>( Identity.s_instance );		// the game's object list
-			Dictionary<object, int> m_seen    = new Dictionary<object, int>( Identity.s_instance );
-
-			// Shared by both builds: named by identity (the same in both dumps)
-			static ConditionalWeakTable<object, object> s_shared_ids = new ConditionalWeakTable<object, object>();
-			static int                                  s_next_shared;
-
-			static readonly HashSet<string> s_shared = new HashSet<string>
-			{
-				"App", "JEng_Window", "Sprite", "Texture", "Level", "Level_Data", "Level_Tiles", "Level_Tile_Layer", "NME_Handler",
-				"Coll_Handler", "NME_Formation", "NME_Formations", "SFX", "Sound_Handler", "Music_Handler", "Player",
-			};
-
-			// ------------------------------------------------------------------------------------------------------
-			// The game's object list, named by place; the fields of the objects after "after" (null: all of them)
-			public void Objects( App app, Object after )
-			{
-				List<Object> list  = new List<Object>();
-				int          first = (after == null) ? 0 : -1;
-
-				for( Object o = app.m_active; o != null; o = o.m_next )
-				{
-					m_objects[ o ] = list.Count;
-					list.Add( o );
-
-					if( ReferenceEquals( o, after ) )
-						first = list.Count;
-				}
-
-				m_lines.Add( "objects " + list.Count + " from " + first );
-
-				for( int i=Math.Max( first, 0 ); i<list.Count; i++ )
-				{
-					Fields( "#" + i, list[ i ], list[ i ].GetType() );
-					Drain();
-				}
-			}
-
-			// ------------------------------------------------------------------------------------------------------
-			// A value; objects it refers to are queued and dumped after it (no recursion: some are long chains)
-			public void Value( string path, object v, Type type )
-			{
-				Inline( path, v );
-				Drain();
-			}
-
-			// The fields of a shared object (the build's own data in it)
-			public void Contents( string path, object v )
-			{
-				m_seen[ v ] = m_seen.Count;
-				Fields( path, v, v.GetType() );
-				Drain();
-			}
-
-			// ------------------------------------------------------------------------------------------------------
-			Queue<object> m_queue = new Queue<object>();
-
-			void Drain()
-			{
-				while( m_queue.Count > 0 )
-				{
-					object o = m_queue.Dequeue();
-					string p = "@" + m_seen[ o ];
-
-					if( o is IList list )
-					{
-						m_lines.Add( p + " = " + o.GetType().Name + " [" + list.Count + "]" );
-
-						for( int i=0; i<list.Count; i++ )
-							Inline( p + "[" + i + "]", list[ i ] );
-					}
-					else
-					{
-						Fields( p, o, o.GetType() );
-					}
-				}
-			}
-
-			void Inline( string path, object v )
-			{
-				if( v == null )
-				{
-					m_lines.Add( path + " = null" );
-					return;
-				}
-
-				Type t = v.GetType();
-
-				if( t == typeof( float ) )
-				{
-					m_lines.Add( path + " = f" + BitConverter.SingleToInt32Bits( (float)v ).ToString( "x8" ) );
-					return;
-				}
-
-				if( t == typeof( double ) )
-				{
-					m_lines.Add( path + " = d" + BitConverter.DoubleToInt64Bits( (double)v ).ToString( "x16" ) );
-					return;
-				}
-
-				if( t.IsPrimitive || t.IsEnum || (t == typeof( string )) )
-				{
-					m_lines.Add( path + " = " + v );
-					return;
-				}
-
-				if( typeof( Delegate ).IsAssignableFrom( t ) )
-					return;
-
-				if( v is UnityEngine.Object uo )
-				{
-					m_lines.Add( path + " = unity " + t.Name + " " + (uo != null ? uo.name : "destroyed") );
-					return;
-				}
-
-				if( (v is Object) && m_objects.TryGetValue( v, out int index ) )
-				{
-					m_lines.Add( path + " = #" + index );
-					return;
-				}
-
-				if( !t.IsValueType && (s_shared.Contains( t.Name ) || t.Name.EndsWith( "_Types", StringComparison.Ordinal )) )
-				{
-					m_lines.Add( path + " = shared " + t.Name + " " + Shared_Id( v ) );
-					return;
-				}
-
-				// Structs inline
-				if( t.IsValueType )
-				{
-					Fields( path, v, t );
-					return;
-				}
-
-				// Other objects: once each, by order of first reference
-				if( !m_seen.TryGetValue( v, out int seen ) )
-				{
-					seen = m_seen.Count;
-					m_seen[ v ] = seen;
-					m_queue.Enqueue( v );
-				}
-
-				m_lines.Add( path + " = @" + seen + ((v is Object) ? " (object not in the list)" : "") );
-			}
-
-			// ------------------------------------------------------------------------------------------------------
-			void Fields( string path, object v, Type t )
-			{
-				m_lines.Add( path + " : " + t.Name );
-
-				for( Type b = t; (b != null) && (b != typeof( object )); b = b.BaseType )
-				{
-					foreach( FieldInfo f in b.GetFields( BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly ) )
-						Inline( path + "." + f.Name, f.GetValue( v ) );
-				}
-			}
-
-			static int Shared_Id( object v )
-			{
-				if( !s_shared_ids.TryGetValue( v, out object id ) )
-				{
-					id = s_next_shared++;
-					s_shared_ids.Add( v, id );
-				}
-
-				return( (int)id );
 			}
 		}
 	}

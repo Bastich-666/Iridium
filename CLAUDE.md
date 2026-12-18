@@ -34,10 +34,11 @@ James works on two machines: paths are under `C:\Dev\` on one and `D:\` on the o
 - **Plan before each phase.** Read the code involved first. List the files to create, change and delete, and agree the plan with James before writing code.
 - **No scope creep.** Do only the agreed phase. Ask before adding systems or features that aren't in the original.
 - **Keep the game working at every commit.** Replace one system at a time. Old and new code may coexist during a phase. Remove the old code once the new code is verified.
-- **Single driver stays.** `App` runs the `IMode` state machine and updates everything in the original order, with `tscale = frame time * 60`.
-  - Prefab components are driven by it.
-  - They don't use their own `Update()`, and they don't use Unity physics for gameplay.
-  - The collision maths (`Coll`, `Poly`, the tile collision grids) stays as game code.
+- **App becomes a manager (James, 2026-12-18).** `App` runs the `IMode` state machine (title, play, pause, die, level end and so on) and the game services, with `tscale = frame time * 60`.
+  - The player, enemies and other game objects are standard Unity GameObjects made from prefabs. They draw themselves (SpriteRenderers on the prefab, with sorting layers in the original draw order and materials for the blend modes) and, after the swap in Phase 5, update themselves in their own `Update()`.
+  - Until that swap, `App` still ticks the objects in the original list order, so the play check (`Editor/PlayCheck.cs`) can prove that each change leaves gameplay identical. The swap is the last step. Record a play check baseline just before it.
+  - James accepts Unity's update order between objects. If something turns out to depend on the order, fix that case locally (for example with Script Execution Order for the player).
+  - No Unity physics for gameplay. The collision maths (`Coll`, `Poly`, the tile collision grids) stays as game code.
 - **Gameplay maths stays.**
   - Keep the constants, magic numbers and update order unless James agrees a change.
   - Game positions are screen-normalised (0..1 is one screen), so keep that or convert in one well-defined place.
@@ -85,11 +86,17 @@ Batch mode can't open the project while the Unity editor GUI has it open. Ask Ja
    - The `.ass` assemblies become prefabs (parts, objects, attachments), and the assembly splines Unity Splines.
    - The NME classes become components on the enemy prefabs, and `m_type` switches become components.
    - Fixed-size arrays become pools.
-5. **Front end and HUD:** menus, options, key redefine, shop, hiscores, name entry, HUD and radar in UI Toolkit (resolution independent).
-6. **Input, audio, saves:**
+5. **Objects as Unity GameObjects** (James, 2026-12-18; after Phase 4c has made every object a component):
+   - Transform sync: each object's transform follows its game position, rotation and scale.
+   - Objects draw themselves, one family per commit, simplest first. A sprite batch pass in `App.Game.cs` goes once nothing uses it. Check with the render captures and James's play-tests.
+   - `App` becomes a manager: pools, registration and spawning move out of `App` into services.
+   - Prefab variants hold the data: the type tables (`NME_Turret_Types` and the others) become prefab variants with the stats in the inspector, family by family.
+   - Last: the swap to `Update()`. Each object updates itself with `tscale` from a shared game clock, and `App` turns objects on and off by mode.
+6. **Front end and HUD:** menus, options, key redefine, shop, hiscores, name entry, HUD and radar in UI Toolkit (resolution independent).
+7. **Input, audio, saves:**
    - Input System actions with runtime rebinding.
    - Audio through an AudioMixer.
    - Versioned save and hiscore format that also imports the old files.
-7. **Remove the rest of JEng** and tidy `App` into services. Then build, and play-test against the exe.
+8. **Remove the rest of JEng** and tidy what is left of `App`. Then build, and play-test against the exe.
 
 Later: Steam (Steamworks), then the sequel.

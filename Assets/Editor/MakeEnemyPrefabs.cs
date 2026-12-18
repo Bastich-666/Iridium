@@ -26,6 +26,7 @@ namespace Iridium.EditorTools
 		static readonly (Type type, string name)[] s_enemies =
 		{
 			( typeof( NME_Greeble ), "Greeble" ),
+			( typeof( NME_Pusher ),  "Pusher"  ),
 		};
 
 		[MenuItem( "Iridium/Make Enemy Prefabs" )]

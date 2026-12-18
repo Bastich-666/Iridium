@@ -3,6 +3,10 @@
 //
 // Original: Iridium (c) J.S.Roberts 2016 - 2019
 // Description: NME Reactor / structures
+//
+// Refactor Phase 4c: NME_Structure is the component on the Structure prefab (Assets/Prefabs/Enemies/Structure.prefab,
+// made by Iridium > Make Enemy Prefabs). Objects.Make puts a fresh one on a pooled instance of the prefab; App
+// drives it.
 // --------------------------------------------------------------------------------------------------------------
 
 using System;

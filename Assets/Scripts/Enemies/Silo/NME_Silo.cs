@@ -3,6 +3,9 @@
 //
 // Original: Iridium (c) J.S.Roberts 2016 - 2019
 // Description: Current NME types (needs splitting)
+//
+// Refactor Phase 4c: NME_Silo is the component on the Silo prefab (Assets/Prefabs/Enemies/Silo.prefab, made by
+// Iridium > Make Enemy Prefabs). Objects.Make puts a fresh one on a pooled instance of the prefab; App drives it.
 // --------------------------------------------------------------------------------------------------------------
 
 using static Iridium.MiscMath;

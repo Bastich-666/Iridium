@@ -4,7 +4,7 @@
 // Update_Objects and Clear_Objects) go through Release.
 //
 // An object is a component (Object is a MonoBehaviour) on a GameObject from Object_Pool: an instance of the
-// class's enemy prefab (GameData.m_enemies), or a plain GameObject for a class without one yet. Make always puts
+// class's prefab (GameData.m_enemies), or a plain GameObject for a class without one yet. Make always puts
 // a fresh component on it (a new prefab instance loses the prefab's copy first; that copy is the inspector's
 // template and is not read in play), so the object starts from its field initialisers and its constructor body
 // (On_Make) exactly as it did with new. Release removes the component and gives the GameObject back.

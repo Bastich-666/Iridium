@@ -28,7 +28,7 @@ namespace Iridium
 
 		public LevelTable     m_levels;               // levels.txt and the level prefabs
 		public Asm_Def[]      m_assemblies;           // the assembly prefabs (Iridium > Import Assemblies)
-		public Object[]       m_enemies;              // the enemy prefabs, one per class (Iridium > Make Enemy Prefabs)
+		public Object[]       m_enemies;              // the object prefabs (enemies and the player), one per class (Iridium > Make Enemy Prefabs)
 
 		static GameData s_data;
 		Dictionary<string, SpriteSheet> m_sheet_lookup;
@@ -115,7 +115,7 @@ namespace Iridium
 			return( def );
 		}
 
-		// The enemy prefab whose component is of this class (null: the class has no prefab yet)
+		// The object prefab (enemy or player) whose component is of this class (null: the class has no prefab yet)
 		public Object Find_Enemy( System.Type type )
 		{
 			if( m_enemy_lookup == null )

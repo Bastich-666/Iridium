@@ -3,6 +3,9 @@
 //
 // Original: Iridium (c) J.S.Roberts 2016 - 2019
 // Description: Player controller
+//
+// Refactor Phase 4c: Player is the component on the Player prefab (Assets/Prefabs/Player.prefab, made by
+// Iridium > Make Enemy Prefabs). Objects.Make puts a fresh one on an instance of the prefab; App drives it.
 // --------------------------------------------------------------------------------------------------------------
 
 using System;

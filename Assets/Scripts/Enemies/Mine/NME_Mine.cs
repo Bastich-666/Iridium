@@ -11,6 +11,7 @@
 using System;
 using static Iridium.MiscMath;
 using static Iridium.CRT;
+using static Iridium.SpriteDefs;
 using static Iridium.OType;
 using static Iridium.BType;
 using static Iridium.GFX_Types;
@@ -339,6 +340,18 @@ namespace Iridium
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public override void Render()
 		{
+			// Refactor Phase 5 step 2: drawn in the game world by its own look (Update_Look), so its batch frames
+			// are not copied there
+			Object owner = Sprite.s_owner;
+			Sprite.s_owner = null;
+
+			Render_Frames();
+
+			Sprite.s_owner = owner;
+		}
+
+		void Render_Frames()
+		{
 			// Clipped
 			if( m_clipped )
 				return;
@@ -348,6 +361,18 @@ namespace Iridium
 				m_size.y = -1.0F;
 				m_anims.Render( m_osp, 0.0f, m_size, m_colour );
 			}
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Refactor Phase 5 step 2: the frame Render adds, every frame, on the screen or not
+		public override void Update_Look()
+		{
+			Object_Look l = Object_Look.Begin( this );
+
+			if( m_anims != null )
+				l.Frame( m_anims.m_gfx, m_anims.m_frame, m_osp, new v2d( m_size.x, -1.0f ), 0.0f, m_colour, S_Centre, S_Alpha|S_Filter|S_Clear );
+
+			l.End();
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

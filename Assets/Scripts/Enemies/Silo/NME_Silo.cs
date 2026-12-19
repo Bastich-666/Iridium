@@ -604,6 +604,18 @@ namespace Iridium
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public override void Render()
 		{
+			// Refactor Phase 5 step 2: drawn in the game world by its own look (Update_Look), so its batch frames
+			// are not copied there
+			Object owner = Sprite.s_owner;
+			Sprite.s_owner = null;
+
+			Render_Frames();
+
+			Sprite.s_owner = owner;
+		}
+
+		void Render_Frames()
+		{
 			App app = App.app;
 
 			// Clipped
@@ -662,6 +674,37 @@ namespace Iridium
 			for( uint i=0; i<MAX_SDendancies; i++ )
 				if( m_children[i] != null )
 					m_children[i].Render();
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Refactor Phase 5 step 2: the frame Render adds, every frame, on the screen or not (the cell worked out here:
+		// Render keeps it in m_cell)
+		public override void Update_Look()
+		{
+			Object_Look l = Object_Look.Begin( this );
+
+			if( m_gfx != null )
+			{
+				uint nc = (uint)(m_gfx.Get_Num_Cells() - 5);
+				int  c  = m_cell;
+
+				switch( m_silo_mode )
+				{
+					case SM_Open:       c = (int)(uint)(m_timer.Percent_Elapsed() * (float)nc);    break;
+					case SM_Wait:       c = (int)(nc-1);                                             break;
+					case SM_Close:      c = (int)(uint)(m_timer.Percent_Remaining() * (float)nc);  break;
+					case SM_Regenerate:
+					case SM_Idle:       c = 0;                                                       break;
+				}
+
+				float  s   = App.app.m_level.m_bottom_offset + m_scale;
+				Sprite spr = (m_silo_mode == SM_Wait) ? m_gfx : m_pre;
+
+				if( spr != null )
+					l.Frame( spr, c, m_osp, new v2d( m_size.x, -1.0f ) * s, m_rot+m_irot, m_colour, S_Centre, S_Alpha|S_Filter|S_Clear );
+			}
+
+			l.End();
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

@@ -3,6 +3,9 @@
 //
 // Original: Iridium (c) J.S.Roberts 2016 - 2019
 // Description: Expolision effects
+//
+// Refactor Phase 5 step 2: the live explosions and their glows are also drawn in the game world, one Effect_Mesh
+// per sprite batch (Effect_Looks), set every frame from Update_Look with the frames Render adds.
 // --------------------------------------------------------------------------------------------------------------
 
 using static Iridium.MiscMath;
@@ -27,6 +30,7 @@ namespace Iridium
 		public Timer  m_timer = new Timer();
 		public bool   m_delayed;
 		public bool   m_relative;
+		public float  m_glow_r;			// refactor Phase 5: the glow size Render last drew (it picks one with frand each frame)
 
 		public Explosion()
 		{
@@ -63,6 +67,7 @@ namespace Iridium
 			m_timer    = new Timer();
 			m_delayed  = false;
 			m_relative = false;
+			m_glow_r   = 0.0f;
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -112,9 +117,32 @@ namespace Iridium
 
 				// Glow Effect
 				float r = m_size.x + frand( m_size.x * 2.0f, m_size.x * 6.0f );
+				m_glow_r = r;
 				f = m_glow.Add_Frame();
 				m_glow.Set_Frame( f, 0, m_osp, new v2d(r,r), 0.0f, new RGBA(1.0f,0.2f,0.1f,0.2f), S_Centre );
 			}
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Refactor Phase 5 step 2: the frames Render adds, at the depth of its game scale (Update places m_osp with
+		// m_scale + m_bottom_offset), the glow at the size Render drew. The batches they join: GFX_Explosion and
+		// GFX_Glow (App.Render_Game, air) or GFX_Explosion_Back and GFX_Glow_Back (ground), all drawn
+		// S_Addition|S_Filter|S_Clear
+		public void Update_Look()
+		{
+			if( m_delayed || (m_gfx == null) )
+				return;
+
+			const uint BATCH = S_Addition|S_Filter|S_Clear;
+
+			App  app    = App.app;
+			bool ground = (m_gfx == app.m_gfx[ GFX_Explosion_Back ]);
+
+			Effect_Looks.Mesh( m_gfx, BATCH, ground ? "Explosions (ground)" : "Explosions" )
+			            .Frame( m_frame, m_osp, m_size, m_rot, RGBA.WHITE, S_Addition|S_Centre, m_scale );
+
+			Effect_Looks.Mesh( m_glow, BATCH, ground ? "Explosion Glows (ground)" : "Explosion Glows" )
+			            .Frame( 0, m_osp, new v2d(m_glow_r,m_glow_r), 0.0f, new RGBA(1.0f,0.2f,0.1f,0.2f), S_Centre, m_scale );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -215,6 +243,20 @@ namespace Iridium
 				e = m_explosions[ i ];
 				if( e.m_gfx != null )
 					m_explosions[ i ].Render();
+			}
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Refactor Phase 5 step 2: every live explosion's frames in the effect meshes (Effect_Looks.Update); none out
+		// of a level
+		public void Update_Look( bool shown )
+		{
+			if( !shown )
+				return;
+
+			for( uint i=0; i<MAX_EXPLOSIONS; i++ )
+			{
+				m_explosions[ i ].Update_Look();
 			}
 		}
 

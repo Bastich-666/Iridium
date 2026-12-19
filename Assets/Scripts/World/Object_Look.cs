@@ -118,29 +118,9 @@ namespace Iridium
 			if( (sc == null) || !m_begun || !Game_World.Active() )
 				return;
 
-			App   app = App.app;
-			v2d   sw  = app.m_jwin.Get_Swap_Chain().Get_Size();
-			float w   = Mathf.Max( 1.0f, sw.x );
-			float h   = Mathf.Max( 1.0f, sw.y );
+			Part p = Next_Part();
 
-			s_clrs[0] = s_clrs[1] = s_clrs[2] = s_clrs[3] = colour;
-
-			gfx.Quad( sc, pos, size, angle, s_clrs, flags, s_rect, s_quad, 0 );
-
-			Matrix4x4 world = Render_Backend.World_Matrix( app.m_jwin, new v2d(0,0), new v2d(1,1), 0.0f, batch_flags, 1.0f );
-			Part      p     = Next_Part();
-
-			for( int i=0; i<4; i++ )
-			{
-				Sprite_VType v = s_quad[ i ];
-
-				Vector3 j   = world.MultiplyPoint3x4( new Vector3( v.px, v.py, v.pz ) );
-				v2d     osp = new v2d( (j.x / w) + 0.5f, 0.5f - (j.y / h) );
-
-				m_verts[ i ]   = p.transform.InverseTransformPoint( Game_World.From_Screen( osp, m_k ) );
-				m_colours[ i ] = new Color( v.r, v.g, v.b, v.a );
-				m_uvs[ i ]     = new Vector2( v.u, v.v );
-			}
+			World_Quad( gfx, cell, pos, size, angle, colour, flags, batch_flags, m_k, p.transform, m_verts, m_colours, m_uvs );
 
 			p.mesh.vertices  = m_verts;
 			p.mesh.colors    = m_colours;
@@ -156,6 +136,43 @@ namespace Iridium
 
 			if( !p.renderer.enabled )
 				p.renderer.enabled = true;
+		}
+
+		// The quad of one frame of gfx (as gfx.Set_Frame( f, cell, pos, size, angle, colour, flags ) adds it to a batch
+		// rendered with batch_flags) in the world at depth k, in space's local coordinates: verts, colours and uvs
+		// get 4 entries. False (nothing written) for a cell gfx does not have, or out of a level
+		public static bool World_Quad( Sprite gfx, int cell, v2d pos, v2d size, float angle, RGBA colour, uint flags, uint batch_flags,
+		                               float k, Transform space, Vector3[] verts, Color[] colours, Vector2[] uvs )
+		{
+			Sprite_Cell sc = (gfx != null) ? gfx.Clamped_Cell( cell ) : null;
+
+			if( (sc == null) || !Game_World.Active() )
+				return( false );
+
+			App   app = App.app;
+			v2d   sw  = app.m_jwin.Get_Swap_Chain().Get_Size();
+			float w   = Mathf.Max( 1.0f, sw.x );
+			float h   = Mathf.Max( 1.0f, sw.y );
+
+			s_clrs[0] = s_clrs[1] = s_clrs[2] = s_clrs[3] = colour;
+
+			gfx.Quad( sc, pos, size, angle, s_clrs, flags, s_rect, s_quad, 0 );
+
+			Matrix4x4 world = Render_Backend.World_Matrix( app.m_jwin, new v2d(0,0), new v2d(1,1), 0.0f, batch_flags, 1.0f );
+
+			for( int i=0; i<4; i++ )
+			{
+				Sprite_VType v = s_quad[ i ];
+
+				Vector3 j   = world.MultiplyPoint3x4( new Vector3( v.px, v.py, v.pz ) );
+				v2d     osp = new v2d( (j.x / w) + 0.5f, 0.5f - (j.y / h) );
+
+				verts[ i ]   = space.InverseTransformPoint( Game_World.From_Screen( osp, k ) );
+				colours[ i ] = new Color( v.r, v.g, v.b, v.a );
+				uvs[ i ]     = new Vector2( v.u, v.v );
+			}
+
+			return( true );
 		}
 
 		// Hide the parts not used this frame

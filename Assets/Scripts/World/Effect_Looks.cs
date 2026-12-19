@@ -1,11 +1,16 @@
 // --------------------------------------------------------------------------------------------------------------
-// Effect looks (refactor Phase 5 step 2): the renderers in the game world of the effects App draws itself (shields,
-// shockwaves, awards, shots), one pooled GameObject per live effect, kept under one root, "Iridium Effects" (World
-// layer). Each holds an Object_Look, begun with Begin_Effect.
+// Effect looks (refactor Phase 5 step 2): the renderers in the game world of the effects App draws itself, kept
+// under one root, "Iridium Effects" (World layer). James chose (2026-12-19):
+//
+//   - one pooled GameObject per live effect, holding an Object_Look begun with Begin_Effect (shields, shockwaves,
+//     awards, shots): Take / Give_Back
+//   - one renderer per sprite batch for the effects the Thrusters 2 upgrade replaces later (explosions, smoke): an
+//     Effect_Mesh rebuilt every frame with every live effect's quads: Mesh
 //
 // Update runs once a frame from Objects.Sync_Transforms, after the frame is drawn, so the looks read the same
 // fields the draws used. Each effect system sets its looks there (Update_Look): a live effect takes a look and
-// sets it, an effect that has ended gives its look back. Out of a level (the front end) every look is given back.
+// sets it, an effect that has ended gives its look back. Out of a level (the front end) every look is given back
+// and every mesh is empty.
 //
 // The looks never call the game's rand(): they show what the effect's fields hold. The effects' Render still draws
 // the flat screen, unchanged, until the Game view switches to the world camera.
@@ -20,11 +25,13 @@ namespace Iridium
 {
 	public static class Effect_Looks
 	{
-		static GameObject         s_root;
-		static Stack<Object_Look> s_free = new Stack<Object_Look>();
+		static GameObject                      s_root;
+		static Stack<Object_Look>              s_free   = new Stack<Object_Look>();
+		static Dictionary<Sprite, Effect_Mesh> s_meshes = new Dictionary<Sprite, Effect_Mesh>();
 
 		public static int s_made;			// GameObjects created
 		public static int s_in_use;			// looks held by an effect
+		public static int s_mesh_quads;		// quads in the effect meshes this frame
 
 		// ----------------------------------------------------------------------------------------------------------
 		// Every effect system's looks for this frame; shown is false out of a level (all are given back)
@@ -35,8 +42,26 @@ namespace Iridium
 			if( app == null )
 				return;
 
+			foreach( Effect_Mesh m in s_meshes.Values )
+			{
+				if( m != null )
+					m.Begin();
+			}
+
 			app.m_shields.Update_Look( shown );
 			app.m_shockwaves.Update_Look( shown );
+			app.m_explosions.Update_Look( shown );
+
+			s_mesh_quads = 0;
+
+			foreach( Effect_Mesh m in s_meshes.Values )
+			{
+				if( m != null )
+				{
+					m.End();
+					s_mesh_quads += m.m_quads;
+				}
+			}
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
@@ -83,6 +108,22 @@ namespace Iridium
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
+		// The mesh for sprite batch gfx this frame (made the first time, named name, drawn with batch_flags); add
+		// quads with its Frame. Only between the Begin and End of Update
+		public static Effect_Mesh Mesh( Sprite gfx, uint batch_flags, string name )
+		{
+			if( s_meshes.TryGetValue( gfx, out Effect_Mesh m ) && (m != null) )
+				return( m );
+
+			m = Effect_Mesh.Make( gfx, batch_flags, name, Root() );
+			m.Begin();
+
+			s_meshes[ gfx ] = m;
+
+			return( m );
+		}
+
+		// ----------------------------------------------------------------------------------------------------------
 		static Transform Root()
 		{
 			if( s_root == null )
@@ -96,6 +137,7 @@ namespace Iridium
 					s_root.layer = Game_World.World_Layer();
 
 				s_free.Clear();
+				s_meshes.Clear();
 			}
 
 			return( s_root.transform );

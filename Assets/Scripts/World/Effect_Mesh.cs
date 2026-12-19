@@ -1,0 +1,148 @@
+// --------------------------------------------------------------------------------------------------------------
+// Effect mesh (refactor Phase 5 step 2): one renderer in the game world for every frame an effect system adds to one
+// sprite batch (the explosions, the smoke), rebuilt every frame. Each quad is built as an Object_Look part's
+// (Object_Look.World_Quad), at its own depth; material, shader state and sorting order are the batch's
+// (Render_Backend.Look_State).
+//
+// Made and kept by Effect_Looks (one per sprite batch, under "Iridium Effects", World layer), which begins every
+// mesh before the systems add their quads and ends them after: a mesh with no quads that frame is hidden.
+// --------------------------------------------------------------------------------------------------------------
+
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace Iridium
+{
+	public class Effect_Mesh : MonoBehaviour
+	{
+		Sprite                m_gfx;
+		uint                  m_batch_flags;
+		MeshRenderer          m_renderer;
+		MaterialPropertyBlock m_props;
+		Mesh                  m_mesh;
+
+		readonly List<Vector3> m_verts   = new List<Vector3>();
+		readonly List<Color>   m_colours = new List<Color>();
+		readonly List<Vector2> m_uvs     = new List<Vector2>();
+		readonly List<int>     m_tris    = new List<int>();
+
+		readonly Vector3[] m_qv = new Vector3[ 4 ];
+		readonly Color[]   m_qc = new Color[ 4 ];
+		readonly Vector2[] m_qu = new Vector2[ 4 ];
+
+		public int m_quads;			// quads this frame
+
+		// ----------------------------------------------------------------------------------------------------------
+		// The mesh for sprite batch gfx, drawn with batch_flags (used until the batch has been drawn once)
+		public static Effect_Mesh Make( Sprite gfx, uint batch_flags, string name, Transform parent )
+		{
+			GameObject go = new GameObject( name );
+
+			go.hideFlags = HideFlags.DontSave;
+			go.transform.SetParent( parent, false );
+
+			if( Game_World.World_Layer() >= 0 )
+				go.layer = Game_World.World_Layer();
+
+			Effect_Mesh m = go.AddComponent<Effect_Mesh>();
+
+			m.m_gfx         = gfx;
+			m.m_batch_flags = batch_flags;
+			m.m_props       = new MaterialPropertyBlock();
+			m.m_mesh        = new Mesh();
+
+			m.m_mesh.name      = "Iridium Effect Mesh";
+			m.m_mesh.hideFlags = HideFlags.DontSave;
+			m.m_mesh.MarkDynamic();
+
+			go.AddComponent<MeshFilter>().sharedMesh = m.m_mesh;
+
+			m.m_renderer                      = go.AddComponent<MeshRenderer>();
+			m.m_renderer.shadowCastingMode    = ShadowCastingMode.Off;
+			m.m_renderer.receiveShadows       = false;
+			m.m_renderer.lightProbeUsage      = LightProbeUsage.Off;
+			m.m_renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
+			m.m_renderer.enabled              = false;
+
+			return( m );
+		}
+
+		// ----------------------------------------------------------------------------------------------------------
+		// No quads yet this frame
+		public void Begin()
+		{
+			m_verts.Clear();
+			m_colours.Clear();
+			m_uvs.Clear();
+			m_tris.Clear();
+
+			m_quads = 0;
+		}
+
+		// One frame as m_gfx.Set_Frame( f, cell, pos, size, angle, colour, flags ) adds it, at the depth of game
+		// scale scale
+		public void Frame( int cell, v2d pos, v2d size, float angle, RGBA colour, uint flags, float scale )
+		{
+			float k = Game_World.Depth_K( scale );
+
+			if( !Object_Look.World_Quad( m_gfx, cell, pos, size, angle, colour, flags, m_batch_flags, k, transform, m_qv, m_qc, m_qu ) )
+				return;
+
+			int b = m_verts.Count;
+
+			m_verts.AddRange( m_qv );
+			m_colours.AddRange( m_qc );
+			m_uvs.AddRange( m_qu );
+
+			m_tris.Add( b+0 );
+			m_tris.Add( b+1 );
+			m_tris.Add( b+2 );
+			m_tris.Add( b+0 );
+			m_tris.Add( b+2 );
+			m_tris.Add( b+3 );
+
+			m_quads++;
+		}
+
+		// Build the mesh from this frame's quads; hidden with none
+		public void End()
+		{
+			if( m_quads == 0 )
+			{
+				if( m_renderer.enabled )
+					m_renderer.enabled = false;
+
+				return;
+			}
+
+			m_mesh.Clear();
+			m_mesh.SetVertices( m_verts );
+			m_mesh.SetColors( m_colours );
+			m_mesh.SetUVs( 0, m_uvs );
+			m_mesh.SetTriangles( m_tris, 0 );
+			m_mesh.RecalculateBounds();
+
+			if( !Render_Backend.Look_State( m_gfx, m_batch_flags, m_renderer, m_props ) )
+			{
+				m_renderer.enabled = false;
+				return;
+			}
+
+			if( !m_renderer.enabled )
+				m_renderer.enabled = true;
+		}
+
+		// ----------------------------------------------------------------------------------------------------------
+		void OnDestroy()
+		{
+			if( m_mesh == null )
+				return;
+
+			if( Application.isPlaying )
+				Destroy( m_mesh );
+			else
+				DestroyImmediate( m_mesh );
+		}
+	}
+}

@@ -103,6 +103,9 @@ namespace Iridium
 				}
 			}
 
+			// The effects App draws itself, given back out of a level
+			Effect_Looks.Update( Game_World.Active() );
+
 			Game_World.s_frame++;
 		}
 

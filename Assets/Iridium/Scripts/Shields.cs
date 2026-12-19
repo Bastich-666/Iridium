@@ -3,6 +3,9 @@
 //
 // Original: Iridium (c) J.S.Roberts 2016 - 2019
 // Description: Shield bubble effect
+//
+// Refactor Phase 5 step 2: each live shield also has a look in the game world (Effect_Looks), set every frame
+// from Update_Look with the frame Render adds.
 // --------------------------------------------------------------------------------------------------------------
 
 using static Iridium.SpriteDefs;
@@ -12,9 +15,10 @@ namespace Iridium
 	// ==============================================================================================================
 	public class Shield
 	{
-		public Sprite m_gfx;
-		public Object m_location;
-		public Timer  m_timer = new Timer();
+		public Sprite      m_gfx;
+		public Object      m_location;
+		public Timer       m_timer = new Timer();
+		public Object_Look m_look;			// refactor Phase 5: its look in the game world while live
 
 		public Shield()
 		{
@@ -30,6 +34,8 @@ namespace Iridium
 			m_gfx      = null;
 			m_location = null;
 			m_timer    = new Timer();
+
+			Release_Look();
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -55,6 +61,36 @@ namespace Iridium
 
 				m_gfx.Set_Frame( f, 0, m_location.m_osp, sz, 0.0f, clr, S_Addition|S_Centre );
 			}
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Refactor Phase 5 step 2: the frame Render adds, at its object's depth. The batch it joins: GFX_Shield
+		// (App.Render_Game, air) or GFX_Shield_Back (ground), both drawn S_Addition|S_Filter|S_Clear
+		public void Update_Look( bool shown )
+		{
+			if( (m_gfx == null) || !shown )
+			{
+				Release_Look();
+				return;
+			}
+
+			if( m_look == null )
+				m_look = Effect_Looks.Take( "Shield" );
+
+			RGBA clr = RGBA.WHITE;
+			clr.w = m_timer.Percent_Remaining();
+
+			m_look.Begin_Effect( m_location.m_scale, m_location.m_osp );
+			m_look.Frame( m_gfx, 0, m_location.m_osp, new v2d( m_location.m_size.x * 1.5f, -1 ), 0.0f, clr, S_Addition|S_Centre, S_Addition|S_Filter|S_Clear );
+			m_look.End();
+		}
+
+		void Release_Look()
+		{
+			if( m_look != null )
+				Effect_Looks.Give_Back( m_look );
+
+			m_look = null;
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -109,6 +145,16 @@ namespace Iridium
 			for( uint i=0; i<MAX_ShieldS; i++ )
 			{
 				m_Shields[ i ].Render();
+			}
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Refactor Phase 5 step 2: every shield's look in the game world (Effect_Looks.Update)
+		public void Update_Look( bool shown )
+		{
+			for( uint i=0; i<MAX_ShieldS; i++ )
+			{
+				m_Shields[ i ].Update_Look( shown );
 			}
 		}
 

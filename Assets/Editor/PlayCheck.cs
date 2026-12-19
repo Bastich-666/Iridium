@@ -244,7 +244,7 @@ namespace Iridium.EditorTools
 
 			Debug.Log( "PLAYCHECK: " + name + " after " + s_frames + " frames: mode " + app.m_mode + " player " + app.m_player.m_pos.x + "," + app.m_player.m_pos.y +
 			           " cam " + app.m_pos.x + "," + app.m_pos.y + " score " + app.m_player.m_score + " objects " + count +
-			           " (live " + Objects.Live_Count() + ", pool GameObjects " + Object_Pool.s_made + ", in use " + Object_Pool.s_in_use + ")" );
+			           " (live " + Objects.Live_Count() + ", pool GameObjects " + Object_Pool.s_made + ", in use " + Object_Pool.s_in_use + "; effect looks " + Effect_Looks.s_made + ", in use " + Effect_Looks.s_in_use + ")" );
 		}
 
 		// ----------------------------------------------------------------------------------------------------------

@@ -16,6 +16,9 @@
 //
 // Lives on a child "Look" of the object's GameObject (World layer), made on first use, with its parts as children
 // "Part n"; a pooled object that is released is deactivated, and the look with it.
+//
+// An effect App draws (a shield, a shockwave and so on) has no object: its look is a pooled GameObject of its own
+// (Effect_Looks), begun with Begin_Effect at the depth of the game scale it is drawn at.
 // --------------------------------------------------------------------------------------------------------------
 
 using System.Collections.Generic;
@@ -37,7 +40,8 @@ namespace Iridium
 
 		readonly List<Part> m_parts = new List<Part>();
 		int                 m_used;
-		Object              m_owner;
+		bool                m_begun;
+		float               m_k;			// depth (Game_World.Depth_K) of this frame's quads
 
 		readonly Vector3[] m_verts   = new Vector3[ 4 ];
 		readonly Color[]   m_colours = new Color[ 4 ];
@@ -54,7 +58,8 @@ namespace Iridium
 		{
 			Object_Look l = Of( o );
 
-			l.m_owner = o;
+			l.m_begun = true;
+			l.m_k     = Game_World.Depth_K( o.m_scale );
 			l.m_used  = 0;
 
 			return( l );
@@ -91,6 +96,18 @@ namespace Iridium
 			return( l );
 		}
 
+		// An effect's look (from Effect_Looks) for this frame, at the depth of game scale scale, its GameObject moved
+		// to the effect's screen position osp in the world (so it can be picked in the Scene view)
+		public void Begin_Effect( float scale, v2d osp )
+		{
+			m_begun = true;
+			m_k     = Game_World.Depth_K( scale );
+			m_used  = 0;
+
+			if( Game_World.Active() )
+				transform.position = Game_World.From_Screen( osp, m_k );
+		}
+
 		// ----------------------------------------------------------------------------------------------------------
 		// One frame of gfx as gfx.Set_Frame( f, cell, pos, size, angle, colour, flags ) would add it, drawn by a batch
 		// rendered with batch_flags (S_Alpha, S_Addition and so on, used until the batch has been drawn once)
@@ -98,7 +115,7 @@ namespace Iridium
 		{
 			Sprite_Cell sc = (gfx != null) ? gfx.Clamped_Cell( cell ) : null;
 
-			if( (sc == null) || (m_owner == null) || !Game_World.Active() )
+			if( (sc == null) || !m_begun || !Game_World.Active() )
 				return;
 
 			App   app = App.app;
@@ -111,7 +128,6 @@ namespace Iridium
 			gfx.Quad( sc, pos, size, angle, s_clrs, flags, s_rect, s_quad, 0 );
 
 			Matrix4x4 world = Render_Backend.World_Matrix( app.m_jwin, new v2d(0,0), new v2d(1,1), 0.0f, batch_flags, 1.0f );
-			float     k     = Game_World.Depth_K( m_owner.m_scale );
 			Part      p     = Next_Part();
 
 			for( int i=0; i<4; i++ )
@@ -121,7 +137,7 @@ namespace Iridium
 				Vector3 j   = world.MultiplyPoint3x4( new Vector3( v.px, v.py, v.pz ) );
 				v2d     osp = new v2d( (j.x / w) + 0.5f, 0.5f - (j.y / h) );
 
-				m_verts[ i ]   = p.transform.InverseTransformPoint( Game_World.From_Screen( osp, k ) );
+				m_verts[ i ]   = p.transform.InverseTransformPoint( Game_World.From_Screen( osp, m_k ) );
 				m_colours[ i ] = new Color( v.r, v.g, v.b, v.a );
 				m_uvs[ i ]     = new Vector2( v.u, v.v );
 			}

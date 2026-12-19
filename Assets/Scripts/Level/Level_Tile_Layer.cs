@@ -39,6 +39,14 @@ namespace Iridium
 		public Texture         m_texture;
 		public Mesh            m_glow_mesh;			// the tiles as one mesh for the glow pass (layers that glow)
 
+		// Refactor Phase 5: the layer in the world copy of the level (Game_World), placed where the backend draws it
+		public Transform       m_world;
+		public Matrix4x4       m_world_local;		// the backend's Tilemap matrix at the last placement
+		public float           m_world_scale;		// and the layer scale drawn with
+		public int             m_world_frame = -1;	// Game_World.s_frame at the last placement
+		public bool            m_world_placed;
+		public Vector3         m_world_first_pos, m_world_first_scale;
+
 		public Level_Tile_Layer()
 		{
 			m_name    = null;
@@ -120,7 +128,7 @@ namespace Iridium
 		// margin are never drawn. The section vertex space (pixels of the swap chain when the level was set up)
 		// gives the Tilemap's scale. One difference: the C++ drew 90 and 270 degree tiles square (tile width on
 		// both sides); a Tilemap gives them the cell's size.
-		public void Setup_Tilemap( Texture texture, Map_Tile_Layer layer )
+		public void Setup_Tilemap( Texture texture, Map_Tile_Layer layer, Map_Tile_Layer world )
 		{
 			App app = App.app;
 
@@ -152,7 +160,15 @@ namespace Iridium
 				BoundsInt b = new BoundsInt( end, -(int)m_height, 0, (int)m_width - end, (int)m_height, 1 );
 
 				tm.SetTilesBlock( b, new TileBase[ b.size.x * b.size.y ] );
+
+				// The world copy shows what is drawn
+				if( world != null )
+					world.GetComponent<Tilemap>().SetTilesBlock( b, new TileBase[ b.size.x * b.size.y ] );
 			}
+
+			m_world        = (world != null) ? world.transform : null;
+			m_world_frame  = -1;
+			m_world_placed = false;
 
 			// Tilemap local units to the section vertex space: a tile centre (x, y) was at (x, -y) tiles there
 			v2d   sz   = app.m_jwin.Get_Swap_Chain().Get_Size();
@@ -178,6 +194,7 @@ namespace Iridium
 			Free_Glow_Mesh();
 
 			m_renderer = null;
+			m_world    = null;
 		}
 
 		void Free_Glow_Mesh()
@@ -202,6 +219,37 @@ namespace Iridium
 			Matrix4x4 world = Render_Backend.World_Matrix( App.app.m_jwin, pos, size, 0.0f, flags, 1.0f );
 
 			Render_Backend.Draw_Tilemap( m_renderer, m_glow_mesh, m_tile_map, world, m_texture, RGBA.WHITE, blend, zmode, filter, mode );
+
+			Place_World( world, size.x );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Refactor Phase 5: the world copy of this layer goes where this draw puts the layer (Game_World). It is still
+		// in the world: the placement only depends on the layer's scale, which the play check confirms (s_layer_drift).
+		void Place_World( Matrix4x4 world, float scale )
+		{
+			if( (m_world == null) || !Game_World.Active() )
+				return;
+
+			m_world_local = Render_Backend.Tilemap_Local( world, m_tile_map );
+			m_world_scale = scale;
+			m_world_frame = Game_World.s_frame;
+
+			Game_World.Place_Layer( m_world, m_world_local, scale, App.app.m_jwin.Get_Swap_Chain().Get_Size() );
+
+			if( !m_world_placed )
+			{
+				m_world_placed      = true;
+				m_world_first_pos   = m_world.localPosition;
+				m_world_first_scale = m_world.localScale;
+			}
+			else
+			{
+				float d = Mathf.Max( (m_world.localPosition - m_world_first_pos).magnitude, (m_world.localScale - m_world_first_scale).magnitude );
+
+				if( d > Game_World.s_layer_drift )
+					Game_World.s_layer_drift = d;
+			}
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

@@ -5,11 +5,14 @@
 // Built from the level prefab (Level_Map) and its baked grids (Level_Grids, refactor Phase 3f) when the levels are
 // set up. The current level's prefab is instantiated when it is set up (Instantiate), one instance at a time, and
 // its Tilemaps are what the layers draw.
+// Refactor Phase 5: a second instance is the level in the game world (Game_World), still at the origin on the World
+// layer, with its markers at their depths; the drawing instance is hidden until the tile layers draw themselves.
 // Editor/LevelCheck.cs compares this with the same values worked out from a fresh parse of the original .tmx.
 // --------------------------------------------------------------------------------------------------------------
 
 using System;
 using UnityEngine;
+using UnityEngine.Tilemaps;
 
 namespace Iridium
 {
@@ -33,6 +36,11 @@ namespace Iridium
 		// The one instance of a level prefab (the current level's)
 		static Level_Map          s_instance;
 		static Level_Tiles        s_instance_of;
+
+		// Refactor Phase 5: the current level in the world (Game_World), still at the origin on the World layer.
+		// The backend's instance above still draws the frame (hidden in the Hierarchy) until the tile layers draw
+		// themselves; then this is the only one.
+		static Level_Map          s_world;
 
 		public Level_Tiles()
 		{
@@ -319,18 +327,52 @@ namespace Iridium
 			s_instance    = UnityEngine.Object.Instantiate( m_map );
 
 			s_instance.name      = m_map.name;
-			s_instance.hideFlags = HideFlags.DontSave;
+			s_instance.hideFlags = HideFlags.DontSave | HideFlags.HideInHierarchy;
 
 			Render_Backend.Adopt( s_instance.transform );
+
+			// The world copy (Phase 5), at the origin: the prefab's own space is the world
+			s_world = UnityEngine.Object.Instantiate( m_map );
+
+			s_world.name      = "World: " + m_map.name;
+			s_world.hideFlags = HideFlags.DontSave;
+			s_world.transform.SetPositionAndRotation( Vector3.zero, Quaternion.identity );
+			s_world.transform.localScale = Vector3.one;
+
+			Game_World.Set_Layer( s_world.gameObject, Game_World.World_Layer() );
+			Game_World.Set_Level( s_world.GetComponent<Grid>().cellSize.x );
 
 			Texture texture = (m_gfx != null) ? m_gfx.Get_Texture(0) : null;
 
 			for( uint i=0; i<m_num_layers; i++ )
 			{
-				Level_Tile_Layer l = m_layers[i];
+				Level_Tile_Layer l     = m_layers[i];
+				Map_Tile_Layer   world = s_world.m_tile_layers[ i ];
 
 				if( (l != null) && l.m_visible )
-					l.Setup_Tilemap( texture, s_instance.m_tile_layers[ i ] );
+					l.Setup_Tilemap( texture, s_instance.m_tile_layers[ i ], world );
+				else
+					world.GetComponent<TilemapRenderer>().enabled = false;		// not drawn in the game either
+			}
+
+			Place_Markers();
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Everything placed in the world copy (spawns, paths, collision polygons, checkpoints, the exit) goes where
+		// the game puts what it makes from it: its game position as NME_Handler.Setup works it out, at the depth of
+		// its scale (Game_World.From_Game). A path or polygon keeps its points as offsets in the object's own units,
+		// which land on the path the enemy flies (the world scale per game unit is the pixel scale per game unit).
+		void Place_Markers()
+		{
+			App   app = App.app;
+			float s   = (float)m_tile_width;
+
+			foreach( Level_Placed p in s_world.GetComponentsInChildren<Level_Placed>( true ) )
+			{
+				v2d pos = (p.Pixel_Pos() / s) * app.m_level.m_tile_width;
+
+				p.transform.position = Game_World.From_Game( pos, Game_World.Depth_K( p.m_scale ) );
 			}
 		}
 
@@ -356,8 +398,19 @@ namespace Iridium
 					UnityEngine.Object.DestroyImmediate( s_instance.gameObject );
 			}
 
+			if( s_world != null )
+			{
+				if( Application.isPlaying )
+					UnityEngine.Object.Destroy( s_world.gameObject );
+				else
+					UnityEngine.Object.DestroyImmediate( s_world.gameObject );
+			}
+
 			s_instance    = null;
 			s_instance_of = null;
+			s_world       = null;
+
+			Game_World.Set_Level( 0.0f );
 		}
 	}
 }

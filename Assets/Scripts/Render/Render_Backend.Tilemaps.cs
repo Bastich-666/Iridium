@@ -104,6 +104,9 @@ namespace Iridium
 			t.localPosition = Vector3.zero;
 			t.localRotation = Quaternion.identity;
 			t.localScale    = Vector3.one;
+
+			// Refactor Phase 5: on the Screen layer with the rest of the backend's drawing
+			Game_World.Set_Layer( t.gameObject, Game_World.Screen_Layer() );
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
@@ -136,7 +139,13 @@ namespace Iridium
 		// The section's world matrix times the Tilemap units to section vertex space mapping (no rotation)
 		static Matrix4x4 Tilemap_Local( Command c )
 		{
-			return( Matrix4x4.TRS( new Vector3( c.world.m03 + (c.world.m00 * c.tile_map.z), c.world.m13 + (c.world.m11 * c.tile_map.w), c.world.m23 ), Quaternion.identity, new Vector3( c.world.m00 * c.tile_map.x, c.world.m11 * c.tile_map.y, 1.0f ) ) );
+			return( Tilemap_Local( c.world, c.tile_map ) );
+		}
+
+		// The same from a draw's world matrix and Tilemap mapping (Game_World places a layer's world copy with it)
+		public static Matrix4x4 Tilemap_Local( Matrix4x4 world, Vector4 tile_map )
+		{
+			return( Matrix4x4.TRS( new Vector3( world.m03 + (world.m00 * tile_map.z), world.m13 + (world.m11 * tile_map.w), world.m23 ), Quaternion.identity, new Vector3( world.m00 * tile_map.x, world.m11 * tile_map.y, 1.0f ) ) );
 		}
 
 		static void Place_Tilemap( Command c )

@@ -20,8 +20,8 @@
 // The dump is ObjectDumper's: the game's object list in order, then the enemy table. Logs the number of
 // differences ("PLAYCHECK: ... differences"); a run of the same code twice must give 0.
 //
-// Refactor Phase 5: each frame also syncs the transforms as App.Update does, and each dump checks that every live
-// object's transform follows its game fields (a mismatch counts as a difference).
+// Refactor Phase 5: each frame also syncs the world as App.Update does, and each dump checks that the world, seen
+// through the world camera, is the frame the game drew (Check_World; a mismatch counts as a difference).
 // --------------------------------------------------------------------------------------------------------------
 
 using System;
@@ -47,7 +47,7 @@ namespace Iridium.EditorTools
 		static int      s_frames  = 2000;
 
 		static int      s_differences, s_compared, s_dumps;
-		static int      s_transforms, s_transform_bad;		// Phase 5 transform sync check
+		static int      s_transforms, s_transform_bad, s_layers, s_at_game_pos;		// Phase 5 world check
 		static Button[] s_keys;
 
 		// ----------------------------------------------------------------------------------------------------------
@@ -140,7 +140,8 @@ namespace Iridium.EditorTools
 				Timer.Update();
 			}
 
-			Debug.Log( "PLAYCHECK: transforms " + s_transforms + " checked, " + s_transform_bad + " not following their objects" );
+			Debug.Log( "PLAYCHECK: world " + s_transforms + " objects and " + s_layers + " tile layers seen through the world camera, " + s_transform_bad +
+			           " not where the game drew them; " + s_at_game_pos + " objects at their game position; tile layer drift " + Game_World.s_layer_drift );
 
 			if( s_compare != null )
 				Debug.Log( "PLAYCHECK: " + s_tag + " vs " + s_compare + ": " + s_differences + " differences in " + s_compared + " lines (" + s_dumps + " dumps)" );
@@ -294,7 +295,7 @@ namespace Iridium.EditorTools
 
 			s_dumps++;
 
-			Check_Transforms( name );
+			Check_World( app, name );
 
 			Write( ROOT + s_tag + "/" + name + ".txt.gz", dump.m_lines );
 
@@ -337,36 +338,74 @@ namespace Iridium.EditorTools
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
-		// Refactor Phase 5: every live object's transform must follow its game fields (Object.Sync_Transform). A
-		// mismatch counts as a difference, so the run fails.
-		static void Check_Transforms( string name )
+		// Refactor Phase 5: the world must look, through the world camera, like the frame the game drew. Every live
+		// object's transform must project onto its m_osp (with its m_rot), and every tile layer drawn this frame
+		// must project where the backend drew it. A mismatch counts as a difference, so the run fails. Also counted
+		// (not failed): the objects that are exactly at their game position (Game_World.From_Game, as the level's
+		// markers are placed), which is every object drawn the enemies' way (NME::OSP).
+		static void Check_World( App app, string name )
 		{
-			int bad = 0;
+			if( !Game_World.Active() )
+				return;
+
+			Camera cam = Game_World.World_Camera();
+			int    bad = 0;
 
 			foreach( Object o in Objects.Live() )
 			{
 				if( (UnityEngine.Object)o == null )
 					continue;
 
-				Transform  t   = o.transform;
-				Vector3    pos = Render_Backend.Game_To_World( o.m_osp );
-				Quaternion rot = Quaternion.Euler( 0.0f, 0.0f, o.m_rot * Mathf.Rad2Deg );
+				Transform t  = o.transform;
+				Vector3   vp = cam.WorldToViewportPoint( t.position );
+				float     tol = 1e-4f * Mathf.Max( 1.0f, Mathf.Max( Mathf.Abs( o.m_osp.x ), Mathf.Abs( o.m_osp.y ) ) );
+				float     dx  = vp.x - o.m_osp.x;
+				float     dy  = (1.0f - vp.y) - o.m_osp.y;
 
 				s_transforms++;
 
-				if( (t.localPosition != pos) || (Quaternion.Angle( t.localRotation, rot ) > 0.01f) ||
-				    (t.localScale != new Vector3( o.m_scale, o.m_scale, o.m_scale )) )
+				if( (Mathf.Abs( dx ) > tol) || (Mathf.Abs( dy ) > tol) || (vp.z <= 0.0f) ||
+				    (Quaternion.Angle( t.localRotation, Quaternion.Euler( 0.0f, 0.0f, o.m_rot * Mathf.Rad2Deg ) ) > 0.01f) )
 				{
 					if( bad++ < 5 )
-						Debug.LogWarning( "PLAYCHECK: " + name + " transform of " + o.GetType().Name + " " + o.m_id + " at " + t.localPosition +
-						                  " rot " + t.localEulerAngles.z + " scale " + t.localScale.x + ", fields give " + pos + " rot " +
-						                  (o.m_rot * Mathf.Rad2Deg) + " scale " + o.m_scale );
+						Debug.LogWarning( "PLAYCHECK: " + name + " " + o.GetType().Name + " " + o.m_id + " seen at " + vp.x + "," + (1.0f - vp.y) +
+						                  " (z " + vp.z + ") rot " + t.localEulerAngles.z + ", drawn at " + o.m_osp.x + "," + o.m_osp.y +
+						                  " rot " + (o.m_rot * Mathf.Rad2Deg) );
+				}
+
+				if( (t.position - Game_World.From_Game( o.m_pos, Game_World.Depth_K( o.m_scale ) )).magnitude < 1e-3f * Game_World.Units() )
+					s_at_game_pos++;
+			}
+
+			// The tile layers drawn this frame: two points of each layer, seen through the world camera and as drawn
+			v2d swap = app.m_jwin.Get_Swap_Chain().Get_Size();
+
+			foreach( Level_Tile_Layer l in app.m_level.m_tiles.m_layers )
+			{
+				if( (l == null) || (l.m_world == null) || (l.m_world_frame != Game_World.s_frame - 1) )
+					continue;
+
+				s_layers++;
+
+				foreach( Vector3 local in new Vector3[] { Vector3.zero, new Vector3( 37.0f, -11.0f, 0.0f ) } )
+				{
+					Vector3 drawn = l.m_world_local.MultiplyPoint3x4( local );
+					Vector3 vp    = cam.WorldToViewportPoint( l.m_world.TransformPoint( local ) );
+					float   dx    = vp.x - (0.5f + (drawn.x / swap.x));
+					float   dy    = vp.y - (0.5f + (drawn.y / swap.y));
+
+					if( (Mathf.Abs( dx ) > 1e-4f) || (Mathf.Abs( dy ) > 1e-4f) || (vp.z <= 0.0f) )
+					{
+						if( bad++ < 5 )
+							Debug.LogWarning( "PLAYCHECK: " + name + " tile layer " + l.m_name + " point " + local + " seen at " + vp + ", drawn at " +
+							                  (0.5f + (drawn.x / swap.x)) + "," + (0.5f + (drawn.y / swap.y)) );
+					}
 				}
 			}
 
 			if( bad > 0 )
 			{
-				Debug.LogError( "PLAYCHECK: " + name + " " + bad + " transforms do not follow their objects" );
+				Debug.LogError( "PLAYCHECK: " + name + " " + bad + " things in the world are not where the game drew them" );
 				s_differences   += bad;
 				s_transform_bad += bad;
 			}

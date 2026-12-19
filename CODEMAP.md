@@ -23,7 +23,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 
 ## Gameplay (port)
 
-- **Base game object, animation**: `port/Object.cs`: `Object`, `Anim`. A MonoBehaviour (comparing by reference); constructors are `On_Make()`, `Update( float )` is `Tick( float )` (4c); `Sync_Transform()` sets the GameObject's transform from `m_osp`, `m_rot` and `m_scale` (Phase 5, called by `Objects.Sync_Transforms` from `App.Update`). C++: `Object.cpp`
+- **Base game object, animation**: `port/Object.cs`: `Object`, `Anim`. A MonoBehaviour (comparing by reference); constructors are `On_Make()`, `Update( float )` is `Tick( float )` (4c); `Sync_Transform()` stands the GameObject in the game world (Phase 5, called by `Objects.Sync_Transforms` from `App.Update`). C++: `Object.cpp`
 - **Player, orbs, outriggers**: `new/Player/Player.cs`: `Player`, `Orbs`, `OutRig`, `OutRiggers`; `Player` is the component on `Assets/Prefabs/Player.prefab` (4c). C++: `Player.cpp`
 - **Controls**: `port/Controls.cs`: `Controls`. C++: `Controls.cpp`
 - **Weapons and shots**: `port/Zap.cs`: `Zap`, `Weapons`, `ZType`, `ZMode`. C++: `Zap.cpp`
@@ -37,6 +37,8 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **Shields**: `port/Shields.cs`: `Shields`, `Shield`. C++: `Shields.cpp`
 - **Shockwaves**: `port/Shockwave.cs`: `Shockwaves`, `Shockwave`. C++: `Shockwave.cpp`
 - **Smoke particles**: `port/Smoke.cs`: `Smoke_Handler`, `Smoke_Emitter`. C++: `Smoke.cpp`
+
+- **Game world (Phase 5)**: `new/World/Game_World.cs`: `Game_World`, the one place game and world space meet (the level prefab's space, a perspective world camera that reproduces the game's projection, depth from the scale); the world copy of the level is made in `Level_Tiles.Instantiate` (World layer), its tile layers placed by `Level_Tile_Layer.Place_World`. The backend's drawing is on the Screen layer.
 
 ## Enemies (port)
 

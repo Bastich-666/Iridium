@@ -82,19 +82,27 @@ namespace Iridium
 			Object_Pool.Give_Back( go, prefab );
 		}
 
-		// Refactor Phase 5: every live object's transform follows its game fields (Object.Sync_Transform), the
-		// objects in the game's list and the ones waiting outside it. Called once a frame from App.Update, after
-		// the frame is drawn, so it reads the same m_osp the draws used.
+		// Refactor Phase 5: the world camera follows the game camera and every live object's transform follows its
+		// game fields (Object.Sync_Transform), the objects in the game's list and the ones waiting outside it.
+		// Called once a frame from App.Update, after the frame is drawn, so it reads the same m_osp the draws used.
+		// Nothing moves while no level is in the world (the front end).
 		public static void Sync_Transforms()
 		{
-			foreach( Object o in s_live )
+			if( Game_World.Active() )
 			{
-				// Gone with its scene (Unity's null test, not Object's)
-				if( (UnityEngine.Object)o == null )
-					continue;
+				Game_World.Update_Camera();
 
-				o.Sync_Transform();
+				foreach( Object o in s_live )
+				{
+					// Gone with its scene (Unity's null test, not Object's)
+					if( (UnityEngine.Object)o == null )
+						continue;
+
+					o.Sync_Transform();
+				}
 			}
+
+			Game_World.s_frame++;
 		}
 
 		// Every live object but keep

@@ -668,6 +668,10 @@ namespace Iridium
 			go.hideFlags = HideFlags.DontSave;
 			go.transform.SetParent( s_root, false );
 
+			// Refactor Phase 5: the backend's drawing is on the Screen layer (the Scene view can hide it)
+			if( Game_World.Screen_Layer() >= 0 )
+				go.layer = Game_World.Screen_Layer();
+
 			Slot s = new Slot();
 
 			s.transform = go.transform;
@@ -722,6 +726,10 @@ namespace Iridium
 				s_letterbox.depth           = s_camera.depth - 1.0f;
 			}
 
+			// Refactor Phase 5: the world copy of the level is for the Scene view only
+			if( Game_World.World_Layer() >= 0 )
+				s_camera.cullingMask = ~(1 << Game_World.World_Layer());
+
 			// Viewport rectangle: JEng's top left origin to Unity's bottom left
 			s_camera.rect   = new Rect( vp_pos.x, 1.0f - vp_pos.y - vp_size.y, vp_size.x, vp_size.y );
 			s_camera.aspect = SCREEN_W / SCREEN_H;
@@ -772,6 +780,9 @@ namespace Iridium
 
 			if( s_letterbox != null )
 				Destroy( s_letterbox.gameObject );
+
+			// Refactor Phase 5: and the world camera
+			Game_World.Release();
 
 			s_root      = null;
 			s_letterbox = null;

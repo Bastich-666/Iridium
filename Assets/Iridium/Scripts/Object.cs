@@ -199,18 +199,19 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		// Refactor Phase 5 (transform sync): the GameObject follows where the object is drawn. Position is the
-		// screen position m_osp in Unity units (Render_Backend.Game_To_World, the one place game and Unity space
-		// meet), the z rotation is m_rot (radians, anticlockwise on screen as JEng's rotate) and the scale is the
-		// depth scale m_scale. Only the Transform is written, never a game field. Objects.Sync_Transforms calls it
-		// once a frame, after the frame is drawn. A family whose drawing differs can override it.
+		// Refactor Phase 5 (transform sync): the GameObject stands in the game world (Game_World, the one place game
+		// and world space meet) where the world camera sees it at the screen position it was drawn at (m_osp), at
+		// the depth of its m_scale. The z rotation is m_rot (radians, anticlockwise on screen as JEng's rotate); the
+		// depth does what the scale did, so the transform's scale is 1. Only the Transform is written, never a game
+		// field. Objects.Sync_Transforms calls it once a frame, after the frame is drawn, while a level is in the
+		// world. A family whose drawing differs can override it.
 		public virtual void Sync_Transform()
 		{
 			UnityEngine.Transform t = transform;
 
-			t.SetLocalPositionAndRotation( Render_Backend.Game_To_World( m_osp ),
+			t.SetLocalPositionAndRotation( Game_World.From_Screen( m_osp, Game_World.Depth_K( m_scale ) ),
 			                               UnityEngine.Quaternion.Euler( 0.0f, 0.0f, m_rot * UnityEngine.Mathf.Rad2Deg ) );
-			t.localScale = new UnityEngine.Vector3( m_scale, m_scale, m_scale );
+			t.localScale = UnityEngine.Vector3.one;
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

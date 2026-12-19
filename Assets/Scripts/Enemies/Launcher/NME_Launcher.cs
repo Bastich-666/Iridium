@@ -371,6 +371,18 @@ namespace Iridium
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public override void Render()
 		{
+			// Refactor Phase 5 step 2: drawn in the game world by its own look (Update_Look), so its batch frames
+			// are not copied there
+			Object owner = Sprite.s_owner;
+			Sprite.s_owner = null;
+
+			Render_Frames();
+
+			Sprite.s_owner = owner;
+		}
+
+		void Render_Frames()
+		{
 			App app = App.app;
 
 			// Clipped
@@ -430,6 +442,34 @@ namespace Iridium
 					s.Set_Frame( f, 1, m_osp, m_size, m_rot, m_colour, S_Centre );
 				}
 			}
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Refactor Phase 5 step 2: the frames Render adds (base, missile, glow), every frame, on the screen or not
+		public override void Update_Look()
+		{
+			Object_Look l = Object_Look.Begin( this );
+
+			if( (m_gfx != null) && !((m_parent != null) && m_parent.m_disable) )
+			{
+				if( m_health > 0.0f )
+				{
+					l.Frame( m_gfx, 0, m_osp, m_size, m_rot, m_colour, S_Centre, S_Alpha|S_Filter|S_Clear );
+
+					float scl = m_timer.Percent_Elapsed();
+
+					if( (m_pre != null) && (scl > 0.5f) )
+						l.Frame( m_pre, 0, m_osp, m_zsize, 0.0f, new RGBA( 1.0f, 1.0f, 1.0f, (scl - 0.5f) * 2.0f ), S_Centre, S_Alpha|S_Filter|S_Clear );
+
+					l.Frame( App.app.m_gfx[ GFX_Glow ], 0, m_osp, new v2d( 0.25f, 0.25f ) * scl, 0.0f, new RGBA( 1, 0, 0, 0.25f ), S_Centre, S_Addition|S_Filter|S_Clear );
+				}
+				else
+				{
+					l.Frame( m_gfx, 1, m_osp, m_size, m_rot, m_colour, S_Centre, S_Alpha|S_Filter|S_Clear );
+				}
+			}
+
+			l.End();
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

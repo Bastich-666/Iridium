@@ -214,6 +214,21 @@ namespace Iridium
 			t.localScale = UnityEngine.Vector3.one;
 		}
 
+#if UNITY_EDITOR
+		// Refactor Phase 5: until the objects draw themselves, a wire circle the size of the sprite shows each one in
+		// the Scene view where it stands in the game world (a screen unit is Units() / k world units at its depth)
+		void OnDrawGizmos()
+		{
+			if( !Game_World.Active() || m_remove )
+				return;
+
+			float r = 0.5f * UnityEngine.Mathf.Max( m_size.x, 0.005f ) * Game_World.Units() / Game_World.Depth_K( m_scale );
+
+			UnityEngine.Gizmos.color = UnityEngine.Color.yellow;
+			UnityEngine.Gizmos.DrawWireSphere( transform.position, r );
+		}
+#endif
+
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public virtual void Render()
 		{

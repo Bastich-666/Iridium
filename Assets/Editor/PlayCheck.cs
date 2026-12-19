@@ -10,6 +10,8 @@
 //   -playCompare  a tag recorded earlier; every dump is compared with it line by line
 //   -playLevels   level indices (t0..t2 for the tutorials) or "all"; default 1-1, 2-2, 2-4, 3-1, 5-1
 //   -playFrames   frames per level (default 2000)
+//   -playWorldShot  also save the game's frame beside the world camera's view at each dump (Logs/worldshot/;
+//                 run without -nographics)
 //
 // Each frame is exactly 1/60 second on the manual clock (Timer.s_manual_clock) and runs as App.Update does
 // (Begin_Frame, Update, Render, End_Frame). The keyboard is set after the frame's input sample: fire held with a
@@ -48,12 +50,15 @@ namespace Iridium.EditorTools
 
 		static int      s_differences, s_compared, s_dumps;
 		static int      s_transforms, s_transform_bad, s_layers, s_at_game_pos;		// Phase 5 world check
+		static bool     s_world_shot;
 		static Button[] s_keys;
 
 		// ----------------------------------------------------------------------------------------------------------
 		public static void Run()
 		{
 			string[] args = Environment.GetCommandLineArgs();
+
+			s_world_shot = Array.IndexOf( args, "-playWorldShot" ) >= 0;
 
 			for( int i=0; i<args.Length-1; i++ )
 			{
@@ -296,6 +301,8 @@ namespace Iridium.EditorTools
 			s_dumps++;
 
 			Check_World( app, name );
+			if( s_world_shot )
+				World_Shot( app, name );
 
 			Write( ROOT + s_tag + "/" + name + ".txt.gz", dump.m_lines );
 
@@ -409,6 +416,82 @@ namespace Iridium.EditorTools
 				s_differences   += bad;
 				s_transform_bad += bad;
 			}
+		}
+
+		// -playWorldShot: Logs/worldshot/<dump>.png, the backend's frame beside the world camera's view of the World
+		// layer, with the live objects (red) and the level's markers (green) dotted on it. Needs a graphics device.
+		static void World_Shot( App app, string name )
+		{
+			if( !Game_World.Active() )
+				return;
+
+			int w = Screen.width, h = Screen.height;
+
+			Texture2D a = Grab( Render_Backend.Get_Camera(), w, h, -1 );
+
+			Camera wc = Game_World.World_Camera();
+			Texture2D bt = Grab( wc, w, h, 1 << Game_World.World_Layer() );
+
+			foreach( Object o in Objects.Live() )
+				if( (UnityEngine.Object)o != null )
+					Dot( bt, wc, o.transform.position, Color.red );
+
+			int markers = 0;
+			foreach( Level_Placed lp in UnityEngine.Object.FindObjectsByType<Level_Placed>( FindObjectsInactive.Include, FindObjectsSortMode.None ) )
+			{
+				if( lp.gameObject.layer != Game_World.World_Layer() )
+					continue;
+
+				Dot( bt, wc, lp.transform.position, Color.green );
+				markers++;
+			}
+
+			Texture2D both = new Texture2D( w * 2, h, TextureFormat.RGB24, false );
+			both.SetPixels( 0, 0, w, h, a.GetPixels() );
+			both.SetPixels( w, 0, w, h, bt.GetPixels() );
+			both.Apply();
+			Directory.CreateDirectory( "Logs/worldshot" );
+			File.WriteAllBytes( "Logs/worldshot/" + name + ".png", both.EncodeToPNG() );
+
+			UnityEngine.Object.DestroyImmediate( a );
+			UnityEngine.Object.DestroyImmediate( bt );
+			UnityEngine.Object.DestroyImmediate( both );
+
+			Transform pr = GameObject.Find( "Iridium Objects" ) != null ? GameObject.Find( "Iridium Objects" ).transform : null;
+			Debug.Log( "WORLDSHOT: " + name + " markers " + markers + " cam " + wc.transform.position + " fov " + wc.fieldOfView + " aspect " + wc.aspect +
+			           " G " + Game_World.Units() + " pool root " + (pr != null ? pr.position + " " + pr.lossyScale : "none") + " player " + app.m_player.transform.position );
+		}
+
+		static Texture2D Grab( Camera cam, int w, int h, int mask )
+		{
+			RenderTexture rt = new RenderTexture( w, h, 24, RenderTextureFormat.ARGB32 );
+			RenderTexture old = cam.targetTexture;
+			int oldmask = cam.cullingMask;
+			if( mask != -1 ) cam.cullingMask = mask;
+			cam.targetTexture = rt;
+			cam.Render();
+			cam.targetTexture = old;
+			cam.cullingMask = oldmask;
+			RenderTexture prev = RenderTexture.active;
+			RenderTexture.active = rt;
+			Texture2D tex = new Texture2D( w, h, TextureFormat.RGB24, false );
+			tex.ReadPixels( new Rect( 0, 0, w, h ), 0, 0 );
+			tex.Apply();
+			RenderTexture.active = prev;
+			rt.Release();
+			UnityEngine.Object.DestroyImmediate( rt );
+			return( tex );
+		}
+
+		static void Dot( Texture2D t, Camera cam, Vector3 p, Color c )
+		{
+			Vector3 v = cam.WorldToViewportPoint( p );
+			if( v.z <= 0.0f ) return;
+			int x = (int)(v.x * t.width), y = (int)(v.y * t.height);
+			for( int i=-2; i<=2; i++ )
+				for( int j=-2; j<=2; j++ )
+					if( (x+i >= 0) && (x+i < t.width) && (y+j >= 0) && (y+j < t.height) )
+						t.SetPixel( x+i, y+j, c );
 		}
 
 		// ----------------------------------------------------------------------------------------------------------

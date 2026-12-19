@@ -331,6 +331,12 @@ namespace Iridium
 
 			Render_Backend.Adopt( s_instance.transform );
 
+			// This instance only draws tiles: what is placed in the level is read from the prefab asset
+			// (NME_Handler.Setup), so its object layers go (they showed in the Scene view at the backend's pixel
+			// scale). The world copy below keeps them.
+			foreach( Map_Object_Layer ol in s_instance.GetComponentsInChildren<Map_Object_Layer>( true ) )
+				UnityEngine.Object.DestroyImmediate( ol.gameObject );
+
 			// The world copy (Phase 5), at the origin: the prefab's own space is the world
 			s_world = UnityEngine.Object.Instantiate( m_map );
 

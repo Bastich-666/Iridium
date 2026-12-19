@@ -118,7 +118,8 @@ namespace Iridium
 			s_world_shown = s_world_keep;
 			s_world_keep  = t;
 
-			// Forget owners that have been destroyed (their renderers went with them)
+			// Forget owners that have been destroyed (their renderers go with them, or with the next owner on the
+			// same pooled GameObject: Owner_Slot)
 			if( (s_frame % 120) == 0 )
 			{
 				s_world_gone.Clear();
@@ -134,11 +135,28 @@ namespace Iridium
 					World_Owner wo = s_world_owners[ o ];
 
 					foreach( World_Slot s in wo.slots )
+					{
 						Destroy( s.mesh );
+
+						if( s.transform != null )
+							Destroy( s.transform.gameObject );
+					}
 
 					s_world_shown.Remove( wo );
 					s_world_owners.Remove( o );
 				}
+			}
+		}
+
+		// The "World Draw n" children left under a GameObject by an owner that is gone
+		static void Remove_World_Draws( Transform t )
+		{
+			for( int i=t.childCount-1; i>=0; i-- )
+			{
+				Transform c = t.GetChild( i );
+
+				if( c.name.StartsWith( "World Draw ", StringComparison.Ordinal ) )
+					Destroy( c.gameObject );
 			}
 		}
 
@@ -273,6 +291,10 @@ namespace Iridium
 				wo = new World_Owner();
 				wo.owner = o;
 				s_world_owners.Add( o, wo );
+
+				// A pooled GameObject gets a fresh component each time it is made: the renderers of the component
+				// it had before are still under it (switched off, with that life's shapes), so they go
+				Remove_World_Draws( o.transform );
 			}
 
 			if( wo.frame != s_frame )

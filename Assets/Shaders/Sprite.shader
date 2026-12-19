@@ -68,7 +68,7 @@ Shader "Iridium/Sprite"
 			int      _PShader;
 			float2   _UVOffset;
 			float4   _JSpace;				// x, y = Unity units per JEng pixel, z, w = swap chain size in pixels
-			float2   _JOrigin;				// Unity position of the JEng space origin (screen centre)
+			float3   _JOrigin;				// Unity position of the JEng space origin (screen centre; z the screen's depth)
 			float    _World;				// 1 = drawn in the game world (Phase 5): real depth, C++ pixel position from
 										// where the camera sees the vertex
 			float4   _TileMap;				// Tilemap draws: xy scale, zw offset from Tilemap local units to the C++ section's
@@ -135,8 +135,8 @@ Shader "Iridium/Sprite"
 				}
 				else
 				{
-					// JEng depth (world z: the root does not scale z)
-					float z = 1.0f - world.z;
+					// JEng depth (world z about the screen root, which does not scale z)
+					float z = 1.0f - (world.z - _JOrigin.z);
 
 					#if UNITY_REVERSED_Z
 						z = 1.0f - z;
@@ -147,12 +147,12 @@ Shader "Iridium/Sprite"
 					output.position.z = z * output.position.w;
 
 					// JEng space (pixels, centred, y up)
-					j = (world.xy - _JOrigin) / _JSpace.xy;
+					j = (world.xy - _JOrigin.xy) / _JSpace.xy;
 				}
 
 				// The pixel position the C++ pixel shaders saw
 				output.jpos = float2( j.x + (_JSpace.z * 0.5f), (_JSpace.w * 0.5f) - j.y );
-				output.spos = float4( j.x * (2.0f / _JSpace.z), j.y * (2.0f / _JSpace.w), (_World != 0.0f) ? 0.0f : world.z, 1.0f );
+				output.spos = float4( j.x * (2.0f / _JSpace.z), j.y * (2.0f / _JSpace.w), (_World != 0.0f) ? 0.0f : (world.z - _JOrigin.z), 1.0f );
 				output.vpos = float4( input.position, 1.0f );
 
 				output.tex  = input.tex + _UVOffset;		// Original (v down) texture coordinates

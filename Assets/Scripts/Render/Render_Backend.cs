@@ -12,6 +12,8 @@
 //   the JEng viewport (the letterbox), as the C++ drew its offscreen buffer into the viewport. A second camera
 //   clears the bars around it.
 //   Game positions (0-1 of the screen, top left origin) map to Unity units through Game_To_World().
+//   Refactor Phase 5: in a level the root and the camera follow the world camera, so the screen stands in the game
+//   world over what it shows, at the depth of the player (Place_Screen); what the camera sees is unchanged.
 //
 // Draws
 //   Each Draw command into the screen becomes a pooled MeshRenderer under the root, with sortingOrder = its
@@ -115,6 +117,11 @@ namespace Iridium
 		static int          s_frame;
 		static int          s_slots_used;
 
+		// Refactor Phase 5: where the screen stands (its centre) and its size over SCREEN_W x SCREEN_H, set each frame by
+		// Place_Screen
+		static Vector3      s_screen_origin;
+		static float        s_screen_scale = 1.0f;
+
 		static Mesh_Vertex[] s_vtemp = new Mesh_Vertex[ 4096 ];
 		static int[]         s_itemp = new int[ 6144 ];
 
@@ -145,7 +152,7 @@ namespace Iridium
 		// Game position (0-1 of the screen, top left origin, y down) to Unity world units
 		public static Vector3 Game_To_World( v2d pos, float z = 0.0f )
 		{
-			return( new Vector3( (pos.x - 0.5f) * SCREEN_W, (0.5f - pos.y) * SCREEN_H, z ) );
+			return( s_screen_origin + new Vector3( (pos.x - 0.5f) * SCREEN_W * s_screen_scale, (0.5f - pos.y) * SCREEN_H * s_screen_scale, z ) );
 		}
 
 		public static Camera Get_Camera()
@@ -176,11 +183,16 @@ namespace Iridium
 			float w = Mathf.Max( 1.0f, swap.x );
 			float h = Mathf.Max( 1.0f, swap.y );
 
+			Place_Screen();
 			Setup_Cameras( s_viewport_pos, s_viewport_size );
 
-			s_root.localScale = new Vector3( SCREEN_W / w, SCREEN_H / h, 1.0f );
+			float sx = s_screen_scale * SCREEN_W / w;
+			float sy = s_screen_scale * SCREEN_H / h;
 
-			Shader.SetGlobalVector( ID_JSpace,  new Vector4( SCREEN_W / w, SCREEN_H / h, w, h ) );
+			s_root.SetPositionAndRotation( s_screen_origin, Quaternion.identity );
+			s_root.localScale = new Vector3( sx, sy, 1.0f );
+
+			Shader.SetGlobalVector( ID_JSpace,  new Vector4( sx, sy, w, h ) );
 			Shader.SetGlobalVector( ID_JOrigin, s_root.position );
 
 			var commands = s_commands;
@@ -349,7 +361,7 @@ namespace Iridium
 
 			// Same view as the screen camera, over the whole glow buffer
 			Matrix4x4 view = s_camera.worldToCameraMatrix;
-			Matrix4x4 proj = Matrix4x4.Ortho( -SCREEN_W * 0.5f, SCREEN_W * 0.5f, -SCREEN_H * 0.5f, SCREEN_H * 0.5f, s_camera.nearClipPlane, s_camera.farClipPlane );
+			Matrix4x4 proj = Screen_Projection();
 
 			s_cmd.SetViewProjectionMatrices( view, proj );
 			s_cmd.SetGlobalMatrix( ID_MatrixVP, GL.GetGPUProjectionMatrix( proj, true ) * view );
@@ -715,13 +727,15 @@ namespace Iridium
 				}
 
 				s_camera.orthographic     = true;
-				s_camera.orthographicSize = SCREEN_H * 0.5f;
 				s_camera.nearClipPlane    = 0.1f;
 				s_camera.farClipPlane     = 100.0f;
 				s_camera.clearFlags       = CameraClearFlags.SolidColor;
 				s_camera.backgroundColor  = new Color( 0, 0, 0, 0 );		// m_buffer->Clear( RGBA(0,0,0,0), 1.0f )
-				s_camera.transform.SetPositionAndRotation( new Vector3( 0.0f, 0.0f, -10.0f ), Quaternion.identity );
 			}
+
+			// Over the screen where it stands (Place_Screen)
+			s_camera.orthographicSize = SCREEN_H * 0.5f * s_screen_scale;
+			s_camera.transform.SetPositionAndRotation( s_screen_origin + new Vector3( 0.0f, 0.0f, -10.0f ), Quaternion.identity );
 
 			if( s_letterbox == null )
 			{
@@ -744,6 +758,40 @@ namespace Iridium
 			// Viewport rectangle: JEng's top left origin to Unity's bottom left
 			s_camera.rect   = new Rect( vp_pos.x, 1.0f - vp_pos.y - vp_size.y, vp_size.x, vp_size.y );
 			s_camera.aspect = SCREEN_W / SCREEN_H;
+		}
+
+		// ----------------------------------------------------------------------------------------------------------
+		// Refactor Phase 5: in a level the screen stands in the game world where the world camera sees it: centred on
+		// the world camera, at the depth of the objects with m_scale 1 (the player and most enemies, k = Depth_K(1)),
+		// one world screen across at that depth (Game_World.Units() / k). The Scene view then shows the frame over
+		// those objects, in 2D (orthographic) as well; things at other depths (parallax layers, other scales) line
+		// up with it only seen from the world camera. Out of a level it is SCREEN_W x SCREEN_H units at the origin.
+		// Only where the screen stands changes, never what it shows: its camera moves and scales with it, and the
+		// shader reads JEng depth about the root (_JOrigin.z).
+		static void Place_Screen()
+		{
+			if( Game_World.Active() )
+			{
+				Vector3 c = Game_World.Camera_Position();
+				float   k = Game_World.Depth_K( 1.0f );
+
+				s_screen_origin = new Vector3( c.x, c.y, Game_World.Depth( k ) );
+				s_screen_scale  = Game_World.Units() / (k * SCREEN_W);
+			}
+			else
+			{
+				s_screen_origin = Vector3.zero;
+				s_screen_scale  = 1.0f;
+			}
+		}
+
+		// The screen camera's projection (for the glow draws, which set their own matrices)
+		static Matrix4x4 Screen_Projection()
+		{
+			float hw = SCREEN_W * 0.5f * s_screen_scale;
+			float hh = SCREEN_H * 0.5f * s_screen_scale;
+
+			return( Matrix4x4.Ortho( -hw, hw, -hh, hh, s_camera.nearClipPlane, s_camera.farClipPlane ) );
 		}
 
 		// ----------------------------------------------------------------------------------------------------------

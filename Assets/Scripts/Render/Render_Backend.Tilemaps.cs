@@ -211,7 +211,7 @@ namespace Iridium
 
 			// Same view as the screen camera, over the whole glow buffer
 			Matrix4x4 view = s_camera.worldToCameraMatrix;
-			Matrix4x4 proj = Matrix4x4.Ortho( -SCREEN_W * 0.5f, SCREEN_W * 0.5f, -SCREEN_H * 0.5f, SCREEN_H * 0.5f, s_camera.nearClipPlane, s_camera.farClipPlane );
+			Matrix4x4 proj = Screen_Projection();
 
 			s_cmd.SetViewProjectionMatrices( view, proj );
 			s_cmd.SetGlobalMatrix( ID_MatrixVP, GL.GetGPUProjectionMatrix( proj, true ) * view );

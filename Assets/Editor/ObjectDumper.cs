@@ -185,7 +185,13 @@ namespace Iridium.EditorTools
 			for( Type b = t; (b != null) && (b != typeof( object )) && (b.Assembly != s_unity); b = b.BaseType )
 			{
 				foreach( FieldInfo f in b.GetFields( BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly ) )
+				{
+					// An object's own renderer (Phase 5) is presentation, not game state
+					if( f.FieldType == typeof( Object_Look ) )
+						continue;
+
 					Inline( path + "." + f.Name, f.GetValue( v ) );
+				}
 			}
 		}
 

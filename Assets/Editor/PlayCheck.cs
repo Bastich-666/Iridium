@@ -10,7 +10,8 @@
 //   -playCompare  a tag recorded earlier; every dump is compared with it line by line
 //   -playLevels   level indices (t0..t2 for the tutorials) or "all"; default 1-1, 2-2, 2-4, 3-1, 5-1
 //   -playFrames   frames per level (default 2000)
-//   -playWorldShot  also save the game's frame beside the world camera's view at each dump (Logs/worldshot/;
+//   -playWorldShot  also save the game's frame beside the world camera's view at each dump, and that view pulled
+//                 back to four screens across (Logs/worldshot/;
 //                 run without -nographics)
 //
 // Each frame is exactly 1/60 second on the manual clock (Timer.s_manual_clock) and runs as App.Update does
@@ -446,15 +447,23 @@ namespace Iridium.EditorTools
 				markers++;
 			}
 
-			Texture2D both = new Texture2D( w * 2, h, TextureFormat.RGB24, false );
+			// Pulled back to see four screens across (what is off the screen as well)
+			Vector3 cp = wc.transform.position;
+			wc.transform.position = cp + new Vector3( 0, 0, -3.0f * Game_World.Units() );
+			Texture2D far = Grab( wc, w, h, 1 << Game_World.World_Layer() );
+			wc.transform.position = cp;
+
+			Texture2D both = new Texture2D( w * 3, h, TextureFormat.RGB24, false );
 			both.SetPixels( 0, 0, w, h, a.GetPixels() );
 			both.SetPixels( w, 0, w, h, bt.GetPixels() );
+			both.SetPixels( w * 2, 0, w, h, far.GetPixels() );
 			both.Apply();
 			Directory.CreateDirectory( "Logs/worldshot" );
 			File.WriteAllBytes( "Logs/worldshot/" + name + ".png", both.EncodeToPNG() );
 
 			UnityEngine.Object.DestroyImmediate( a );
 			UnityEngine.Object.DestroyImmediate( bt );
+			UnityEngine.Object.DestroyImmediate( far );
 			UnityEngine.Object.DestroyImmediate( both );
 
 			Transform pr = GameObject.Find( "Iridium Objects" ) != null ? GameObject.Find( "Iridium Objects" ).transform : null;

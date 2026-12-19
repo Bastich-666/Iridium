@@ -99,6 +99,7 @@ namespace Iridium
 						continue;
 
 					o.Sync_Transform();
+					o.Update_Look();
 				}
 			}
 

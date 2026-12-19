@@ -489,6 +489,13 @@ namespace Iridium
 			if( (m_vbuffer == null) || ((frame * 4) + 3 >= m_vbuffer.Length) )
 				return;
 
+			Quad( cell, pos, size, angle, clr, flags, m_rect, m_vbuffer, 4 * frame );
+		}
+
+		// Refactor Phase 5: a frame's four corners (JEng space, before the batch's world matrix) into dst[ index ],
+		// shared by the batch and by an object's own renderer in the game world (Object_Look)
+		public void Quad( Sprite_Cell cell, v2d pos, v2d size, float angle, RGBA[] clr, uint flags, v3d[] rect, Sprite_VType[] dst, int index )
+		{
 			D3D_SwapChain swap   = m_jwin.Get_Swap_Chain();
 			JEng_Viewport vport  = m_jwin.Get_Viewport( 0xffffffff );
 			float         aspect = (vport != null) ? vport.Get_Aspect() : 1.0f;
@@ -516,42 +523,42 @@ namespace Iridium
 			hw = size.x * 0.5f;
 			hh = size.y * 0.5f;
 
-			m_rect[0] = new v3d( -hw,  hh, 0.0f );
-			m_rect[1] = new v3d(  hw,  hh, 0.0f );
-			m_rect[2] = new v3d(  hw, -hh, 0.0f );
-			m_rect[3] = new v3d( -hw, -hh, 0.0f );
+			rect[0] = new v3d( -hw,  hh, 0.0f );
+			rect[1] = new v3d(  hw,  hh, 0.0f );
+			rect[2] = new v3d(  hw, -hh, 0.0f );
+			rect[3] = new v3d( -hw, -hh, 0.0f );
 
 			// Set handle
 			if( (flags & S_Top) != 0 )
 			{
-				m_rect[0].y -= hh;
-				m_rect[1].y -= hh;
-				m_rect[2].y -= hh;
-				m_rect[3].y -= hh;
+				rect[0].y -= hh;
+				rect[1].y -= hh;
+				rect[2].y -= hh;
+				rect[3].y -= hh;
 			}
 
 			if( (flags & S_Bottom) != 0 )
 			{
-				m_rect[0].y += hh;
-				m_rect[1].y += hh;
-				m_rect[2].y += hh;
-				m_rect[3].y += hh;
+				rect[0].y += hh;
+				rect[1].y += hh;
+				rect[2].y += hh;
+				rect[3].y += hh;
 			}
 
 			if( (flags & S_Left) != 0 )
 			{
-				m_rect[0].x += hw;
-				m_rect[1].x += hw;
-				m_rect[2].x += hw;
-				m_rect[3].x += hw;
+				rect[0].x += hw;
+				rect[1].x += hw;
+				rect[2].x += hw;
+				rect[3].x += hw;
 			}
 
 			if( (flags & S_Right) != 0 )
 			{
-				m_rect[0].x -= hw;
-				m_rect[1].x -= hw;
-				m_rect[2].x -= hw;
-				m_rect[3].x -= hw;
+				rect[0].x -= hw;
+				rect[1].x -= hw;
+				rect[2].x -= hw;
+				rect[3].x -= hw;
 			}
 
 			v2d sz, offset;
@@ -566,26 +573,26 @@ namespace Iridium
 				sz     = swap.Get_Size();
 				offset = pos * sz;
 
-				m_rect[0].Mul( sz );
-				m_rect[1].Mul( sz );
-				m_rect[2].Mul( sz );
-				m_rect[3].Mul( sz );
+				rect[0].Mul( sz );
+				rect[1].Mul( sz );
+				rect[2].Mul( sz );
+				rect[3].Mul( sz );
 			}
 
 			// Rotate on Z
 			if( angle != 0.0f )
 			{
-				m_rect[0].Rotate( angle );
-				m_rect[1].Rotate( angle );
-				m_rect[2].Rotate( angle );
-				m_rect[3].Rotate( angle );
+				rect[0].Rotate( angle );
+				rect[1].Rotate( angle );
+				rect[2].Rotate( angle );
+				rect[3].Rotate( angle );
 			}
 
 			// Offset into position
-			m_rect[0].Add( offset );
-			m_rect[1].Add( offset );
-			m_rect[2].Add( offset );
-			m_rect[3].Add( offset );
+			rect[0].Add( offset );
+			rect[1].Add( offset );
+			rect[2].Add( offset );
+			rect[3].Add( offset );
 
 			// Setup UV coords
 			uv[ 0 ] = new v2d( cell.pos.x,               cell.pos.y               );
@@ -616,15 +623,14 @@ namespace Iridium
 			}
 
 			// Setup quad
-			int index = 4 * frame;
 
 			for( int i=0; i<4; i++ )
 			{
-				ref Sprite_VType vt = ref m_vbuffer[ index + i ];
+				ref Sprite_VType vt = ref dst[ index + i ];
 
-				vt.px = m_rect[ i ].x;
-				vt.py = m_rect[ i ].y;
-				vt.pz = m_rect[ i ].z;
+				vt.px = rect[ i ].x;
+				vt.py = rect[ i ].y;
+				vt.pz = rect[ i ].z;
 				vt.u  = uv[ i ].x;
 				vt.v  = uv[ i ].y;
 				vt.r  = clr[ i ].x;
@@ -661,6 +667,18 @@ namespace Iridium
 		}
 
 		readonly RGBA[] m_clrs = new RGBA[ 4 ];
+
+		// The cell Set_Frame( frame, int cell, ... ) would use (clamped the same way), null without cells
+		public Sprite_Cell Clamped_Cell( int cell )
+		{
+			if( (m_cells == null) || (m_num_cells <= 0) )
+				return( null );
+
+			if( cell < 0 )            cell = 0;
+			if( cell >= m_num_cells ) cell = m_num_cells-1;
+
+			return( m_cells[ cell ] );
+		}
 
 		public void Set_Frame( int frame, Sprite_Cell cell, v2d pos, v2d size, float angle, RGBA clr, uint flags = S_Centre )
 		{

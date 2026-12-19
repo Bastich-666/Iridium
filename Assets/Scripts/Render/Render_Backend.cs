@@ -262,6 +262,8 @@ namespace Iridium
 								if( c.owned )
 									Draw_World( c, glow, order, w, h );
 
+								Remember_Draw( c, order );
+
 								order++;
 							}
 						}
@@ -765,6 +767,7 @@ namespace Iridium
 		public static void Shutdown()
 		{
 			Release_World();
+			s_sprite_draws.Clear();
 
 			foreach( Sprite_Meshes sm in s_meshes.Values )
 				foreach( Cached_Mesh cm in sm.meshes )

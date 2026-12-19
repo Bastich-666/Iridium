@@ -322,6 +322,62 @@ namespace Iridium
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
+		// Objects that draw themselves (Object_Look): the state of their sprite batch's last screen draw (material,
+		// shader state, place in the frame's order), or the state its flags give before it has been drawn
+		struct Sprite_Draw
+		{
+			public Command c;
+			public int     order;
+		}
+
+		static Dictionary<Sprite, Sprite_Draw> s_sprite_draws = new Dictionary<Sprite, Sprite_Draw>();
+
+		static void Remember_Draw( Command c, int order )
+		{
+			if( c.sprite != null )
+				s_sprite_draws[ c.sprite ] = new Sprite_Draw { c = c, order = order };
+		}
+
+		public static bool Look_State( Sprite spr, uint batch_flags, MeshRenderer r, MaterialPropertyBlock p )
+		{
+			if( (s_materials == null) || (spr == null) )
+				return( false );
+
+			Command c;
+			int     order;
+
+			if( s_sprite_draws.TryGetValue( spr, out Sprite_Draw d ) )
+			{
+				c     = d.c;
+				order = d.order;
+			}
+			else
+			{
+				Draw_State( batch_flags, out int blend, out int zmode, out bool filter, out int mode );
+
+				Texture tex = spr.Get_Texture( 0 );
+
+				c           = new Command();
+				c.texture   = (tex != null) ? tex.Get_Texture() : null;
+				c.glow      = (tex != null) ? tex.Get_Glow_Buffer() : -1;
+				c.colour    = Color.white;
+				c.pass      = (blend * 3) + zmode;
+				c.sampler   = (filter ? 3 : 0) + mode;
+				c.clip      = new Vector4( -1, 0, 0, 0 );
+				order       = 0;
+			}
+
+			r.sharedMaterial = s_materials[ c.pass ];
+			r.sortingOrder   = Math.Min( order, short.MaxValue );
+
+			Set_Props( p, c, null );
+			p.SetFloat( ID_World, 1.0f );
+			r.SetPropertyBlock( p );
+
+			return( true );
+		}
+
+		// ----------------------------------------------------------------------------------------------------------
 		static void Release_World()
 		{
 			foreach( World_Owner wo in s_world_owners.Values )

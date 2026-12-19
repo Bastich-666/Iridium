@@ -81,8 +81,10 @@ namespace Iridium
 
 				if( m_relative )
 				{
+					// Look change (James, 2026-12-19): at the depth of its game scale, as the explosion it comes with
+					// (the original used scale 1 whatever m_scale was: 1.0f + m_bottom_offset)
 					m_osp = app.Rel( m_pos );
-					m_osp *= (1.0f + app.m_level.m_bottom_offset);
+					m_osp *= (m_scale + app.m_level.m_bottom_offset);
 					m_osp.y /= app.m_jwin.Get_Swap_Chain().Get_Aspect();
 					m_osp += new v2d(0.5f,0.5f);
 				}
@@ -94,9 +96,9 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		// Refactor Phase 5 step 2: the frame Render adds, at the screen position Render worked out (m_osp). Render
-		// projects with the depth of game scale 1 whatever m_scale is, so the look stands at that depth (at m_pos in
-		// the world). The batch it joins: GFX_Shockwave (App.Render_Game), drawn S_Addition|S_Filter|S_Clear
+		// Refactor Phase 5 step 2: the frame Render adds, at the screen position Render worked out (m_osp), at the
+		// depth of its game scale (at m_pos in the world, with its explosion). The batch it joins: GFX_Shockwave
+		// (App.Render_Game), drawn S_Addition|S_Filter|S_Clear
 		public void Update_Look( bool shown )
 		{
 			if( (m_gfx == null) || !shown )
@@ -112,7 +114,7 @@ namespace Iridium
 			float p   = 1.0f - ((s < 0.5f) ? 0.0f : ((s-0.5f) * 2.0f));
 			RGBA  clr = new RGBA( 1,1,1,p );
 
-			m_look.Begin_Effect( 1.0f, m_osp );
+			m_look.Begin_Effect( m_scale, m_osp );
 			m_look.Frame( m_gfx, 0, m_osp, new v2d( m_size.x * s, -1 ), 0.0f, clr, S_Centre, S_Addition|S_Filter|S_Clear );
 			m_look.End();
 		}

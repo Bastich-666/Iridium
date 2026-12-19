@@ -36,6 +36,7 @@ namespace Iridium
 				return;
 
 			app.m_shields.Update_Look( shown );
+			app.m_shockwaves.Update_Look( shown );
 		}
 
 		// ----------------------------------------------------------------------------------------------------------

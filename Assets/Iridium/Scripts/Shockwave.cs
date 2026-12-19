@@ -3,6 +3,9 @@
 //
 // Original: Iridium (c) J.S.Roberts 2016 - 2019
 // Description: Shockwave effect
+//
+// Refactor Phase 5 step 2: each live shockwave also has a look in the game world (Effect_Looks), set every frame
+// from Update_Look with the frame Render adds.
 // --------------------------------------------------------------------------------------------------------------
 
 using static Iridium.SpriteDefs;
@@ -17,6 +20,7 @@ namespace Iridium
 		public float  m_scale;
 		public Timer  m_timer = new Timer();
 		public bool   m_relative;
+		public Object_Look m_look;			// refactor Phase 5: its look in the game world while live
 
 		public Shockwave()
 		{
@@ -43,6 +47,8 @@ namespace Iridium
 			m_scale    = 0.0f;
 			m_timer    = new Timer();
 			m_relative = false;
+
+			Release_Look();
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -85,6 +91,38 @@ namespace Iridium
 
 				m_gfx.Set_Frame( f, 0, m_osp, sz, 0.0f, clr, S_Centre );
 			}
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Refactor Phase 5 step 2: the frame Render adds, at the screen position Render worked out (m_osp). Render
+		// projects with the depth of game scale 1 whatever m_scale is, so the look stands at that depth (at m_pos in
+		// the world). The batch it joins: GFX_Shockwave (App.Render_Game), drawn S_Addition|S_Filter|S_Clear
+		public void Update_Look( bool shown )
+		{
+			if( (m_gfx == null) || !shown )
+			{
+				Release_Look();
+				return;
+			}
+
+			if( m_look == null )
+				m_look = Effect_Looks.Take( "Shockwave" );
+
+			float s   = m_timer.Percent_Elapsed();
+			float p   = 1.0f - ((s < 0.5f) ? 0.0f : ((s-0.5f) * 2.0f));
+			RGBA  clr = new RGBA( 1,1,1,p );
+
+			m_look.Begin_Effect( 1.0f, m_osp );
+			m_look.Frame( m_gfx, 0, m_osp, new v2d( m_size.x * s, -1 ), 0.0f, clr, S_Centre, S_Addition|S_Filter|S_Clear );
+			m_look.End();
+		}
+
+		void Release_Look()
+		{
+			if( m_look != null )
+				Effect_Looks.Give_Back( m_look );
+
+			m_look = null;
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -142,6 +180,16 @@ namespace Iridium
 			for( uint i=0; i<MAX_Shockwaves; i++ )
 			{
 				m_shockwaves[ i ].Render();
+			}
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Refactor Phase 5 step 2: every shockwave's look in the game world (Effect_Looks.Update)
+		public void Update_Look( bool shown )
+		{
+			for( uint i=0; i<MAX_Shockwaves; i++ )
+			{
+				m_shockwaves[ i ].Update_Look( shown );
 			}
 		}
 

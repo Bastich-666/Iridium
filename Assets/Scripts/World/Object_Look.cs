@@ -1,16 +1,24 @@
 // --------------------------------------------------------------------------------------------------------------
-// An object's own renderer in the game world (refactor Phase 5 step 2): one sprite frame as a quad.
+// An object's own renderers in the game world (refactor Phase 5 step 2): the sprite frames its Render adds, one
+// part (child renderer) per frame.
 //
-// The object sets it every frame from Update_Look (called by Objects.Sync_Transforms after the object's transform
-// is synced), whether or not it is on the screen: Unity culls what the camera cannot see. The quad is built by
-// the same code as the sprite batch (Sprite.Quad), taken through the batch's world matrix to its screen position
-// and into the world at the object's depth (Game_World.From_Screen), so the world camera sees it exactly where the
-// game draws it. Material, shader state and sorting order are the batch's (Render_Backend.Look_State).
+// The object sets them every frame from Update_Look (called by Objects.Sync_Transforms after the object's transform
+// is synced), whether or not it is on the screen: Unity culls what the camera cannot see.
 //
-// Lives on a child "Look" of the object's GameObject (World layer), made on first use; a pooled object that is
-// released is deactivated, and the look with it.
+//   Object_Look l = Object_Look.Begin( this );
+//   l.Frame( gfx, cell, pos, size, angle, colour, flags, batch_flags );		// as gfx.Set_Frame( f, cell, ... )
+//   l.End();																// hides the parts not used
+//
+// Each quad is built by the same code as the sprite batch (Sprite.Quad), taken through the batch's world matrix to
+// its screen position and into the world at the object's depth (Game_World.From_Screen), so the world camera sees
+// it exactly where the game draws it. Material, shader state and sorting order are the batch's
+// (Render_Backend.Look_State).
+//
+// Lives on a child "Look" of the object's GameObject (World layer), made on first use, with its parts as children
+// "Part n"; a pooled object that is released is deactivated, and the look with it.
 // --------------------------------------------------------------------------------------------------------------
 
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -18,10 +26,18 @@ namespace Iridium
 {
 	public class Object_Look : MonoBehaviour
 	{
-		MeshFilter            m_filter;
-		MeshRenderer          m_renderer;
-		MaterialPropertyBlock m_props;
-		Mesh                  m_mesh;
+		class Part
+		{
+			public Transform             transform;
+			public MeshFilter            filter;
+			public MeshRenderer          renderer;
+			public MaterialPropertyBlock props;
+			public Mesh                  mesh;
+		}
+
+		readonly List<Part> m_parts = new List<Part>();
+		int                 m_used;
+		Object              m_owner;
 
 		readonly Vector3[] m_verts   = new Vector3[ 4 ];
 		readonly Color[]   m_colours = new Color[ 4 ];
@@ -33,8 +49,18 @@ namespace Iridium
 		static readonly RGBA[]         s_clrs = new RGBA[ 4 ];
 
 		// ----------------------------------------------------------------------------------------------------------
-		// The object's look (made the first time)
-		public static Object_Look Of( Object o )
+		// The object's look for this frame, with no parts used yet (made the first time)
+		public static Object_Look Begin( Object o )
+		{
+			Object_Look l = Of( o );
+
+			l.m_owner = o;
+			l.m_used  = 0;
+
+			return( l );
+		}
+
+		static Object_Look Of( Object o )
 		{
 			Object_Look l = o.m_look;
 
@@ -60,53 +86,33 @@ namespace Iridium
 
 			l = go.AddComponent<Object_Look>();
 
-			l.m_filter   = go.AddComponent<MeshFilter>();
-			l.m_renderer = go.AddComponent<MeshRenderer>();
-			l.m_props    = new MaterialPropertyBlock();
-			l.m_mesh     = new Mesh();
-
-			l.m_mesh.name      = "Iridium Look " + o.name;
-			l.m_mesh.hideFlags = HideFlags.DontSave;
-			l.m_mesh.MarkDynamic();
-
-			l.m_filter.sharedMesh = l.m_mesh;
-
-			l.m_renderer.shadowCastingMode    = ShadowCastingMode.Off;
-			l.m_renderer.receiveShadows       = false;
-			l.m_renderer.lightProbeUsage      = LightProbeUsage.Off;
-			l.m_renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
-			l.m_renderer.enabled              = false;
-
 			o.m_look = l;
 
 			return( l );
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
-		// One frame of gfx as Set_Frame( f, cell, o.m_osp, size, angle, colour, flags ) would add it, drawn by a batch
-		// rendered with batch_flags
-		public void Show( Object o, Sprite gfx, int cell, v2d size, float angle, RGBA colour, uint flags, uint batch_flags )
+		// One frame of gfx as gfx.Set_Frame( f, cell, pos, size, angle, colour, flags ) would add it, drawn by a batch
+		// rendered with batch_flags (S_Alpha, S_Addition and so on, used until the batch has been drawn once)
+		public void Frame( Sprite gfx, int cell, v2d pos, v2d size, float angle, RGBA colour, uint flags, uint batch_flags )
 		{
 			Sprite_Cell sc = (gfx != null) ? gfx.Clamped_Cell( cell ) : null;
 
-			if( (sc == null) || !Game_World.Active() )
-			{
-				Hide();
+			if( (sc == null) || (m_owner == null) || !Game_World.Active() )
 				return;
-			}
 
-			App app = App.app;
-			v2d sw  = app.m_jwin.Get_Swap_Chain().Get_Size();
-			float w = Mathf.Max( 1.0f, sw.x );
-			float h = Mathf.Max( 1.0f, sw.y );
+			App   app = App.app;
+			v2d   sw  = app.m_jwin.Get_Swap_Chain().Get_Size();
+			float w   = Mathf.Max( 1.0f, sw.x );
+			float h   = Mathf.Max( 1.0f, sw.y );
 
 			s_clrs[0] = s_clrs[1] = s_clrs[2] = s_clrs[3] = colour;
 
-			gfx.Quad( sc, o.m_osp, size, angle, s_clrs, flags, s_rect, s_quad, 0 );
+			gfx.Quad( sc, pos, size, angle, s_clrs, flags, s_rect, s_quad, 0 );
 
 			Matrix4x4 world = Render_Backend.World_Matrix( app.m_jwin, new v2d(0,0), new v2d(1,1), 0.0f, batch_flags, 1.0f );
-			float     k     = Game_World.Depth_K( o.m_scale );
-			Transform t     = transform;
+			float     k     = Game_World.Depth_K( m_owner.m_scale );
+			Part      p     = Next_Part();
 
 			for( int i=0; i<4; i++ )
 			{
@@ -115,41 +121,92 @@ namespace Iridium
 				Vector3 j   = world.MultiplyPoint3x4( new Vector3( v.px, v.py, v.pz ) );
 				v2d     osp = new v2d( (j.x / w) + 0.5f, 0.5f - (j.y / h) );
 
-				m_verts[ i ]   = t.InverseTransformPoint( Game_World.From_Screen( osp, k ) );
+				m_verts[ i ]   = p.transform.InverseTransformPoint( Game_World.From_Screen( osp, k ) );
 				m_colours[ i ] = new Color( v.r, v.g, v.b, v.a );
 				m_uvs[ i ]     = new Vector2( v.u, v.v );
 			}
 
-			m_mesh.vertices  = m_verts;
-			m_mesh.colors    = m_colours;
-			m_mesh.uv        = m_uvs;
-			m_mesh.triangles = s_tris;
-			m_mesh.RecalculateBounds();
+			p.mesh.vertices  = m_verts;
+			p.mesh.colors    = m_colours;
+			p.mesh.uv        = m_uvs;
+			p.mesh.triangles = s_tris;
+			p.mesh.RecalculateBounds();
 
-			if( !Render_Backend.Look_State( gfx, batch_flags, m_renderer, m_props ) )
+			if( !Render_Backend.Look_State( gfx, batch_flags, p.renderer, p.props ) )
 			{
-				Hide();
+				m_used--;
 				return;
 			}
 
-			if( !m_renderer.enabled )
-				m_renderer.enabled = true;
+			if( !p.renderer.enabled )
+				p.renderer.enabled = true;
 		}
 
+		// Hide the parts not used this frame
+		public void End()
+		{
+			for( int i=m_used; i<m_parts.Count; i++ )
+			{
+				if( m_parts[ i ].renderer.enabled )
+					m_parts[ i ].renderer.enabled = false;
+			}
+		}
+
+		// Nothing to show this frame
 		public void Hide()
 		{
-			if( (m_renderer != null) && m_renderer.enabled )
-				m_renderer.enabled = false;
+			m_used = 0;
+			End();
+		}
+
+		// ----------------------------------------------------------------------------------------------------------
+		Part Next_Part()
+		{
+			if( m_used >= m_parts.Count )
+			{
+				GameObject go = new GameObject( "Part " + m_parts.Count );
+
+				go.hideFlags = HideFlags.DontSave;
+				go.layer     = gameObject.layer;
+				go.transform.SetParent( transform, false );
+
+				Part p = new Part();
+
+				p.transform = go.transform;
+				p.filter    = go.AddComponent<MeshFilter>();
+				p.renderer  = go.AddComponent<MeshRenderer>();
+				p.props     = new MaterialPropertyBlock();
+				p.mesh      = new Mesh();
+
+				p.mesh.name      = "Iridium Look";
+				p.mesh.hideFlags = HideFlags.DontSave;
+				p.mesh.MarkDynamic();
+
+				p.filter.sharedMesh = p.mesh;
+
+				p.renderer.shadowCastingMode    = ShadowCastingMode.Off;
+				p.renderer.receiveShadows       = false;
+				p.renderer.lightProbeUsage      = LightProbeUsage.Off;
+				p.renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
+				p.renderer.enabled              = false;
+
+				m_parts.Add( p );
+			}
+
+			return( m_parts[ m_used++ ] );
 		}
 
 		void OnDestroy()
 		{
-			if( m_mesh != null )
+			foreach( Part p in m_parts )
 			{
+				if( p.mesh == null )
+					continue;
+
 				if( Application.isPlaying )
-					Destroy( m_mesh );
+					Destroy( p.mesh );
 				else
-					DestroyImmediate( m_mesh );
+					DestroyImmediate( p.mesh );
 			}
 		}
 	}

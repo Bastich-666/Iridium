@@ -116,17 +116,16 @@ namespace Iridium
 		// it would join: GFX_NME_Greeble (App.Render_Game, ground objects) or GFX_NME_Greeble2 (on an assembly)
 		public override void Update_Look()
 		{
-			Object_Look l = Object_Look.Of( this );
+			Object_Look l = Object_Look.Begin( this );
 
-			if( m_gfx == null )
+			if( m_gfx != null )
 			{
-				l.Hide();
-				return;
+				int c = (m_cell * 2) + ((m_health <= 0.0f) ? 1 : 0);
+
+				l.Frame( m_gfx, c, m_osp, new v2d( m_size.x, -1.0f ), m_rot+m_irot, m_colour, S_Centre, S_Alpha|S_Filter|S_Clear );
 			}
 
-			int c = (m_cell * 2) + ((m_health <= 0.0f) ? 1 : 0);
-
-			l.Show( this, m_gfx, c, new v2d( m_size.x, -1.0f ), m_rot+m_irot, m_colour, S_Centre, S_Alpha|S_Filter|S_Clear );
+			l.End();
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

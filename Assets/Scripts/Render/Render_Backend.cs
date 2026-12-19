@@ -21,6 +21,8 @@
 //   Render state: one material per JEng blend and Z mode (Iridium/Sprite). Shader state (pixel shader, clip
 //   rectangle, colour, effect values) goes in each renderer's MaterialPropertyBlock.
 //   A level's tile layers are Tilemaps, drawn the same way through their TilemapRenderers (Render_Backend.Tilemaps.cs).
+//   Refactor Phase 5: the quads an object added are drawn again as that object's own renderers in the game world
+//   (Render_Backend.World.cs).
 //
 // Depth
 //   App.Render_Game clears depth to 0 before the ground objects, and only draws after that test or write depth.
@@ -169,6 +171,7 @@ namespace Iridium
 			s_slots_used     = 0;
 
 			Begin_Tilemaps();
+			Begin_World();
 
 			float w = Mathf.Max( 1.0f, swap.x );
 			float h = Mathf.Max( 1.0f, swap.y );
@@ -255,7 +258,12 @@ namespace Iridium
 							}
 
 							if( Draw_Screen( c, glow, order ) )
+							{
+								if( c.owned )
+									Draw_World( c, glow, order, w, h );
+
 								order++;
+							}
 						}
 						break;
 				}
@@ -269,6 +277,7 @@ namespace Iridium
 			}
 
 			End_Tilemaps();
+			End_World();
 
 			s_draws = order;
 
@@ -755,6 +764,8 @@ namespace Iridium
 
 		public static void Shutdown()
 		{
+			Release_World();
+
 			foreach( Sprite_Meshes sm in s_meshes.Values )
 				foreach( Cached_Mesh cm in sm.meshes )
 					Destroy( cm.mesh );

@@ -459,7 +459,8 @@ namespace Iridium.EditorTools
 
 			Transform pr = GameObject.Find( "Iridium Objects" ) != null ? GameObject.Find( "Iridium Objects" ).transform : null;
 			Debug.Log( "WORLDSHOT: " + name + " markers " + markers + " cam " + wc.transform.position + " fov " + wc.fieldOfView + " aspect " + wc.aspect +
-			           " G " + Game_World.Units() + " pool root " + (pr != null ? pr.position + " " + pr.lossyScale : "none") + " player " + app.m_player.transform.position );
+			           " G " + Game_World.Units() + " pool root " + (pr != null ? pr.position + " " + pr.lossyScale : "none") + " player " + app.m_player.transform.position +
+			           " world draws " + Render_Backend.s_world_draws + " quads " + Render_Backend.s_world_quads );
 		}
 
 		static Texture2D Grab( Camera cam, int w, int h, int mask )

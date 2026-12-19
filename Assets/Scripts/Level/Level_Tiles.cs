@@ -385,6 +385,8 @@ namespace Iridium
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		static void Release_Instance()
 		{
+			Render_Backend.Clear_World_Tilemaps();
+
 			if( s_instance_of != null )
 			{
 				for( uint i=0; i<s_instance_of.m_num_layers; i++ )

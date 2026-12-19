@@ -39,6 +39,7 @@ Shader "Iridium/Sprite"
 		_BlendOpA  ( "Blend Op Alpha", Float ) = 0
 		_ZTest     ( "Z Test", Float ) = 8
 		_ZWrite    ( "Z Write", Float ) = 0
+		_World     ( "Game world draw", Float ) = 0
 	}
 
 	SubShader
@@ -68,6 +69,8 @@ Shader "Iridium/Sprite"
 			float2   _UVOffset;
 			float4   _JSpace;				// x, y = Unity units per JEng pixel, z, w = swap chain size in pixels
 			float2   _JOrigin;				// Unity position of the JEng space origin (screen centre)
+			float    _World;				// 1 = drawn in the game world (Phase 5): real depth, C++ pixel position from
+										// where the camera sees the vertex
 			float4   _TileMap;				// Tilemap draws: xy scale, zw offset from Tilemap local units to the C++ section's
 										// vertex space (pixels); x = 0 for every other draw
 
@@ -119,22 +122,37 @@ Shader "Iridium/Sprite"
 
 				output.position = TransformWorldToHClip( world );
 
-				// JEng depth (world z: the root does not scale z)
-				float z = 1.0f - world.z;
+				float2 j;
 
-				#if UNITY_REVERSED_Z
-					z = 1.0f - z;
-				#else
-					z = lerp( UNITY_NEAR_CLIP_VALUE, 1.0f, z );
-				#endif
+				if( _World != 0.0f )
+				{
+					// Game world: the camera's own depth; JEng space from where the camera sees the vertex
+					float2 ndc = output.position.xy / output.position.w;
 
-				output.position.z = z * output.position.w;
+					ndc.y *= _ProjectionParams.x;
 
-				// JEng space (pixels, centred, y up) and the pixel position the C++ pixel shaders saw
-				float2 j = (world.xy - _JOrigin) / _JSpace.xy;
+					j = ndc * (_JSpace.zw * 0.5f);
+				}
+				else
+				{
+					// JEng depth (world z: the root does not scale z)
+					float z = 1.0f - world.z;
 
+					#if UNITY_REVERSED_Z
+						z = 1.0f - z;
+					#else
+						z = lerp( UNITY_NEAR_CLIP_VALUE, 1.0f, z );
+					#endif
+
+					output.position.z = z * output.position.w;
+
+					// JEng space (pixels, centred, y up)
+					j = (world.xy - _JOrigin) / _JSpace.xy;
+				}
+
+				// The pixel position the C++ pixel shaders saw
 				output.jpos = float2( j.x + (_JSpace.z * 0.5f), (_JSpace.w * 0.5f) - j.y );
-				output.spos = float4( j.x * (2.0f / _JSpace.z), j.y * (2.0f / _JSpace.w), world.z, 1.0f );
+				output.spos = float4( j.x * (2.0f / _JSpace.z), j.y * (2.0f / _JSpace.w), (_World != 0.0f) ? 0.0f : world.z, 1.0f );
 				output.vpos = float4( input.position, 1.0f );
 
 				output.tex  = input.tex + _UVOffset;		// Original (v down) texture coordinates

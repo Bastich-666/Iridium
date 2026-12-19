@@ -102,6 +102,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 ## Refactor: rendering (Phase 2, new)
 
 - **Render backend**: `new/Render/Render_Backend.cs`, `Render_Backend.Commands.cs`: `Render_Backend`, `Command`, `Slot`. JEng5: `Sprite.cpp`, `GFX Buffer.cpp`
+- **Object draws in the game world (Phase 5)**: `new/Render/Render_Backend.World.cs`: the quads each object added (`Sprite.s_owner` / `m_owners`, set by `App.Render_Owned`) drawn again as "World Draw n" children of its GameObject on the World layer; the level's world copy tile layers get the same state (`Pair_World_Tilemap`); the shader's `_World` mode
 - **Tilemap draws**: `new/Render/Render_Backend.Tilemaps.cs`: `Render_Backend`. C++: `TMX Control.cpp` (section drawing)
 - **Sprite sheets**: `new/Render/SpriteSheet.cs`, `SpriteSet.cs`, `SpriteSheetLoad.cs`: `SpriteSheet`, `SpriteSet`. JEng5: `Sprite.cpp` (`Load`)
 - **.spr parser (editor only)**: `new/Render/Import/SpriteParse.cs`, `SpriteSheetStore.cs`: `Sprite` partial. JEng5: `Sprite.cpp`

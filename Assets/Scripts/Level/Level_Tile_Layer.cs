@@ -167,6 +167,10 @@ namespace Iridium
 			}
 
 			m_world        = (world != null) ? world.transform : null;
+
+			// The world copy is drawn with the same state as this layer's screen draw (Phase 5)
+			if( world != null )
+				Render_Backend.Pair_World_Tilemap( layer.GetComponent<TilemapRenderer>(), world.GetComponent<TilemapRenderer>() );
 			m_world_frame  = -1;
 			m_world_placed = false;
 

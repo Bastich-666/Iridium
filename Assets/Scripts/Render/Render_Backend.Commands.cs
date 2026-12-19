@@ -82,6 +82,9 @@ namespace Iridium
 			public Vector4        tile_map;     // Tilemap local units to the C++ section's vertex space (scale.xy, offset.zw)
 			public Mesh           tile_mesh;    // its tiles as one mesh, for glow passes
 
+			// Refactor Phase 5: some of its quads were added by objects (their owners, from base_vertex / 4)
+			public bool           owned;
+
 			// Set_Target
 			public int            target;       // T_Buffer, T_Glow_0, T_Glow_1
 
@@ -202,6 +205,8 @@ namespace Iridium
 			}
 
 			Array.Copy( spr.m_vbuffer, 0, s_vertices, s_vertex_count, verts );
+
+			c.owned         = Snapshot_Owners( spr, quads, s_vertex_count / 4 );
 
 			c.sprite        = spr;
 			c.base_vertex   = s_vertex_count;

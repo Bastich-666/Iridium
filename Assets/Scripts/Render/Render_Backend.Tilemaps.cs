@@ -182,6 +182,20 @@ namespace Iridium
 			if( !r.enabled )
 				r.enabled = true;
 
+			// Refactor Phase 5: the level's world copy of this layer, with the same state in world mode
+			if( s_world_tilemaps.TryGetValue( r, out TilemapRenderer wr ) && (wr != null) )
+			{
+				wr.sharedMaterial = r.sharedMaterial;
+				wr.sortingOrder   = r.sortingOrder;
+
+				MaterialPropertyBlock wp = Tilemap_Props( wr );
+
+				Set_Props( wp, c, glow );
+				wp.SetVector( ID_TileMap, c.tile_map );
+				wp.SetFloat( ID_World, 1.0f );
+				wr.SetPropertyBlock( wp );
+			}
+
 			s_tilemap_draws++;
 
 			return( true );
@@ -268,6 +282,24 @@ namespace Iridium
 
 		// ----------------------------------------------------------------------------------------------------------
 		static Dictionary<TilemapRenderer, MaterialPropertyBlock> s_tilemap_props = new Dictionary<TilemapRenderer, MaterialPropertyBlock>();
+
+		// Refactor Phase 5: each drawn layer's copy in the level's world copy (Level_Tile_Layer.Setup_Tilemap)
+		static Dictionary<TilemapRenderer, TilemapRenderer> s_world_tilemaps = new Dictionary<TilemapRenderer, TilemapRenderer>();
+
+		public static void Pair_World_Tilemap( TilemapRenderer screen, TilemapRenderer world )
+		{
+			if( (screen != null) && (world != null) )
+				s_world_tilemaps[ screen ] = world;
+		}
+
+		public static void Clear_World_Tilemaps()
+		{
+			foreach( TilemapRenderer wr in s_world_tilemaps.Values )
+				if( wr != null )
+					s_tilemap_props.Remove( wr );
+
+			s_world_tilemaps.Clear();
+		}
 		public static int s_tilemap_warnings;
 
 		static MaterialPropertyBlock Tilemap_Props( TilemapRenderer r )

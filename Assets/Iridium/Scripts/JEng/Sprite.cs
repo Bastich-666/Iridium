@@ -108,6 +108,11 @@ namespace Iridium
 
 		internal Sprite_VType[] m_vbuffer;
 
+		// Refactor Phase 5: the object whose Render() added each frame (null for the rest), so the backend can give
+		// each object its own renderers in the game world. App.Render_Game sets s_owner around each object's Render.
+		internal Object[] m_owners;
+		public static Object s_owner;
+
 		int             m_num_textures;
 		Texture[]       m_textures;
 
@@ -172,6 +177,7 @@ namespace Iridium
 
 			// Initialize vertex array to zeros at first.
 			m_vbuffer = new Sprite_VType[ num * 4 ];
+			m_owners  = new Object[ num ];
 
 			return( true );
 		}
@@ -424,6 +430,9 @@ namespace Iridium
 			if( m_count < m_max_frame )
 			{
 				int frame = m_count++;
+
+				if( m_owners != null )
+					m_owners[ frame ] = s_owner;
 
 				return( frame );
 			}

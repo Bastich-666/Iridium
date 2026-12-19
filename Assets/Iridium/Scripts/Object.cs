@@ -199,6 +199,21 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Refactor Phase 5 (transform sync): the GameObject follows where the object is drawn. Position is the
+		// screen position m_osp in Unity units (Render_Backend.Game_To_World, the one place game and Unity space
+		// meet), the z rotation is m_rot (radians, anticlockwise on screen as JEng's rotate) and the scale is the
+		// depth scale m_scale. Only the Transform is written, never a game field. Objects.Sync_Transforms calls it
+		// once a frame, after the frame is drawn. A family whose drawing differs can override it.
+		public virtual void Sync_Transform()
+		{
+			UnityEngine.Transform t = transform;
+
+			t.SetLocalPositionAndRotation( Render_Backend.Game_To_World( m_osp ),
+			                               UnityEngine.Quaternion.Euler( 0.0f, 0.0f, m_rot * UnityEngine.Mathf.Rad2Deg ) );
+			t.localScale = new UnityEngine.Vector3( m_scale, m_scale, m_scale );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public virtual void Render()
 		{
 			if( m_gfx != null )

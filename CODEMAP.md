@@ -23,7 +23,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 
 ## Gameplay (port)
 
-- **Base game object, animation**: `port/Object.cs`: `Object`, `Anim`. A MonoBehaviour (comparing by reference); constructors are `On_Make()`, `Update( float )` is `Tick( float )` (4c). C++: `Object.cpp`
+- **Base game object, animation**: `port/Object.cs`: `Object`, `Anim`. A MonoBehaviour (comparing by reference); constructors are `On_Make()`, `Update( float )` is `Tick( float )` (4c); `Sync_Transform()` sets the GameObject's transform from `m_osp`, `m_rot` and `m_scale` (Phase 5, called by `Objects.Sync_Transforms` from `App.Update`). C++: `Object.cpp`
 - **Player, orbs, outriggers**: `new/Player/Player.cs`: `Player`, `Orbs`, `OutRig`, `OutRiggers`; `Player` is the component on `Assets/Prefabs/Player.prefab` (4c). C++: `Player.cpp`
 - **Controls**: `port/Controls.cs`: `Controls`. C++: `Controls.cpp`
 - **Weapons and shots**: `port/Zap.cs`: `Zap`, `Weapons`, `ZType`, `ZMode`. C++: `Zap.cpp`

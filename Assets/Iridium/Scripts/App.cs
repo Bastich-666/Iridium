@@ -168,6 +168,9 @@ namespace Iridium
 			Update( m_jwin );
 			Render( m_jwin );
 
+			// Refactor Phase 5: the GameObjects follow this frame's objects
+			Objects.Sync_Transforms();
+
 			// m_intuition->Render() runs after the viewports
 			m_jwin.Get_Console().Render();
 

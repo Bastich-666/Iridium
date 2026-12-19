@@ -30,6 +30,8 @@ namespace Iridium
 
 		public static int Live_Count()		{ return( s_live.Count ); }
 
+		public static IEnumerable<Object> Live()	{ return( s_live ); }		// for the editor checks
+
 		// ----------------------------------------------------------------------------------------------------------
 		public static T Make<T>() where T : Object
 		{
@@ -78,6 +80,21 @@ namespace Iridium
 			UnityEngine.Object.DestroyImmediate( o );
 
 			Object_Pool.Give_Back( go, prefab );
+		}
+
+		// Refactor Phase 5: every live object's transform follows its game fields (Object.Sync_Transform), the
+		// objects in the game's list and the ones waiting outside it. Called once a frame from App.Update, after
+		// the frame is drawn, so it reads the same m_osp the draws used.
+		public static void Sync_Transforms()
+		{
+			foreach( Object o in s_live )
+			{
+				// Gone with its scene (Unity's null test, not Object's)
+				if( (UnityEngine.Object)o == null )
+					continue;
+
+				o.Sync_Transform();
+			}
 		}
 
 		// Every live object but keep

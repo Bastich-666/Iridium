@@ -19,6 +19,9 @@
 //
 // The dump is ObjectDumper's: the game's object list in order, then the enemy table. Logs the number of
 // differences ("PLAYCHECK: ... differences"); a run of the same code twice must give 0.
+//
+// Refactor Phase 5: each frame also syncs the transforms as App.Update does, and each dump checks that every live
+// object's transform follows its game fields (a mismatch counts as a difference).
 // --------------------------------------------------------------------------------------------------------------
 
 using System;
@@ -44,6 +47,7 @@ namespace Iridium.EditorTools
 		static int      s_frames  = 2000;
 
 		static int      s_differences, s_compared, s_dumps;
+		static int      s_transforms, s_transform_bad;		// Phase 5 transform sync check
 		static Button[] s_keys;
 
 		// ----------------------------------------------------------------------------------------------------------
@@ -135,6 +139,8 @@ namespace Iridium.EditorTools
 				Timer.s_manual_clock = 0;
 				Timer.Update();
 			}
+
+			Debug.Log( "PLAYCHECK: transforms " + s_transforms + " checked, " + s_transform_bad + " not following their objects" );
 
 			if( s_compare != null )
 				Debug.Log( "PLAYCHECK: " + s_tag + " vs " + s_compare + ": " + s_differences + " differences in " + s_compared + " lines (" + s_dumps + " dumps)" );
@@ -249,6 +255,8 @@ namespace Iridium.EditorTools
 			app.Update( jwin );
 			app.Render( jwin );
 
+			Objects.Sync_Transforms();
+
 			jwin.Get_Console().Render();
 			jwin.End_Frame();
 		}
@@ -285,6 +293,8 @@ namespace Iridium.EditorTools
 			dump.Value( "nme", app.m_nme.m_nme, typeof( NME[] ) );
 
 			s_dumps++;
+
+			Check_Transforms( name );
 
 			Write( ROOT + s_tag + "/" + name + ".txt.gz", dump.m_lines );
 
@@ -323,6 +333,42 @@ namespace Iridium.EditorTools
 					if( a.Count != b.Count )
 						return;
 				}
+			}
+		}
+
+		// ----------------------------------------------------------------------------------------------------------
+		// Refactor Phase 5: every live object's transform must follow its game fields (Object.Sync_Transform). A
+		// mismatch counts as a difference, so the run fails.
+		static void Check_Transforms( string name )
+		{
+			int bad = 0;
+
+			foreach( Object o in Objects.Live() )
+			{
+				if( (UnityEngine.Object)o == null )
+					continue;
+
+				Transform  t   = o.transform;
+				Vector3    pos = Render_Backend.Game_To_World( o.m_osp );
+				Quaternion rot = Quaternion.Euler( 0.0f, 0.0f, o.m_rot * Mathf.Rad2Deg );
+
+				s_transforms++;
+
+				if( (t.localPosition != pos) || (Quaternion.Angle( t.localRotation, rot ) > 0.01f) ||
+				    (t.localScale != new Vector3( o.m_scale, o.m_scale, o.m_scale )) )
+				{
+					if( bad++ < 5 )
+						Debug.LogWarning( "PLAYCHECK: " + name + " transform of " + o.GetType().Name + " " + o.m_id + " at " + t.localPosition +
+						                  " rot " + t.localEulerAngles.z + " scale " + t.localScale.x + ", fields give " + pos + " rot " +
+						                  (o.m_rot * Mathf.Rad2Deg) + " scale " + o.m_scale );
+				}
+			}
+
+			if( bad > 0 )
+			{
+				Debug.LogError( "PLAYCHECK: " + name + " " + bad + " transforms do not follow their objects" );
+				s_differences   += bad;
+				s_transform_bad += bad;
 			}
 		}
 

@@ -533,7 +533,7 @@ namespace Iridium
 				}
 			}
 
-			App.app.Add_Object( nme );
+			App.app.m_objects.Add( nme );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -563,7 +563,7 @@ namespace Iridium
 		public void Clear()
 		{
 			// Free memory
-			App.app.Clear_Objects();
+			App.app.m_objects.Clear();
 
 			// Clear pointers
 			for( uint i=0; i<MAX_NME; i++ )

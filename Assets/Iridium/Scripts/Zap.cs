@@ -652,7 +652,7 @@ namespace Iridium
 				float  tmp, rng, dif;
 				v2d    mv, tv;
 
-				obj  = app.m_active;
+				obj  = app.m_objects.m_first;
 				best = null;
 				dif  = float.MaxValue;
 				mv   = m_vec + m_in;

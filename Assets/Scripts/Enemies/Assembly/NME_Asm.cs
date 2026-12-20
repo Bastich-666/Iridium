@@ -936,7 +936,7 @@ namespace Iridium
 			m_ground_based  = s.m_ground_based;
 			m_gravity_crash = s.m_gravity_crash;
 			m_speed         = s.m_has_speed ? s.m_speed : 0.001f;
-			m_parent        = s.m_has_parent ? app.Find_Object( s.m_parent_id ) : null;
+			m_parent        = s.m_has_parent ? app.m_objects.Find( s.m_parent_id ) : null;
 
 			if( s.m_reverse )           m_reverse       = true;
 			if( s.m_has_delayed_by )    m_delayed_by_id = s.m_delayed_by_id;
@@ -1845,7 +1845,7 @@ namespace Iridium
 
 			if( m_delayed_by_id > 0 )
 			{
-				m_delayed_by = app.Find_Object( m_delayed_by_id );
+				m_delayed_by = app.m_objects.Find( m_delayed_by_id );
 
 				if( m_delayed_by != null )
 					m_delayed_by.Inform_Add( this );

@@ -160,8 +160,8 @@ namespace Iridium
 
 			formation = app.m_nme.m_formation.Find( s.m_formation );
 
-			delay_object   = s.m_has_delayed_by  ? app.Find_Object( s.m_delayed_by_id )  : null;
-			disable_object = s.m_has_disabled_by ? app.Find_Object( s.m_disabled_by_id ) : null;
+			delay_object   = s.m_has_delayed_by  ? app.m_objects.Find( s.m_delayed_by_id )  : null;
+			disable_object = s.m_has_disabled_by ? app.m_objects.Find( s.m_disabled_by_id ) : null;
 
 			if( s.m_loop )       m_loop    = true;
 			if( s.m_reverse )    m_reverse = true;
@@ -564,7 +564,7 @@ namespace Iridium
 			// Convert index back from a pointer to an id number
 			if( m_delayed_by_id > 0 )
 			{
-				m_delayed_by = app.Find_Object( m_delayed_by_id );
+				m_delayed_by = app.m_objects.Find( m_delayed_by_id );
 
 				if( m_delayed_by != null )
 					m_delayed_by.Inform_Add( this );
@@ -576,7 +576,7 @@ namespace Iridium
 			// Convert index back from a pointer to an id number
 			if( m_disabled_by_id > 0 )
 			{
-				m_disabled_by = app.Find_Object( m_disabled_by_id );
+				m_disabled_by = app.m_objects.Find( m_disabled_by_id );
 
 				if( m_disabled_by != null )
 					m_disabled_by.Inform_Add( this );

@@ -54,7 +54,7 @@ namespace Iridium
 			}
 
 			// Clip
-			Object o = m_active;
+			Object o = m_objects.m_first;
 
 			while( o != null )
 			{
@@ -100,7 +100,7 @@ namespace Iridium
 						// Force correct on scrrne positions
 						m_weapons.Clear();
 						m_explosions.Init();
-						Update_Objects( 0.0f );
+						m_objects.Tick( 0.0f );
 
 						// Play sample
 						Play_Voice( VFX_Get_ready );
@@ -187,7 +187,7 @@ namespace Iridium
 			m_level.Render_Middle_First();
 
 			// Background Engine effects
-			Object o = m_active;
+			Object o = m_objects.m_first;
 
 			while( o != null )
 			{
@@ -212,7 +212,7 @@ namespace Iridium
 			// Buffer all ground objects
 			bool pass;
 
-			o = m_active;
+			o = m_objects.m_first;
 
 			while( o != null )
 			{
@@ -304,7 +304,7 @@ namespace Iridium
 			NME_Asm[] buf = new NME_Asm[ MAX_ASSEMBLY ];
 			int       i, c;
 
-			o = m_active;
+			o = m_objects.m_first;
 			c = 0;
 
 			while( (o != null) && (c<MAX_ASSEMBLY) )
@@ -441,7 +441,7 @@ namespace Iridium
 			RGBA   clr;
 			v2d    off;
 
-			o = m_active;
+			o = m_objects.m_first;
 
 			while( o != null )
 			{
@@ -575,7 +575,7 @@ namespace Iridium
 
 			// Update position
 			m_nme.Update( tscale );
-			Update_Objects( tscale );
+			m_objects.Tick( tscale );
 
 			if( m_level.m_current == null )
 				return;

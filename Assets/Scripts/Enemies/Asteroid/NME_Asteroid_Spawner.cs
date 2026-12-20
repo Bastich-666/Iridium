@@ -253,7 +253,7 @@ namespace Iridium
 
 			if( m_disabled_by_id > 0 )
 			{
-				m_disabled_by = app.Find_Object( m_disabled_by_id );
+				m_disabled_by = app.m_objects.Find( m_disabled_by_id );
 
 				if( m_disabled_by != null )
 					m_disabled_by.Inform_Add( this );

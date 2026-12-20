@@ -107,7 +107,7 @@ namespace Iridium
 		public int              m_menu_index, m_menu_item;
 		public float[]          m_ref_axis;
 		public Player           m_player;
-		public Object           m_active;
+		public Game_Objects     m_objects = new Game_Objects();	// the object list (Phase 5 step 3; was m_active)
 		public Background       m_background;
 		public NME_Handler      m_nme;
 		public Weapons          m_weapons;
@@ -418,7 +418,7 @@ namespace Iridium
 			m_menu_index = 0;
 			m_menu_item  = 0;
 
-			m_active = m_player;
+			m_objects.Set_Player( m_player );
 
 			m_stimer.Reset();
 
@@ -1028,116 +1028,6 @@ namespace Iridium
 					}
 					break;
 			}
-		}
-
-		// ==========================================================================================================
-		public void Update_Objects( float tscale )
-		{
-			Object l, o;
-
-			// Update / Remove from the active list
-			l = null;
-			o = m_active;
-
-			while( o != null )
-			{
-				o.Tick( tscale );
-
-				if( m_level.m_current == null )
-					break;
-
-				if( o.m_remove )
-				{
-					if( l == null )
-					{
-						m_active = o.m_next;
-						o.m_next = null;
-						Objects.Release( o );		// delete o
-						o = m_active;
-					}
-					else
-					{
-						l.m_next = o.m_next;
-						o.m_next = null;
-						Objects.Release( o );		// delete o
-						o = l.m_next;
-					}
-				}
-				else
-				{
-					l = o;
-					o = o.m_next;
-				}
-			}
-		}
-
-		// --------------------------------------------------------------------------------------------------------------
-		public Object Find_Object( uint id )
-		{
-			Object o;
-
-			o = m_active;
-
-			while( o != null )
-			{
-				if( o.m_id == id )
-				{
-					return( o );
-				}
-
-				o = o.m_next;
-			}
-
-			return( null );
-		}
-
-		// --------------------------------------------------------------------------------------------------------------
-		public void Add_Object( Object o )
-		{
-			if( o.m_next != null )
-			{
-				Error( true, "Error!!! Adding object with next pointer already set!!!\n" );
-			}
-
-			if( m_active == null )
-			{
-				m_active = o;
-			}
-			else
-			{
-				Object h = m_active;
-
-				while( h.m_next != null )
-				{
-					h = h.m_next;
-				}
-
-				h.m_next = o;
-			}
-		}
-
-		// --------------------------------------------------------------------------------------------------------------
-		public void Clear_Objects()
-		{
-			Object h, n;
-
-			// Not first entry as thats the player
-			h = m_active.m_next;
-
-			// All other objects
-			while( h != null )
-			{
-				n = h.m_next;
-				h.m_next = null;
-				Objects.Release( h );		// delete h
-				h = n;
-			}
-
-			// Clear players next pointer
-			m_active.m_next = null;
-
-			// Refactor Phase 4c: and the objects the level made that never joined the list (see Objects)
-			Objects.Release_All_But( m_active );
 		}
 
 		// --------------------------------------------------------------------------------------------------------------

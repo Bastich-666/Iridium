@@ -7,6 +7,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 ## App (driver and front end, port)
 
 - **Boot, members, Update / Render dispatch**: `port/App.cs`: `App`, `GFX_Array`. C++: `App.h`, `App.cpp`
+- **Object list service (Phase 5 step 3)**: `new/Game/Game_Objects.cs`: `Game_Objects` (`App.m_objects`), the game's object list, player first (`Tick`, `Find`, `Add`, `Clear`, walks from `m_first`). C++: `App.cpp` (`m_active`, `Update_Objects`, `Find_Object`, `Add_Object`, `Clear_Objects`)
 - **Enums and defines**: `port/AppDefs.cs`: `IMode`, `GMode`, `FState`, `OType`, `GFX_Types`, `AppDefs`. C++: `App.h`, `Object.h`
 - **Game flow, level setup, camera**: `port/App.Game.cs`: `App`. C++: `App.cpp`
 - **HUD, stat bars, radar, task info, game over**: `port/App.HUD.cs`: `App`, `Stat_Bars`. C++: `App.cpp`

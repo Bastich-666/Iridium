@@ -1,7 +1,7 @@
 // --------------------------------------------------------------------------------------------------------------
 // Objects (refactor Phase 4c): the one place game objects (the player and the enemies) are made and given back.
-// Every "new NME_x()" of the port goes through Make, and the two places the C++ deletes an object (App's
-// Update_Objects and Clear_Objects) go through Release.
+// Every "new NME_x()" of the port goes through Make, and the two places the C++ deletes an object (now
+// Game_Objects.Tick and Game_Objects.Clear) go through Release.
 //
 // An object is a component (Object is a MonoBehaviour) on a GameObject from Object_Pool: an instance of the
 // class's prefab (GameData.m_enemies), or a plain GameObject for a class without one yet. Make always puts
@@ -14,7 +14,7 @@
 //
 // Some objects never join the game's list (path walkers waiting to fly, assemblies and their parts that are not
 // placed, silo children not yet launched): the C++ leaked them or freed them with their owner, the port left
-// them to the garbage collector. Release_All_But gives back every live object but one (the player); Clear_Objects
+// them to the garbage collector. Release_All_But gives back every live object but one (the player); Game_Objects.Clear
 // calls it, when the level that made them is left.
 // --------------------------------------------------------------------------------------------------------------
 

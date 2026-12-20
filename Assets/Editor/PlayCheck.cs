@@ -239,7 +239,7 @@ namespace Iridium.EditorTools
 
 			int count = 0;
 
-			for( Object o = app.m_active; !ReferenceEquals( o, null ); o = o.m_next )
+			for( Object o = app.m_objects.m_first; !ReferenceEquals( o, null ); o = o.m_next )
 				count++;
 
 			Debug.Log( "PLAYCHECK: " + name + " after " + s_frames + " frames: mode " + app.m_mode + " player " + app.m_player.m_pos.x + "," + app.m_player.m_pos.y +

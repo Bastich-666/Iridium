@@ -136,7 +136,7 @@ namespace Iridium.EditorTools
 		// taken out of the game's lists again
 		static List<string> Spawn_Dump( App app, Spawn_Assembly s, bool from_file )
 		{
-			Object last = app.m_active;
+			Object last = app.m_objects.m_first;
 
 			while( last.m_next != null )
 				last = last.m_next;

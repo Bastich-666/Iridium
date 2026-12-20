@@ -117,7 +117,7 @@ namespace Iridium.EditorTools
 			a.m_ground_based  = s.m_ground_based;
 			a.m_gravity_crash = s.m_gravity_crash;
 			a.m_speed         = s.m_has_speed ? s.m_speed : 0.001f;
-			a.m_parent        = s.m_has_parent ? app.Find_Object( s.m_parent_id ) : null;
+			a.m_parent        = s.m_has_parent ? app.m_objects.Find( s.m_parent_id ) : null;
 
 			if( s.m_reverse )           a.m_reverse       = true;
 			if( s.m_has_delayed_by )    a.m_delayed_by_id = s.m_delayed_by_id;

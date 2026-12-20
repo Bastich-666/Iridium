@@ -2,7 +2,7 @@
 // Object dumper (refactor Phases 3e, 4a, 4c): writes the game's objects to text, field by field, so two builds or
 // two runs can be compared line by line. Used by AssemblyCheck and PlayCheck.
 //
-//   - The game's object list (App.m_active) is named by place (#index).
+//   - The game's object list (App.m_objects) is named by place (#index).
 //   - Floats and doubles are written as their bits, so a compare is exact.
 //   - Tables shared by every build (App, Level, sprites, sounds and so on) are named by identity, not followed.
 //   - Other objects are followed once each, in order of first reference, and named by that order (@n).
@@ -53,7 +53,7 @@ namespace Iridium.EditorTools
 			List<Object> list  = new List<Object>();
 			int          first = ReferenceEquals( after, null ) ? 0 : -1;
 
-			for( Object o = app.m_active; !ReferenceEquals( o, null ); o = o.m_next )
+			for( Object o = app.m_objects.m_first; !ReferenceEquals( o, null ); o = o.m_next )
 			{
 				m_objects[ o ] = list.Count;
 				list.Add( o );

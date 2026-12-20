@@ -1180,7 +1180,7 @@ namespace Iridium
 			// Update position
 			m_nme.Update( tscale );
 
-			Update_Objects( tscale );
+			m_objects.Tick( tscale );
 
 			m_weapons.Update( tscale );
 			m_awards.Update( tscale );

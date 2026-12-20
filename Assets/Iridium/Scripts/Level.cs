@@ -189,7 +189,7 @@ namespace Iridium
 					m_ids[ i ] = -m_ids[ i ];
 				}
 
-				m_obs[ i ] = App.app.Find_Object( (uint)m_ids[ i ] );
+				m_obs[ i ] = App.app.m_objects.Find( (uint)m_ids[ i ] );
 			}
 		}
 
@@ -613,7 +613,7 @@ namespace Iridium
 				cp = m_check_data[i];
 
 				if( cp.m_dynamic_id != 0xffffffff )
-					cp.m_dynamic_obj = App.app.Find_Object( cp.m_dynamic_id );
+					cp.m_dynamic_obj = App.app.m_objects.Find( cp.m_dynamic_id );
 			}
 		}
 

@@ -286,7 +286,7 @@ namespace Iridium
 			{
 				if( m_children_id[ i ] > 0 )
 				{
-					m_children[ i ] = app.Find_Object( m_children_id[ i ] );
+					m_children[ i ] = app.m_objects.Find( m_children_id[ i ] );
 					if( m_children[ i ] != null )
 						m_children[ i ].Inform_Add( this );
 					else

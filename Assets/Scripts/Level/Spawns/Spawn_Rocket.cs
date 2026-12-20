@@ -1,5 +1,9 @@
 // --------------------------------------------------------------------------------------------------------------
 // A "Rocket" map object (refactor Phase 3e). Settings: "<rocket type> [h] [n]" (NME_Rocket::Setup).
+//
+// Refactor Phase 5 step 4b: placed as an instance of its type's variant (Assets/Prefabs/Enemies/Rocket/<type>), with
+// this component added for the object's settings; the type is the variant's. m_rocket is kept only for a name no variant
+// has (the object stays a red-box marker).
 // --------------------------------------------------------------------------------------------------------------
 
 using static Iridium.CRT;
@@ -8,7 +12,7 @@ namespace Iridium
 {
 	public class Spawn_Rocket : Level_Spawn
 	{
-		public string m_rocket;			// rocket type name
+		public string m_rocket;			// rocket type name, if the object is not a variant instance
 
 		public override bool Parse( string type, out string error )
 		{
@@ -24,6 +28,12 @@ namespace Iridium
 			Parse_Mode_Flags( type, 1, 64 );
 
 			return( true );
+		}
+
+		// The type's name: the variant's, else the settings' (Level_Spawn.Variant_Name)
+		public string Type_Name()
+		{
+			return( Variant_Name( m_rocket ) );
 		}
 
 		public override void Spawn( Enemy_Spawner spawner, v2d p, v2d sz )

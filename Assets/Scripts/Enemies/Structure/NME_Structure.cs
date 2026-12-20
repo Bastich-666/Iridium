@@ -246,7 +246,7 @@ namespace Iridium
 			// Aspect fix
 			sz.y = -1;
 
-			Init( null, s.m_structure, p, sz, s.m_id, s.m_scale, s.m_drop_credits );
+			Init( null, s.Type_Name(), p, sz, s.m_id, s.m_scale, s.m_drop_credits );
 
 			return( true );
 		}

@@ -70,6 +70,7 @@ namespace Iridium.EditorTools
 			public NMETypeTables  m_nme_types;
 			public NME_Mine_Types[] m_mines;			// written as variants (TypeVariants, Phase 5 step 4a)
 			public NME_Launcher_Types[] m_launchers;
+			public NME_Rocket_Types[] m_rockets;
 			public StructureTable m_structures;
 			public FormationTable m_formations;
 			public UpgradeTable   m_upgrades;
@@ -102,7 +103,7 @@ namespace Iridium.EditorTools
 				p.m_nme_types.m_turrets        = NMEImport.m_turret_types   ?? new NME_Turret_Types[ 0 ];
 				p.m_launchers                  = NMEImport.m_launcher_types ?? new NME_Launcher_Types[ 0 ];
 				p.m_mines                      = NMEImport.m_mine_types     ?? new NME_Mine_Types[ 0 ];
-				p.m_nme_types.m_rockets        = NMEImport.m_rocket_types   ?? new NME_Rocket_Types[ 0 ];
+				p.m_rockets                    = NMEImport.m_rocket_types   ?? new NME_Rocket_Types[ 0 ];
 				p.m_nme_types.m_greeble_health = NMEImport.m_greeble_health ?? new float[ 0 ];
 
 				p.m_structures = ScriptableObject.CreateInstance<StructureTable>();
@@ -176,6 +177,7 @@ namespace Iridium.EditorTools
 			// Refactor Phase 5 step 4a: the families moved to prefab variants
 			gd.m_mine_variants     = TypeVariants.Write_Mines( p.m_mines );
 			gd.m_launcher_variants = TypeVariants.Write_Launchers( p.m_launchers );
+			gd.m_rocket_variants   = TypeVariants.Write_Rockets( p.m_rockets );
 
 			gd.m_structures = Save( p.m_structures, "StructureTable" );
 			gd.m_formations = Save( p.m_formations, "FormationTable" );
@@ -189,7 +191,7 @@ namespace Iridium.EditorTools
 
 			Debug.Log( "IMPORT: data tables written to " + TABLE_FOLDER + " (" + p.m_nme_types.m_craft.Length + " craft, " +
 			           p.m_nme_types.m_turrets.Length + " turrets, " + p.m_launchers.Length + " launchers, " +
-			           p.m_mines.Length + " mines, " + p.m_nme_types.m_rockets.Length + " rockets, " +
+			           p.m_mines.Length + " mines, " + p.m_rockets.Length + " rockets, " +
 			           p.m_nme_types.m_greeble_health.Length + " greebles, " + p.m_structures.m_types.Length + " structures, " +
 			           p.m_formations.m_formations.Length + " formations, " + p.m_upgrades.m_upgrades.Length + " upgrades, " +
 			           p.m_samples.m_samples.Length + " samples, " + p.m_voices.m_banks.Length + " voice banks, " +

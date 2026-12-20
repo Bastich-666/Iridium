@@ -40,7 +40,7 @@ namespace Iridium.EditorTools
 			Compare( p.m_nme_types.m_turrets,        gd.m_nme_types.m_turrets,        "turrets",   d );
 			Compare( p.m_launchers,                  Rows( gd.m_launcher_variants ),  "launchers", d );
 			Compare( p.m_mines,                      Rows( gd.m_mine_variants ),      "mines",     d );
-			Compare( p.m_nme_types.m_rockets,        gd.m_nme_types.m_rockets,        "rockets",   d );
+			Compare( p.m_rockets,                    Rows( gd.m_rocket_variants ),    "rockets",   d );
 			Compare( p.m_nme_types.m_greeble_health, gd.m_nme_types.m_greeble_health, "greebles",  d );
 			Compare( p.m_structures.m_types,         gd.m_structures.m_types,         "structures", d );
 			Compare( p.m_formations.m_formations,    gd.m_formations.m_formations,    "formations", d );
@@ -69,16 +69,16 @@ namespace Iridium.EditorTools
 			Compare( p.m_nme_types.m_turrets,        n.m_turret_types,   "turrets",   d );
 			Compare( p.m_launchers,                  n.m_launcher_types, "launchers", d );
 			Compare( p.m_mines,                      n.m_mine_types,     "mines",     d );
-			Compare( p.m_nme_types.m_rockets,        n.m_rocket_types,   "rockets",   d );
+			Compare( p.m_rockets,        n.m_rocket_types,   "rockets",   d );
 			Compare( p.m_nme_types.m_greeble_health, n.m_greeble_health, "greebles",  d );
 
 			// Rocket split references
 			for( int i=0; i<n.m_rocket_types.Length; i++ )
 			{
-				NME_Rocket_Types pr = p.m_nme_types.m_rockets[ i ];
+				NME_Rocket_Types pr = p.m_rockets[ i ];
 				NME_Rocket_Types gr = n.m_rocket_types[ i ];
 
-				int pi = (pr.m_split_type != null) ? Array.IndexOf( p.m_nme_types.m_rockets, pr.m_split_type ) : -1;
+				int pi = (pr.m_split_type != null) ? Array.IndexOf( p.m_rockets, pr.m_split_type ) : -1;
 				int gi = (gr.m_split_type != null) ? Array.IndexOf( n.m_rocket_types,        gr.m_split_type ) : -1;
 
 				if( pi != gi )
@@ -182,7 +182,7 @@ namespace Iridium.EditorTools
 			Debug.Log( "CHECK: " + what + " vs original text files: " + d.Count + " differences in " + s_compared + " values (" +
 			           p.m_nme_types.m_craft.Length + " craft, " + p.m_nme_types.m_turrets.Length + " turrets, " +
 			           p.m_launchers.Length + " launchers, " + p.m_mines.Length + " mines, " +
-			           p.m_nme_types.m_rockets.Length + " rockets, " + p.m_nme_types.m_greeble_health.Length + " greebles, " +
+			           p.m_rockets.Length + " rockets, " + p.m_nme_types.m_greeble_health.Length + " greebles, " +
 			           p.m_structures.m_types.Length + " structures, " + p.m_formations.m_formations.Length + " formations, " +
 			           p.m_upgrades.m_upgrades.Length + " upgrades, " + p.m_samples.m_samples.Length + " samples, " +
 			           p.m_voices.m_banks.Length + " voice banks, " + p.m_music.m_tracks.Length + " tracks)" );

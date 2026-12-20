@@ -846,13 +846,17 @@ namespace Iridium
 			m_player.m_upgrades.Generate( p.y, bfade );
 
 
-			// Edge radar (NOTE: drawn before Render_Radar adds this frame's icons, so it shows the last frame's)
+			// Edge radar and the highlights over assembly systems and task targets.
+			// ORIGINAL BUG (fixed, James 2026-12-20): the C++ drew these before Render_Radar added this frame's
+			// frames, so every highlight showed the last frame's positions and slipped off moving assemblies.
+			// Render_Radar only adds frames (it draws nothing and uses no rand()), so it now runs first.
+			Render_Radar();
+
 			m_gfx[ GFX_Overlay_Highlight ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
 			m_gfx[ GFX_Overlay_Edge      ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
 
 
 			Render_Task_Info( tfade );
-			Render_Radar();
 			m_stat_bars.Generate( tfade );
 
 			m_gfx[ GFX_Score        ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Clamp|S_Filter|S_Clear );

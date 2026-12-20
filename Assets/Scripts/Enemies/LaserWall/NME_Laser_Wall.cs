@@ -219,10 +219,16 @@ namespace Iridium
 					if( m_clipped )
 						return;
 
+					// PORT FIX (James, 2026-12-20): the shipped game's beams reached the wall's end points. By the source
+					// they fall short: Set_Frame_Ex scales an explicit size.y by the screen height, while Get_OSP spaces
+					// the ends in screen widths and by the wall's depth (scale + bottom offset). The beam length gets the
+					// same projection as its ends. m_size.y stays |v|, so the texture scroll is unchanged.
+					float len = (m_scale + app.m_level.m_bottom_offset) / app.m_jwin.Get_Swap_Chain().Get_Aspect();
+
 					osp = m_osp;
-					sz1 = new v2d(m_size.x*0.8f, m_size.y);
-					sz2 = new v2d(m_size.x*1.6f, m_size.y);
-					sz3 = new v2d(m_size.x*3.6f, m_size.y);
+					sz1 = new v2d(m_size.x*0.8f, m_size.y*len);
+					sz2 = new v2d(m_size.x*1.6f, m_size.y*len);
+					sz3 = new v2d(m_size.x*3.6f, m_size.y*len);
 					et  = m_timer.Elapsed_Seconds();
 
 					m_gfx.Set_Cell( 0, new v2d(0.0f,et*2.0f), new v2d(1.0f, 1.0f / m_size.y) );

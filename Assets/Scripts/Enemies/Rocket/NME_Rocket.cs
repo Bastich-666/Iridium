@@ -238,7 +238,7 @@ namespace Iridium
 				{
 					if( rng > 1.5f )
 					{
-						app.m_nme.Remove( this );
+						app.m_spawner.Remove( this );
 						return;
 					}
 				}
@@ -392,10 +392,10 @@ namespace Iridium
 
 							r.m_dumb.Reset();
 
-							app.m_nme.Add( r );
+							app.m_spawner.Add( r );
 						}
 
-						app.m_nme.Remove( this );
+						app.m_spawner.Remove( this );
 						return;
 					}
 				}
@@ -419,7 +419,7 @@ namespace Iridium
 			// Check other NME like asteroids
 			for( i=0; i<MAX_NME; i++ )
 			{
-				n = app.m_nme.m_nme[ i ];
+				n = app.m_spawner.m_nme[ i ];
 
 				// Active???
 				if( (n != null) && (n.m_col_rad > 0.0f) && (n.m_health > 0.0f) )
@@ -480,7 +480,7 @@ namespace Iridium
 			app.Add_Explosion( GFX_Explosion, GFX_Glow, m_pos, m_vec*new v2d(-0.75f, 0.75f), 6, new v2d(0.9f, 1.1f), m_size.x*2.0f, 0.01f, new v2d(0.00025f, 0.00125f), new v2d(0.085f,-1), m_scale );
 			app.Play_Explosion( 1.0f );
 
-			app.m_nme.Remove( this );
+			app.m_spawner.Remove( this );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

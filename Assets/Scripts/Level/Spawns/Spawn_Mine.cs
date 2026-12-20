@@ -26,12 +26,12 @@ namespace Iridium
 			return( true );
 		}
 
-		public override void Spawn( NME_Handler nme, v2d p, v2d sz )
+		public override void Spawn( Enemy_Spawner spawner, v2d p, v2d sz )
 		{
 			NME_Mine mine = Objects.Make<NME_Mine>();
 
 			if( mine.Setup( p, this ) )
-				nme.Add( mine );
+				spawner.Add( mine );
 		}
 	}
 }

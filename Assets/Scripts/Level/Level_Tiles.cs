@@ -322,7 +322,7 @@ namespace Iridium
 			s_instance_of = this;
 
 			// At the origin: the prefab's own space is the world. What is placed in the level is read from the
-			// prefab asset (NME_Handler.Setup); the instance's markers show where it went (Place_Markers).
+			// prefab asset (Enemy_Spawner.Setup); the instance's markers show where it went (Place_Markers).
 			s_world = UnityEngine.Object.Instantiate( m_map );
 
 			s_world.name      = "World: " + m_map.name;
@@ -351,7 +351,7 @@ namespace Iridium
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		// Everything placed in the world copy (spawns, paths, collision polygons, checkpoints, the exit) goes where
-		// the game puts what it makes from it: its game position as NME_Handler.Setup works it out, at the depth of
+		// the game puts what it makes from it: its game position as Enemy_Spawner.Setup works it out, at the depth of
 		// its scale (Game_World.From_Game). A path or polygon keeps its points as offsets in the object's own units,
 		// which land on the path the enemy flies (the world scale per game unit is the pixel scale per game unit).
 		void Place_Markers()

@@ -294,13 +294,13 @@ namespace Iridium
 		{
 			App app = App.app;
 
-			app.m_nme.Add( (NME)this );
+			app.m_spawner.Add( (NME)this );
 
 			if( m_hidden_by != null )
 				return;
 
 			for( uint i=0; i<m_num_systems; i++ )
-				app.m_nme.Add( (NME)m_systems[ i ] );
+				app.m_spawner.Add( (NME)m_systems[ i ] );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -310,7 +310,7 @@ namespace Iridium
 
 			for( uint i=0; i<m_num_systems; i++ )
 			{
-				app.m_nme.Remove( (NME)m_systems[ i ] );
+				app.m_spawner.Remove( (NME)m_systems[ i ] );
 			}
 		}
 
@@ -570,11 +570,11 @@ namespace Iridium
 		{
 			App app = App.app;
 
-			app.m_nme.Add( (NME)this );
+			app.m_spawner.Add( (NME)this );
 
 			for( uint i=0; i<m_num_systems; i++ )
 			{
-				app.m_nme.Add( (NME)m_systems[ i ] );
+				app.m_spawner.Add( (NME)m_systems[ i ] );
 			}
 		}
 
@@ -778,12 +778,12 @@ namespace Iridium
 				o.m_parent = null;
 				o.Kill();
 
-				app.m_nme.Remove( o );
+				app.m_spawner.Remove( o );
 			}
 
 			m_parent = null;
 
-			app.m_nme.Remove( this );
+			app.m_spawner.Remove( this );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -919,7 +919,7 @@ namespace Iridium
 				{
 					// Add hidden systems
 					for( uint i=0; i<m_num_systems; i++ )
-						app.m_nme.Add( (NME)m_systems[ i ] );
+						app.m_spawner.Add( (NME)m_systems[ i ] );
 
 					// Do not process this again
 					m_hidden_by_obj = null;
@@ -964,7 +964,7 @@ namespace Iridium
 
 			for( i=0; i<MAX_NME; i++ )
 			{
-				n = app.m_nme.m_nme[ i ];
+				n = app.m_spawner.m_nme[ i ];
 
 				// Valid nme and type
 				if( n != null )

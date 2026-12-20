@@ -159,7 +159,7 @@ namespace Iridium
 
 						for( uint i=0; i<MAX_NME; i++ )
 						{
-							nme = app.m_nme.m_nme[ i ];
+							nme = app.m_spawner.m_nme[ i ];
 
 							if( (nme != null) && (!nme.m_clipped) )
 							{

@@ -693,7 +693,7 @@ namespace Iridium.EditorTools
 			int n = 0;
 			System.Collections.Generic.Dictionary<string,int> types = new System.Collections.Generic.Dictionary<string,int>();
 
-			foreach( NME e in app.m_nme.m_nme )
+			foreach( NME e in app.m_spawner.m_nme )
 			{
 				if( e == null )
 					continue;
@@ -713,7 +713,7 @@ namespace Iridium.EditorTools
 		// Every assembly in the current level
 		static void Assembly_Summary( App app )
 		{
-			foreach( NME e in app.m_nme.m_nme )
+			foreach( NME e in app.m_spawner.m_nme )
 			{
 				NME_Asm a = e as NME_Asm;
 
@@ -766,7 +766,7 @@ namespace Iridium.EditorTools
 		{
 			NME_Asm a = null;
 
-			foreach( NME e in app.m_nme.m_nme )
+			foreach( NME e in app.m_spawner.m_nme )
 			{
 				a = e as NME_Asm;
 

@@ -412,7 +412,8 @@ namespace Iridium
 	{
 		public const int MAX_Paths = 256;
 
-		public NME[]                m_nme = new NME[ MAX_NME ];
+		// Refactor Phase 5 step 3: the enemy slots (m_nme) with Add, Remove, Clear, Setup, Pause and Resume are the
+		// Enemy_Spawner service (App.m_spawner)
 
 		public uint                 m_num_nme_craft_types;
 		public NME_Craft_Types[]    m_craft_types;
@@ -443,11 +444,6 @@ namespace Iridium
 
 		public NME_Handler()
 		{
-			uint i;
-
-			for( i=0; i<MAX_NME; i++ )
-				m_nme[ i ] = null;
-
 			m_num_nme_craft_types = 0;
 			m_craft_types         = null;
 
@@ -522,55 +518,6 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Add( NME nme )
-		{
-			for( uint i=0; i<MAX_NME; i++ )
-			{
-				if( m_nme[ i ] == null )
-				{
-					m_nme[ i ] = nme;
-					break;
-				}
-			}
-
-			App.app.m_objects.Add( nme );
-		}
-
-		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Remove( Object nme )
-		{
-			if( nme != null )
-			{
-				// Remove local lookup
-				for( uint i=0; i<MAX_NME; i++ )
-				{
-					if( m_nme[ i ] == nme )
-					{
-						App.app.m_smoke.Remove_Emitter( nme );
-
-						m_nme[ i ] = null;
-					}
-				}
-
-				nme.Inform_All();
-
-				// flag system removal
-				nme.m_remove = true;
-			}
-		}
-
-		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Clear()
-		{
-			// Free memory
-			App.app.m_objects.Clear();
-
-			// Clear pointers
-			for( uint i=0; i<MAX_NME; i++ )
-				m_nme[ i ] = null;
-		}
-
-		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public void Update_Looped_SFX( ref float vol, ref float val, ref float last, SFX_Types sample )
 		{
 			App   app = App.app;
@@ -642,47 +589,13 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Setup()
+		// The level set up's resets (from the C++ NME_Handler::Setup, which Enemy_Spawner.Setup is now)
+		public void Reset_Level()
 		{
-			App     app = App.app;
-
-			Clear();
-
 			m_freq = 0.5f;
 			m_refresh.Set_Seconds( m_freq );
 
 			m_max_path = 0;
-
-			float aspect = app.m_jwin.Get_Viewport(0xffffffff).Get_Aspect();
-
-			// Refactor Phase 3e: the enemies placed in the level prefab, in the order of the TMX objects (each spawn
-			// component makes its enemy as the C++ did from the object: Level_Spawn.Spawn)
-			v2d   p, sz;
-			float s;
-
-			foreach( Level_Spawn spawn in app.m_level.m_tiles.m_map.GetComponentsInChildren<Level_Spawn>( true ) )
-			{
-				// Tile index
-				s = (float)app.m_level.m_tile_pixel_width;
-				p = spawn.Pixel_Pos() / s;
-
-				// Tile position
-				p *= app.m_level.m_tile_width;
-
-				// Map is shifted instead of the objects as of 15/5/20
-
-				// Tile size
-				sz  = new v2d( spawn.m_size.x, spawn.m_size.y ) / s;
-				sz *= app.m_level.m_tile_width;
-
-				spawn.Spawn( this, p, sz );
-			}
-
-			app.m_level.m_current.Cache();
-
-			for( uint i=0; i<MAX_NME; i++ )
-				if( m_nme[ i ] != null )
-					m_nme[ i ].Find_Refs();
 		}
 
 		// ==========================================================================================================
@@ -852,36 +765,6 @@ namespace Iridium
 			App.Error( false, "Invalid Rocket Type: " + name );
 
 			return( 0xffffffff );
-		}
-
-		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Pause()
-		{
-			uint i;
-			NME  n;
-
-			for( i=0; i<MAX_NME; i++ )
-			{
-				n = m_nme[ i ];
-
-				if( n != null )
-					n.Pause();
-			}
-		}
-
-		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Resume()
-		{
-			uint i;
-			NME  n;
-
-			for( i=0; i<MAX_NME; i++ )
-			{
-				n = m_nme[ i ];
-
-				if( n != null )
-					n.Resume();
-			}
 		}
 	}
 }

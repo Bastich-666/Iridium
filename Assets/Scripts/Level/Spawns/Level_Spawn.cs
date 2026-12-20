@@ -3,7 +3,7 @@
 // holds the settings the TMX object packed into its type string ("12 1 4 1 Scorpion loop"), parsed once by the
 // importer (Parse, the setup code's own parsing) instead of every time the level is set up.
 //
-// NME_Handler.Setup walks the level's spawns in order and calls Spawn, which creates the enemy as the old setup
+// Enemy_Spawner.Setup walks the level's spawns in order and calls Spawn, which creates the enemy as the old setup
 // from the TMX object did. The enemies themselves are still the game's NME classes, driven by App.
 //
 // Difficulty: 'h' / 'n' in the settings. The setup code read them as it went and gave up on the object in the
@@ -25,9 +25,9 @@ namespace Iridium
 		// whatever the mode. Called by the importer.
 		public abstract bool Parse( string type, out string error );
 
-		// Create and add the enemy (p, sz: the object's position and size in screen units, as NME_Handler.Setup
+		// Create and add the enemy (p, sz: the object's position and size in screen units, as Enemy_Spawner.Setup
 		// worked them out)
-		public abstract void Spawn( NME_Handler nme, v2d p, v2d sz );
+		public abstract void Spawn( Enemy_Spawner spawner, v2d p, v2d sz );
 
 		// ----------------------------------------------------------------------------------------------------------
 		// The 'h' / 'n' checks of the setup code

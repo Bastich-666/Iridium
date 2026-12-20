@@ -1216,7 +1216,7 @@ namespace Iridium
 			new_asm.Destroy();
 
 			// Add into the system
-			app.m_nme.Add( new_asm );
+			app.m_spawner.Add( new_asm );
 
 			// Reveal any sections dependant on what just split away
 			for( i=0; i<new_asm.m_size; i++ )

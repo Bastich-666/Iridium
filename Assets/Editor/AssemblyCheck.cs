@@ -72,7 +72,7 @@ namespace Iridium.EditorTools
 
 							app.m_level.Setup( level );
 							app.m_coll.Setup();
-							app.m_nme.Setup();
+							app.m_spawner.Setup();
 							setups++;
 
 							int k = 0;
@@ -115,7 +115,7 @@ namespace Iridium.EditorTools
 
 		static List<string> Load_Dump( App app, Poly path, Asm_Def d, bool from_file )
 		{
-			app.m_nme.Clear();
+			app.m_spawner.Clear();
 			Reset();
 
 			NME_Asm a  = Objects.Make<NME_Asm>();
@@ -127,7 +127,7 @@ namespace Iridium.EditorTools
 			dump.Value( "loaded", ok, typeof( bool ) );
 			dump.Value( "assembly", a, typeof( NME_Asm ) );
 
-			app.m_nme.Clear();
+			app.m_spawner.Clear();
 
 			return( dump.m_lines );
 		}
@@ -141,7 +141,7 @@ namespace Iridium.EditorTools
 			while( last.m_next != null )
 				last = last.m_next;
 
-			NME[]  list = app.m_nme.m_nme;
+			NME[]  list = app.m_spawner.m_nme;
 			bool[] used = new bool[ list.Length ];
 
 			for( int i=0; i<list.Length; i++ )
@@ -153,7 +153,7 @@ namespace Iridium.EditorTools
 			bool    ok = from_file ? AssemblyFileLoader.Setup( a, s ) : a.Setup( s );
 
 			if( ok )
-				app.m_nme.Add( a );
+				app.m_spawner.Add( a );
 
 			ObjectDumper dump = new ObjectDumper();
 

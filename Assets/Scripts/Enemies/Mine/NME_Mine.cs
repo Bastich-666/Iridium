@@ -333,7 +333,7 @@ namespace Iridium
 				app.Shake_Camera( 1.0f, new v2d(0.0125f, 0.025f) );
 				app.Play_Explosion( 1.0f );
 
-				app.m_nme.Remove( this );
+				app.m_spawner.Remove( this );
 			}
 		}
 

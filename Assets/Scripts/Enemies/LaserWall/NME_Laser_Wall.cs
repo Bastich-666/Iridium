@@ -135,7 +135,7 @@ namespace Iridium
 				{
 					app.m_coll.Remove( m_cidx );
 
-					app.m_nme.Remove( this );
+					app.m_spawner.Remove( this );
 
 					app.Add_Score( m_score );
 				}

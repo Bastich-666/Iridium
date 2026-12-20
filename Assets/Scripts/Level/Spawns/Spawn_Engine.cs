@@ -14,12 +14,12 @@ namespace Iridium
 			return( true );
 		}
 
-		public override void Spawn( NME_Handler nme, v2d p, v2d sz )
+		public override void Spawn( Enemy_Spawner spawner, v2d p, v2d sz )
 		{
 			NME_Engine engine = Objects.Make<NME_Engine>();
 
 			if( engine.Setup( p, sz, this ) )
-				nme.Add( engine );
+				spawner.Add( engine );
 		}
 	}
 }

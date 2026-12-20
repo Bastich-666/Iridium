@@ -406,7 +406,7 @@ namespace Iridium
 
 			for( i=0; i<MAX_NME; i++ )
 			{
-				n = m_nme.m_nme[ i ];
+				n = m_spawner.m_nme[ i ];
 
 				// Alive ???
 				if( n == null )
@@ -678,7 +678,7 @@ namespace Iridium
 
 			for( i=0; i<MAX_NME; i++ )
 			{
-				n = m_nme.m_nme[ i ];
+				n = m_spawner.m_nme[ i ];
 
 				// Alive ???
 				if( n == null )

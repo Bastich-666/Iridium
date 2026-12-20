@@ -94,12 +94,12 @@ namespace Iridium
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
-		public override void Spawn( NME_Handler nme, v2d p, v2d sz )
+		public override void Spawn( Enemy_Spawner spawner, v2d p, v2d sz )
 		{
 			NME_Path path = Objects.Make<NME_Path>();
 
 			if( path.Setup_Formation( this ) )
-				nme.Add( path );
+				spawner.Add( path );
 		}
 	}
 }

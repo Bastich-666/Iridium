@@ -103,7 +103,7 @@ namespace Iridium
 
 			a.m_anims.m_frame = (int)((uint)rand() % nc);
 
-			app.m_nme.Add( a );
+			app.m_spawner.Add( a );
 
 			return( a );
 		}

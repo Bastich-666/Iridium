@@ -757,7 +757,7 @@ namespace Iridium
 				m_background.Setup( (int)m_level.m_current.m_seed );
 
 				m_coll.Setup();
-				m_nme.Setup();
+				m_spawner.Setup();
 
 				m_level.m_current.m_tasks.Reset();
 
@@ -875,7 +875,7 @@ namespace Iridium
 			m_weapons.Pause();
 			m_shockwaves.Pause();
 			m_smoke.Pause();
-			m_nme.Pause();
+			m_spawner.Pause();
 		}
 
 		// --------------------------------------------------------------------------------------------------------------
@@ -891,7 +891,7 @@ namespace Iridium
 			m_weapons.Resume();
 			m_shockwaves.Resume();
 			m_smoke.Resume();
-			m_nme.Resume();
+			m_spawner.Resume();
 		}
 
 		// ==========================================================================================================

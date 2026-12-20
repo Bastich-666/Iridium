@@ -316,7 +316,7 @@ namespace Iridium
 				{
 					for( j=0; j<MAX_NME; j++ )
 					{
-						if( App.app.m_nme.m_nme[j] == m_inform[ i ] )
+						if( App.app.m_spawner.m_nme[j] == m_inform[ i ] )
 						{
 							m_inform[ i ].Remove( this );
 

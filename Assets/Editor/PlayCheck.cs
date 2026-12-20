@@ -297,7 +297,7 @@ namespace Iridium.EditorTools
 			dump.Value( "mode", app.m_mode, typeof( IMode ) );
 			dump.Value( "camera", app.m_pos, typeof( v2d ) );
 			dump.Objects( app, null );
-			dump.Value( "nme", app.m_nme.m_nme, typeof( NME[] ) );
+			dump.Value( "nme", app.m_spawner.m_nme, typeof( NME[] ) );
 
 			s_dumps++;
 

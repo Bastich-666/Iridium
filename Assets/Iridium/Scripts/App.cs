@@ -110,6 +110,7 @@ namespace Iridium
 		public Game_Objects     m_objects = new Game_Objects();	// the object list (Phase 5 step 3; was m_active)
 		public Background       m_background;
 		public NME_Handler      m_nme;
+		public Enemy_Spawner    m_spawner = new Enemy_Spawner();	// the level's enemies (Phase 5 step 3)
 		public Weapons          m_weapons;
 		public uint             m_awarded;
 		public Awards           m_awards;

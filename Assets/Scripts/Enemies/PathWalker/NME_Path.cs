@@ -461,7 +461,7 @@ namespace Iridium
 
 					path_frame_start += 2;
 
-					app.m_nme.Add( n );
+					app.m_spawner.Add( n );
 				}
 			}
 		}
@@ -531,7 +531,7 @@ namespace Iridium
 
 						path_frame_start += 2;
 
-						app.m_nme.Add( n );
+						app.m_spawner.Add( n );
 					}
 				}
 			}

@@ -288,7 +288,7 @@ namespace Iridium
 						tt.Apply( turret );
 					}
 
-					app.m_nme.Add( turret );
+					app.m_spawner.Add( turret );
 
 					m_max_child = 1;
 					m_children[ 0 ] = turret;
@@ -312,7 +312,7 @@ namespace Iridium
 						lt.Apply( launcher );
 					}
 
-					app.m_nme.Add( launcher );
+					app.m_spawner.Add( launcher );
 
 					m_max_child = 1;
 					m_children[ 0 ] = launcher;
@@ -334,7 +334,7 @@ namespace Iridium
 						rt.Apply( rocket );
 					}
 
-					app.m_nme.Add( rocket );
+					app.m_spawner.Add( rocket );
 
 					m_max_child = 1;
 					m_children[ 0 ] = rocket;
@@ -398,7 +398,7 @@ namespace Iridium
 								// Overide speed with rotation speed
 								mine.m_speed = m_speed;
 
-								app.m_nme.Add( mine );
+								app.m_spawner.Add( mine );
 
 								m_children[ k ] = mine;
 
@@ -572,7 +572,7 @@ namespace Iridium
 								{
 									m_children[ 0 ].m_parent = null;
 
-									app.m_nme.Remove( m_children[ 0 ] );
+									app.m_spawner.Remove( m_children[ 0 ] );
 
 									m_children[ 0 ] = null;
 								}

@@ -146,7 +146,7 @@ namespace Iridium.EditorTools
 
 		static NME Find_NME( App app, uint id )
 		{
-			foreach( NME e in app.m_nme.m_nme )
+			foreach( NME e in app.m_spawner.m_nme )
 				if( (e != null) && (e.m_id == id) )
 					return( e );
 

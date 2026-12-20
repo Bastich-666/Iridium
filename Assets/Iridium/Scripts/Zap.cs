@@ -850,7 +850,7 @@ namespace Iridium
 						{
 							if( z.m_gfx != null )
 							{
-								n = app.m_nme.m_nme[ j ];
+								n = app.m_spawner.m_nme[ j ];
 
 								// Active???
 								if( (n != null) && (!n.m_clipped) && (n.m_col_rad > 0.0f) && (n.m_health > 0.0f) )
@@ -910,7 +910,7 @@ namespace Iridium
 						{
 							if( z.m_gfx != null )
 							{
-								n = app.m_nme.m_nme[ j ];
+								n = app.m_spawner.m_nme[ j ];
 
 								// Active???
 								if( (n != null) && (!n.m_clipped) )

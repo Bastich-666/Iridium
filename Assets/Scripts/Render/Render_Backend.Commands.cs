@@ -123,6 +123,26 @@ namespace Iridium
 		{
 			s_commands.Clear();
 			s_vertex_count = 0;
+
+			s_game_first = -1;
+			s_game_end   = -1;
+		}
+
+		// Refactor Phase 5 step 2: the commands App.Render_Game records (the game's picture). In a level the world
+		// camera shows them (their copies in the game world), and the screen keeps only what comes after (the HUD,
+		// game over, the quit menu)
+		static int s_game_first = -1, s_game_end = -1;
+
+		public static void Begin_Game_Picture()
+		{
+			s_game_first = s_commands.Count;
+			s_game_end   = -1;
+		}
+
+		public static void End_Game_Picture()
+		{
+			if( s_game_first >= 0 )
+				s_game_end = s_commands.Count;
 		}
 
 		public static void Clear_Depth( float depth )

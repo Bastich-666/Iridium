@@ -234,6 +234,12 @@ namespace Iridium.EditorTools
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
+		public static bool Is_Overlay( Camera cam )
+		{
+			return( cam.TryGetComponent( out UnityEngine.Rendering.Universal.UniversalAdditionalCameraData d ) &&
+			        (d.renderType == UnityEngine.Rendering.Universal.CameraRenderType.Overlay) );
+		}
+
 		static void Capture( string name )
 		{
 			int w = Screen.width, h = Screen.height;
@@ -246,6 +252,10 @@ namespace Iridium.EditorTools
 
 			foreach( Camera cam in cams )
 			{
+				// An overlay camera (the screen over the world, Phase 5) is drawn by its base camera's stack
+				if( Is_Overlay( cam ) )
+					continue;
+
 				RenderTexture old = cam.targetTexture;
 
 				cam.targetTexture = rt;
@@ -352,6 +362,10 @@ namespace Iridium.EditorTools
 
 			foreach( Camera cam in cams )
 			{
+				// An overlay camera (the screen over the world, Phase 5) is drawn by its base camera's stack
+				if( Is_Overlay( cam ) )
+					continue;
+
 				RenderTexture old = cam.targetTexture;
 
 				cam.targetTexture = rt;

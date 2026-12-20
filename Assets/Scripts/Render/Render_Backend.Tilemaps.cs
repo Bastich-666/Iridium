@@ -158,7 +158,7 @@ namespace Iridium
 			t.localScale    = new Vector3( m.m00, m.m11, 1.0f );
 		}
 
-		static bool Draw_Tilemap_Screen( Command c, RenderTexture[] glow, int order )
+		static bool Draw_Tilemap_Screen( Command c, RenderTexture[] glow, int order, bool hide )
 		{
 			TilemapRenderer r = c.tilemap;
 
@@ -179,8 +179,9 @@ namespace Iridium
 			p.SetVector( ID_TileMap, c.tile_map );
 			r.SetPropertyBlock( p );
 
-			if( !r.enabled )
-				r.enabled = true;
+			// Hidden: the world camera shows the layer's world copy (Phase 5 step 2)
+			if( r.enabled == hide )
+				r.enabled = !hide;
 
 			// Refactor Phase 5: the level's world copy of this layer, with the same state in world mode
 			if( s_world_tilemaps.TryGetValue( r, out TilemapRenderer wr ) && (wr != null) )

@@ -14,6 +14,11 @@
 //   Game positions (0-1 of the screen, top left origin) map to Unity units through Game_To_World().
 //   Refactor Phase 5: in a level the root and the camera follow the world camera, so the screen stands in the game
 //   world over what it shows, at the depth of the player (Place_Screen); what the camera sees is unchanged.
+//   Refactor Phase 5 step 2: in a level the world camera shows the game's picture (what App.Render_Game draws,
+//   Begin_Game_Picture / End_Game_Picture): those draws are still recorded, placed and ordered (their world copies
+//   take that order) with their screen renderers off, and the screen camera is an overlay in the world camera's
+//   stack for the rest (the HUD, game over, the quit menu). A draw of the game's picture with nothing in the world
+//   is counted (s_screen_only_quads) and its sprite named in the log.
 //
 // Draws
 //   Each Draw command into the screen becomes a pooled MeshRenderer under the root, with sortingOrder = its
@@ -44,6 +49,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.Tilemaps;
 
 namespace Iridium
@@ -183,8 +189,13 @@ namespace Iridium
 			float w = Mathf.Max( 1.0f, swap.x );
 			float h = Mathf.Max( 1.0f, swap.y );
 
+			// Refactor Phase 5 step 2: in a level the world camera shows the game's picture (App.Render_Game)
+			bool world = Game_World.Active() && (s_game_first >= 0) && (s_game_end >= s_game_first);
+
+			s_screen_only_quads = 0;
+
 			Place_Screen();
-			Setup_Cameras( s_viewport_pos, s_viewport_size );
+			Setup_Cameras( s_viewport_pos, s_viewport_size, world );
 
 			float sx = s_screen_scale * SCREEN_W / w;
 			float sy = s_screen_scale * SCREEN_H / h;
@@ -269,8 +280,15 @@ namespace Iridium
 								depth_used = true;
 							}
 
-							if( Draw_Screen( c, glow, order ) )
+							// The game's picture is the world camera's in a level: its screen renderers stay off, but
+							// each draw still takes its place in the order, which its world copy uses
+							bool hide = world && (i >= s_game_first) && (i < s_game_end);
+
+							if( Draw_Screen( c, glow, order, hide ) )
 							{
+								if( hide )
+									Count_Screen_Only( c, glow );
+
 								if( c.owned )
 									Draw_World( c, glow, order, w, h );
 								else if( Glow_Draw( c, glow ) )
@@ -304,10 +322,11 @@ namespace Iridium
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
-		static bool Draw_Screen( Command c, RenderTexture[] glow, int order )
+		// hide: placed and ordered as usual with its renderer off (the world camera shows the draw's world copy)
+		static bool Draw_Screen( Command c, RenderTexture[] glow, int order, bool hide )
 		{
 			if( c.tilemap != null )
-				return( Draw_Tilemap_Screen( c, glow, order ) );
+				return( Draw_Tilemap_Screen( c, glow, order, hide ) );
 
 			float det  = (c.world.m00 * c.world.m11) - (c.world.m01 * c.world.m10);
 			int   cull = (det > 0.0f) ? 1 : (det < 0.0f) ? -1 : 0;
@@ -339,8 +358,8 @@ namespace Iridium
 			Set_Props( s.props, c, glow );
 			s.renderer.SetPropertyBlock( s.props );
 
-			if( !s.renderer.enabled )
-				s.renderer.enabled = true;
+			if( s.renderer.enabled == hide )
+				s.renderer.enabled = !hide;
 
 			return( true );
 		}
@@ -713,7 +732,8 @@ namespace Iridium
 			return( s );
 		}
 
-		static void Setup_Cameras( Vector2 vp_pos, Vector2 vp_size )
+		// world: the world camera shows the game's picture this frame (Phase 5 step 2)
+		static void Setup_Cameras( Vector2 vp_pos, Vector2 vp_size, bool world )
 		{
 			if( s_camera == null )
 			{
@@ -753,13 +773,102 @@ namespace Iridium
 				s_letterbox.depth           = s_camera.depth - 1.0f;
 			}
 
-			// Refactor Phase 5: the world copy of the level is for the Scene view only
+			// Refactor Phase 5: the game world is the world camera's, never the screen camera's
 			if( Game_World.World_Layer() >= 0 )
 				s_camera.cullingMask = ~(1 << Game_World.World_Layer());
 
 			// Viewport rectangle: JEng's top left origin to Unity's bottom left
 			s_camera.rect   = new Rect( vp_pos.x, 1.0f - vp_pos.y - vp_size.y, vp_size.x, vp_size.y );
 			s_camera.aspect = SCREEN_W / SCREEN_H;
+
+			// Refactor Phase 5 step 2: in a level the world camera draws the game's picture over the same viewport,
+			// cleared as the screen was (m_buffer->Clear( RGBA(0,0,0,0), 1.0f )), and the screen camera is an overlay in
+			// its URP camera stack: it clears only depth and draws what is left on the screen (the HUD) over the world.
+			// (Two base cameras do not composite: each copies its whole viewport to the output.) Out of a level the
+			// world camera is off and the screen camera is a base camera drawing everything, as before.
+			Camera                         wc = Game_World.World_Camera();
+			UniversalAdditionalCameraData  wd = wc.GetUniversalAdditionalCameraData();
+			UniversalAdditionalCameraData  sd = s_camera.GetUniversalAdditionalCameraData();
+
+			if( world )
+			{
+				wc.rect            = s_camera.rect;
+				wc.depth           = s_camera.depth - 0.5f;
+				wc.clearFlags      = CameraClearFlags.SolidColor;
+				wc.backgroundColor = new Color( 0, 0, 0, 0 );
+				wc.cullingMask     = (Game_World.World_Layer() >= 0) ? (1 << Game_World.World_Layer()) : 0;
+
+				Game_World.Update_Camera();
+
+				// (An overlay camera clears depth by default)
+				if( sd.renderType != CameraRenderType.Overlay )
+					sd.renderType = CameraRenderType.Overlay;
+
+				if( !wd.cameraStack.Contains( s_camera ) )
+					wd.cameraStack.Add( s_camera );
+
+				if( !wc.enabled )
+					wc.enabled = true;
+			}
+			else
+			{
+				if( wc.enabled )
+					wc.enabled = false;
+
+				if( wd.cameraStack.Contains( s_camera ) )
+					wd.cameraStack.Remove( s_camera );
+
+				if( sd.renderType != CameraRenderType.Base )
+					sd.renderType = CameraRenderType.Base;
+
+				s_camera.clearFlags = CameraClearFlags.SolidColor;
+			}
+		}
+
+		// ----------------------------------------------------------------------------------------------------------
+		// Phase 5 step 2: the quads of a hidden draw (the game's picture) that nothing draws in the game world, so
+		// that nothing goes missing from the picture unnoticed: each sprite is named once in the log
+		public static int s_screen_only_quads;
+
+		static HashSet<string> s_screen_only_logged = new HashSet<string>();
+
+		static void Count_Screen_Only( Command c, RenderTexture[] glow )
+		{
+			int n = 0;
+
+			if( c.tilemap != null )
+			{
+				if( !s_world_tilemaps.TryGetValue( c.tilemap, out TilemapRenderer wr ) || (wr == null) )
+					n = 1;
+			}
+			else if( Glow_Draw( c, glow ) || ((c.sprite != null) && s_look_sprites.Contains( c.sprite )) )
+			{
+				n = 0;
+			}
+			else if( c.owned )
+			{
+				int first = c.base_vertex / 4;
+
+				for( int q=0; q<c.quads; q++ )
+				{
+					if( (object)s_quad_owners[ first + q ] == null )
+						n++;
+				}
+			}
+			else
+			{
+				n = c.quads;
+			}
+
+			if( n == 0 )
+				return;
+
+			s_screen_only_quads += n;
+
+			string name = (c.tilemap != null) ? ("Tilemap " + c.tilemap.name) : (c.sprite != null) ? c.sprite.Get_Name() : "?";
+
+			if( s_screen_only_logged.Add( name ) )
+				Debug.LogWarning( "Render_Backend: drawn only on the screen, missing from the world camera's picture: " + name );
 		}
 
 		// ----------------------------------------------------------------------------------------------------------

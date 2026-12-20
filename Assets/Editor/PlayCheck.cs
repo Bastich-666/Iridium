@@ -244,7 +244,7 @@ namespace Iridium.EditorTools
 
 			Debug.Log( "PLAYCHECK: " + name + " after " + s_frames + " frames: mode " + app.m_mode + " player " + app.m_player.m_pos.x + "," + app.m_player.m_pos.y +
 			           " cam " + app.m_pos.x + "," + app.m_pos.y + " score " + app.m_player.m_score + " objects " + count +
-			           " (live " + Objects.Live_Count() + ", pool GameObjects " + Object_Pool.s_made + ", in use " + Object_Pool.s_in_use + "; effect looks " + Effect_Looks.s_made + ", in use " + Effect_Looks.s_in_use + ", mesh quads " + Effect_Looks.s_mesh_quads + "; world glows " + Render_Backend.s_world_glows + ")" );
+			           " (live " + Objects.Live_Count() + ", pool GameObjects " + Object_Pool.s_made + ", in use " + Object_Pool.s_in_use + "; effect looks " + Effect_Looks.s_made + ", in use " + Effect_Looks.s_in_use + ", mesh quads " + Effect_Looks.s_mesh_quads + "; world glows " + Render_Backend.s_world_glows + ", screen only quads " + Render_Backend.s_screen_only_quads + ")" );
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
@@ -428,7 +428,8 @@ namespace Iridium.EditorTools
 
 			int w = Screen.width, h = Screen.height;
 
-			Texture2D a = Grab( Render_Backend.Get_Camera(), w, h, -1 );
+			// The Game view's picture: every camera in depth order (the world camera and the screen over it)
+			Texture2D a = Grab_All( w, h );
 
 			Camera wc = Game_World.World_Camera();
 			Texture2D bt = Grab( wc, w, h, 1 << Game_World.World_Layer() );
@@ -470,6 +471,36 @@ namespace Iridium.EditorTools
 			Debug.Log( "WORLDSHOT: " + name + " markers " + markers + " cam " + wc.transform.position + " fov " + wc.fieldOfView + " aspect " + wc.aspect +
 			           " G " + Game_World.Units() + " pool root " + (pr != null ? pr.position + " " + pr.lossyScale : "none") + " player " + app.m_player.transform.position +
 			           " world draws " + Render_Backend.s_world_draws + " quads " + Render_Backend.s_world_quads );
+		}
+
+		static Texture2D Grab_All( int w, int h )
+		{
+			RenderTexture rt = new RenderTexture( w, h, 24, RenderTextureFormat.ARGB32 );
+
+			Camera[] cams = Camera.allCameras;
+			System.Array.Sort( cams, (x, y) => x.depth.CompareTo( y.depth ) );
+
+			foreach( Camera cam in cams )
+			{
+				if( RenderCapture.Is_Overlay( cam ) )
+					continue;
+
+				RenderTexture old = cam.targetTexture;
+
+				cam.targetTexture = rt;
+				cam.Render();
+				cam.targetTexture = old;
+			}
+
+			RenderTexture prev = RenderTexture.active;
+			RenderTexture.active = rt;
+			Texture2D tex = new Texture2D( w, h, TextureFormat.RGB24, false );
+			tex.ReadPixels( new Rect( 0, 0, w, h ), 0, 0 );
+			tex.Apply();
+			RenderTexture.active = prev;
+			rt.Release();
+			UnityEngine.Object.DestroyImmediate( rt );
+			return( tex );
 		}
 
 		static Texture2D Grab( Camera cam, int w, int h, int mask )

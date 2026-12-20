@@ -440,6 +440,9 @@ namespace Iridium
 
 		static Dictionary<Sprite, Sprite_Draw> s_sprite_draws = new Dictionary<Sprite, Sprite_Draw>();
 
+		// Sprite batches that looks draw in the game world (Look_State): their quads have world copies
+		static HashSet<Sprite> s_look_sprites = new HashSet<Sprite>();
+
 		static void Remember_Draw( Command c, int order )
 		{
 			if( c.sprite != null )
@@ -477,6 +480,8 @@ namespace Iridium
 
 			r.sharedMaterial = s_materials[ c.pass ];
 			r.sortingOrder   = Math.Min( order, short.MaxValue );
+
+			s_look_sprites.Add( spr );
 
 			Set_Props( p, c, null );
 			p.SetFloat( ID_World, 1.0f );

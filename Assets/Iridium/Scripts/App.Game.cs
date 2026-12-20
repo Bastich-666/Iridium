@@ -152,7 +152,12 @@ namespace Iridium
 
 			spr = m_gfx[ GFX_Player_Enterance ];
 			nf  = (uint)spr.Get_Num_Cells();
+
+			// Refactor Phase 5 step 2: the entrance frame is the player's, so the backend draws it (and its shadow)
+			// again with the player's renderers in the game world
+			Sprite.s_owner = m_player;
 			f   = spr.Add_Frame();
+			Sprite.s_owner = null;
 			v   = (float)(nf - 1) * m_timer.Percent_Elapsed();
 			c   = (uint)v;
 			p   = m_player.m_osp;
@@ -529,6 +534,9 @@ namespace Iridium
 		// --------------------------------------------------------------------------------------------------------------
 		public void Render_Game( JEng_Window jwin )
 		{
+			// Refactor Phase 5 step 2: what this draws is the game's picture, shown in a level by the world camera
+			Render_Backend.Begin_Game_Picture();
+
 			Render_Background();
 
 			m_weapons.Render();
@@ -545,6 +553,8 @@ namespace Iridium
 			Render_Air_Objs();
 
 			// Demo_Time_Limit game clock is not defined in the release build
+
+			Render_Backend.End_Game_Picture();
 		}
 
 		// --------------------------------------------------------------------------------------------------------------

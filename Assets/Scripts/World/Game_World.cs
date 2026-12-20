@@ -22,10 +22,11 @@
 // assemblies are placed by their owners) stands where the camera sees it at the screen position it was drawn at
 // (From_Screen).
 //
-// The world camera does not draw yet: Render_Backend still draws the frame. It is there for the Scene view and
-// for the play check, which projects every object and tile layer through it and compares with what the game drew.
-// The world copy of the level is on the "World" layer, which the game cameras do not draw; the backend's own
-// drawing (its slots and its copy of the level) is on "Screen", so the Scene view can hide it.
+// In a level the world camera draws the game's picture in the Game view (Phase 5 step 2): Render_Backend turns it
+// on, with the backend's screen camera as an overlay in its URP camera stack for what stays on the screen (the
+// HUD). The play check also projects every object and tile layer through it and compares with what the game drew.
+// The game world is on the "World" layer, which only the world camera draws; the backend's own drawing (its slots
+// and its copy of the level, hidden in a level) is on "Screen", so the Scene view can hide it.
 // --------------------------------------------------------------------------------------------------------------
 
 using UnityEngine;
@@ -139,7 +140,7 @@ namespace Iridium
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
-		// The perspective camera over the world (does not draw yet)
+		// The perspective camera over the world (Render_Backend.Setup_Cameras turns it on in a level)
 		public static Camera World_Camera()
 		{
 			if( s_camera == null )

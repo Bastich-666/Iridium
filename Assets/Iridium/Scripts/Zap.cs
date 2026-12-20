@@ -3,6 +3,9 @@
 //
 // Original: Iridium (c) J.S.Roberts 2016 - 2019
 // Description: Projectile / Missile allocation and controller
+//
+// Refactor Phase 5 step 2: each live shot also has a look in the game world (Effect_Looks), set every frame from
+// Update_Look with the frames Render adds; Render keeps the sizes it picked with frand for the look.
 // --------------------------------------------------------------------------------------------------------------
 
 using System;
@@ -64,6 +67,12 @@ namespace Iridium
 		public v2d    m_osp;
 		public Timer  m_timer = new Timer();
 		public Object m_target;
+
+		public Object_Look m_look;			// refactor Phase 5: its look in the game world while live
+		public bool        m_drawn;			// refactor Phase 5: Render has drawn this shot, the sizes below are what it drew
+		public float       m_drawn_w,		// the shot's width (enemy shots sparkle with frand)
+		                   m_drawn_g1,		// the glow size (the first glow of a rocket or missile)
+		                   m_drawn_g2;		// the second glow size of a rocket or missile
 
 		public Zap()
 		{
@@ -400,6 +409,9 @@ namespace Iridium
 			// Normal shot
 			m_gfx.Set_Frame( f, m_frame, m_osp, sz, rot, m_clr, cmode );
 
+			m_drawn   = true;		// refactor Phase 5: kept for the look
+			m_drawn_w = sz.x;
+
 			// Glow Effect
 			Sprite s;
 			float  r,d,xm;
@@ -410,11 +422,13 @@ namespace Iridium
 				s = app.m_gfx[ GFX_Glow ];
 				f = s.Add_Frame();
 				r = m_size.x * frand(0.05f, 0.5f);
+				m_drawn_g1 = r;
 
 				s.Set_Frame( f, 0, m_osp, new v2d(r*2.0f,r), -m_rot, new RGBA(1,0.5f,0,1), S_Right|S_Centre );
 
 				f = s.Add_Frame();
 				r = m_size.x * frand(0.5f, 1.0f);
+				m_drawn_g2 = r;
 
 				s.Set_Frame( f, 0, m_osp, new v2d(r*2.0f,r), -m_rot, new RGBA(1,0.5f,0,1), S_Right|S_Centre );
 			}
@@ -465,10 +479,125 @@ namespace Iridium
 					t  = d * 0.2f;
 					r  = frand( 0.5f, 1.0f) * t;
 					sz = new v2d( r*xm, r );
+					m_drawn_g1 = r;
 
 					s.Set_Frame( f, 0, m_osp, sz, -m_rot, clr, cmode );
 				}
 			}
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Refactor Phase 5 step 2: the frames Render adds, at the screen position Update worked out (m_osp) and the
+		// depth of game scale 1 (Update places a shot with 1 + m_bottom_offset), on the screen or not. The sizes
+		// Render picks with frand are the ones it last drew (m_drawn_*); a shot Render has not drawn yet (made off
+		// the screen) shows its own width and the middle of each glow's range. The beam's stretch frame is the one
+		// Render keeps in m_frame. The batches they join: the shot's own (App.Render_Game, Batch_Flags) and
+		// GFX_Glow, drawn S_Addition|S_Filter|S_Clear
+		public void Update_Look( bool shown )
+		{
+			App app = App.app;
+
+			if( (m_gfx == null) || !shown )
+			{
+				Release_Look();
+				return;
+			}
+
+			if( m_look == null )
+				m_look = Effect_Looks.Take( "Shot" );
+
+			const uint GLOW = S_Addition|S_Filter|S_Clear;
+
+			Sprite s   = app.m_gfx[ GFX_Glow ];
+			v2d    sz  = m_size;
+			float  rot = (m_type == Z_Beam) ? 0.0f : -m_rot;
+			float  r, d, xm;
+			RGBA   clr;
+
+			sz.x = m_drawn ? m_drawn_w : m_size.x;
+
+			m_look.Begin_Effect( 1.0f, m_osp );
+
+			// Normal shot
+			m_look.Frame( m_gfx, m_frame, m_osp, sz, rot, m_clr, S_Centre, Batch_Flags() );
+
+			// Glow Effect, as Render
+			if( (m_type == Z_Rocket) || (m_type == Z_Missile) )
+			{
+				r = m_drawn ? m_drawn_g1 : (m_size.x * 0.275f);
+				m_look.Frame( s, 0, m_osp, new v2d(r*2.0f,r), -m_rot, new RGBA(1,0.5f,0,1), S_Right|S_Centre, GLOW );
+
+				r = m_drawn ? m_drawn_g2 : (m_size.x * 0.75f);
+				m_look.Frame( s, 0, m_osp, new v2d(r*2.0f,r), -m_rot, new RGBA(1,0.5f,0,1), S_Right|S_Centre, GLOW );
+			}
+			else
+			{
+				xm = 1.0f;
+
+				switch( m_type )
+				{
+					case Z_Enemy:
+						d   = m_size.x * 20.0f;
+						clr = new RGBA(1,0.2f,0.1f,0.5f);
+						break;
+
+					case Z_Blaster:
+						clr = new RGBA(1,0,0,0.25f);
+						d = 0.8f;
+						break;
+
+					case Z_Plasma:
+						xm = 1.5f;
+						clr = new RGBA(0,1,0,0.25f);
+						d = 0.8f;
+						break;
+
+					case Z_Laser:
+						xm = 2.0f;
+						clr = new RGBA(0,0.5f,1,0.35f);
+						d = 1.0f;
+						break;
+
+					case Z_Beam:
+						xm = 0.5f + (m_frame * 0.225f);
+						clr = new RGBA(0,0.5f,1,0.35f);
+						d = 1.0f;
+						break;
+
+					default:
+						d   = m_size.x * 80.0f;
+						clr = new RGBA(1,0.2f,0.1f,0.75f);
+						break;
+				}
+
+				if( d >= 0.2f )
+				{
+					r = m_drawn ? m_drawn_g1 : (0.75f * d * 0.2f);
+					m_look.Frame( s, 0, m_osp, new v2d( r*xm, r ), -m_rot, clr, S_Centre, GLOW );
+				}
+			}
+
+			m_look.End();
+		}
+
+		// The flags App.Render_Game draws this shot's sprite batch with
+		uint Batch_Flags()
+		{
+			App app = App.app;
+
+			if( (m_gfx == app.m_gfx[ GFX_Player_Beam ]) || (m_gfx == app.m_gfx[ GFX_NME_Shot ]) )
+				return( S_Addition|S_Filter|S_Clear );
+
+			return( S_Alpha|S_Filter|S_Clear );
+		}
+
+		void Release_Look()
+		{
+			if( m_look != null )
+				Effect_Looks.Give_Back( m_look );
+
+			m_look  = null;
+			m_drawn = false;
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -660,6 +789,16 @@ namespace Iridium
 				{
 					z.Render();
 				}
+			}
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Refactor Phase 5 step 2: every shot's look in the game world (Effect_Looks.Update)
+		public void Update_Look( bool shown )
+		{
+			for( int i=0; i<Zap.MAX_Zap; i++ )
+			{
+				m_zap[ i ].Update_Look( shown );
 			}
 		}
 

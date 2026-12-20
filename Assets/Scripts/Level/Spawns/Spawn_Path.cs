@@ -4,6 +4,10 @@
 // Settings (NME_Path::Setup): "<duration> <batch count> <batch size> <child gap> <craft> [params]" with params
 // l (loop), t<seconds> (delay), o<id> (delayed by), d<id> (disabled by), r (reverse), h (hard only). The four
 // numbers were required (the setup logged an error and went on with 0).
+//
+// Refactor Phase 5 step 4b: placed as an instance of Path.prefab, with this component (and the spline) added for the
+// object's settings. The craft is m_craft_variant, its type's variant: drag another craft variant in to change it.
+// m_craft is kept only for a name no variant has (the object stays a marker).
 // --------------------------------------------------------------------------------------------------------------
 
 using static Iridium.CRT;
@@ -16,7 +20,8 @@ namespace Iridium
 		public uint   m_batch_count;
 		public uint   m_batch_size;
 		public float  m_child_gap;
-		public string m_craft;				// craft type name
+		public string m_craft;				// craft type name, if there is no m_craft_variant
+		public Craft_Type m_craft_variant;	// the craft's type variant (refactor Phase 5 step 4b)
 		public bool   m_loop;
 		public bool   m_reverse;
 		public float  m_delay_seconds;
@@ -96,6 +101,14 @@ namespace Iridium
 			}
 
 			return( true );
+		}
+
+		// ----------------------------------------------------------------------------------------------------------
+		// The craft's type name: its variant's, else the settings'. The game looks it up in its copy of the type
+		// table, so the stats are the variant asset's.
+		public string Craft_Name()
+		{
+			return( (m_craft_variant != null) ? m_craft_variant.Row_Name() : m_craft );
 		}
 
 		// ----------------------------------------------------------------------------------------------------------

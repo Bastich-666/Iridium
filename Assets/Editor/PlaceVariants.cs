@@ -5,6 +5,8 @@
 //   - typed enemies (mines, launchers, rockets, turrets, structures): an instance of their type's variant
 //     (Assets/Prefabs/Enemies/<Family>/<type>, Enemy_Type); the type name is the variant's.
 //   - silos: an instance of Silo.prefab, referring to their child's variant (Spawn_Silo.m_child).
+//   - paths: an instance of Path.prefab, referring to their craft's variant (Spawn_Path.m_craft_variant).
+// The marker's other components (a path's spline) are copied across.
 //
 // Swap keeps the object's place among its siblings (the order the game sets them up in) and its transform. An
 // object whose type name no variant has stays a marker (the game refuses it, as the C++ did).
@@ -63,6 +65,12 @@ namespace Iridium.EditorTools
 				m_set      = (s, v) => ((Spawn_Silo)s).m_sub_type = v,
 				m_enemy    = typeof( NME_Silo ),
 				m_refer    = (s, v) => ((Spawn_Silo)s).m_child = v } },
+			{ typeof( Spawn_Path ), new Kind {
+				m_variants = s => GameData.Get().m_craft_variants,
+				m_get      = s => ((Spawn_Path)s).m_craft,
+				m_set      = (s, v) => ((Spawn_Path)s).m_craft = v,
+				m_enemy    = typeof( NME_Path ),
+				m_refer    = (s, v) => ((Spawn_Path)s).m_craft_variant = (Craft_Type)v } },
 		};
 
 		// The family a silo's child is looked up in (NME_Silo.Init_*)
@@ -139,6 +147,21 @@ namespace Iridium.EditorTools
 			Level_Spawn spawn = (Level_Spawn)go.AddComponent( p.GetType() );
 
 			EditorUtility.CopySerialized( marker, spawn );
+
+			// The marker's other components (a path's spline), into the one the spawn required or a new one
+			foreach( Component c in p.GetComponents<Component>() )
+			{
+				if( (c is Transform) || (c == marker) )
+					continue;
+
+				Component to = go.GetComponent( c.GetType() );
+
+				if( to == null )
+					to = go.AddComponent( c.GetType() );
+
+				EditorUtility.CopySerialized( c, to );
+			}
+
 			kind.m_set( spawn, null );							// the type is the variant's
 
 			if( kind.m_refer != null )

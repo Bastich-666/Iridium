@@ -118,7 +118,7 @@ namespace Iridium
 
 			m_active = true;
 
-			m_craft_type = app.m_nme.Find_Craft( s.m_craft );
+			m_craft_type = app.m_nme.Find_Craft( s.Craft_Name() );
 
 			if( s.m_loop )               m_loop           = true;
 			if( s.m_has_delayed_by )     m_delayed_by_id  = s.m_delayed_by_id;

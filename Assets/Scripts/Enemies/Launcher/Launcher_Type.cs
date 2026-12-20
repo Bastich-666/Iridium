@@ -8,5 +8,9 @@ namespace Iridium
 {
 	public class Launcher_Type : Enemy_Type<NME_Launcher_Types>
 	{
+		public override string Row_Name()
+		{
+			return( m_type.m_name );
+		}
 	}
 }

@@ -31,13 +31,10 @@ namespace Iridium
 			return( true );
 		}
 
-		// The type's name: the variant's, else the settings'. The game looks it up in its copy of the type table
-		// (NME_Handler.Find_Mine), so the stats are the variant asset's (not overrides on this instance).
+		// The type's name: the variant's, else the settings' (Level_Spawn.Variant_Name)
 		public string Type_Name()
 		{
-			Mine_Type t = GetComponent<Mine_Type>();
-
-			return( (t != null) ? t.m_type.m_name : m_mine );
+			return( Variant_Name( m_mine ) );
 		}
 
 		public override void Spawn( Enemy_Spawner spawner, v2d p, v2d sz )

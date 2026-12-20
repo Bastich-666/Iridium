@@ -22,19 +22,21 @@ namespace Iridium.EditorTools
 		// The kinds placed as variants: the spawn class, its variants and its type name field
 		struct Kind
 		{
-			public Func<GameData, Component[]>  m_variants;
-			public Func<Component, string>      m_row_name;		// a variant's type name
-			public Func<Level_Spawn, string>    m_get;			// the marker's type name
-			public Action<Level_Spawn, string>  m_set;
+			public Func<GameData, Enemy_Type_Base[]> m_variants;
+			public Func<Level_Spawn, string>         m_get;			// the marker's type name
+			public Action<Level_Spawn, string>       m_set;
 		}
 
 		static readonly Dictionary<Type, Kind> s_kinds = new Dictionary<Type, Kind>
 		{
 			{ typeof( Spawn_Mine ), new Kind {
 				m_variants = gd => gd.m_mine_variants,
-				m_row_name = c => ((Mine_Type)c).m_type.m_name,
 				m_get      = s => ((Spawn_Mine)s).m_mine,
 				m_set      = (s, v) => ((Spawn_Mine)s).m_mine = v } },
+			{ typeof( Spawn_Launcher ), new Kind {
+				m_variants = gd => gd.m_launcher_variants,
+				m_get      = s => ((Spawn_Launcher)s).m_launcher,
+				m_set      = (s, v) => ((Spawn_Launcher)s).m_launcher = v } },
 		};
 
 		public static int s_swapped, s_unmatched;
@@ -46,17 +48,17 @@ namespace Iridium.EditorTools
 			if( !(p is Level_Spawn marker) || !s_kinds.TryGetValue( p.GetType(), out Kind kind ) )
 				return( p );
 
-			string    name    = kind.m_get( marker );
-			Component variant = null;
+			string          name    = kind.m_get( marker );
+			Enemy_Type_Base variant = null;
 
 			// Already a variant instance (its type name is the variant's)
 			if( string.IsNullOrEmpty( name ) && (p.GetComponent<Enemy_Type_Base>() != null) )
 				return( p );
 
 			// Matched as the game matches it (NME_Handler.Find_*_Index: the first, ignoring case)
-			foreach( Component c in kind.m_variants( GameData.Get() ) )
+			foreach( Enemy_Type_Base c in kind.m_variants( GameData.Get() ) )
 			{
-				if( (c != null) && (name != null) && (_strcmpi( name, kind.m_row_name( c ) ) == 0) )
+				if( (c != null) && (name != null) && (_strcmpi( name, c.Row_Name() ) == 0) )
 				{
 					variant = c;
 					break;

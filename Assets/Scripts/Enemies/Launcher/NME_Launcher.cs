@@ -240,7 +240,7 @@ namespace Iridium
 			// Tile centring
 			p += (sz * 0.5f);
 
-			if( !Init( null, s.m_launcher, p, s.m_rot, sz, s.m_id, s.m_scale, s.m_drop_credits ) )
+			if( !Init( null, s.Type_Name(), p, s.m_rot, sz, s.m_id, s.m_scale, s.m_drop_credits ) )
 				return( false );
 
 			return( s.Mode_Ok() );

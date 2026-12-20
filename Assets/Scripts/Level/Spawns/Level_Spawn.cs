@@ -30,6 +30,18 @@ namespace Iridium
 		public abstract void Spawn( Enemy_Spawner spawner, v2d p, v2d sz );
 
 		// ----------------------------------------------------------------------------------------------------------
+		// Refactor Phase 5 step 4b: a typed enemy is placed as an instance of its type's variant (Enemy_Type), and
+		// its type name is the variant's; marker: the name from the settings (an object whose name no variant has).
+		// The game looks the name up in its copy of the type table, so the stats are the variant asset's, not
+		// overrides on the placed instance.
+		protected string Variant_Name( string marker )
+		{
+			Enemy_Type_Base t = GetComponent<Enemy_Type_Base>();
+
+			return( (t != null) ? t.Row_Name() : marker );
+		}
+
+		// ----------------------------------------------------------------------------------------------------------
 		// The 'h' / 'n' checks of the setup code
 		public bool Mode_Ok()
 		{

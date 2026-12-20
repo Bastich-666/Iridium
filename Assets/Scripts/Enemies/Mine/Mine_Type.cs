@@ -7,5 +7,9 @@ namespace Iridium
 {
 	public class Mine_Type : Enemy_Type<NME_Mine_Types>
 	{
+		public override string Row_Name()
+		{
+			return( m_type.m_name );
+		}
 	}
 }

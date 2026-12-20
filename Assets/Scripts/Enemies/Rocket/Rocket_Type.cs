@@ -8,5 +8,9 @@ namespace Iridium
 {
 	public class Rocket_Type : Enemy_Type<NME_Rocket_Types>
 	{
+		public override string Row_Name()
+		{
+			return( m_type.m_name );
+		}
 	}
 }

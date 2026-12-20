@@ -9,5 +9,9 @@ namespace Iridium
 {
 	public class Craft_Type : Enemy_Type<NME_Craft_Types>
 	{
+		public override string Row_Name()
+		{
+			return( m_type.m_name );
+		}
 	}
 }

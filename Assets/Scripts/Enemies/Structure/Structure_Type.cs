@@ -8,5 +8,9 @@ namespace Iridium
 {
 	public class Structure_Type : Enemy_Type<NME_Structure_Types>
 	{
+		public override string Row_Name()
+		{
+			return( m_type.m_name );
+		}
 	}
 }

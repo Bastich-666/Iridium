@@ -6,6 +6,7 @@
 //     (Assets/Prefabs/Enemies/<Family>/<type>, Enemy_Type); the type name is the variant's.
 //   - silos: an instance of Silo.prefab, referring to their child's variant (Spawn_Silo.m_child).
 //   - paths: an instance of Path.prefab, referring to their craft's variant (Spawn_Path.m_craft_variant).
+//   - the kinds with no type (greebles, engines, pushers, ...): an instance of their class's prefab.
 // The marker's other components (a path's spline) are copied across.
 //
 // Swap keeps the object's place among its siblings (the order the game sets them up in) and its transform. An
@@ -71,6 +72,11 @@ namespace Iridium.EditorTools
 				m_set      = (s, v) => ((Spawn_Path)s).m_craft = v,
 				m_enemy    = typeof( NME_Path ),
 				m_refer    = (s, v) => ((Spawn_Path)s).m_craft_variant = (Craft_Type)v } },
+
+			// Plain: an instance of the class's prefab
+			{ typeof( Spawn_Greeble ), new Kind { m_enemy = typeof( NME_Greeble ) } },
+			{ typeof( Spawn_Engine ),  new Kind { m_enemy = typeof( NME_Engine )  } },
+			{ typeof( Spawn_Pusher ),  new Kind { m_enemy = typeof( NME_Pusher )  } },
 		};
 
 		// The family a silo's child is looked up in (NME_Silo.Init_*)
@@ -98,32 +104,44 @@ namespace Iridium.EditorTools
 			if( !(p is Level_Spawn marker) || !s_kinds.TryGetValue( p.GetType(), out Kind kind ) )
 				return( p );
 
-			string name = kind.m_get( marker );
-
-			// Already placed (the type is the variant's) or nothing to find
-			if( string.IsNullOrEmpty( name ) )
-				return( p );
-
-			// Matched as the game matches it (NME_Handler.Find_*_Index: the first, ignoring case)
 			Enemy_Type_Base variant = null;
+			GameObject      source  = null;
 
-			foreach( Enemy_Type_Base c in kind.m_variants( marker ) )
+			if( kind.m_get == null )
 			{
-				if( (c != null) && (_strcmpi( name, c.Row_Name() ) == 0) )
+				// Plain: already placed if it is not a marker
+				string from = PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot( p.gameObject );
+
+				if( (from == null) || !from.StartsWith( ImportSpawns.PREFAB_FOLDER + "/" ) )
+					return( p );
+			}
+			else
+			{
+				string name = kind.m_get( marker );
+
+				// Already placed (the type is the variant's) or nothing to find
+				if( string.IsNullOrEmpty( name ) )
+					return( p );
+
+				// Matched as the game matches it (NME_Handler.Find_*_Index: the first, ignoring case)
+				foreach( Enemy_Type_Base c in kind.m_variants( marker ) )
 				{
-					variant = c;
-					break;
+					if( (c != null) && (_strcmpi( name, c.Row_Name() ) == 0) )
+					{
+						variant = c;
+						break;
+					}
 				}
-			}
 
-			if( variant == null )
-			{
-				s_unmatched++;
-				Debug.LogWarning( "VARIANTS: " + Path_Of( p.transform ) + ": no " + p.GetType().Name + " variant named \"" + name + "\" (left a marker)" );
-				return( p );
-			}
+				if( variant == null )
+				{
+					s_unmatched++;
+					Debug.LogWarning( "VARIANTS: " + Path_Of( p.transform ) + ": no " + p.GetType().Name + " variant named \"" + name + "\" (left a marker)" );
+					return( p );
+				}
 
-			GameObject source = variant.gameObject;
+				source = variant.gameObject;
+			}
 
 			if( kind.m_enemy != null )
 			{
@@ -162,7 +180,8 @@ namespace Iridium.EditorTools
 				EditorUtility.CopySerialized( c, to );
 			}
 
-			kind.m_set( spawn, null );							// the type is the variant's
+			if( kind.m_set != null )
+				kind.m_set( spawn, null );						// the type is the variant's
 
 			if( kind.m_refer != null )
 				kind.m_refer( spawn, variant );

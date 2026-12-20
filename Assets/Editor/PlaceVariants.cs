@@ -8,6 +8,7 @@
 //   - paths: an instance of Path.prefab, referring to their craft's variant (Spawn_Path.m_craft_variant).
 //   - the kinds with no type (greebles, engines, pushers, ...): an instance of their class's prefab.
 //   - laser walls: an instance of LaserWall.prefab with a handle per point (Spawn_Laser_Wall.Make_Handles).
+//   - assemblies: an instance of Assembly.prefab with their assembly prefab nested (Spawn_Assembly.Asm_Name).
 // The marker's other components (a path's spline) are copied across.
 //
 // Swap keeps the object's place among its siblings (the order the game sets them up in) and its transform. An
@@ -83,6 +84,7 @@ namespace Iridium.EditorTools
 			{ typeof( Spawn_Formation ), new Kind { m_enemy = typeof( NME_Path ) } },				// the craft are the formation's
 			{ typeof( Spawn_Asteroids ), new Kind { m_enemy = typeof( NME_Asteroid_Spawner ) } },
 			{ typeof( Spawn_Laser_Wall ), new Kind { m_enemy = typeof( NME_Laser_Wall ), m_after = s => ((Spawn_Laser_Wall)s).Make_Handles() } },
+			{ typeof( Spawn_Assembly ),   new Kind { m_enemy = typeof( NME_Asm ),        m_after = s => Nest_Assembly( (Spawn_Assembly)s ) } },
 		};
 
 		// The family a silo's child is looked up in (NME_Silo.Init_*)
@@ -99,6 +101,23 @@ namespace Iridium.EditorTools
 			}
 
 			return( new Enemy_Type_Base[ 0 ] );
+		}
+
+		// An assembly's prefab nested as a child of the placed object (Spawn_Assembly.Asm_Name reads it)
+		static void Nest_Assembly( Spawn_Assembly s )
+		{
+			if( s.GetComponentInChildren<Asm_Def>( true ) != null )
+				return;
+
+			Asm_Def d = GameData.Get().Find_Assembly( s.m_assembly );
+
+			if( d == null )
+			{
+				Debug.LogWarning( "VARIANTS: " + Path_Of( s.transform ) + ": no assembly prefab named \"" + s.m_assembly + "\" (nothing nested)" );
+				return;
+			}
+
+			PrefabUtility.InstantiatePrefab( d.gameObject, s.transform );
 		}
 
 		public static int s_swapped, s_unmatched;

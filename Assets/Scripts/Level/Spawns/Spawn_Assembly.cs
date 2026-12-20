@@ -4,6 +4,12 @@
 // Settings (NME_Asm::Setup): "<assembly> [params]" with params d<seconds> (delay), re (reverse) or r<range>
 // (delay range), o<id> (delayed by), l (loop), g (ground based), c (gravity crash), s<speed>, p<id> (parent),
 // z<scale>, h (hard only), n (normal only: for assemblies 'n' is GM_Normal, not "not hard").
+//
+// Refactor Phase 5 step 4b: placed as an instance of Assembly.prefab, with this component (and the spline) added for
+// the object's settings, and the assembly prefab (Assets/Prefabs/Assemblies, Asm_Def) nested as a child: swap the
+// child for another assembly prefab to change it. The game builds the ship from the assembly prefab asset of that
+// name, not from the nested copy. m_assembly keeps the name as the level spelt it (one level has "K5" for k5),
+// which the game keeps, and is the name when nothing is nested.
 // --------------------------------------------------------------------------------------------------------------
 
 using static Iridium.CRT;
@@ -13,7 +19,7 @@ namespace Iridium
 {
 	public class Spawn_Assembly : Level_Path_Spawn
 	{
-		public string m_assembly;			// data/assemblies/<name>.ass
+		public string m_assembly;			// data/assemblies/<name>.ass, as the level spelt it
 		public float  m_delay_seconds;
 		public float  m_delay_range;
 		public bool   m_reverse;
@@ -134,6 +140,19 @@ namespace Iridium
 				return( false );
 
 			return( true );
+		}
+
+		// ----------------------------------------------------------------------------------------------------------
+		// The assembly's name: the nested assembly prefab's file, spelt as the level spelt it if that names the same
+		// file (the game matches ignoring case); m_assembly if nothing is nested
+		public string Asm_Name()
+		{
+			Asm_Def d = GetComponentInChildren<Asm_Def>( true );
+
+			if( d == null )
+				return( m_assembly );
+
+			return( ((m_assembly != null) && (_strcmpi( m_assembly, d.m_file ) == 0)) ? m_assembly : d.m_file );
 		}
 
 		// ----------------------------------------------------------------------------------------------------------

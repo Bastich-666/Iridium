@@ -944,9 +944,9 @@ namespace Iridium
 			if( !s.Assembly_Mode_Ok() )
 				return( false );
 
-			if( !Load( poly, s.m_assembly, GameData.Get().Find_Assembly( s.m_assembly ), s.m_zoom ) )
+			if( !Load( poly, s.Asm_Name(), GameData.Get().Find_Assembly( s.Asm_Name() ), s.m_zoom ) )
 			{
-				App.Error( false, "Failed to load external assembly setup file \"" + s.m_assembly + "\"\n" );
+				App.Error( false, "Failed to load external assembly setup file \"" + s.Asm_Name() + "\"\n" );
 				return( false );
 			}
 

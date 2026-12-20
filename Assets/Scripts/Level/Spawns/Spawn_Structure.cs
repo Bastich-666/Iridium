@@ -37,11 +37,6 @@ namespace Iridium
 			return( Variant_Name( m_structure ) );
 		}
 
-		// Previews: the setup centres it in the object's box
-		public override bool Preview_Centred()
-		{
-			return( true );
-		}
 		public override void Spawn( Enemy_Spawner spawner, v2d p, v2d sz )
 		{
 			NME_Structure structure = Objects.Make<NME_Structure>();

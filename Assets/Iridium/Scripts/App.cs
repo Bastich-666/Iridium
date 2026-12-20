@@ -1055,211 +1055,205 @@ namespace Iridium
 		}
 
 		// ==========================================================================================================
-		// Sprite loading from App::Init. The file names are GFX_Files (refactor Phase 5 step 4, so the editor finds
-		// the same sheets); the order is the C++'s.
-		Sprite Load_GFX( GFX_Types gfx )
-		{
-			return( Safe_GFX_Loader( GFX_Files.File( gfx ) ) );
-		}
-
+		// Sprite loading from App::Init
 		void Init_GFX()
 		{
 			// Normal external texture loading
-			m_gfx[ GFX_Background_Nebula       ] = Load_GFX( GFX_Background_Nebula );
-			m_gfx[ GFX_Background_Blob         ] = Load_GFX( GFX_Background_Blob );
-			m_gfx[ GFX_Background_Stars        ] = Load_GFX( GFX_Background_Stars );
-			m_gfx[ GFX_Background_Objects      ] = Load_GFX( GFX_Background_Objects );
+			m_gfx[ GFX_Background_Nebula       ] = Safe_GFX_Loader( "Background"               );
+			m_gfx[ GFX_Background_Blob         ] = Safe_GFX_Loader( "Blob"                     );
+			m_gfx[ GFX_Background_Stars        ] = Safe_GFX_Loader( "Background Stars"         );
+			m_gfx[ GFX_Background_Objects      ] = Safe_GFX_Loader( "Background Objects"       );
 
 			Splash_Screen(0);
 
-			m_gfx[ GFX_Player_Jets             ] = Load_GFX( GFX_Player_Jets );
-			m_gfx[ GFX_Player_X360             ] = Load_GFX( GFX_Player_X360 );
-			m_gfx[ GFX_Player_Y360             ] = Load_GFX( GFX_Player_Y360 );
-			m_gfx[ GFX_Player_Blaster          ] = Load_GFX( GFX_Player_Blaster );
-			m_gfx[ GFX_Player_Plasama          ] = Load_GFX( GFX_Player_Plasama );
-			m_gfx[ GFX_Player_Laser            ] = Load_GFX( GFX_Player_Laser );
-			m_gfx[ GFX_Player_Rocket           ] = Load_GFX( GFX_Player_Rocket );
-			m_gfx[ GFX_Player_Orb              ] = Load_GFX( GFX_Player_Orb );
-			m_gfx[ GFX_Player_OutRig           ] = Load_GFX( GFX_Player_OutRig );
-			m_gfx[ GFX_Player_Beam             ] = Load_GFX( GFX_Player_Beam );
-			m_gfx[ GFX_Player_Enterance        ] = Load_GFX( GFX_Player_Enterance );
+			m_gfx[ GFX_Player_Jets             ] = Safe_GFX_Loader( "Player Jets"              );
+			m_gfx[ GFX_Player_X360             ] = Safe_GFX_Loader( "Player X360"              );
+			m_gfx[ GFX_Player_Y360             ] = Safe_GFX_Loader( "Player Y360"              );
+			m_gfx[ GFX_Player_Blaster          ] = Safe_GFX_Loader( "Player Shot Blaster"      );
+			m_gfx[ GFX_Player_Plasama          ] = Safe_GFX_Loader( "Player Shot Plasma"       );
+			m_gfx[ GFX_Player_Laser            ] = Safe_GFX_Loader( "Player Shot Laser"        );
+			m_gfx[ GFX_Player_Rocket           ] = Safe_GFX_Loader( "Rockets"                  );
+			m_gfx[ GFX_Player_Orb              ] = Safe_GFX_Loader( "Orb"                      );
+			m_gfx[ GFX_Player_OutRig           ] = Safe_GFX_Loader( "OutRig"                   );
+			m_gfx[ GFX_Player_Beam             ] = Safe_GFX_Loader( "Bullet_Stretch"           );
+			m_gfx[ GFX_Player_Enterance        ] = Safe_GFX_Loader( "Player entrance"          );
 
-			m_gfx[ GFX_NME_Scorpion            ] = Load_GFX( GFX_NME_Scorpion );
-			m_gfx[ GFX_NME_GreenViper          ] = Load_GFX( GFX_NME_GreenViper );
-			m_gfx[ GFX_NME_Vulkron             ] = Load_GFX( GFX_NME_Vulkron );
-			m_gfx[ GFX_NME_PacFlyer            ] = Load_GFX( GFX_NME_PacFlyer );
-			m_gfx[ GFX_NME_ScorpionRazzor      ] = Load_GFX( GFX_NME_ScorpionRazzor );
-			m_gfx[ GFX_NME_Stripper            ] = Load_GFX( GFX_NME_Stripper );
-
-			Splash_Screen(0);
-
-			m_gfx[ GFX_NME_StarBlade           ] = Load_GFX( GFX_NME_StarBlade );
-			m_gfx[ GFX_NME_CYD_Spinner         ] = Load_GFX( GFX_NME_CYD_Spinner );
-			m_gfx[ GFX_NME_AngelSpark          ] = Load_GFX( GFX_NME_AngelSpark );
-			m_gfx[ GFX_NME_Brooder             ] = Load_GFX( GFX_NME_Brooder );
-			m_gfx[ GFX_NME_Carper              ] = Load_GFX( GFX_NME_Carper );
-			m_gfx[ GFX_NME_SpinSquid           ] = Load_GFX( GFX_NME_SpinSquid );
-			m_gfx[ GFX_NME_DeathBride          ] = Load_GFX( GFX_NME_DeathBride );
-			m_gfx[ GFX_NME_DestroyerDrone      ] = Load_GFX( GFX_NME_DestroyerDrone );
-			m_gfx[ GFX_NME_Donny               ] = Load_GFX( GFX_NME_Donny );
-			m_gfx[ GFX_NME_Drammer             ] = Load_GFX( GFX_NME_Drammer );
-			m_gfx[ GFX_NME_Fizzer              ] = Load_GFX( GFX_NME_Fizzer );
-			m_gfx[ GFX_NME_Nork                ] = Load_GFX( GFX_NME_Nork );
-			m_gfx[ GFX_NME_FlyingGrazer        ] = Load_GFX( GFX_NME_FlyingGrazer );
-			m_gfx[ GFX_NME_GroundScout         ] = Load_GFX( GFX_NME_GroundScout );
-			m_gfx[ GFX_NME_Hizzorsaur          ] = Load_GFX( GFX_NME_Hizzorsaur );
-			m_gfx[ GFX_NME_Jerry               ] = Load_GFX( GFX_NME_Jerry );
-			m_gfx[ GFX_NME_KarStinger          ] = Load_GFX( GFX_NME_KarStinger );
-			m_gfx[ GFX_NME_YellowTorpedo       ] = Load_GFX( GFX_NME_YellowTorpedo );
+			m_gfx[ GFX_NME_Scorpion            ] = Safe_GFX_Loader( "Enemy_Scorpion"           );
+			m_gfx[ GFX_NME_GreenViper          ] = Safe_GFX_Loader( "Enemy_GreenViper"         );
+			m_gfx[ GFX_NME_Vulkron             ] = Safe_GFX_Loader( "Enemy_Vulkron"            );
+			m_gfx[ GFX_NME_PacFlyer            ] = Safe_GFX_Loader( "Enemy_PacFlyer"           );
+			m_gfx[ GFX_NME_ScorpionRazzor      ] = Safe_GFX_Loader( "Enemy_ScorpionRazzor"     );
+			m_gfx[ GFX_NME_Stripper            ] = Safe_GFX_Loader( "Enemy_Stripper"           );
 
 			Splash_Screen(0);
 
-			m_gfx[ GFX_NME_Krak                ] = Load_GFX( GFX_NME_Krak );
-			m_gfx[ GFX_NME_OceanScout          ] = Load_GFX( GFX_NME_OceanScout );
-			m_gfx[ GFX_NME_OctoRan             ] = Load_GFX( GFX_NME_OctoRan );
-			m_gfx[ GFX_NME_Pulsar              ] = Load_GFX( GFX_NME_Pulsar );
-			m_gfx[ GFX_NME_Quadopper           ] = Load_GFX( GFX_NME_Quadopper );
-			m_gfx[ GFX_NME_Vixx_Orton          ] = Load_GFX( GFX_NME_Vixx_Orton );
-			m_gfx[ GFX_NME_QuadSquire          ] = Load_GFX( GFX_NME_QuadSquire );
-			m_gfx[ GFX_NME_RingScorn           ] = Load_GFX( GFX_NME_RingScorn );
-			m_gfx[ GFX_NME_RojanZipper         ] = Load_GFX( GFX_NME_RojanZipper );
-			m_gfx[ GFX_NME_Vulcar              ] = Load_GFX( GFX_NME_Vulcar );
-			m_gfx[ GFX_NME_Hoarder             ] = Load_GFX( GFX_NME_Hoarder );
-			m_gfx[ GFX_NME_Shelley             ] = Load_GFX( GFX_NME_Shelley );
-			m_gfx[ GFX_NME_Asteroid            ] = Load_GFX( GFX_NME_Asteroid );
-			m_gfx[ GFX_NME_Asteroid_2          ] = Load_GFX( GFX_NME_Asteroid_2 );
-			m_gfx[ GFX_NME_Asteroid_3          ] = Load_GFX( GFX_NME_Asteroid_3 );
-
-			m_gfx[ GFX_NME_Silo                ] = Load_GFX( GFX_NME_Silo );
-			m_gfx[ GFX_NME_Silo_b              ] = Load_GFX( GFX_NME_Silo_b );
-			m_gfx[ GFX_NME_Silo2               ] = Load_GFX( GFX_NME_Silo2 );
-			m_gfx[ GFX_NME_Silo2_b             ] = Load_GFX( GFX_NME_Silo2_b );
+			m_gfx[ GFX_NME_StarBlade           ] = Safe_GFX_Loader( "Enemy_StarBlade"          );
+			m_gfx[ GFX_NME_CYD_Spinner         ] = Safe_GFX_Loader( "Enemy_CYD_Spinner"        );
+			m_gfx[ GFX_NME_AngelSpark          ] = Safe_GFX_Loader( "Enemy_AngelSpark"         );
+			m_gfx[ GFX_NME_Brooder             ] = Safe_GFX_Loader( "Enemy_Brooder"            );
+			m_gfx[ GFX_NME_Carper              ] = Safe_GFX_Loader( "Enemy_Carper"             );
+			m_gfx[ GFX_NME_SpinSquid           ] = Safe_GFX_Loader( "Enemy_SpinSquid"          );
+			m_gfx[ GFX_NME_DeathBride          ] = Safe_GFX_Loader( "Enemy_DeathBride"         );
+			m_gfx[ GFX_NME_DestroyerDrone      ] = Safe_GFX_Loader( "Enemy_DestroyerDrone"     );
+			m_gfx[ GFX_NME_Donny               ] = Safe_GFX_Loader( "Enemy_Donny"              );
+			m_gfx[ GFX_NME_Drammer             ] = Safe_GFX_Loader( "Enemy_Drammer"            );
+			m_gfx[ GFX_NME_Fizzer              ] = Safe_GFX_Loader( "Enemy_Fizzer"             );
+			m_gfx[ GFX_NME_Nork                ] = Safe_GFX_Loader( "Enemy_Nork"               );
+			m_gfx[ GFX_NME_FlyingGrazer        ] = Safe_GFX_Loader( "Enemy_FlyingGrazer"       );
+			m_gfx[ GFX_NME_GroundScout         ] = Safe_GFX_Loader( "Enemy_GroundScout"        );
+			m_gfx[ GFX_NME_Hizzorsaur          ] = Safe_GFX_Loader( "Enemy_Hizzorsaur"         );
+			m_gfx[ GFX_NME_Jerry               ] = Safe_GFX_Loader( "Enemy_Jerry"              );
+			m_gfx[ GFX_NME_KarStinger          ] = Safe_GFX_Loader( "Enemy_KarStinger"         );
+			m_gfx[ GFX_NME_YellowTorpedo       ] = Safe_GFX_Loader( "Enemy_YellowTorpedo"      );
 
 			Splash_Screen(0);
 
-			m_gfx[ GFX_NME_Turret_Single       ] = Load_GFX( GFX_NME_Turret_Single );
-			m_gfx[ GFX_NME_Turret_Double       ] = Load_GFX( GFX_NME_Turret_Double );
-			m_gfx[ GFX_NME_Turret_Triple       ] = Load_GFX( GFX_NME_Turret_Triple );
-			m_gfx[ GFX_NME_Turret_Gatling      ] = Load_GFX( GFX_NME_Turret_Gatling );
-			m_gfx[ GFX_NME_Turret_Up           ] = Load_GFX( GFX_NME_Turret_Up );
-			m_gfx[ GFX_NME_Turret_Down         ] = Load_GFX( GFX_NME_Turret_Down );
-			m_gfx[ GFX_NME_Turret_Left         ] = Load_GFX( GFX_NME_Turret_Left );
-			m_gfx[ GFX_NME_Turret_Right        ] = Load_GFX( GFX_NME_Turret_Right );
-			m_gfx[ GFX_NME_Turret_Single_b     ] = Load_GFX( GFX_NME_Turret_Single_b );
-			m_gfx[ GFX_NME_Turret_Double_b     ] = Load_GFX( GFX_NME_Turret_Double_b );
-			m_gfx[ GFX_NME_Turret_Triple_b     ] = Load_GFX( GFX_NME_Turret_Triple_b );
-			m_gfx[ GFX_NME_Turret_Gatling_b    ] = Load_GFX( GFX_NME_Turret_Gatling_b );
-			m_gfx[ GFX_NME_Turret_Up_b         ] = Load_GFX( GFX_NME_Turret_Up_b );
-			m_gfx[ GFX_NME_Turret_Down_b       ] = Load_GFX( GFX_NME_Turret_Down_b );
-			m_gfx[ GFX_NME_Turret_Left_b       ] = Load_GFX( GFX_NME_Turret_Left_b );
-			m_gfx[ GFX_NME_Turret_Right_b      ] = Load_GFX( GFX_NME_Turret_Right_b );
-			m_gfx[ GFX_NME_Engine              ] = Load_GFX( GFX_NME_Engine );
-			m_gfx[ GFX_NME_Engine2             ] = Load_GFX( GFX_NME_Engine2 );
-			m_gfx[ GFX_NME_Pusher              ] = Load_GFX( GFX_NME_Pusher );
-			m_gfx[ GFX_NME_Pusher2             ] = Load_GFX( GFX_NME_Pusher2 );
-			m_gfx[ GFX_NME_Shot                ] = Load_GFX( GFX_NME_Shot );
-			m_gfx[ GFX_NME_OrbOrange           ] = Load_GFX( GFX_NME_OrbOrange );
-			m_gfx[ GFX_NME_OrbSilver           ] = Load_GFX( GFX_NME_OrbSilver );
+			m_gfx[ GFX_NME_Krak                ] = Safe_GFX_Loader( "Enemy_Krak"               );
+			m_gfx[ GFX_NME_OceanScout          ] = Safe_GFX_Loader( "Enemy_OceanScout"         );
+			m_gfx[ GFX_NME_OctoRan             ] = Safe_GFX_Loader( "Enemy_OctoRan"            );
+			m_gfx[ GFX_NME_Pulsar              ] = Safe_GFX_Loader( "Enemy_Pulsar"             );
+			m_gfx[ GFX_NME_Quadopper           ] = Safe_GFX_Loader( "Enemy_Quadopper"          );
+			m_gfx[ GFX_NME_Vixx_Orton          ] = Safe_GFX_Loader( "Enemy_Vixx_Orton"         );
+			m_gfx[ GFX_NME_QuadSquire          ] = Safe_GFX_Loader( "Enemy_QuadSquire"         );
+			m_gfx[ GFX_NME_RingScorn           ] = Safe_GFX_Loader( "Enemy_RingScorn"          );
+			m_gfx[ GFX_NME_RojanZipper         ] = Safe_GFX_Loader( "Enemy_RojanZipper"        );
+			m_gfx[ GFX_NME_Vulcar              ] = Safe_GFX_Loader( "Enemy_Vulcar"             );
+			m_gfx[ GFX_NME_Hoarder             ] = Safe_GFX_Loader( "Enemy_Hoarder"            );
+			m_gfx[ GFX_NME_Shelley             ] = Safe_GFX_Loader( "Enemy_Shelley"            );
+			m_gfx[ GFX_NME_Asteroid            ] = Safe_GFX_Loader( "Asteroid_1"               );
+			m_gfx[ GFX_NME_Asteroid_2          ] = Safe_GFX_Loader( "Asteroid_2"               );
+			m_gfx[ GFX_NME_Asteroid_3          ] = Safe_GFX_Loader( "Asteroid_3"               );
+
+			m_gfx[ GFX_NME_Silo                ] = Safe_GFX_Loader( "NME Silo"                 );
+			m_gfx[ GFX_NME_Silo_b              ] = Safe_GFX_Loader( "NME Silo"                 );
+			m_gfx[ GFX_NME_Silo2               ] = Safe_GFX_Loader( "NME Silo"                 );
+			m_gfx[ GFX_NME_Silo2_b             ] = Safe_GFX_Loader( "NME Silo"                 );
 
 			Splash_Screen(0);
 
-			m_gfx[ GFX_NME_Homer_Back          ] = Load_GFX( GFX_NME_Homer_Back );
-			m_gfx[ GFX_NME_Homer_Back2         ] = Load_GFX( GFX_NME_Homer_Back2 );
-			m_gfx[ GFX_NME_Homer_Back3         ] = Load_GFX( GFX_NME_Homer_Back3 );
-			m_gfx[ GFX_NME_Homer_Back_b        ] = Load_GFX( GFX_NME_Homer_Back_b );
-			m_gfx[ GFX_NME_Homer_Back2_b       ] = Load_GFX( GFX_NME_Homer_Back2_b );
-			m_gfx[ GFX_NME_Homer_Back3_b       ] = Load_GFX( GFX_NME_Homer_Back3_b );
-			m_gfx[ GFX_NME_Pilon               ] = Load_GFX( GFX_NME_Pilon );
-			m_gfx[ GFX_NME_Pilon2              ] = Load_GFX( GFX_NME_Pilon2 );
-			m_gfx[ GFX_NME_Pilon3              ] = Load_GFX( GFX_NME_Pilon3 );
-			m_gfx[ GFX_NME_Pilon_b             ] = Load_GFX( GFX_NME_Pilon_b );
-			m_gfx[ GFX_NME_Pilon2_b            ] = Load_GFX( GFX_NME_Pilon2_b );
-			m_gfx[ GFX_NME_Pilon3_b            ] = Load_GFX( GFX_NME_Pilon3_b );
-			m_gfx[ GFX_NME_Laser_Wall          ] = Load_GFX( GFX_NME_Laser_Wall );
-			m_gfx[ GFX_NME_Mines               ] = Load_GFX( GFX_NME_Mines );
-			m_gfx[ GFX_NME_Mines_Homing        ] = Load_GFX( GFX_NME_Mines_Homing );
-			m_gfx[ GFX_NME_Mines_Metal_Sphere  ] = Load_GFX( GFX_NME_Mines_Metal_Sphere );
-			m_gfx[ GFX_NME_Rocket              ] = Load_GFX( GFX_NME_Rocket );
-			m_gfx[ GFX_NME_Rocket2             ] = Load_GFX( GFX_NME_Rocket2 );
-			m_gfx[ GFX_NME_Rocket3             ] = Load_GFX( GFX_NME_Rocket3 );
-			m_gfx[ GFX_NME_Rocket4             ] = Load_GFX( GFX_NME_Rocket4 );
+			m_gfx[ GFX_NME_Turret_Single       ] = Safe_GFX_Loader( "NME Turret Single"        );
+			m_gfx[ GFX_NME_Turret_Double       ] = Safe_GFX_Loader( "NME Turret Double"        );
+			m_gfx[ GFX_NME_Turret_Triple       ] = Safe_GFX_Loader( "NME Turret Triple"        );
+			m_gfx[ GFX_NME_Turret_Gatling      ] = Safe_GFX_Loader( "NME Turret Gatling"       );
+			m_gfx[ GFX_NME_Turret_Up           ] = Safe_GFX_Loader( "NME Turret Up"            );
+			m_gfx[ GFX_NME_Turret_Down         ] = Safe_GFX_Loader( "NME Turret Down"          );
+			m_gfx[ GFX_NME_Turret_Left         ] = Safe_GFX_Loader( "NME Turret Left"          );
+			m_gfx[ GFX_NME_Turret_Right        ] = Safe_GFX_Loader( "NME Turret Right"         );
+			m_gfx[ GFX_NME_Turret_Single_b     ] = Safe_GFX_Loader( "NME Turret Single"        );
+			m_gfx[ GFX_NME_Turret_Double_b     ] = Safe_GFX_Loader( "NME Turret Double"        );
+			m_gfx[ GFX_NME_Turret_Triple_b     ] = Safe_GFX_Loader( "NME Turret Triple"        );
+			m_gfx[ GFX_NME_Turret_Gatling_b    ] = Safe_GFX_Loader( "NME Turret Gatling"       );
+			m_gfx[ GFX_NME_Turret_Up_b         ] = Safe_GFX_Loader( "NME Turret Up"            );
+			m_gfx[ GFX_NME_Turret_Down_b       ] = Safe_GFX_Loader( "NME Turret Down"          );
+			m_gfx[ GFX_NME_Turret_Left_b       ] = Safe_GFX_Loader( "NME Turret Left"          );
+			m_gfx[ GFX_NME_Turret_Right_b      ] = Safe_GFX_Loader( "NME Turret Right"         );
+			m_gfx[ GFX_NME_Engine              ] = Safe_GFX_Loader( "Engine Big"               );
+			m_gfx[ GFX_NME_Engine2             ] = Safe_GFX_Loader( "Engine Big"               );
+			m_gfx[ GFX_NME_Pusher              ] = Safe_GFX_Loader( "Pusher"                   );
+			m_gfx[ GFX_NME_Pusher2             ] = Safe_GFX_Loader( "Pusher"                   );
+			m_gfx[ GFX_NME_Shot                ] = Safe_GFX_Loader( "NME Shot"                 );
+			m_gfx[ GFX_NME_OrbOrange           ] = Safe_GFX_Loader( "Enemy_OrbOrange"          );
+			m_gfx[ GFX_NME_OrbSilver           ] = Safe_GFX_Loader( "Enemy_OrbSilver"          );
 
 			Splash_Screen(0);
 
-			m_gfx[ GFX_NME_Greeble             ] = Load_GFX( GFX_NME_Greeble );
-			m_gfx[ GFX_NME_Greeble2            ] = Load_GFX( GFX_NME_Greeble2 );
+			m_gfx[ GFX_NME_Homer_Back          ] = Safe_GFX_Loader( "NME Homer"                );
+			m_gfx[ GFX_NME_Homer_Back2         ] = Safe_GFX_Loader( "NME Homer 2"              );
+			m_gfx[ GFX_NME_Homer_Back3         ] = Safe_GFX_Loader( "NME Homer 3"              );
+			m_gfx[ GFX_NME_Homer_Back_b        ] = Safe_GFX_Loader( "NME Homer"                );
+			m_gfx[ GFX_NME_Homer_Back2_b       ] = Safe_GFX_Loader( "NME Homer 2"              );
+			m_gfx[ GFX_NME_Homer_Back3_b       ] = Safe_GFX_Loader( "NME Homer 3"              );
+			m_gfx[ GFX_NME_Pilon               ] = Safe_GFX_Loader( "NME Pilon"                );
+			m_gfx[ GFX_NME_Pilon2              ] = Safe_GFX_Loader( "NME Pilon 2"              );
+			m_gfx[ GFX_NME_Pilon3              ] = Safe_GFX_Loader( "NME Pilon 3"              );
+			m_gfx[ GFX_NME_Pilon_b             ] = Safe_GFX_Loader( "NME Pilon"                );
+			m_gfx[ GFX_NME_Pilon2_b            ] = Safe_GFX_Loader( "NME Pilon 2"              );
+			m_gfx[ GFX_NME_Pilon3_b            ] = Safe_GFX_Loader( "NME Pilon 3"              );
+			m_gfx[ GFX_NME_Laser_Wall          ] = Safe_GFX_Loader( "Laser Wall"               );
+			m_gfx[ GFX_NME_Mines               ] = Safe_GFX_Loader( "Enemy_Mines"              );
+			m_gfx[ GFX_NME_Mines_Homing        ] = Safe_GFX_Loader( "Enemy_Mines_Homing"       );
+			m_gfx[ GFX_NME_Mines_Metal_Sphere  ] = Safe_GFX_Loader( "Enemy_Mines_Metal_Sphere" );
+			m_gfx[ GFX_NME_Rocket              ] = Safe_GFX_Loader( "NME Rocket"               );
+			m_gfx[ GFX_NME_Rocket2             ] = Safe_GFX_Loader( "NME Rocket 2"             );
+			m_gfx[ GFX_NME_Rocket3             ] = Safe_GFX_Loader( "NME Rocket 3"             );
+			m_gfx[ GFX_NME_Rocket4             ] = Safe_GFX_Loader( "NME Rocket 4"             );
+
+			Splash_Screen(0);
+
+			m_gfx[ GFX_NME_Greeble             ] = Safe_GFX_Loader( "NME Greeble"              );
+			m_gfx[ GFX_NME_Greeble2            ] = Safe_GFX_Loader( "NME Greeble"              );
 
 			NME_Structure.Init();
 
-			m_gfx[ GFX_Shield                  ] = Load_GFX( GFX_Shield );
-			m_gfx[ GFX_Shield_Back             ] = Load_GFX( GFX_Shield_Back );
-			m_gfx[ GFX_Shockwave               ] = Load_GFX( GFX_Shockwave );
-			m_gfx[ GFX_Glow                    ] = Load_GFX( GFX_Glow );
-			m_gfx[ GFX_Glow_Back               ] = Load_GFX( GFX_Glow_Back );
-			m_gfx[ GFX_Stats                   ] = Load_GFX( GFX_Stats );
-			m_gfx[ GFX_Title                   ] = Load_GFX( GFX_Title );
+			m_gfx[ GFX_Shield                  ] = Safe_GFX_Loader( "Shield"                   );
+			m_gfx[ GFX_Shield_Back             ] = Safe_GFX_Loader( "Shield"                   );
+			m_gfx[ GFX_Shockwave               ] = Safe_GFX_Loader( "Shockwave"                );
+			m_gfx[ GFX_Glow                    ] = Safe_GFX_Loader( "Blob"                     );
+			m_gfx[ GFX_Glow_Back               ] = Safe_GFX_Loader( "Blob"                     );
+			m_gfx[ GFX_Stats                   ] = Safe_GFX_Loader( "HUD_Bars"                 );
+			m_gfx[ GFX_Title                   ] = Safe_GFX_Loader( "Title"                    );
 			m_gfx[ GFX_Title                   ].Add_Frame();
 			m_gfx[ GFX_Title                   ].Set_Frame( 0, 0, new v2d(0,0), new v2d(0.8f, -1.0f), 0.0f, RGBA.WHITE, S_Centre );
 
 			Splash_Screen(0);
 
-			m_gfx[ GFX_Menu_Buttons            ] = Load_GFX( GFX_Menu_Buttons );
-			m_gfx[ GFX_Menu_Buttons_Wide       ] = Load_GFX( GFX_Menu_Buttons_Wide );
-			m_gfx[ GFX_Menu_Background         ] = Load_GFX( GFX_Menu_Background );
-			m_gfx[ GFX_Menu_Value              ] = Load_GFX( GFX_Menu_Value );
-			m_gfx[ GFX_Black                   ] = Load_GFX( GFX_Black );
-			m_gfx[ GFX_Directions              ] = Load_GFX( GFX_Directions );
-			m_gfx[ GFX_Game_Over               ] = Load_GFX( GFX_Game_Over );
-			m_gfx[ GFX_Name_Entry_Background   ] = Load_GFX( GFX_Name_Entry_Background );
+			m_gfx[ GFX_Menu_Buttons            ] = Safe_GFX_Loader( "Menu Buttons"             );
+			m_gfx[ GFX_Menu_Buttons_Wide       ] = Safe_GFX_Loader( "Menu Buttons Wide"        );
+			m_gfx[ GFX_Menu_Background         ] = Safe_GFX_Loader( "Menu Background"          );
+			m_gfx[ GFX_Menu_Value              ] = Safe_GFX_Loader( "Menu Value"               );
+			m_gfx[ GFX_Black                   ] = Safe_GFX_Loader( "Black"                    );
+			m_gfx[ GFX_Directions              ] = Safe_GFX_Loader( "Directions"               );
+			m_gfx[ GFX_Game_Over               ] = Safe_GFX_Loader( "Game Over"                );
+			m_gfx[ GFX_Name_Entry_Background   ] = Safe_GFX_Loader( "Name Entry Screen"        );
 			m_gfx[ GFX_Name_Entry_Background   ].Add_Frame();
 			m_gfx[ GFX_Name_Entry_Background   ].Set_Frame( 0, 0, new v2d(0.5f,0.5f), new v2d(1.0f, 1.0f), 0.0f, RGBA.WHITE, S_Centre );
-			m_gfx[ GFX_Name_Entry_L1           ] = Load_GFX( GFX_Name_Entry_L1 );
-			m_gfx[ GFX_Name_Entry_L3           ] = Load_GFX( GFX_Name_Entry_L3 );
+			m_gfx[ GFX_Name_Entry_L1           ] = Safe_GFX_Loader( "letter highlight 1"       );
+			m_gfx[ GFX_Name_Entry_L3           ] = Safe_GFX_Loader( "letter highlight 3"       );
 
-			m_gfx[ GFX_High_Score_Top          ] = Load_GFX( GFX_High_Score_Top );
+			m_gfx[ GFX_High_Score_Top          ] = Safe_GFX_Loader( "HiScore_Top"              );
 			m_gfx[ GFX_High_Score_Top          ].Add_Frame();
 			m_gfx[ GFX_High_Score_Top          ].Set_Frame( 0, 0, new v2d(0.5f,0.0f), new v2d(1.0f, -1.0f), 0.0f, RGBA.WHITE, S_Centre|S_Top );
-			m_gfx[ GFX_High_Score_Hilight      ] = Load_GFX( GFX_High_Score_Hilight );
+			m_gfx[ GFX_High_Score_Hilight      ] = Safe_GFX_Loader( "HiScore_Hilight"          );
 
-			m_gfx[ GFX_Bonus                   ] = Load_GFX( GFX_Bonus );
-			m_gfx[ GFX_Explosion               ] = Load_GFX( GFX_Explosion );
-			m_gfx[ GFX_Explosion_Back          ] = Load_GFX( GFX_Explosion_Back );
+			m_gfx[ GFX_Bonus                   ] = Safe_GFX_Loader( "Bonus"                    );
+			m_gfx[ GFX_Explosion               ] = Safe_GFX_Loader( "Explosion"                );
+			m_gfx[ GFX_Explosion_Back          ] = Safe_GFX_Loader( "Explosion"                );
 
 			Splash_Screen(0);
 
-			m_gfx[ GFX_Smoke                   ] = Load_GFX( GFX_Smoke );
-			m_gfx[ GFX_Smoke_Back              ] = Load_GFX( GFX_Smoke_Back );
+			m_gfx[ GFX_Smoke                   ] = Safe_GFX_Loader( "Smoke Particle"           );
+			m_gfx[ GFX_Smoke_Back              ] = Safe_GFX_Loader( "Smoke Particle"           );
 
 			// Dynamicly made each frame
-			m_gfx[ GFX_Overlay_Edge            ] = Load_GFX( GFX_Overlay_Edge );
-			m_gfx[ GFX_Overlay_Highlight       ] = Load_GFX( GFX_Overlay_Highlight );
-			m_gfx[ GFX_Score                   ] = Load_GFX( GFX_Score );
-			m_gfx[ GFX_Lives                   ] = Load_GFX( GFX_Lives );
-			m_gfx[ GFX_Ugd_Cash                ] = Load_GFX( GFX_Ugd_Cash );
-			m_gfx[ GFX_Ugd_Bkg                 ] = Load_GFX( GFX_Ugd_Bkg );
-			m_gfx[ GFX_Ugd_Panel               ] = Load_GFX( GFX_Ugd_Panel );
-			m_gfx[ GFX_Ugd_Hilight             ] = Load_GFX( GFX_Ugd_Hilight );
-			m_gfx[ GFX_Ugd_Level               ] = Load_GFX( GFX_Ugd_Level );
-			m_gfx[ GFX_Ugd_Progress            ] = Load_GFX( GFX_Ugd_Progress );
-			m_gfx[ GFX_Ugd_Icons               ] = Load_GFX( GFX_Ugd_Icons );
-			m_gfx[ GFX_Ugd_Flash               ] = Load_GFX( GFX_Ugd_Flash );
+			m_gfx[ GFX_Overlay_Edge            ] = Safe_GFX_Loader( "Edge Radar Icons"         );
+			m_gfx[ GFX_Overlay_Highlight       ] = Safe_GFX_Loader( "Overlay Critical"         );
+			m_gfx[ GFX_Score                   ] = Safe_GFX_Loader( "Score panel"              );
+			m_gfx[ GFX_Lives                   ] = Safe_GFX_Loader( "Lives panel"              );
+			m_gfx[ GFX_Ugd_Cash                ] = Safe_GFX_Loader( "cash panel"               );
+			m_gfx[ GFX_Ugd_Bkg                 ] = Safe_GFX_Loader( "upgrade panel background" );
+			m_gfx[ GFX_Ugd_Panel               ] = Safe_GFX_Loader( "upgrade panel outline"    );
+			m_gfx[ GFX_Ugd_Hilight             ] = Safe_GFX_Loader( "upgrade panel hilight"    );
+			m_gfx[ GFX_Ugd_Level               ] = Safe_GFX_Loader( "upgrade panel level"      );
+			m_gfx[ GFX_Ugd_Progress            ] = Safe_GFX_Loader( "upgrade panel progress"   );
+			m_gfx[ GFX_Ugd_Icons               ] = Safe_GFX_Loader( "upgrades"                 );
+			m_gfx[ GFX_Ugd_Flash               ] = Safe_GFX_Loader( "upgrade panel flash"      );
 
 			Splash_Screen(0);
 
 			// Build level previewbackground
-			m_gfx[ GFX_Preview_Bkg             ] = Load_GFX( GFX_Preview_Bkg );
+			m_gfx[ GFX_Preview_Bkg             ] = Safe_GFX_Loader( "tile background"          );
 			m_gfx[ GFX_Preview_Bkg             ].Add_Frame();
 			m_gfx[ GFX_Preview_Bkg             ].Set_Frame( 0, 0, new v2d(0.5f,0.5f), new v2d(1.0f, 1.0f), 0.0f, RGBA.WHITE, S_Centre );
 
-			m_gfx[ GFX_Preview_Top             ] = Load_GFX( GFX_Preview_Top );
-			m_gfx[ GFX_Preview_Bottom          ] = Load_GFX( GFX_Preview_Bottom );
+			m_gfx[ GFX_Preview_Top             ] = Safe_GFX_Loader( "preview_gui_bottom"       );
+			m_gfx[ GFX_Preview_Bottom          ] = Safe_GFX_Loader( "preview_gui_top"          );
 
 			// Build shop background
-			m_gfx[ GFX_Shop_Bkg                ] = Load_GFX( GFX_Shop_Bkg );
+			m_gfx[ GFX_Shop_Bkg                ] = Safe_GFX_Loader( "shop background"          );
 			m_gfx[ GFX_Shop_Bkg                ].Add_Frame();
 			m_gfx[ GFX_Shop_Bkg                ].Set_Frame( 0, 0, new v2d(0.5f,0.5f), new v2d(1.0f, 1.0f), 0.0f, RGBA.WHITE, S_Centre );
 
-			m_gfx[ GFX_Shop_Levels             ] = Load_GFX( GFX_Shop_Levels );
+			m_gfx[ GFX_Shop_Levels             ] = Safe_GFX_Loader( "shop upgrade level"       );
 		}
 	}
 }

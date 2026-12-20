@@ -118,12 +118,6 @@ namespace Iridium
 
 		void OnDrawGizmos()
 		{
-			// Refactor Phase 5 step 4: an enemy drawn by its preview has no box
-			Enemy_Preview preview = GetComponent<Enemy_Preview>();
-
-			if( (preview != null) && preview.Showing() )
-				return;
-
 			Gizmos.color  = Gizmo_Colour();
 			Gizmos.matrix = transform.parent != null ? transform.parent.localToWorldMatrix : Matrix4x4.identity;
 

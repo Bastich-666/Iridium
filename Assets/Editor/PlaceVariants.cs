@@ -77,6 +77,8 @@ namespace Iridium.EditorTools
 			{ typeof( Spawn_Greeble ), new Kind { m_enemy = typeof( NME_Greeble ) } },
 			{ typeof( Spawn_Engine ),  new Kind { m_enemy = typeof( NME_Engine )  } },
 			{ typeof( Spawn_Pusher ),  new Kind { m_enemy = typeof( NME_Pusher )  } },
+			{ typeof( Spawn_Formation ), new Kind { m_enemy = typeof( NME_Path ) } },				// the craft are the formation's
+			{ typeof( Spawn_Asteroids ), new Kind { m_enemy = typeof( NME_Asteroid_Spawner ) } },
 		};
 
 		// The family a silo's child is looked up in (NME_Silo.Init_*)

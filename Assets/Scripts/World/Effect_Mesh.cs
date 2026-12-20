@@ -1,8 +1,8 @@
 // --------------------------------------------------------------------------------------------------------------
 // Effect mesh (refactor Phase 5 step 2): one renderer in the game world for every frame an effect system adds to one
-// sprite batch (the explosions, the smoke), rebuilt every frame. Each quad is built as an Object_Look part's
-// (Object_Look.World_Quad), at its own depth; material, shader state and sorting order are the batch's
-// (Render_Backend.Look_State).
+// sprite batch (the explosions, the smoke, the background), rebuilt every frame. Each quad is built as an
+// Object_Look part's (Object_Look.World_Quad, Quad_To_World), at its own depth; material, shader state and sorting
+// order are the batch's (Render_Backend.Look_State).
 //
 // Made and kept by Effect_Looks (one per sprite batch, under "Iridium Effects", World layer), which begins every
 // mesh before the systems add their quads and ends them after: a mesh with no quads that frame is hidden.
@@ -84,11 +84,37 @@ namespace Iridium
 		// scale scale
 		public void Frame( int cell, v2d pos, v2d size, float angle, RGBA colour, uint flags, float scale )
 		{
-			float k = Game_World.Depth_K( scale );
+			Frame_K( cell, pos, size, angle, colour, flags, Game_World.Depth_K( scale ) );
+		}
 
+		// The same at depth factor k (the background, at the back of the world)
+		public void Frame_K( int cell, v2d pos, v2d size, float angle, RGBA colour, uint flags, float k )
+		{
 			if( !Object_Look.World_Quad( m_gfx, cell, pos, size, angle, colour, flags, m_batch_flags, k, transform, m_qv, m_qc, m_qu ) )
 				return;
 
+			Add_Quad();
+		}
+
+		// Every frame m_gfx holds, as m_gfx.Render( pos, (1,1), 0, 0, m_batch_flags ) draws them, at depth factor k
+		// (the star layers: their frames are made once and drawn every frame at a scrolled position)
+		public void Batch_K( v2d pos, float k )
+		{
+			if( (m_gfx == null) || (m_gfx.m_vbuffer == null) || !Game_World.Active() )
+				return;
+
+			Matrix4x4 world = Render_Backend.World_Matrix( App.app.m_jwin, pos, new v2d(1,1), 0.0f, m_batch_flags, 1.0f );
+			int       n     = System.Math.Min( m_gfx.Get_Count(), m_gfx.m_vbuffer.Length / 4 );
+
+			for( int f=0; f<n; f++ )
+			{
+				Object_Look.Quad_To_World( m_gfx.m_vbuffer, 4 * f, world, k, transform, m_qv, m_qc, m_qu );
+				Add_Quad();
+			}
+		}
+
+		void Add_Quad()
+		{
 			int b = m_verts.Count;
 
 			m_verts.AddRange( m_qv );

@@ -149,10 +149,7 @@ namespace Iridium
 			if( (sc == null) || !Game_World.Active() )
 				return( false );
 
-			App   app = App.app;
-			v2d   sw  = app.m_jwin.Get_Swap_Chain().Get_Size();
-			float w   = Mathf.Max( 1.0f, sw.x );
-			float h   = Mathf.Max( 1.0f, sw.y );
+			App app = App.app;
 
 			s_clrs[0] = s_clrs[1] = s_clrs[2] = s_clrs[3] = colour;
 
@@ -160,9 +157,23 @@ namespace Iridium
 
 			Matrix4x4 world = Render_Backend.World_Matrix( app.m_jwin, new v2d(0,0), new v2d(1,1), 0.0f, batch_flags, 1.0f );
 
+			Quad_To_World( s_quad, 0, world, k, space, verts, colours, uvs );
+
+			return( true );
+		}
+
+		// Four quad corners from src[ index ] (JEng space, as a batch holds them), drawn with the batch's world matrix
+		// world, into the world at depth k, in space's local coordinates: verts, colours and uvs get 4 entries
+		public static void Quad_To_World( Sprite_VType[] src, int index, Matrix4x4 world, float k, Transform space,
+		                                  Vector3[] verts, Color[] colours, Vector2[] uvs )
+		{
+			v2d   sw = App.app.m_jwin.Get_Swap_Chain().Get_Size();
+			float w  = Mathf.Max( 1.0f, sw.x );
+			float h  = Mathf.Max( 1.0f, sw.y );
+
 			for( int i=0; i<4; i++ )
 			{
-				Sprite_VType v = s_quad[ i ];
+				Sprite_VType v = src[ index + i ];
 
 				Vector3 j   = world.MultiplyPoint3x4( new Vector3( v.px, v.py, v.pz ) );
 				v2d     osp = new v2d( (j.x / w) + 0.5f, 0.5f - (j.y / h) );
@@ -171,8 +182,6 @@ namespace Iridium
 				colours[ i ] = new Color( v.r, v.g, v.b, v.a );
 				uvs[ i ]     = new Vector2( v.u, v.v );
 			}
-
-			return( true );
 		}
 
 		// Hide the parts not used this frame

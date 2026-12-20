@@ -6,6 +6,8 @@
 //     awards, shots): Take / Give_Back
 //   - one renderer per sprite batch for the effects the Thrusters 2 upgrade replaces later (explosions, smoke): an
 //     Effect_Mesh rebuilt every frame with every live effect's quads: Mesh
+//   - the level background (nebula, blobs, background objects, star layers) the same way, at the back of the
+//     world (Game_World.BACKGROUND_K)
 //
 // Update runs once a frame from Objects.Sync_Transforms, after the frame is drawn, so the looks read the same
 // fields the draws used. Each effect system sets its looks there (Update_Look): a live effect takes a look and
@@ -48,6 +50,7 @@ namespace Iridium
 					m.Begin();
 			}
 
+			app.m_background.Update_Look( shown );
 			app.m_shields.Update_Look( shown );
 			app.m_shockwaves.Update_Look( shown );
 			app.m_explosions.Update_Look( shown );

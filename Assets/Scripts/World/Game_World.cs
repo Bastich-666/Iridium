@@ -39,6 +39,10 @@ namespace Iridium
 
 		const float MIN_K = 0.01f;			// the depth factor never reaches 0 (that would be infinitely far)
 
+		// The background's depth factor: behind every tile layer and object. The background is drawn at the screen
+		// positions Background.Render gives it, so it moves with the camera, as the flat screen showed it
+		public const float BACKGROUND_K = MIN_K;
+
 		static float  s_cell;				// the current level's cell size (world units per tile), 0 with no level
 		static Camera s_camera;
 		static int    s_world_layer  = -2;

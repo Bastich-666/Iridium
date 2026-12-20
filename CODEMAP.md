@@ -134,7 +134,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **Import Sprite Sheets / check**: `Assets/Editor/ImportSpriteSheets.cs`, `SpriteSheetCheck.cs`
 - **Import Levels / check**: `Assets/Editor/ImportLevels.cs`, `LevelCheck.cs`
 - **Bake Level Grids**: `Assets/Editor/BakeLevelGrids.cs`
-- **Import Level Spawns**: `Assets/Editor/ImportSpawns.cs`
+- **Import Level Spawns**: `Assets/Editor/ImportSpawns.cs`; typed enemies placed as their type variant's instance: `Assets/Editor/PlaceVariants.cs` (`Swap`, `Iridium > Place Type Variants`, Phase 5 step 4b)
 - **Import Assemblies / check**: `Assets/Editor/ImportAssemblies.cs`, `AssemblyCheck.cs`, `Assembly/AssemblyFileLoader.cs` (the original .ass loader and tokens, editor only since 4b)
 - **Enemy type variants (Phase 5 step 4a)**: `new/Enemies/Enemy_Type.cs` (`Enemy_Type<T>`, a type row on a prefab variant) and one class per family (`Mine/Mine_Type.cs`, `Launcher/Launcher_Type.cs`, `Rocket/Rocket_Type.cs`, `Turret/Turret_Type.cs`, `Structure/Structure_Type.cs`, `PathWalker/Craft_Type.cs`); the variants in `Assets/Prefabs/Enemies/<Family>/` (craft: variants of `PathWalker.prefab` in `Craft/`), listed in table order in `GameData` (`m_mine_variants`, `m_launcher_variants`, `m_rocket_variants`, `m_turret_variants`, `m_structure_variants`, `m_craft_variants`), copied by `NME_Handler.Init` (structures by `NME_Structure.Init`). Written by `Assets/Editor/TypeVariants.cs` (from Import Data Tables). C++: the type loaders in `NME*.cpp`
 - **Make Enemy Prefabs**: `Assets/Editor/MakeEnemyPrefabs.cs` (one prefab per moved enemy class in `Assets/Prefabs/Enemies`, listed in `GameData.m_enemies`)

@@ -10,6 +10,9 @@
 // order the game sets them up). Its scale maps the TMX pixels onto the Tilemaps, so an object's local position is
 // its pixel position (x, -y). Only the Spawns children are replaced; the rest of the prefab is not touched.
 //
+// Refactor Phase 5 step 4b: the typed enemies are then swapped for instances of their type's variant
+// (PlaceVariants.Swap).
+//
 // Checks while placing: every object's position and polygon rebuilt from the prefab (Level_Placed.Make_Poly) must
 // equal the parse bit for bit. SpawnCheck compared the game's setup from them with the old setup from the TMX
 // objects (0 differences in all 81 level setups, refactor Phase 3e) until the old setup was removed in 3f.
@@ -90,6 +93,7 @@ namespace Iridium.EditorTools
 		public static void Import()
 		{
 			s_placed = s_skipped = s_unknown = s_inexact = 0;
+			PlaceVariants.s_swapped = PlaceVariants.s_unmatched = 0;
 
 			Dictionary<string, GameObject> prefabs = Make_Prefabs();
 			LevelTable                     table   = GameData.Get().m_levels;
@@ -119,7 +123,8 @@ namespace Iridium.EditorTools
 			AssetDatabase.SaveAssets();
 
 			Debug.Log( "SPAWNS: " + levels + " levels, " + s_placed + " objects placed, " + s_skipped + " skipped (refused by their setup), " +
-			           s_unknown + " not set up by the game, " + s_inexact + " positions or points not exact" );
+			           s_unknown + " not set up by the game, " + s_inexact + " positions or points not exact; " +
+			           PlaceVariants.s_swapped + " as type variants, " + PlaceVariants.s_unmatched + " markers with no variant" );
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
@@ -296,6 +301,9 @@ namespace Iridium.EditorTools
 
 				path.Set_Path( points, loop );
 			}
+
+			// Refactor Phase 5 step 4b: typed enemies as instances of their type's variant
+			p = PlaceVariants.Swap( p );
 
 			// Exact?
 			if( !Exact( p, o ) )

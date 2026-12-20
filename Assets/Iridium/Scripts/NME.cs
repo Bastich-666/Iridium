@@ -494,10 +494,13 @@ namespace Iridium
 			for( i=0; i<m_num_launcher_types; i++ )
 				m_launcher_types[ i ] = t.m_launchers[ i ].Clone();
 
-			m_num_mine_types = (uint)t.m_mines.Length;
+			// Refactor Phase 5 step 4a: from the type variants
+			Mine_Type[] mines = GameData.Get().m_mine_variants;
+
+			m_num_mine_types = (uint)mines.Length;
 			m_mine_types     = new NME_Mine_Types[ m_num_mine_types ];
 			for( i=0; i<m_num_mine_types; i++ )
-				m_mine_types[ i ] = t.m_mines[ i ].Clone();
+				m_mine_types[ i ] = mines[ i ].m_type.Clone();
 
 			m_num_rocket_types = (uint)t.m_rockets.Length;
 			m_rocket_types     = new NME_Rocket_Types[ m_num_rocket_types ];

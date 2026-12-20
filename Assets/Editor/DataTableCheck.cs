@@ -39,7 +39,7 @@ namespace Iridium.EditorTools
 			Compare( p.m_nme_types.m_craft,          gd.m_nme_types.m_craft,          "craft",     d );
 			Compare( p.m_nme_types.m_turrets,        gd.m_nme_types.m_turrets,        "turrets",   d );
 			Compare( p.m_nme_types.m_launchers,      gd.m_nme_types.m_launchers,      "launchers", d );
-			Compare( p.m_nme_types.m_mines,          gd.m_nme_types.m_mines,          "mines",     d );
+			Compare( p.m_mines,                      Rows( gd.m_mine_variants ),      "mines",     d );
 			Compare( p.m_nme_types.m_rockets,        gd.m_nme_types.m_rockets,        "rockets",   d );
 			Compare( p.m_nme_types.m_greeble_health, gd.m_nme_types.m_greeble_health, "greebles",  d );
 			Compare( p.m_structures.m_types,         gd.m_structures.m_types,         "structures", d );
@@ -68,7 +68,7 @@ namespace Iridium.EditorTools
 			Compare( p.m_nme_types.m_craft,          n.m_craft_types,    "craft",     d );
 			Compare( p.m_nme_types.m_turrets,        n.m_turret_types,   "turrets",   d );
 			Compare( p.m_nme_types.m_launchers,      n.m_launcher_types, "launchers", d );
-			Compare( p.m_nme_types.m_mines,          n.m_mine_types,     "mines",     d );
+			Compare( p.m_mines,                      n.m_mine_types,     "mines",     d );
 			Compare( p.m_nme_types.m_rockets,        n.m_rocket_types,   "rockets",   d );
 			Compare( p.m_nme_types.m_greeble_health, n.m_greeble_health, "greebles",  d );
 
@@ -181,7 +181,7 @@ namespace Iridium.EditorTools
 
 			Debug.Log( "CHECK: " + what + " vs original text files: " + d.Count + " differences in " + s_compared + " values (" +
 			           p.m_nme_types.m_craft.Length + " craft, " + p.m_nme_types.m_turrets.Length + " turrets, " +
-			           p.m_nme_types.m_launchers.Length + " launchers, " + p.m_nme_types.m_mines.Length + " mines, " +
+			           p.m_nme_types.m_launchers.Length + " launchers, " + p.m_mines.Length + " mines, " +
 			           p.m_nme_types.m_rockets.Length + " rockets, " + p.m_nme_types.m_greeble_health.Length + " greebles, " +
 			           p.m_structures.m_types.Length + " structures, " + p.m_formations.m_formations.Length + " formations, " +
 			           p.m_upgrades.m_upgrades.Length + " upgrades, " + p.m_samples.m_samples.Length + " samples, " +
@@ -192,6 +192,20 @@ namespace Iridium.EditorTools
 
 		// ----------------------------------------------------------------------------------------------------------
 		// Exact compare of saved fields
+		// The rows on a family's type variants, in table order (Phase 5 step 4a); a missing variant reads as null
+		static TR[] Rows<TR>( Enemy_Type<TR>[] variants ) where TR : class
+		{
+			if( variants == null )
+				return( null );
+
+			TR[] rows = new TR[ variants.Length ];
+
+			for( int i=0; i<variants.Length; i++ )
+				rows[ i ] = (variants[ i ] != null) ? variants[ i ].m_type : null;
+
+			return( rows );
+		}
+
 		static void Compare( object a, object b, string path, List<string> d )
 		{
 			if( Is_Empty( a ) && Is_Empty( b ) )

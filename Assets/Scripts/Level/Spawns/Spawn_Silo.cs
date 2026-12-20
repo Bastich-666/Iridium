@@ -4,6 +4,10 @@
 // Settings (NME_Silo::Setup): "<sub type> [mine settings] [h|n] [max regeneration]". A mine silo has five values
 // after the sub type: max children, radius, speed, shells, gap. The difficulty letter is only looked for at that
 // one place, and the regeneration count is the token after it (atoi, so a word gives 0); 5 if there is none.
+//
+// Refactor Phase 5 step 4b: placed as an instance of Silo.prefab, with this component added for the object's settings.
+// The child is m_child, its type's variant (a launcher, turret, mine or rocket variant, for the silo's kind): drag
+// another variant in to change it. m_sub_type is kept only for a name no variant has (the object stays a marker).
 // --------------------------------------------------------------------------------------------------------------
 
 using static Iridium.CRT;
@@ -14,7 +18,8 @@ namespace Iridium
 	public class Spawn_Silo : Level_Spawn
 	{
 		public Silo_Type m_silo_type;		// set by the prefab (the object's name)
-		public string    m_sub_type;		// launcher / turret / mine / rocket type name
+		public string    m_sub_type;		// launcher / turret / mine / rocket type name, if there is no m_child
+		public Enemy_Type_Base m_child;	// the child's type variant (refactor Phase 5 step 4b)
 		public uint      m_max_regen = 5;
 
 		// Mine silos
@@ -89,6 +94,14 @@ namespace Iridium
 			}
 
 			return( true );
+		}
+
+		// ----------------------------------------------------------------------------------------------------------
+		// The child's type name: its variant's, else the settings'. The game looks it up in its copy of the type
+		// table, so the stats are the variant asset's.
+		public string Child_Name()
+		{
+			return( (m_child != null) ? m_child.Row_Name() : m_sub_type );
 		}
 
 		// ----------------------------------------------------------------------------------------------------------

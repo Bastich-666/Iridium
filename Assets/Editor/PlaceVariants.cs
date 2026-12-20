@@ -1,8 +1,10 @@
 // --------------------------------------------------------------------------------------------------------------
-// Placed variants (refactor Phase 5 step 4b): an enemy placed in a level prefab becomes an instance of its type's
-// variant (Assets/Prefabs/Enemies/<Family>/<type>, Enemy_Type) in place of the red-box marker from
-// Assets/Prefabs/Spawns, with the marker's spawn component added (id, position, size, rotation, scale, credits,
-// 'h' / 'n') and the type name taken from the variant.
+// Placed variants (refactor Phase 5 step 4b): an enemy placed in a level prefab becomes an instance of a prefab
+// from Assets/Prefabs/Enemies in place of the red-box marker from Assets/Prefabs/Spawns, with the marker's spawn
+// component added (id, position, size, rotation, scale, credits, 'h' / 'n'):
+//   - typed enemies (mines, launchers, rockets, turrets, structures): an instance of their type's variant
+//     (Assets/Prefabs/Enemies/<Family>/<type>, Enemy_Type); the type name is the variant's.
+//   - silos: an instance of Silo.prefab, referring to their child's variant (Spawn_Silo.m_child).
 //
 // Swap keeps the object's place among its siblings (the order the game sets them up in) and its transform. An
 // object whose type name no variant has stays a marker (the game refuses it, as the C++ did).
@@ -14,63 +16,92 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 using static Iridium.CRT;
+using static Iridium.Silo_Type;
 
 namespace Iridium.EditorTools
 {
 	public static class PlaceVariants
 	{
-		// The kinds placed as variants: the spawn class, its variants and its type name field
+		// The kinds placed from Assets/Prefabs/Enemies: the spawn class, the variants its type name is found in,
+		// and the name field
 		struct Kind
 		{
-			public Func<GameData, Enemy_Type_Base[]> m_variants;
-			public Func<Level_Spawn, string>         m_get;			// the marker's type name
-			public Action<Level_Spawn, string>       m_set;
+			public Func<Level_Spawn, Enemy_Type_Base[]> m_variants;
+			public Func<Level_Spawn, string>            m_get;			// the marker's type name
+			public Action<Level_Spawn, string>          m_set;
+
+			// Kinds that refer to the variant (the object is an instance of its class's prefab)
+			public Type                                 m_enemy;		// null: the object is the variant's instance
+			public Action<Level_Spawn, Enemy_Type_Base> m_refer;
 		}
 
 		static readonly Dictionary<Type, Kind> s_kinds = new Dictionary<Type, Kind>
 		{
 			{ typeof( Spawn_Mine ), new Kind {
-				m_variants = gd => gd.m_mine_variants,
+				m_variants = s => GameData.Get().m_mine_variants,
 				m_get      = s => ((Spawn_Mine)s).m_mine,
 				m_set      = (s, v) => ((Spawn_Mine)s).m_mine = v } },
 			{ typeof( Spawn_Launcher ), new Kind {
-				m_variants = gd => gd.m_launcher_variants,
+				m_variants = s => GameData.Get().m_launcher_variants,
 				m_get      = s => ((Spawn_Launcher)s).m_launcher,
 				m_set      = (s, v) => ((Spawn_Launcher)s).m_launcher = v } },
 			{ typeof( Spawn_Rocket ), new Kind {
-				m_variants = gd => gd.m_rocket_variants,
+				m_variants = s => GameData.Get().m_rocket_variants,
 				m_get      = s => ((Spawn_Rocket)s).m_rocket,
 				m_set      = (s, v) => ((Spawn_Rocket)s).m_rocket = v } },
 			{ typeof( Spawn_Turret ), new Kind {
-				m_variants = gd => gd.m_turret_variants,
+				m_variants = s => GameData.Get().m_turret_variants,
 				m_get      = s => ((Spawn_Turret)s).m_turret,
 				m_set      = (s, v) => ((Spawn_Turret)s).m_turret = v } },
 			{ typeof( Spawn_Structure ), new Kind {
-				m_variants = gd => gd.m_structure_variants,
+				m_variants = s => GameData.Get().m_structure_variants,
 				m_get      = s => ((Spawn_Structure)s).m_structure,
 				m_set      = (s, v) => ((Spawn_Structure)s).m_structure = v } },
+			{ typeof( Spawn_Silo ), new Kind {
+				m_variants = s => Silo_Children( (Spawn_Silo)s ),
+				m_get      = s => ((Spawn_Silo)s).m_sub_type,
+				m_set      = (s, v) => ((Spawn_Silo)s).m_sub_type = v,
+				m_enemy    = typeof( NME_Silo ),
+				m_refer    = (s, v) => ((Spawn_Silo)s).m_child = v } },
 		};
+
+		// The family a silo's child is looked up in (NME_Silo.Init_*)
+		static Enemy_Type_Base[] Silo_Children( Spawn_Silo s )
+		{
+			GameData gd = GameData.Get();
+
+			switch( s.m_silo_type )
+			{
+				case ST_Homer:  return( gd.m_launcher_variants );
+				case ST_Turret: return( gd.m_turret_variants );
+				case ST_Mine:   return( gd.m_mine_variants );
+				case ST_Rocket: return( gd.m_rocket_variants );
+			}
+
+			return( new Enemy_Type_Base[ 0 ] );
+		}
 
 		public static int s_swapped, s_unmatched;
 
 		// ----------------------------------------------------------------------------------------------------------
-		// The placed object as its variant's instance (the marker is destroyed), or the marker as it was
+		// The placed object from Assets/Prefabs/Enemies (the marker is destroyed), or the marker as it was
 		public static Level_Placed Swap( Level_Placed p )
 		{
 			if( !(p is Level_Spawn marker) || !s_kinds.TryGetValue( p.GetType(), out Kind kind ) )
 				return( p );
 
-			string          name    = kind.m_get( marker );
-			Enemy_Type_Base variant = null;
+			string name = kind.m_get( marker );
 
-			// Already a variant instance (its type name is the variant's)
-			if( string.IsNullOrEmpty( name ) && (p.GetComponent<Enemy_Type_Base>() != null) )
+			// Already placed (the type is the variant's) or nothing to find
+			if( string.IsNullOrEmpty( name ) )
 				return( p );
 
 			// Matched as the game matches it (NME_Handler.Find_*_Index: the first, ignoring case)
-			foreach( Enemy_Type_Base c in kind.m_variants( GameData.Get() ) )
+			Enemy_Type_Base variant = null;
+
+			foreach( Enemy_Type_Base c in kind.m_variants( marker ) )
 			{
-				if( (c != null) && (name != null) && (_strcmpi( name, c.Row_Name() ) == 0) )
+				if( (c != null) && (_strcmpi( name, c.Row_Name() ) == 0) )
 				{
 					variant = c;
 					break;
@@ -84,8 +115,20 @@ namespace Iridium.EditorTools
 				return( p );
 			}
 
+			GameObject source = variant.gameObject;
+
+			if( kind.m_enemy != null )
+			{
+				Component enemy = GameData.Get().Find_Enemy( kind.m_enemy );
+
+				if( enemy == null )
+					throw new Exception( "VARIANTS: no prefab for " + kind.m_enemy.Name + " (Iridium > Make Enemy Prefabs)" );
+
+				source = enemy.gameObject;
+			}
+
 			Transform  t  = p.transform;
-			GameObject go = (GameObject)PrefabUtility.InstantiatePrefab( variant.gameObject, t.parent );
+			GameObject go = (GameObject)PrefabUtility.InstantiatePrefab( source, t.parent );
 
 			go.name = t.name;
 			go.transform.SetSiblingIndex( t.GetSiblingIndex() );
@@ -97,6 +140,9 @@ namespace Iridium.EditorTools
 
 			EditorUtility.CopySerialized( marker, spawn );
 			kind.m_set( spawn, null );							// the type is the variant's
+
+			if( kind.m_refer != null )
+				kind.m_refer( spawn, variant );
 
 			UnityEngine.Object.DestroyImmediate( p.gameObject );
 			s_swapped++;
@@ -116,7 +162,7 @@ namespace Iridium.EditorTools
 
 		// ----------------------------------------------------------------------------------------------------------
 		// Iridium > Place Type Variants: swaps the markers in the level prefabs (the master copy, so edits stay) for
-		// variant instances. Objects already placed as variants are left as they are.
+		// variant instances. Objects already placed are left as they are.
 		// Batch mode: -executeMethod Iridium.EditorTools.PlaceVariants.Migrate
 		[MenuItem( "Iridium/Place Type Variants" )]
 		public static void Migrate()
@@ -154,7 +200,7 @@ namespace Iridium.EditorTools
 
 			AssetDatabase.SaveAssets();
 
-			Debug.Log( "VARIANTS: " + levels + " levels, " + s_swapped + " markers swapped for variants, " + s_unmatched + " left (no variant)" );
+			Debug.Log( "VARIANTS: " + levels + " levels, " + s_swapped + " markers swapped, " + s_unmatched + " left (no variant)" );
 		}
 	}
 }

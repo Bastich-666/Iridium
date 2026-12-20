@@ -22,6 +22,7 @@ namespace Iridium
 		public Mine_Type[]    m_mine_variants;
 		public Launcher_Type[] m_launcher_variants;
 		public Rocket_Type[]  m_rocket_variants;
+		public Turret_Type[]  m_turret_variants;
 		public StructureTable m_structures;
 		public FormationTable m_formations;
 		public UpgradeTable   m_upgrades;

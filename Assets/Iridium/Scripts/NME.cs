@@ -484,10 +484,13 @@ namespace Iridium
 			for( i=0; i<m_num_nme_craft_types; i++ )
 				m_craft_types[ i ] = t.m_craft[ i ].Clone();
 
-			m_num_turret_types = (uint)t.m_turrets.Length;
+			// Refactor Phase 5 step 4a: from the type variants
+			Turret_Type[] turrets = GameData.Get().m_turret_variants;
+
+			m_num_turret_types = (uint)turrets.Length;
 			m_turret_types     = new NME_Turret_Types[ m_num_turret_types ];
 			for( i=0; i<m_num_turret_types; i++ )
-				m_turret_types[ i ] = t.m_turrets[ i ].Clone();
+				m_turret_types[ i ] = turrets[ i ].m_type.Clone();
 
 			// Refactor Phase 5 step 4a: from the type variants
 			Launcher_Type[] launchers = GameData.Get().m_launcher_variants;

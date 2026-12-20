@@ -35,6 +35,11 @@ namespace Iridium.EditorTools
 			return( Write<Rocket_Type, NME_Rocket_Types>( "Rocket", rows, r => r.m_name ) );
 		}
 
+		public static Turret_Type[] Write_Turrets( NME_Turret_Types[] rows )
+		{
+			return( Write<Turret_Type, NME_Turret_Types>( "Turret", rows, r => r.m_name ) );
+		}
+
 		// ----------------------------------------------------------------------------------------------------------
 		// family: the base prefab's name (Assets/Prefabs/Enemies/<family>.prefab) and the variants' folder
 		static TC[] Write<TC, TR>( string family, TR[] rows, Func<TR, string> name ) where TC : Enemy_Type<TR> where TR : class

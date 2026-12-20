@@ -37,7 +37,7 @@ namespace Iridium.EditorTools
 			}
 
 			Compare( p.m_nme_types.m_craft,          gd.m_nme_types.m_craft,          "craft",     d );
-			Compare( p.m_nme_types.m_turrets,        gd.m_nme_types.m_turrets,        "turrets",   d );
+			Compare( p.m_turrets,                    Rows( gd.m_turret_variants ),    "turrets",   d );
 			Compare( p.m_launchers,                  Rows( gd.m_launcher_variants ),  "launchers", d );
 			Compare( p.m_mines,                      Rows( gd.m_mine_variants ),      "mines",     d );
 			Compare( p.m_rockets,                    Rows( gd.m_rocket_variants ),    "rockets",   d );
@@ -66,7 +66,7 @@ namespace Iridium.EditorTools
 			NME_Handler             n = app.m_nme;
 
 			Compare( p.m_nme_types.m_craft,          n.m_craft_types,    "craft",     d );
-			Compare( p.m_nme_types.m_turrets,        n.m_turret_types,   "turrets",   d );
+			Compare( p.m_turrets,        n.m_turret_types,   "turrets",   d );
 			Compare( p.m_launchers,                  n.m_launcher_types, "launchers", d );
 			Compare( p.m_mines,                      n.m_mine_types,     "mines",     d );
 			Compare( p.m_rockets,        n.m_rocket_types,   "rockets",   d );
@@ -180,7 +180,7 @@ namespace Iridium.EditorTools
 				Debug.Log( "CHECK: " + what + " differs: " + d[ i ] );
 
 			Debug.Log( "CHECK: " + what + " vs original text files: " + d.Count + " differences in " + s_compared + " values (" +
-			           p.m_nme_types.m_craft.Length + " craft, " + p.m_nme_types.m_turrets.Length + " turrets, " +
+			           p.m_nme_types.m_craft.Length + " craft, " + p.m_turrets.Length + " turrets, " +
 			           p.m_launchers.Length + " launchers, " + p.m_mines.Length + " mines, " +
 			           p.m_rockets.Length + " rockets, " + p.m_nme_types.m_greeble_health.Length + " greebles, " +
 			           p.m_structures.m_types.Length + " structures, " + p.m_formations.m_formations.Length + " formations, " +

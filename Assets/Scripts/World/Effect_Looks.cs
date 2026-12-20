@@ -51,6 +51,7 @@ namespace Iridium
 			app.m_shields.Update_Look( shown );
 			app.m_shockwaves.Update_Look( shown );
 			app.m_explosions.Update_Look( shown );
+			app.m_awards.Update_Look( shown );
 
 			s_mesh_quads = 0;
 

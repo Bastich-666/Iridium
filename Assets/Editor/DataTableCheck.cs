@@ -38,7 +38,7 @@ namespace Iridium.EditorTools
 
 			Compare( p.m_nme_types.m_craft,          gd.m_nme_types.m_craft,          "craft",     d );
 			Compare( p.m_nme_types.m_turrets,        gd.m_nme_types.m_turrets,        "turrets",   d );
-			Compare( p.m_nme_types.m_launchers,      gd.m_nme_types.m_launchers,      "launchers", d );
+			Compare( p.m_launchers,                  Rows( gd.m_launcher_variants ),  "launchers", d );
 			Compare( p.m_mines,                      Rows( gd.m_mine_variants ),      "mines",     d );
 			Compare( p.m_nme_types.m_rockets,        gd.m_nme_types.m_rockets,        "rockets",   d );
 			Compare( p.m_nme_types.m_greeble_health, gd.m_nme_types.m_greeble_health, "greebles",  d );
@@ -67,7 +67,7 @@ namespace Iridium.EditorTools
 
 			Compare( p.m_nme_types.m_craft,          n.m_craft_types,    "craft",     d );
 			Compare( p.m_nme_types.m_turrets,        n.m_turret_types,   "turrets",   d );
-			Compare( p.m_nme_types.m_launchers,      n.m_launcher_types, "launchers", d );
+			Compare( p.m_launchers,                  n.m_launcher_types, "launchers", d );
 			Compare( p.m_mines,                      n.m_mine_types,     "mines",     d );
 			Compare( p.m_nme_types.m_rockets,        n.m_rocket_types,   "rockets",   d );
 			Compare( p.m_nme_types.m_greeble_health, n.m_greeble_health, "greebles",  d );
@@ -181,7 +181,7 @@ namespace Iridium.EditorTools
 
 			Debug.Log( "CHECK: " + what + " vs original text files: " + d.Count + " differences in " + s_compared + " values (" +
 			           p.m_nme_types.m_craft.Length + " craft, " + p.m_nme_types.m_turrets.Length + " turrets, " +
-			           p.m_nme_types.m_launchers.Length + " launchers, " + p.m_mines.Length + " mines, " +
+			           p.m_launchers.Length + " launchers, " + p.m_mines.Length + " mines, " +
 			           p.m_nme_types.m_rockets.Length + " rockets, " + p.m_nme_types.m_greeble_health.Length + " greebles, " +
 			           p.m_structures.m_types.Length + " structures, " + p.m_formations.m_formations.Length + " formations, " +
 			           p.m_upgrades.m_upgrades.Length + " upgrades, " + p.m_samples.m_samples.Length + " samples, " +

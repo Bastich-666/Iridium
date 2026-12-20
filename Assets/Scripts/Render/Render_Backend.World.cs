@@ -11,8 +11,9 @@
 // where the screen draw put it. Same material, shader state and sorting order as the screen draw, with _World = 1
 // so the shader keeps the real depth and works out the C++ pixel position from where the camera sees it.
 //
-// Not owned yet (drawn only on the screen): shots, explosions, smoke and the other effects drawn by App, and the
-// glow passes. Tile layers are in the world through the level's world copy (Level_Tile_Layer).
+// The effects App draws and the background have their own looks (Effect_Looks). Tile layers are in the world
+// through the level's world copy (Level_Tile_Layer). The tile layer glow outlines, drawn on the screen from their
+// glow buffers, are drawn again here under "Iridium Glow" (Draw_Glow_World).
 // --------------------------------------------------------------------------------------------------------------
 
 using System;
@@ -88,11 +89,15 @@ namespace Iridium
 		{
 			s_world_draws = 0;
 			s_world_quads = 0;
+			s_world_glows = 0;
+			s_glow_used   = 0;
 		}
 
 		// Hide what was drawn last frame and not this one
 		static void End_World()
 		{
+			End_Glow_World();
+
 			s_world_keep.Clear();
 
 			foreach( World_Owner wo in s_world_shown )
@@ -197,10 +202,17 @@ namespace Iridium
 			// The object's transform for this frame (the backend runs before Objects.Sync_Transforms)
 			o.Sync_Transform();
 
-			Transform ot = o.transform;
-			float     k  = Game_World.Depth_K( o.m_scale );
+			int indices = World_Mesh( c, w, h, q0, quads, Game_World.Depth_K( o.m_scale ), o.transform );
 
-			// Corners into the world, relative to the object
+			if( indices > 0 )
+				Show_World( Owner_Slot( o ), c, glow, order, quads, indices );
+		}
+
+		// A draw's quads q0 .. q0 + quads - 1 into the world at depth k, relative to ot, in s_vtemp / s_itemp; the
+		// index count (0 if every triangle is a back face)
+		static int World_Mesh( Command c, float w, float h, int q0, int quads, float k, Transform ot )
+		{
+			// Corners into the world, relative to ot
 			int verts = quads * 4;
 
 			if( s_vtemp.Length < verts )
@@ -238,12 +250,14 @@ namespace Iridium
 				World_Triangle( b, b+2, b+3, ref indices );
 			}
 
-			if( indices == 0 )
-				return;
+			return( indices );
+		}
 
-			World_Slot s = Owner_Slot( o );
-
-			Mesh m = s.mesh;
+		// The mesh World_Mesh built, shown by slot s with the draw's material, shader state and place in the order
+		static void Show_World( World_Slot s, Command c, RenderTexture[] glow, int order, int quads, int indices )
+		{
+			int  verts = quads * 4;
+			Mesh m     = s.mesh;
 
 			m.SetVertexBufferParams( verts, s_layout );
 			m.SetVertexBufferData( s_vtemp, 0, 0, verts, 0, MESH_FLAGS );
@@ -310,37 +324,109 @@ namespace Iridium
 			}
 
 			if( wo.used >= wo.slots.Count )
-			{
-				GameObject go = new GameObject( "World Draw " + wo.slots.Count );
-
-				go.hideFlags = HideFlags.DontSave;
-				go.transform.SetParent( o.transform, false );
-
-				if( Game_World.World_Layer() >= 0 )
-					go.layer = Game_World.World_Layer();
-
-				World_Slot s = new World_Slot();
-
-				s.transform = go.transform;
-				s.filter    = go.AddComponent<MeshFilter>();
-				s.renderer  = go.AddComponent<MeshRenderer>();
-				s.props     = new MaterialPropertyBlock();
-				s.mesh      = new Mesh();
-
-				s.mesh.name      = "Iridium World " + o.name;
-				s.mesh.hideFlags = HideFlags.DontSave;
-				s.mesh.MarkDynamic();
-
-				s.renderer.shadowCastingMode    = ShadowCastingMode.Off;
-				s.renderer.receiveShadows       = false;
-				s.renderer.lightProbeUsage      = LightProbeUsage.Off;
-				s.renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
-				s.renderer.allowOcclusionWhenDynamic = false;
-
-				wo.slots.Add( s );
-			}
+				wo.slots.Add( New_World_Slot( "World Draw " + wo.slots.Count, o.transform, "Iridium World " + o.name ) );
 
 			return( wo.slots[ wo.used++ ] );
+		}
+
+		static World_Slot New_World_Slot( string name, Transform parent, string mesh_name )
+		{
+			GameObject go = new GameObject( name );
+
+			go.hideFlags = HideFlags.DontSave;
+			go.transform.SetParent( parent, false );
+
+			if( Game_World.World_Layer() >= 0 )
+				go.layer = Game_World.World_Layer();
+
+			World_Slot s = new World_Slot();
+
+			s.transform = go.transform;
+			s.filter    = go.AddComponent<MeshFilter>();
+			s.renderer  = go.AddComponent<MeshRenderer>();
+			s.props     = new MaterialPropertyBlock();
+			s.mesh      = new Mesh();
+
+			s.mesh.name      = mesh_name;
+			s.mesh.hideFlags = HideFlags.DontSave;
+			s.mesh.MarkDynamic();
+
+			s.renderer.shadowCastingMode    = ShadowCastingMode.Off;
+			s.renderer.receiveShadows       = false;
+			s.renderer.lightProbeUsage      = LightProbeUsage.Off;
+			s.renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
+			s.renderer.allowOcclusionWhenDynamic = false;
+
+			return( s );
+		}
+
+		// ----------------------------------------------------------------------------------------------------------
+		// Glow (Phase 5 step 2): a screen draw that samples its glow sequence's buffers and has no owner (the tile
+		// layer outline, JEng_Window.Glow_Outline) again in the world, under "Iridium Glow", at depth factor 1 and
+		// at the screen place it covers, so it moves with the camera. It keeps its sequence's pair of glow buffers,
+		// drawn for the screen: the world camera sees the screen exactly, so a buffer pixel is the same pixel there.
+		static GameObject       s_glow_root;
+		static List<World_Slot> s_glow_slots = new List<World_Slot>();
+		static int              s_glow_used;
+
+		public static int s_world_glows;		// glow draws in the world this frame
+
+		static bool Glow_Draw( Command c, RenderTexture[] glow )
+		{
+			return( (glow != null) && ((c.glow == 0) || (c.glow == 1)) );
+		}
+
+		static void Draw_Glow_World( Command c, RenderTexture[] glow, int order, float w, float h )
+		{
+			if( !Game_World.Active() )
+				return;
+
+			if( s_glow_root == null )
+			{
+				s_glow_root = new GameObject( "Iridium Glow" );
+				s_glow_root.hideFlags = HideFlags.DontSave;
+
+				if( Game_World.World_Layer() >= 0 )
+					s_glow_root.layer = Game_World.World_Layer();
+
+				s_glow_slots.Clear();
+			}
+
+			int indices = World_Mesh( c, w, h, 0, c.quads, 1.0f, s_glow_root.transform );
+
+			if( indices == 0 )
+				return;
+
+			if( s_glow_used >= s_glow_slots.Count )
+				s_glow_slots.Add( New_World_Slot( "Glow " + s_glow_slots.Count, s_glow_root.transform, "Iridium World Glow" ) );
+
+			Show_World( s_glow_slots[ s_glow_used++ ], c, glow, order, c.quads, indices );
+
+			s_world_glows++;
+		}
+
+		static void End_Glow_World()
+		{
+			for( int i=s_glow_used; i<s_glow_slots.Count; i++ )
+			{
+				World_Slot s = s_glow_slots[ i ];
+
+				if( (s.renderer != null) && s.renderer.enabled )
+					s.renderer.enabled = false;
+			}
+		}
+
+		static void Release_Glow_World()
+		{
+			foreach( World_Slot s in s_glow_slots )
+				Destroy( s.mesh );
+
+			if( s_glow_root != null )
+				Destroy( s_glow_root );
+
+			s_glow_root = null;
+			s_glow_slots.Clear();
+			s_glow_used = 0;
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
@@ -416,6 +502,8 @@ namespace Iridium
 			s_world_owners.Clear();
 			s_world_shown.Clear();
 			s_world_keep.Clear();
+
+			Release_Glow_World();
 
 			Array.Clear( s_quad_owners, 0, s_quad_owners.Length );
 		}

@@ -273,6 +273,8 @@ namespace Iridium
 							{
 								if( c.owned )
 									Draw_World( c, glow, order, w, h );
+								else if( Glow_Draw( c, glow ) )
+									Draw_Glow_World( c, glow, order, w, h );
 
 								Remember_Draw( c, order );
 

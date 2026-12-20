@@ -128,7 +128,9 @@ namespace Iridium
 		// margin are never drawn. The section vertex space (pixels of the swap chain when the level was set up)
 		// gives the Tilemap's scale. One difference: the C++ drew 90 and 270 degree tiles square (tile width on
 		// both sides); a Tilemap gives them the cell's size.
-		public void Setup_Tilemap( Texture texture, Map_Tile_Layer layer, Map_Tile_Layer world )
+		// Phase 5 step 2: the layer is the one in the level's world copy (Game_World); the draw puts it where the
+		// world camera shows the game's picture (Place_World) and the backend gives it the draw's state.
+		public void Setup_Tilemap( Texture texture, Map_Tile_Layer world )
 		{
 			App app = App.app;
 
@@ -150,7 +152,7 @@ namespace Iridium
 				m_section_used[ s ] = Columns_Used( (uint)x1, (uint)x2 );
 			}
 
-			Tilemap tm = layer.GetComponent<Tilemap>();
+			Tilemap tm = world.GetComponent<Tilemap>();
 
 			// Tiles past the last section's margin
 			int end = (int)((m_num_h_sections + 1) * osw);
@@ -160,17 +162,9 @@ namespace Iridium
 				BoundsInt b = new BoundsInt( end, -(int)m_height, 0, (int)m_width - end, (int)m_height, 1 );
 
 				tm.SetTilesBlock( b, new TileBase[ b.size.x * b.size.y ] );
-
-				// The world copy shows what is drawn
-				if( world != null )
-					world.GetComponent<Tilemap>().SetTilesBlock( b, new TileBase[ b.size.x * b.size.y ] );
 			}
 
-			m_world        = (world != null) ? world.transform : null;
-
-			// The world copy is drawn with the same state as this layer's screen draw (Phase 5)
-			if( world != null )
-				Render_Backend.Pair_World_Tilemap( layer.GetComponent<TilemapRenderer>(), world.GetComponent<TilemapRenderer>() );
+			m_world        = world.transform;
 			m_world_frame  = -1;
 			m_world_placed = false;
 
@@ -182,7 +176,8 @@ namespace Iridium
 
 			m_tile_map = new Vector4( tw / cell, th / cell, -0.5f * tw, 0.5f * th );
 
-			m_renderer = layer.GetComponent<TilemapRenderer>();
+			// Shown when drawn (the backend turns off the layers not drawn in a frame)
+			m_renderer = world.GetComponent<TilemapRenderer>();
 			m_renderer.enabled = false;
 
 			Free_Glow_Mesh();

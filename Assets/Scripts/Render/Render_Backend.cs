@@ -50,7 +50,6 @@ using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
-using UnityEngine.Tilemaps;
 
 namespace Iridium
 {
@@ -280,7 +279,7 @@ namespace Iridium
 								depth_used = true;
 							}
 
-							// The game's picture is the world camera's in a level: its screen renderers stay off, but
+							// The game's picture is the world camera's in a level: it has no screen renderers, but
 							// each draw still takes its place in the order, which its world copy uses
 							bool hide = world && (i >= s_game_first) && (i < s_game_end);
 
@@ -322,11 +321,13 @@ namespace Iridium
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
-		// hide: placed and ordered as usual with its renderer off (the world camera shows the draw's world copy)
+		// hide: the game's picture in a level, which the world camera shows (the draw's world copies): it takes its
+		// place in the order (if it draws anything) but no screen renderer. A tile layer draw is always the layer in
+		// the level's world copy.
 		static bool Draw_Screen( Command c, RenderTexture[] glow, int order, bool hide )
 		{
 			if( c.tilemap != null )
-				return( Draw_Tilemap_Screen( c, glow, order, hide ) );
+				return( Draw_Tilemap_World( c, glow, order ) );
 
 			float det  = (c.world.m00 * c.world.m11) - (c.world.m01 * c.world.m10);
 			int   cull = (det > 0.0f) ? 1 : (det < 0.0f) ? -1 : 0;
@@ -335,6 +336,9 @@ namespace Iridium
 
 			if( (cm == null) || cm.empty )
 				return( false );
+
+			if( hide )
+				return( true );
 
 			// Slots are used in order (Tilemap draws take a place in the order but no slot)
 			if( s_slots_used >= s_slots.Count )
@@ -358,8 +362,8 @@ namespace Iridium
 			Set_Props( s.props, c, glow );
 			s.renderer.SetPropertyBlock( s.props );
 
-			if( s.renderer.enabled == hide )
-				s.renderer.enabled = !hide;
+			if( !s.renderer.enabled )
+				s.renderer.enabled = true;
 
 			return( true );
 		}
@@ -836,12 +840,7 @@ namespace Iridium
 		{
 			int n = 0;
 
-			if( c.tilemap != null )
-			{
-				if( !s_world_tilemaps.TryGetValue( c.tilemap, out TilemapRenderer wr ) || (wr == null) )
-					n = 1;
-			}
-			else if( Glow_Draw( c, glow ) || ((c.sprite != null) && s_look_sprites.Contains( c.sprite )) )
+			if( (c.tilemap != null) || Glow_Draw( c, glow ) || ((c.sprite != null) && s_look_sprites.Contains( c.sprite )) )
 			{
 				n = 0;
 			}

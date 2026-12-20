@@ -5,8 +5,8 @@
 // Built from the level prefab (Level_Map) and its baked grids (Level_Grids, refactor Phase 3f) when the levels are
 // set up. The current level's prefab is instantiated when it is set up (Instantiate), one instance at a time, and
 // its Tilemaps are what the layers draw.
-// Refactor Phase 5: a second instance is the level in the game world (Game_World), still at the origin on the World
-// layer, with its markers at their depths; the drawing instance is hidden until the tile layers draw themselves.
+// Refactor Phase 5: that instance is the level in the game world (Game_World), at the origin on the World layer,
+// with its markers at their depths; the world camera shows it (the backend's flat copy went after the switch).
 // Editor/LevelCheck.cs compares this with the same values worked out from a fresh parse of the original .tmx.
 // --------------------------------------------------------------------------------------------------------------
 
@@ -33,13 +33,9 @@ namespace Iridium
 
 		public float              m_bottom_offset;
 
-		// The one instance of a level prefab (the current level's)
-		static Level_Map          s_instance;
+		// The one instance of a level prefab (the current level's): the level in the world (Game_World), at the
+		// origin on the World layer
 		static Level_Tiles        s_instance_of;
-
-		// Refactor Phase 5: the current level in the world (Game_World), still at the origin on the World layer.
-		// The backend's instance above still draws the frame (hidden in the Hierarchy) until the tile layers draw
-		// themselves; then this is the only one.
 		static Level_Map          s_world;
 
 		public Level_Tiles()
@@ -318,26 +314,15 @@ namespace Iridium
 		// Make this level's instance the one drawn (the C++ built its section sprites here: Generate_Buffers)
 		public void Instantiate()
 		{
-			if( (s_instance_of == this) && (s_instance != null) )
+			if( (s_instance_of == this) && (s_world != null) )
 				return;
 
 			Release_Instance();
 
 			s_instance_of = this;
-			s_instance    = UnityEngine.Object.Instantiate( m_map );
 
-			s_instance.name      = m_map.name;
-			s_instance.hideFlags = HideFlags.DontSave | HideFlags.HideInHierarchy;
-
-			Render_Backend.Adopt( s_instance.transform );
-
-			// This instance only draws tiles: what is placed in the level is read from the prefab asset
-			// (NME_Handler.Setup), so its object layers go (they showed in the Scene view at the backend's pixel
-			// scale). The world copy below keeps them.
-			foreach( Map_Object_Layer ol in s_instance.GetComponentsInChildren<Map_Object_Layer>( true ) )
-				UnityEngine.Object.DestroyImmediate( ol.gameObject );
-
-			// The world copy (Phase 5), at the origin: the prefab's own space is the world
+			// At the origin: the prefab's own space is the world. What is placed in the level is read from the
+			// prefab asset (NME_Handler.Setup); the instance's markers show where it went (Place_Markers).
 			s_world = UnityEngine.Object.Instantiate( m_map );
 
 			s_world.name      = "World: " + m_map.name;
@@ -356,7 +341,7 @@ namespace Iridium
 				Map_Tile_Layer   world = s_world.m_tile_layers[ i ];
 
 				if( (l != null) && l.m_visible )
-					l.Setup_Tilemap( texture, s_instance.m_tile_layers[ i ], world );
+					l.Setup_Tilemap( texture, world );
 				else
 					world.GetComponent<TilemapRenderer>().enabled = false;		// not drawn in the game either
 			}
@@ -385,8 +370,6 @@ namespace Iridium
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		static void Release_Instance()
 		{
-			Render_Backend.Clear_World_Tilemaps();
-
 			if( s_instance_of != null )
 			{
 				for( uint i=0; i<s_instance_of.m_num_layers; i++ )
@@ -398,14 +381,6 @@ namespace Iridium
 				}
 			}
 
-			if( s_instance != null )
-			{
-				if( Application.isPlaying )
-					UnityEngine.Object.Destroy( s_instance.gameObject );
-				else
-					UnityEngine.Object.DestroyImmediate( s_instance.gameObject );
-			}
-
 			if( s_world != null )
 			{
 				if( Application.isPlaying )
@@ -414,7 +389,6 @@ namespace Iridium
 					UnityEngine.Object.DestroyImmediate( s_world.gameObject );
 			}
 
-			s_instance    = null;
 			s_instance_of = null;
 			s_world       = null;
 

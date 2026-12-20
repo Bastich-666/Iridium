@@ -1,20 +1,19 @@
 // --------------------------------------------------------------------------------------------------------------
 // Render backend, Tilemap draws (refactor Phase 3).
 //
-// A level's tile layers are the Tilemaps of its prefab (Assets/Levels). The game instantiates the current level
-// (Level_Tiles.Instantiate) and puts it under the backend's root here. Where the C++ drew a tile layer section
-// (Level_Tile_Layer.Render) the game records a Tilemap draw instead, with the world matrix and render state the
-// section's Sprite.Render would have had. The backend then drives that layer's TilemapRenderer the way it drives
-// its own MeshRenderer slots:
+// A level's tile layers are the Tilemaps of its prefab (Assets/Levels). The game instantiates the current level in
+// the world (Level_Tiles.Instantiate, Game_World). Where the C++ drew a tile layer section (Level_Tile_Layer.Render)
+// the game records a Tilemap draw instead, with the world matrix and render state the section's Sprite.Render would
+// have had, and puts the layer in the world where that draw shows it (Level_Tile_Layer.Place_World). The backend
+// then gives the layer's TilemapRenderer the draw's state:
 //   sortingOrder  - the draw's position in the frame
-//   transform     - the section's world matrix, times the mapping from Tilemap local units to the section's
-//                   vertex space (pixels at the time the level was set up, as the C++ baked its sections)
-//   material      - the blend and Z mode's material (Iridium/Sprite), with the shader state in a property block
-//                   (_TileMap gives the shader that mapping, for the heat shader and the v up sprite UVs)
+//   material      - the blend and Z mode's material (Iridium/Sprite) in world mode, with the shader state in a
+//                   property block (_TileMap maps Tilemap local units to the section's vertex space, pixels at the
+//                   time the level was set up, for the heat shader and the v up sprite UVs)
 // A glow draw (into the glow buffers) draws the layer's tiles baked into one mesh (Bake_Tilemap, made when the
-// level is set up for layers that glow) with its own matrix, like any other glow draw. (DrawRenderer on the
-// TilemapRenderer drew with a stale transform: the renderer is moved for the screen draw in the same frame.)
-// TilemapRenderers that were not drawn in a frame are disabled.
+// level is set up for layers that glow) with the section's matrix, like any other glow draw.
+// TilemapRenderers that were not drawn in a frame are disabled. (Phase 5 step 2: the backend's flat copy of the
+// level, which drew the frame before the world camera did, is gone.)
 // --------------------------------------------------------------------------------------------------------------
 
 using System;
@@ -94,22 +93,6 @@ namespace Iridium
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
-		// The current level's instance goes under the root (JEng space)
-		public static void Adopt( Transform t )
-		{
-			if( !Setup() )
-				return;
-
-			t.SetParent( s_root, false );
-			t.localPosition = Vector3.zero;
-			t.localRotation = Quaternion.identity;
-			t.localScale    = Vector3.one;
-
-			// Refactor Phase 5: on the Screen layer with the rest of the backend's drawing
-			Game_World.Set_Layer( t.gameObject, Game_World.Screen_Layer() );
-		}
-
-		// ----------------------------------------------------------------------------------------------------------
 		// Record a Tilemap draw (world has no rotation: tile layers are never rotated)
 		public static void Draw_Tilemap( TilemapRenderer r, Mesh glow_mesh, Vector4 tile_map, Matrix4x4 world, Texture texture, RGBA colour, int blend, int zmode, bool filter, int mode )
 		{
@@ -148,17 +131,9 @@ namespace Iridium
 			return( Matrix4x4.TRS( new Vector3( world.m03 + (world.m00 * tile_map.z), world.m13 + (world.m11 * tile_map.w), world.m23 ), Quaternion.identity, new Vector3( world.m00 * tile_map.x, world.m11 * tile_map.y, 1.0f ) ) );
 		}
 
-		static void Place_Tilemap( Command c )
-		{
-			Transform t = c.tilemap.transform;
-			Matrix4x4 m = Tilemap_Local( c );
-
-			t.localPosition = m.GetPosition();
-			t.localRotation = Quaternion.identity;
-			t.localScale    = new Vector3( m.m00, m.m11, 1.0f );
-		}
-
-		static bool Draw_Tilemap_Screen( Command c, RenderTexture[] glow, int order, bool hide )
+		// The layer in the level's world copy (Level_Tile_Layer.Place_World puts it where the draw goes) gets the
+		// draw's state in world mode and its place in the order
+		static bool Draw_Tilemap_World( Command c, RenderTexture[] glow, int order )
 		{
 			TilemapRenderer r = c.tilemap;
 
@@ -166,9 +141,7 @@ namespace Iridium
 				return( false );
 
 			if( !s_tilemaps_drawn.Add( r ) )
-				Warn( ref s_tilemap_warnings, "Tilemap " + r.name + " drawn to the screen twice in a frame" );
-
-			Place_Tilemap( c );
+				Warn( ref s_tilemap_warnings, "Tilemap " + r.name + " drawn twice in a frame" );
 
 			r.sharedMaterial = s_materials[ c.pass ];
 			r.sortingOrder   = Math.Min( order, short.MaxValue );
@@ -177,25 +150,11 @@ namespace Iridium
 
 			Set_Props( p, c, glow );
 			p.SetVector( ID_TileMap, c.tile_map );
+			p.SetFloat( ID_World, 1.0f );
 			r.SetPropertyBlock( p );
 
-			// Hidden: the world camera shows the layer's world copy (Phase 5 step 2)
-			if( r.enabled == hide )
-				r.enabled = !hide;
-
-			// Refactor Phase 5: the level's world copy of this layer, with the same state in world mode
-			if( s_world_tilemaps.TryGetValue( r, out TilemapRenderer wr ) && (wr != null) )
-			{
-				wr.sharedMaterial = r.sharedMaterial;
-				wr.sortingOrder   = r.sortingOrder;
-
-				MaterialPropertyBlock wp = Tilemap_Props( wr );
-
-				Set_Props( wp, c, glow );
-				wp.SetVector( ID_TileMap, c.tile_map );
-				wp.SetFloat( ID_World, 1.0f );
-				wr.SetPropertyBlock( wp );
-			}
+			if( !r.enabled )
+				r.enabled = true;
 
 			s_tilemap_draws++;
 
@@ -284,23 +243,6 @@ namespace Iridium
 		// ----------------------------------------------------------------------------------------------------------
 		static Dictionary<TilemapRenderer, MaterialPropertyBlock> s_tilemap_props = new Dictionary<TilemapRenderer, MaterialPropertyBlock>();
 
-		// Refactor Phase 5: each drawn layer's copy in the level's world copy (Level_Tile_Layer.Setup_Tilemap)
-		static Dictionary<TilemapRenderer, TilemapRenderer> s_world_tilemaps = new Dictionary<TilemapRenderer, TilemapRenderer>();
-
-		public static void Pair_World_Tilemap( TilemapRenderer screen, TilemapRenderer world )
-		{
-			if( (screen != null) && (world != null) )
-				s_world_tilemaps[ screen ] = world;
-		}
-
-		public static void Clear_World_Tilemaps()
-		{
-			foreach( TilemapRenderer wr in s_world_tilemaps.Values )
-				if( wr != null )
-					s_tilemap_props.Remove( wr );
-
-			s_world_tilemaps.Clear();
-		}
 		public static int s_tilemap_warnings;
 
 		static MaterialPropertyBlock Tilemap_Props( TilemapRenderer r )

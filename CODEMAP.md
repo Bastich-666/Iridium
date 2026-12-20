@@ -38,7 +38,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **Shockwaves**: `port/Shockwave.cs`: `Shockwaves`, `Shockwave`. C++: `Shockwave.cpp`
 - **Smoke particles**: `port/Smoke.cs`: `Smoke_Handler`, `Smoke_Emitter`. C++: `Smoke.cpp`
 
-- **Game world (Phase 5)**: `new/World/Game_World.cs`: `Game_World`, the one place game and world space meet (the level prefab's space, a perspective world camera that reproduces the game's projection, depth from the scale); the world copy of the level is made in `Level_Tiles.Instantiate` (World layer), its tile layers placed by `Level_Tile_Layer.Place_World`. The backend's drawing is on the Screen layer.
+- **Game world (Phase 5)**: `new/World/Game_World.cs`: `Game_World`, the one place game and world space meet (the level prefab's space, a perspective world camera that reproduces the game's projection, depth from the scale); the level's one instance, in the world, is made in `Level_Tiles.Instantiate` (World layer), its tile layers placed by `Level_Tile_Layer.Place_World`. The backend's drawing is on the Screen layer.
 
 ## Enemies (port)
 
@@ -105,7 +105,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **Object looks (Phase 5 step 2)**: `new/World/Object_Look.cs`: `Object_Look`, an object's own renderer ("Look" child, World layer) set every frame from `Object.Update_Look` (`Begin` / `Frame` / `End`, a "Part n" child per sprite frame), on the screen or not; quad from `Sprite.Quad` (shared with the batch), state from `Render_Backend.Look_State`. Families with looks: greebles, turrets, silos, mines, launchers
 - **Effect looks (Phase 5 step 2)**: `new/World/Effect_Looks.cs`: `Effect_Looks`, pooled GameObjects ("Iridium Effects" root, World layer) holding an `Object_Look` per live effect App draws itself (`Object_Look.Begin_Effect`), set from each system's `Update_Look` via `Effect_Looks.Update` in `Objects.Sync_Transforms`. Effects with looks: shields, shockwaves, awards, shots. `new/World/Effect_Mesh.cs`: `Effect_Mesh`, one renderer per sprite batch rebuilt every frame with every live effect's quads (`Effect_Looks.Mesh`), quads from `Object_Look.World_Quad` (or a batch's own frames, `Batch_K`, through `Object_Look.Quad_To_World`). Effects in meshes: explosions, smoke, the background (`Game_World.BACKGROUND_K`)
 - **Object draws in the game world (Phase 5)**: `new/Render/Render_Backend.World.cs`: the quads each object added (`Sprite.s_owner` / `m_owners`, set by `App.Render_Owned`) drawn again as "World Draw n" children of its GameObject on the World layer; the tile layer glow outlines again under "Iridium Glow" (`Draw_Glow_World`); the level's world copy tile layers get the same state (`Pair_World_Tilemap`); the shader's `_World` mode
-- **Tilemap draws**: `new/Render/Render_Backend.Tilemaps.cs`: `Render_Backend`. C++: `TMX Control.cpp` (section drawing)
+- **Tilemap draws**: `new/Render/Render_Backend.Tilemaps.cs`: `Render_Backend` (`Draw_Tilemap_World`: the layer in the level's world copy gets the draw's state; the level has no screen copy). C++: `TMX Control.cpp` (section drawing)
 - **Sprite sheets**: `new/Render/SpriteSheet.cs`, `SpriteSet.cs`, `SpriteSheetLoad.cs`: `SpriteSheet`, `SpriteSet`. JEng5: `Sprite.cpp` (`Load`)
 - **.spr parser (editor only)**: `new/Render/Import/SpriteParse.cs`, `SpriteSheetStore.cs`: `Sprite` partial. JEng5: `Sprite.cpp`
 - **Shader**: `Assets/Shaders/Sprite.shader` (`Iridium/Sprite`). JEng5: `Shader/`

@@ -3,6 +3,9 @@
 //
 // Original: Iridium (c) J.S.Roberts 2016 - 2019
 // Description: Smoke effect
+//
+// Refactor Phase 5 step 2: the live smoke particles are also drawn in the game world, one Effect_Mesh per sprite
+// batch (Effect_Looks), set every frame from Update_Look with the frames Render adds.
 // --------------------------------------------------------------------------------------------------------------
 
 using System;
@@ -81,6 +84,34 @@ namespace Iridium
 					}
 				}
 			}
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Refactor Phase 5 step 2: the frame Render adds, worked out as Render does (it takes no random numbers) but
+		// changing nothing, at the depth of its game scale (scl), on the screen or not. A particle whose timer has
+		// run out shows nothing (Render turns it off). The batches it joins: GFX_Smoke (App.Render_Game, air) or
+		// GFX_Smoke_Back (ground), both drawn S_Alpha|S_Filter|S_Clear
+		public void Update_Look()
+		{
+			if( !m_active || m_timer.Expired() )
+				return;
+
+			const uint BATCH = S_Alpha|S_Filter|S_Clear;
+
+			App   app = App.app;
+			float pct = m_timer.Percent_Elapsed();
+			float scl = m_scale + (0.15f * pct);
+			bool  air = (scl > 1.06);
+			v2d   osp = app.Rel( m_pos ) * (scl + app.m_level.m_bottom_offset);
+			float rot = (D45 * pct) + m_bang;
+			float sz  = m_size + (pct * m_expansion);
+			RGBA  clr = new RGBA( 1,1,1, (float)Math.Sin( pct*D180 ) * 0.3f );
+
+			osp.y /= app.m_jwin.Get_Swap_Chain().Get_Aspect();
+			osp   += new v2d( 0.5f, 0.5f );
+
+			Effect_Looks.Mesh( app.m_gfx[ air ? GFX_Smoke : GFX_Smoke_Back ], BATCH, air ? "Smoke" : "Smoke (ground)" )
+			            .Frame( 0, osp, new v2d(sz,-1), rot, clr, S_Alpha|S_Centre, scl );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -327,6 +358,19 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Refactor Phase 5 step 2: every live particle's frame in the effect meshes. Render shows nothing for an
+		// emitter that is off or has no rate; one clipped for being far from the camera still shows, as the
+		// objects do off the screen (its particles stand still until it is back in range, as in the game)
+		public void Update_Look()
+		{
+			if( !m_active || (m_rate == 0.0f) )
+				return;
+
+			for( uint i=0; i<MAX_Emitter_Particles; i++ )
+				m_particles[ i ].Update_Look();
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public void Pause()
 		{
 			uint           i;
@@ -405,6 +449,18 @@ namespace Iridium
 
 			for( i=0; i<m_emitter_max; i++ )
 				m_emitters[ i ].Render();
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Refactor Phase 5 step 2: every live smoke particle's frame in the effect meshes (Effect_Looks.Update);
+		// none out of a level
+		public void Update_Look( bool shown )
+		{
+			if( !shown )
+				return;
+
+			for( uint i=0; i<m_emitter_max; i++ )
+				m_emitters[ i ].Update_Look();
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

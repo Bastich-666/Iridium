@@ -36,6 +36,11 @@ namespace Iridium
 			return( Variant_Name( m_rocket ) );
 		}
 
+		// Previews: the setup gives the rocket the object's rotation
+		public override float Preview_Rot()
+		{
+			return( m_rot );
+		}
 		public override void Spawn( Enemy_Spawner spawner, v2d p, v2d sz )
 		{
 			NME_Rocket rocket = Objects.Make<NME_Rocket>();

@@ -7,6 +7,7 @@
 //   - silos: an instance of Silo.prefab, referring to their child's variant (Spawn_Silo.m_child).
 //   - paths: an instance of Path.prefab, referring to their craft's variant (Spawn_Path.m_craft_variant).
 //   - the kinds with no type (greebles, engines, pushers, ...): an instance of their class's prefab.
+//   - laser walls: an instance of LaserWall.prefab with a handle per point (Spawn_Laser_Wall.Make_Handles).
 // The marker's other components (a path's spline) are copied across.
 //
 // Swap keeps the object's place among its siblings (the order the game sets them up in) and its transform. An
@@ -36,6 +37,8 @@ namespace Iridium.EditorTools
 			// Kinds that refer to the variant (the object is an instance of its class's prefab)
 			public Type                                 m_enemy;		// null: the object is the variant's instance
 			public Action<Level_Spawn, Enemy_Type_Base> m_refer;
+
+			public Action<Level_Spawn>                  m_after;		// after the swap (laser wall handles)
 		}
 
 		static readonly Dictionary<Type, Kind> s_kinds = new Dictionary<Type, Kind>
@@ -79,6 +82,7 @@ namespace Iridium.EditorTools
 			{ typeof( Spawn_Pusher ),  new Kind { m_enemy = typeof( NME_Pusher )  } },
 			{ typeof( Spawn_Formation ), new Kind { m_enemy = typeof( NME_Path ) } },				// the craft are the formation's
 			{ typeof( Spawn_Asteroids ), new Kind { m_enemy = typeof( NME_Asteroid_Spawner ) } },
+			{ typeof( Spawn_Laser_Wall ), new Kind { m_enemy = typeof( NME_Laser_Wall ), m_after = s => ((Spawn_Laser_Wall)s).Make_Handles() } },
 		};
 
 		// The family a silo's child is looked up in (NME_Silo.Init_*)
@@ -187,6 +191,9 @@ namespace Iridium.EditorTools
 
 			if( kind.m_refer != null )
 				kind.m_refer( spawn, variant );
+
+			if( kind.m_after != null )
+				kind.m_after( spawn );
 
 			UnityEngine.Object.DestroyImmediate( p.gameObject );
 			s_swapped++;

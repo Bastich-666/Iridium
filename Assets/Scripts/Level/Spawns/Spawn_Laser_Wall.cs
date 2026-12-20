@@ -3,8 +3,15 @@
 //
 // Settings (NME_Laser_Wall::Setup): none for a permanent wall, else "<count> <id> <id> ...", the objects that
 // keep it up (count clamped to MAX_LDendancies).
+//
+// Refactor Phase 5 step 4b (James, 2026-12-20): placed as an instance of LaserWall.prefab, with one child handle per
+// point (Level_Point, in order): drag them in the Scene view to move the wall's ends. The wall and its collision
+// polygon read their points from the handles when the level is set up (Make_Poly), so beam and collision stay
+// together. With no handles, the points are m_points (a marker).
 // --------------------------------------------------------------------------------------------------------------
 
+using System.Collections.Generic;
+using UnityEngine;
 using static Iridium.CRT;
 
 namespace Iridium
@@ -47,6 +54,55 @@ namespace Iridium
 			m_permanent = false;
 
 			return( true );
+		}
+
+		// ----------------------------------------------------------------------------------------------------------
+		// The points: the handles (children with Level_Point, in sibling order), else m_points
+		List<Level_Point> Handles()
+		{
+			List<Level_Point> list = new List<Level_Point>();
+
+			foreach( Transform c in transform )
+			{
+				Level_Point h = c.GetComponent<Level_Point>();
+
+				if( h != null )
+					list.Add( h );
+			}
+
+			return( list );
+		}
+
+		public override int Point_Count()
+		{
+			List<Level_Point> h = Handles();
+
+			return( (h.Count > 0) ? h.Count : base.Point_Count() );
+		}
+
+		public override Vector2 Point( int i )
+		{
+			List<Level_Point> h = Handles();
+
+			return( (h.Count > 0) ? h[ i ].Offset() : base.Point( i ) );
+		}
+
+		// The importer: a handle per point, in place of m_points
+		public void Make_Handles()
+		{
+			if( (m_points == null) || (Handles().Count > 0) )
+				return;
+
+			for( int i=0; i<m_points.Length; i++ )
+			{
+				GameObject  go = new GameObject( "Point " + i );
+				Level_Point h  = go.AddComponent<Level_Point>();
+
+				go.transform.SetParent( transform, false );
+				h.Set_Offset( m_points[ i ] );
+			}
+
+			m_points = null;
 		}
 
 		// ----------------------------------------------------------------------------------------------------------

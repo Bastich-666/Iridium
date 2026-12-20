@@ -42,6 +42,44 @@ namespace Iridium
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
+		// Refactor Phase 5 step 4 (previews): the frame the Scene view shows for the object (Enemy_Preview); by
+		// default its type's (a typed enemy, the variant it is an instance of)
+		public virtual bool Preview( out Preview_Frame f )
+		{
+			Enemy_Type_Base t = GetComponent<Enemy_Type_Base>();
+
+			if( t != null )
+				return( t.Preview( this, out f ) );
+
+			f = new Preview_Frame();
+
+			return( false );
+		}
+
+		// The frame's rotation (radians, anticlockwise), as the setup gives it to the enemy
+		public virtual float Preview_Rot()
+		{
+			return( 0.0f );
+		}
+
+		// The setup centres the enemy in the object's box ("Tile centring"); otherwise it stands at the object's
+		// top left
+		public virtual bool Preview_Centred()
+		{
+			return( false );
+		}
+
+#if UNITY_EDITOR
+		protected virtual void OnValidate()
+		{
+			Enemy_Preview p = GetComponent<Enemy_Preview>();
+
+			if( p != null )
+				p.Refresh_Later();
+		}
+#endif
+
+		// ----------------------------------------------------------------------------------------------------------
 		// The 'h' / 'n' checks of the setup code
 		public bool Mode_Ok()
 		{

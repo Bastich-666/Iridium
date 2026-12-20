@@ -257,7 +257,7 @@ namespace Iridium
 			if( !s.Mode_Ok() )
 				return( false );
 
-			return( Init( null, s.m_turret, p, sz, s.m_id, s.m_scale, s.m_drop_credits ) );
+			return( Init( null, s.Type_Name(), p, sz, s.m_id, s.m_scale, s.m_drop_credits ) );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

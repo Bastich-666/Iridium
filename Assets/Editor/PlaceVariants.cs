@@ -41,6 +41,10 @@ namespace Iridium.EditorTools
 				m_variants = gd => gd.m_rocket_variants,
 				m_get      = s => ((Spawn_Rocket)s).m_rocket,
 				m_set      = (s, v) => ((Spawn_Rocket)s).m_rocket = v } },
+			{ typeof( Spawn_Turret ), new Kind {
+				m_variants = gd => gd.m_turret_variants,
+				m_get      = s => ((Spawn_Turret)s).m_turret,
+				m_set      = (s, v) => ((Spawn_Turret)s).m_turret = v } },
 		};
 
 		public static int s_swapped, s_unmatched;

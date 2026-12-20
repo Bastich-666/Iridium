@@ -45,11 +45,18 @@ namespace Iridium.EditorTools
 			return( Write<Structure_Type, NME_Structure_Types>( "Structure", rows, r => r.m_name ) );
 		}
 
-		// ----------------------------------------------------------------------------------------------------------
-		// family: the base prefab's name (Assets/Prefabs/Enemies/<family>.prefab) and the variants' folder
-		static TC[] Write<TC, TR>( string family, TR[] rows, Func<TR, string> name ) where TC : Enemy_Type<TR> where TR : class
+		// Craft are flown by path walkers: variants of PathWalker.prefab, in their own folder
+		public static Craft_Type[] Write_Craft( NME_Craft_Types[] rows )
 		{
-			string     base_path = ROOT + "/" + family + ".prefab";
+			return( Write<Craft_Type, NME_Craft_Types>( "Craft", rows, r => r.m_name, "PathWalker" ) );
+		}
+
+		// ----------------------------------------------------------------------------------------------------------
+		// family: the variants' folder (Assets/Prefabs/Enemies/<family>), and the base prefab's name
+		// (Assets/Prefabs/Enemies/<base>.prefab) unless it is given apart
+		static TC[] Write<TC, TR>( string family, TR[] rows, Func<TR, string> name, string base_name = null ) where TC : Enemy_Type<TR> where TR : class
+		{
+			string     base_path = ROOT + "/" + (base_name ?? family) + ".prefab";
 			string     folder    = ROOT + "/" + family;
 			GameObject basep     = AssetDatabase.LoadAssetAtPath<GameObject>( base_path );
 

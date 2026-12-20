@@ -36,7 +36,7 @@ namespace Iridium.EditorTools
 				return( 1 );
 			}
 
-			Compare( p.m_nme_types.m_craft,          gd.m_nme_types.m_craft,          "craft",     d );
+			Compare( p.m_craft,                      Rows( gd.m_craft_variants ),     "craft",     d );
 			Compare( p.m_turrets,                    Rows( gd.m_turret_variants ),    "turrets",   d );
 			Compare( p.m_launchers,                  Rows( gd.m_launcher_variants ),  "launchers", d );
 			Compare( p.m_mines,                      Rows( gd.m_mine_variants ),      "mines",     d );
@@ -65,7 +65,7 @@ namespace Iridium.EditorTools
 			List<string>            d = new List<string>();
 			NME_Handler             n = app.m_nme;
 
-			Compare( p.m_nme_types.m_craft,          n.m_craft_types,    "craft",     d );
+			Compare( p.m_craft,          n.m_craft_types,    "craft",     d );
 			Compare( p.m_turrets,        n.m_turret_types,   "turrets",   d );
 			Compare( p.m_launchers,                  n.m_launcher_types, "launchers", d );
 			Compare( p.m_mines,                      n.m_mine_types,     "mines",     d );
@@ -107,7 +107,7 @@ namespace Iridium.EditorTools
 				{
 					for( int j=0; (pf[i].m_data != null) && (j < pf[i].m_data.Length); j++ )
 					{
-						int pi = (pf[i].m_data[j].m_type != null) ? Array.IndexOf( p.m_nme_types.m_craft, pf[i].m_data[j].m_type ) : -1;
+						int pi = (pf[i].m_data[j].m_type != null) ? Array.IndexOf( p.m_craft, pf[i].m_data[j].m_type ) : -1;
 						int gi = (gf[i].m_data[j].m_type != null) ? Array.IndexOf( n.m_craft_types,       gf[i].m_data[j].m_type ) : -1;
 
 						if( pi != gi )
@@ -180,7 +180,7 @@ namespace Iridium.EditorTools
 				Debug.Log( "CHECK: " + what + " differs: " + d[ i ] );
 
 			Debug.Log( "CHECK: " + what + " vs original text files: " + d.Count + " differences in " + s_compared + " values (" +
-			           p.m_nme_types.m_craft.Length + " craft, " + p.m_turrets.Length + " turrets, " +
+			           p.m_craft.Length + " craft, " + p.m_turrets.Length + " turrets, " +
 			           p.m_launchers.Length + " launchers, " + p.m_mines.Length + " mines, " +
 			           p.m_rockets.Length + " rockets, " + p.m_nme_types.m_greeble_health.Length + " greebles, " +
 			           p.m_structures.Length + " structures, " + p.m_formations.m_formations.Length + " formations, " +

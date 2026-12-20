@@ -479,10 +479,13 @@ namespace Iridium
 			NMETypeTables t = GameData.Get().m_nme_types;
 			uint          i;
 
-			m_num_nme_craft_types = (uint)t.m_craft.Length;
+			// Refactor Phase 5 step 4a: from the type variants
+			Craft_Type[] craft = GameData.Get().m_craft_variants;
+
+			m_num_nme_craft_types = (uint)craft.Length;
 			m_craft_types         = new NME_Craft_Types[ m_num_nme_craft_types ];
 			for( i=0; i<m_num_nme_craft_types; i++ )
-				m_craft_types[ i ] = t.m_craft[ i ].Clone();
+				m_craft_types[ i ] = craft[ i ].m_type.Clone();
 
 			// Refactor Phase 5 step 4a: from the type variants
 			Turret_Type[] turrets = GameData.Get().m_turret_variants;

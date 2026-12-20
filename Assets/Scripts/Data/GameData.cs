@@ -3,7 +3,7 @@
 //
 // The tables were imported once from the original text files (Iridium > Import Data Tables) and are now the
 // master copy: edit them in the inspector. Re-running the import overwrites any edits. The enemy type tables are
-// moving to prefab variants, one family at a time (Enemy_Type, refactor Phase 5 step 4a).
+// prefab variants, one per row (Enemy_Type, refactor Phase 5 step 4a), listed here in table order.
 // The sprite sheets come from the .spr files (Iridium > Import Sprite Sheets) and are found by their path: plain
 // ones as SpriteSets here, the rest as SpriteSheet assets. The assembly prefabs (Iridium > Import Assemblies) are
 // found by their file name, the enemy prefabs (Iridium > Make Enemy Prefabs) by their component class.
@@ -16,7 +16,7 @@ namespace Iridium
 {
 	public class GameData : ScriptableObject
 	{
-		public NMETypeTables  m_nme_types;            // the families not moved to variants yet
+		public NMETypeTables  m_nme_types;            // the greeble health (the type rows are the variants below)
 
 		// Refactor Phase 5 step 4a: the type variants, in the original table order (Enemy_Type)
 		public Mine_Type[]    m_mine_variants;
@@ -24,6 +24,7 @@ namespace Iridium
 		public Rocket_Type[]  m_rocket_variants;
 		public Turret_Type[]  m_turret_variants;
 		public Structure_Type[] m_structure_variants;
+		public Craft_Type[]   m_craft_variants;
 		public FormationTable m_formations;
 		public UpgradeTable   m_upgrades;
 		public SampleTable    m_samples;

@@ -141,19 +141,19 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		// From the structure table (imported from Structures.csv). Each type loads its sprite twice (ground and
-		// air copies), as the original parser did.
+		// From the structure type variants (refactor Phase 5 step 4a; imported from Structures.csv). Each type loads
+		// its sprite twice (ground and air copies), as the original parser did.
 		public static void Init()
 		{
-			NME_Structure_Types[] table = GameData.Get().m_structures.m_types;
-			uint                  i;
+			Structure_Type[] table = GameData.Get().m_structure_variants;
+			uint             i;
 
 			num_structure_types = (uint)table.Length;
 			structure_types     = new NME_Structure_Types[ num_structure_types ];
 
 			for( i=0; i<num_structure_types; i++ )
 			{
-				structure_types[ i ] = table[ i ].Clone();
+				structure_types[ i ] = table[ i ].m_type.Clone();
 
 				if( !string.IsNullOrEmpty( structure_types[ i ].m_gfx_name ) )
 				{

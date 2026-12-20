@@ -97,7 +97,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 ## Refactor: data (Phase 1, new)
 
 - **Table registry**: `new/Data/GameData.cs`: `GameData` (`Assets/Resources/GameData.asset`). C++: none
-- **Table assets**: `new/Data/*Table.cs`, `NMETypeTables.cs`: `LevelTable`, `FormationTable`, `UpgradeTable`, `StructureTable`, `SampleTable`, `VoiceTable`, `MusicTable` (assets in `Assets/Tables`). C++: the loaders in `NME*.cpp`, `Upgrades.cpp`, `Samples.cpp`, `Voice.cpp`, `Music Handler.cpp`, `Level.cpp`
+- **Table assets**: `new/Data/*Table.cs`, `NMETypeTables.cs`: `LevelTable`, `FormationTable`, `UpgradeTable`, `SampleTable`, `VoiceTable`, `MusicTable` (assets in `Assets/Tables`). C++: the loaders in `NME*.cpp`, `Upgrades.cpp`, `Samples.cpp`, `Voice.cpp`, `Music Handler.cpp`, `Level.cpp`
 - **Runtime copies of rows**: `new/Data/DataClone.cs`. C++: none
 - **Original parsers (editor only)**: `new/Data/Import/*.cs`: `NMEImport`, `AudioImport`, `*_Types` partials. C++: same loaders
 
@@ -136,7 +136,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **Bake Level Grids**: `Assets/Editor/BakeLevelGrids.cs`
 - **Import Level Spawns**: `Assets/Editor/ImportSpawns.cs`
 - **Import Assemblies / check**: `Assets/Editor/ImportAssemblies.cs`, `AssemblyCheck.cs`, `Assembly/AssemblyFileLoader.cs` (the original .ass loader and tokens, editor only since 4b)
-- **Enemy type variants (Phase 5 step 4a)**: `new/Enemies/Enemy_Type.cs` (`Enemy_Type<T>`, a type row on a prefab variant) and one class per family (`Mine/Mine_Type.cs`, `Launcher/Launcher_Type.cs`, `Rocket/Rocket_Type.cs`, `Turret/Turret_Type.cs`); the variants in `Assets/Prefabs/Enemies/<Family>/`, listed in table order in `GameData` (`m_mine_variants`, `m_launcher_variants`, `m_rocket_variants`, `m_turret_variants`), copied by `NME_Handler.Init`. Written by `Assets/Editor/TypeVariants.cs` (from Import Data Tables). C++: the type loaders in `NME*.cpp`
+- **Enemy type variants (Phase 5 step 4a)**: `new/Enemies/Enemy_Type.cs` (`Enemy_Type<T>`, a type row on a prefab variant) and one class per family (`Mine/Mine_Type.cs`, `Launcher/Launcher_Type.cs`, `Rocket/Rocket_Type.cs`, `Turret/Turret_Type.cs`, `Structure/Structure_Type.cs`); the variants in `Assets/Prefabs/Enemies/<Family>/`, listed in table order in `GameData` (`m_mine_variants`, `m_launcher_variants`, `m_rocket_variants`, `m_turret_variants`, `m_structure_variants`), copied by `NME_Handler.Init` (structures by `NME_Structure.Init`). Written by `Assets/Editor/TypeVariants.cs` (from Import Data Tables). C++: the type loaders in `NME*.cpp`
 - **Make Enemy Prefabs**: `Assets/Editor/MakeEnemyPrefabs.cs` (one prefab per moved enemy class in `Assets/Prefabs/Enemies`, listed in `GameData.m_enemies`)
 - **Play check** (fixed clock, seed and input; every object dumped at set frames and compared with a recorded run): `Assets/Editor/PlayCheck.cs`, with the field dumper `Assets/Editor/ObjectDumper.cs` (shared with AssemblyCheck)
 - **Render captures**: `Assets/Editor/RenderCapture.cs`

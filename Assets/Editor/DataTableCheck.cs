@@ -42,7 +42,7 @@ namespace Iridium.EditorTools
 			Compare( p.m_mines,                      Rows( gd.m_mine_variants ),      "mines",     d );
 			Compare( p.m_rockets,                    Rows( gd.m_rocket_variants ),    "rockets",   d );
 			Compare( p.m_nme_types.m_greeble_health, gd.m_nme_types.m_greeble_health, "greebles",  d );
-			Compare( p.m_structures.m_types,         gd.m_structures.m_types,         "structures", d );
+			Compare( p.m_structures,                 Rows( gd.m_structure_variants ), "structures", d );
 			Compare( p.m_formations.m_formations,    gd.m_formations.m_formations,    "formations", d );
 			Compare( p.m_upgrades.m_upgrades,        gd.m_upgrades.m_upgrades,        "upgrades",  d );
 			Compare( p.m_samples.m_title_music,      gd.m_samples.m_title_music,      "samples.m_title_music",      d );
@@ -85,7 +85,7 @@ namespace Iridium.EditorTools
 					d.Add( "rockets[" + i + "].m_split_type: parsed " + pi + ", game " + gi );
 			}
 
-			Compare( p.m_structures.m_types, NME_Structure.structure_types, "structures", d );
+			Compare( p.m_structures, NME_Structure.structure_types, "structures", d );
 
 			for( int i=0; i<NME_Structure.structure_types.Length; i++ )
 			{
@@ -183,7 +183,7 @@ namespace Iridium.EditorTools
 			           p.m_nme_types.m_craft.Length + " craft, " + p.m_turrets.Length + " turrets, " +
 			           p.m_launchers.Length + " launchers, " + p.m_mines.Length + " mines, " +
 			           p.m_rockets.Length + " rockets, " + p.m_nme_types.m_greeble_health.Length + " greebles, " +
-			           p.m_structures.m_types.Length + " structures, " + p.m_formations.m_formations.Length + " formations, " +
+			           p.m_structures.Length + " structures, " + p.m_formations.m_formations.Length + " formations, " +
 			           p.m_upgrades.m_upgrades.Length + " upgrades, " + p.m_samples.m_samples.Length + " samples, " +
 			           p.m_voices.m_banks.Length + " voice banks, " + p.m_music.m_tracks.Length + " tracks)" );
 

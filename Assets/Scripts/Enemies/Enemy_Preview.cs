@@ -15,6 +15,9 @@
 //
 // Laser walls: the beam between each pair of handles, the six layers NME_Laser_Wall.Render draws (widths and
 // colours), added as the game adds them. Still: the cell is stretched along the beam, not scrolled or tiled.
+//
+// Paths and formations: the craft of the first batch as they set off from the path's start (Draw_Craft), with the
+// path's line gizmo still drawn. Only the shape at the start: where the ships fly comes with the path curves.
 // --------------------------------------------------------------------------------------------------------------
 
 using System.Collections.Generic;
@@ -79,7 +82,7 @@ namespace Iridium
 		};
 
 		// ----------------------------------------------------------------------------------------------------------
-		// Draws the spawn's frame, from OnDrawGizmos; false if it has none (the caller draws the box)
+		// Draws the spawn's frame, from OnDrawGizmos; false if the caller's gizmo (box or line) is still wanted
 		public static bool Draw( Level_Spawn spawn )
 		{
 			if( Application.isPlaying )
@@ -89,6 +92,13 @@ namespace Iridium
 
 			if( wall != null )
 				return( Draw_Beams( wall ) );
+
+			// The craft, and the line gizmo for the path
+			if( (spawn is Spawn_Path) || (spawn is Spawn_Formation) )
+			{
+				Draw_Craft( (Level_Path_Spawn)spawn );
+				return( false );
+			}
 
 			Preview_Frame f;
 
@@ -109,8 +119,9 @@ namespace Iridium
 			return( true );
 		}
 
-		// One frame, its handle at 'at' (the object's local pixels, y up), rotated by rot (radians, anticlockwise)
-		static bool Draw_Frame( Level_Spawn spawn, Preview_Frame f, Vector3 at, float rot )
+		// One frame, its handle at 'at' (the object's local pixels, y up), rotated by rot (radians, anticlockwise);
+		// depth 0: the object's own
+		static bool Draw_Frame( Level_Spawn spawn, Preview_Frame f, Vector3 at, float rot, float depth = 0.0f )
 		{
 			Material mat = Get_Material();
 
@@ -120,7 +131,10 @@ namespace Iridium
 			// Size in the level's pixels. The object's scale is its depth: the game draws it the same size on the
 			// screen at any depth and moves it, so in its own layer's pixels it is 1 / scale as big.
 			float to_px  = f.m_pixels ? 1.0f : Screen_Pixels( spawn );
-			float depth  = Depth( spawn );
+
+			if( depth <= 0.0f )
+				depth = Depth( spawn );
+
 			float width  = f.m_width * to_px / depth;
 			float height = f.m_height * to_px / depth;
 
@@ -173,6 +187,96 @@ namespace Iridium
 			}
 
 			return( drawn );
+		}
+
+		// The craft of a path or formation as they set off (NME_Path.Setup_Children and Tick): the first batch at the
+		// path's first point (its last if reversed), facing along the first section, rot as Tick works it out (from
+		// the position to the target ahead). A path's batch is a line of its craft child_gap apart behind the leader;
+		// a formation's craft stand offset_s behind and offset_xz beside, turned with the craft. Along the path a
+		// spacing s is s x unit, unit = 1 / (20 x length): s / 20 screen widths. Walkers are drawn at scale 1
+		// (Object.On_Make), whatever the path's depth.
+		static void Draw_Craft( Level_Path_Spawn s )
+		{
+			int n = s.Point_Count();
+
+			if( n < 2 )
+				return;
+
+			Spawn_Path      path = s as Spawn_Path;
+			Spawn_Formation form = s as Spawn_Formation;
+			bool            rev  = (path != null) ? path.m_reverse : form.m_reverse;
+
+			Vector2 p0  = s.Point( rev ? (n - 1) : 0 );
+			Vector2 p1  = s.Point( rev ? (n - 2) : 1 );
+			v2d     at  = new v2d( p0.x, p0.y );
+			v2d     dir = new v2d( p1.x - p0.x, p1.y - p0.y );
+			float   len = dir.Magnitude();
+
+			if( len <= 0.0f )
+				return;
+
+			dir /= len;
+
+			float rot = MiscMath.Calc_Angle( -dir.x, -dir.y ) - MiscMath.D90;	// Tick: vec = pos - target
+			float px  = Screen_Pixels( s );
+
+			Preview_Frame f;
+
+			if( path != null )
+			{
+				if( (path.m_craft_variant == null) || !path.m_craft_variant.Preview( s, out f ) || (f.m_sprite == null) )
+					return;
+
+				for( uint c=0; c<path.m_batch_size; c++ )
+					Draw_Craft_At( s, f, at - (dir * (c * path.m_child_gap * px / 20.0f)), new v2d( 0.0f, 0.0f ), rot, px );
+
+				return;
+			}
+
+			NME_Formation fm    = Find_Formation( form.m_formation );
+			Craft_Type[]  craft = GameData.Get().m_craft_variants;
+
+			if( (fm == null) || (fm.m_data == null) || (craft == null) )
+				return;
+
+			for( int c=0; (c < fm.m_size) && (c < fm.m_data.Length); c++ )
+			{
+				NME_Form fc = fm.m_data[ c ];
+
+				if( (fc == null) || (fc.m_type_index < 0) || (fc.m_type_index >= craft.Length) || (craft[ fc.m_type_index ] == null) )
+					continue;
+
+				if( !craft[ fc.m_type_index ].Preview( s, out f ) || (f.m_sprite == null) )
+					continue;
+
+				Draw_Craft_At( s, f, at - (dir * (fc.m_offset_s * px / 20.0f)), fc.m_offset_xz, rot, px );
+			}
+		}
+
+		// One craft at pos (the object's pixels, y down), moved by offset (screen widths) turned with it (Tick)
+		static void Draw_Craft_At( Level_Spawn s, Preview_Frame f, v2d pos, v2d offset, float rot, float px )
+		{
+			v2d o = offset * px;
+
+			o.Rotate( -rot );
+			pos += o;
+
+			Draw_Frame( s, f, new Vector3( pos.x, -pos.y, 0.0f ), rot, 1.0f );
+		}
+
+		// The formation table's entry (NME_Formations.Find, from the asset)
+		static NME_Formation Find_Formation( string name )
+		{
+			FormationTable table = GameData.Get().m_formations;
+
+			if( (table == null) || (table.m_formations == null) || (name == null) )
+				return( null );
+
+			foreach( NME_Formation fm in table.m_formations )
+				if( (fm != null) && (fm.m_name != null) && (string.CompareOrdinal( fm.m_name, name ) == 0) )
+					return( fm );
+
+			return( null );
 		}
 
 		// A sprite of width x height level pixels (height 0: the sprite's aspect), its handle at 'at' (the object's

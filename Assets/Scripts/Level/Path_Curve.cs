@@ -1,9 +1,10 @@
 // --------------------------------------------------------------------------------------------------------------
-// Path_Curve (refactor Phase 5, ships fly the Unity splines, James 2026-12-21): the path a ship or assembly flies,
-// from the object's Unity spline, in place of NMEUtil.Make_Spline's Spline2. What the Scene view shows and edits
-// is what the game flies.
+// Path_Curve (refactor Phase 5, ships fly the splines, James 2026-12-21): the path a ship or assembly flies, from
+// the object's spline, in place of NMEUtil.Make_Spline's Spline2. What the Scene view shows and edits is what the
+// game flies. The spline is the object's Bezier Solution points (James, 2026-12-21, as in Thrusters 2); the curves
+// are evaluated with Unity's CurveUtility.
 //
-// Built once at setup: the spline (knots in the object's pixels, y up) is sampled curve by curve every few pixels
+// Built once at setup: the spline (points in the object's pixels, y up) is sampled curve by curve every few pixels
 // into a table of positions in game units (as Make_Spline worked them out: the object's position plus the offset,
 // over Level.m_pos_h) and the distances along it, so a time 0..1 is a fraction of the length and ships keep a
 // constant speed. Reversed paths run the table backwards.
@@ -15,6 +16,7 @@
 
 using System.Collections.Generic;
 using Unity.Mathematics;
+using UnityEngine;
 using UnityEngine.Splines;
 
 namespace Iridium
@@ -38,27 +40,39 @@ namespace Iridium
 			m_dist = new float[ 0 ];
 		}
 
-		// A level object's path
+		// A level object's path (refactor Phase 5: its Bezier Solution points)
 		public static Path_Curve From_Spawn( Level_Path_Spawn s, bool reverse )
 		{
-			return( new Path_Curve( s.Path(), s.Pixel_Pos(), (float)App.app.m_level.m_pos_h, reverse ) );
+			s.Path_Points( out Vector3[] pos, out Vector3[] pre, out Vector3[] fol );
+
+			return( new Path_Curve( pos, pre, fol, s.Path_Loops(), s.Pixel_Pos(), (float)App.app.m_level.m_pos_h, reverse ) );
 		}
 
-		// spline: knots in pixels, y up, as offsets from origin (pixels, y down); pos_h: pixels per game unit
-		public Path_Curve( Spline spline, v2d origin, float pos_h, bool reverse )
+		// A straight path from a to b (pixels, y up, offsets from origin), e.g. the assembly checks' test path
+		public static Path_Curve Line( Vector3 a, Vector3 b, v2d origin, float pos_h )
+		{
+			return( new Path_Curve( new Vector3[] { a, b }, new Vector3[] { a, b }, new Vector3[] { a, b }, false, origin, pos_h, false ) );
+		}
+
+		// pos: the points, pre / fol: each point's preceding and following control points (all in pixels, y up, as
+		// offsets from origin, pixels, y down); loop: a curve from the last point back to the first; pos_h: pixels
+		// per game unit. Curve c runs from point c (pos, fol) to the next (pre, pos).
+		public Path_Curve( Vector3[] pos, Vector3[] pre, Vector3[] fol, bool loop, v2d origin, float pos_h, bool reverse )
 		{
 			List<v2d> pts = new List<v2d>();
+			int       n   = (pos != null) ? pos.Length : 0;
 
-			if( (spline != null) && (spline.Count > 0) )
+			if( n > 0 )
 			{
-				int curves = spline.GetCurveCount();
+				int curves = (loop && (n > 1)) ? n : (n - 1);
 
 				if( curves == 0 )
-					pts.Add( To_Game( spline[ 0 ].Position, origin, pos_h ) );
+					pts.Add( To_Game( pos[ 0 ], origin, pos_h ) );
 
 				for( int c=0; c<curves; c++ )
 				{
-					BezierCurve bc    = spline.GetCurve( c );
+					int         b     = (c + 1) % n;
+					BezierCurve bc    = new BezierCurve( pos[ c ], fol[ c ], pre[ b ], pos[ b ] );
 					float       len   = CurveUtility.ApproximateLength( bc );
 					int         steps = math.max( MIN_SAMPLES, (int)math.ceil( len / SAMPLE_PIXELS ) );
 

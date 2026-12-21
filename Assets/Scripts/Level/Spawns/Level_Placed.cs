@@ -130,7 +130,11 @@ namespace Iridium
 			Vector3 p = transform.localPosition;
 			int     n = Point_Count();
 
-			if( n > 1 )
+			if( this is Level_Path_Spawn )
+			{
+				// Refactor Phase 5: Bezier Solution draws a path's curve (the one the ships fly)
+			}
+			else if( n > 1 )
 			{
 				for( int i=0; i<n - 1; i++ )
 				{

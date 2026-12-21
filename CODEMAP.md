@@ -119,7 +119,8 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **Tiles in play**: `new/Level/Level_Tiles.cs`, `Level_Tile_Layer.cs`: `Level_Tiles`, `Level_Tile_Layer`. C++: `TMX Control.cpp`
 - **Baked tile grids**: `new/Level/Level_Grids.cs`: `Level_Grids` (assets in `Assets/Levels/Grids`, linked from `LevelTable`). C++: `TMX Control.cpp` (`Check_Coll`, `Find_Scale`, `Count_Quads`)
 - **Placed objects base**: `new/Level/Spawns/Level_Placed.cs`, `Level_Spawn.cs`, `Level_Path_Spawn.cs`. C++: `TMX Control.cpp`, `NME.cpp` (setup)
-- **Flown paths (Phase 5)**: `new/Level/Path_Curve.cs` (the Unity spline as paths, formations and assemblies fly it, in place of `Spline2` / `NMEUtil.Make_Spline`); smooth knots in the level prefabs: `Assets/Editor/SmoothPaths.cs` (`Iridium > Smooth Path Splines`)
+- **Flown paths (Phase 5)**: `new/Level/Path_Curve.cs` (the path's Bezier Solution points as paths, formations and assemblies fly them, in place of `Spline2` / `NMEUtil.Make_Spline`); the points are `BezierPoint` children of the spawn (`Level_Path_Spawn.Path_Points`), written by `Assets/Editor/PathSplines.cs` (`Set_Path` for the importer, `Iridium > Convert Paths To Bezier` once from the Unity splines, `Check`, `Tidy`); the old smoothing pass on the Unity splines: `Assets/Editor/SmoothPaths.cs` (to go)
+- **Bezier Solution (third party, MIT, copied from Thrusters 2)**: `Assets/Plugins/BezierSolution` (runtime `BezierSpline`, `BezierPoint`; Scene view editing in `Editor/`)
 - **Level markers**: `new/Level/Spawns/Level_Coll.cs`, `Level_Checkpoint.cs`, `Level_Exit.cs`. C++: `Coll.cpp`, `Level.cpp`
 - **Enemy spawn kinds**: `new/Level/Spawns/Spawn_*.cs` (prefabs in `Assets/Prefabs/Spawns`). C++: the matching `NME *.cpp` setup
 - **Tiles and palettes**: `Assets/Tiles/<tileset>`. C++: none

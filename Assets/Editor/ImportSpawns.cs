@@ -154,6 +154,9 @@ namespace Iridium.EditorTools
 
 						k.m_init?.Invoke( p );
 
+						// A path's BezierSpline (required) makes two points of its own: the prefab has none
+						PathSplines.Strip_Points( go );
+
 						prefab = PrefabUtility.SaveAsPrefabAsset( go, path );
 					}
 					finally
@@ -294,12 +297,12 @@ namespace Iridium.EditorTools
 				check.Parse( o.m_type );
 			}
 
-			// Paths as smooth splines (closed for a looping circuit: Level_Path_Spawn.Set_Path)
-			if( p is Level_Path_Spawn path )
-				path.Set_Path( points, path.Is_Loop() );
-
 			// Refactor Phase 5 step 4b: typed enemies as instances of their type's variant
 			p = PlaceVariants.Swap( p );
+
+			// Paths as smooth Bezier Solution splines (a loop for a looping circuit: PathSplines.Set_Path)
+			if( p is Level_Path_Spawn path )
+				PathSplines.Set_Path( path, points, path.Is_Loop() );
 
 			// Exact?
 			if( !Exact( p, o ) )

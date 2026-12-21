@@ -5986,6 +5986,122 @@ Transform:
   - {fileID: 5496040411828360781}
   m_Father: {fileID: 1596279592535686203}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &322307787772146605
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8251299120511485041}
+  - component: {fileID: 8766444842933482208}
+  m_Layer: 0
+  m_Name: Point 4
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8251299120511485041
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 322307787772146605}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1426.3, y: 377.3, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2860195072930358590}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8766444842933482208
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 322307787772146605}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 58.950005, y: -5.9250007, z: 0}
+  m_precedingControlPointLocalPosition: {x: 254.78656, y: -17.282478, z: -0.000030517578}
+  m_precedingControlPointPosition: {x: 61.07323, y: -6.069021, z: -0.000030517578}
+  m_followingControlPointLocalPosition: {x: -222.04861, y: 15.061825, z: 0.000030517578}
+  m_followingControlPointPosition: {x: 57.0996, y: -5.7994857, z: 0.000030517578}
+  m_handleMode: 1
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
+--- !u!1 &456977555499879991
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8932854997740202681}
+  - component: {fileID: 8077245023369928591}
+  m_Layer: 0
+  m_Name: Point 11
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8932854997740202681
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 456977555499879991}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -142.024, y: -637.785, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 574761502049316352}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8077245023369928591
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 456977555499879991}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 170.06648, y: -14.923208, z: 0}
+  m_precedingControlPointLocalPosition: {x: 52.127296, y: 3.9246948, z: -0.0000038146973}
+  m_precedingControlPointPosition: {x: 170.50087, y: -14.890504, z: -0.0000038146973}
+  m_followingControlPointLocalPosition: {x: -52.127296, y: -3.9246948, z: 0.0000038146973}
+  m_followingControlPointPosition: {x: 169.6321, y: -14.955915, z: 0.0000038146973}
+  m_handleMode: 2
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
 --- !u!1 &777035726809406623
 GameObject:
   m_ObjectHideFlags: 0
@@ -8478,6 +8594,296 @@ MonoBehaviour:
   m_amp2: 1
   m_speed1: 10
   m_speed2: 10
+--- !u!1 &1221970091784633453
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1232100717111264041}
+  - component: {fileID: 4061846611816454795}
+  m_Layer: 0
+  m_Name: Point 7
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1232100717111264041
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1221970091784633453}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -112.7, y: -182.7, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2860195072930358590}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4061846611816454795
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1221970091784633453}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 46.125004, y: -10.591667, z: 0}
+  m_precedingControlPointLocalPosition: {x: 147.61688, y: 30.786621, z: 0}
+  m_precedingControlPointPosition: {x: 47.355145, y: -10.335112, z: 0}
+  m_followingControlPointLocalPosition: {x: -148.30011, y: -30.929111, z: -0.000015258789}
+  m_followingControlPointPosition: {x: 44.88917, y: -10.849411, z: -0.000015258789}
+  m_handleMode: 1
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
+--- !u!1 &1419358588636719096
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 900765786806998283}
+  - component: {fileID: 7771411832577629127}
+  m_Layer: 0
+  m_Name: Point 1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &900765786806998283
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1419358588636719096}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1800.04, y: 1194.02, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8002658912772423024}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7771411832577629127
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1419358588636719096}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 142.04199, y: -9.483334, z: 0}
+  m_precedingControlPointLocalPosition: {x: 283.99854, y: 300.18716, z: -0.000091552734}
+  m_precedingControlPointPosition: {x: 144.40866, y: -6.9817743, z: -0.000091552734}
+  m_followingControlPointLocalPosition: {x: -231.50558, y: -244.702, z: 0.000061035156}
+  m_followingControlPointPosition: {x: 140.1128, y: -11.522517, z: 0.000061035156}
+  m_handleMode: 1
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
+--- !u!1 &1859658383151892429
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8424294009578026813}
+  - component: {fileID: 8886522911907828681}
+  m_Layer: 0
+  m_Name: Point 2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8424294009578026813
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1859658383151892429}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 895.546, y: 787.136, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8002658912772423024}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8886522911907828681
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1859658383151892429}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 134.50456, y: -12.874034, z: 0}
+  m_precedingControlPointLocalPosition: {x: 338.59763, y: 92.81061, z: 0}
+  m_precedingControlPointPosition: {x: 137.32622, y: -12.100613, z: 0}
+  m_followingControlPointLocalPosition: {x: -393.41824, y: -107.8371, z: 0.000030517578}
+  m_followingControlPointPosition: {x: 131.22607, y: -13.772677, z: 0.000030517578}
+  m_handleMode: 1
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
+--- !u!1 &2070242872992467138
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8971367428377372220}
+  - component: {fileID: 493013266406196980}
+  m_Layer: 0
+  m_Name: Point 14
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8971367428377372220
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2070242872992467138}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -3845.7, y: 915.3, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2860195072930358590}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &493013266406196980
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2070242872992467138}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 15.016669, y: -1.4416672, z: 0}
+  m_precedingControlPointLocalPosition: {x: 238.91267, y: 33.19585, z: 0.000030517578}
+  m_precedingControlPointPosition: {x: 17.007608, y: -1.165035, z: 0.000030517578}
+  m_followingControlPointLocalPosition: {x: -215.3154, y: -29.917114, z: -0.000015258789}
+  m_followingControlPointPosition: {x: 13.222374, y: -1.6909765, z: -0.000015258789}
+  m_handleMode: 1
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
+--- !u!1 &2137411837582991428
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7600219796745688281}
+  - component: {fileID: 9148545792276151607}
+  m_Layer: 0
+  m_Name: Point 0
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7600219796745688281
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2137411837582991428}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 3569.3, y: -1758.7, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2860195072930358590}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &9148545792276151607
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2137411837582991428}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 76.808334, y: -23.725, z: 0}
+  m_precedingControlPointLocalPosition: {x: 26.9, y: -85.999985, z: -0.0000076293945}
+  m_precedingControlPointPosition: {x: 77.03251, y: -24.441668, z: -0.0000076293945}
+  m_followingControlPointLocalPosition: {x: -26.9, y: 85.999985, z: 0.0000076293945}
+  m_followingControlPointPosition: {x: 76.584175, y: -23.008335, z: 0.0000076293945}
+  m_handleMode: 2
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
 --- !u!1 &2220371017514845475
 GameObject:
   m_ObjectHideFlags: 0
@@ -13683,6 +14089,64 @@ MonoBehaviour:
   m_type: 2
   m_has_properties: 0
   m_properties: []
+--- !u!1 &2385837895384259344
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2146651825869401969}
+  - component: {fileID: 1272404211781826077}
+  m_Layer: 0
+  m_Name: Point 2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2146651825869401969
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2385837895384259344}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 2908.3, y: -318.7, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2860195072930358590}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1272404211781826077
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2385837895384259344}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 71.3, y: -11.725, z: 0}
+  m_precedingControlPointLocalPosition: {x: 168.18456, y: -167.75082, z: 0}
+  m_precedingControlPointPosition: {x: 72.70154, y: -13.122925, z: 0}
+  m_followingControlPointLocalPosition: {x: -181.14404, y: 180.67691, z: 0.000015258789}
+  m_followingControlPointPosition: {x: 69.790474, y: -10.219359, z: 0.000015258789}
+  m_handleMode: 1
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
 --- !u!1 &2418612246620214015
 GameObject:
   m_ObjectHideFlags: 0
@@ -13861,6 +14325,238 @@ MonoBehaviour:
   m_amp2: 1
   m_speed1: 10
   m_speed2: 10
+--- !u!1 &2677630576987155909
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1663620070895486326}
+  - component: {fileID: 428454615537372493}
+  m_Layer: 0
+  m_Name: Point 8
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1663620070895486326
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2677630576987155909}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 908.216, y: -73.201, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 574761502049316352}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &428454615537372493
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2677630576987155909}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 178.81848, y: -10.218343, z: 0}
+  m_precedingControlPointLocalPosition: {x: -17.157227, y: 97.49162, z: 0.0000076293945}
+  m_precedingControlPointPosition: {x: 178.67549, y: -9.405911, z: 0.0000076293945}
+  m_followingControlPointLocalPosition: {x: 16.232967, y: -92.23975, z: -0.000015258789}
+  m_followingControlPointPosition: {x: 178.95375, y: -10.987007, z: -0.000015258789}
+  m_handleMode: 1
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
+--- !u!1 &2894791691933714834
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8891750067820928967}
+  - component: {fileID: 5372428830564944340}
+  m_Layer: 0
+  m_Name: Point 3
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8891750067820928967
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2894791691933714834}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -1028.78, y: -25.5339, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8736911908372361651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5372428830564944340
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2894791691933714834}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 162.71017, y: -5.3544493, z: 0}
+  m_precedingControlPointLocalPosition: {x: -25.058422, y: -82.326515, z: 0}
+  m_precedingControlPointPosition: {x: 162.50136, y: -6.040504, z: 0}
+  m_followingControlPointLocalPosition: {x: 29.116554, y: 95.65901, z: 0.0000076293945}
+  m_followingControlPointPosition: {x: 162.9528, y: -4.557291, z: 0.0000076293945}
+  m_handleMode: 1
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
+--- !u!1 &3069357320889605527
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1446796883624051680}
+  - component: {fileID: 5231601966114471140}
+  m_Layer: 0
+  m_Name: Point 2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1446796883624051680
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3069357320889605527}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -941.685, y: -303.099, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8736911908372361651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5231601966114471140
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3069357320889605527}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 163.43596, y: -7.667492, z: 0}
+  m_precedingControlPointLocalPosition: {x: 54.635994, y: -88.380974, z: 0}
+  m_precedingControlPointPosition: {x: 163.89127, y: -8.404, z: 0}
+  m_followingControlPointLocalPosition: {x: -51.073624, y: 82.61838, z: 0}
+  m_followingControlPointPosition: {x: 163.01036, y: -6.9790053, z: 0}
+  m_handleMode: 1
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
+--- !u!1 &3088171410802961540
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3055580033512240941}
+  - component: {fileID: 104433294281228385}
+  m_Layer: 0
+  m_Name: Point 5
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3055580033512240941
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3088171410802961540}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -212.15, y: 349.215, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 574761502049316352}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &104433294281228385
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3088171410802961540}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 169.48209, y: -6.698209, z: 0}
+  m_precedingControlPointLocalPosition: {x: -175.11555, y: -21.53562, z: -0.000015258789}
+  m_precedingControlPointPosition: {x: 168.0228, y: -6.877672, z: -0.000015258789}
+  m_followingControlPointLocalPosition: {x: 179.9916, y: 22.135271, z: 0}
+  m_followingControlPointPosition: {x: 170.98203, y: -6.513748, z: 0}
+  m_handleMode: 1
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
 --- !u!1 &3168637771429815745
 GameObject:
   m_ObjectHideFlags: 0
@@ -140199,6 +140895,64 @@ MonoBehaviour:
   m_amp2: 1
   m_speed1: 10
   m_speed2: 3
+--- !u!1 &3236934085152185889
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3787584202755448798}
+  - component: {fileID: 2392971804274799036}
+  m_Layer: 0
+  m_Name: Point 12
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3787584202755448798
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3236934085152185889}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -2341.7, y: 659.3, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2860195072930358590}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2392971804274799036
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3236934085152185889}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 27.550003, y: -3.5750008, z: 0}
+  m_precedingControlPointLocalPosition: {x: 149.28487, y: -66.888535, z: 0.000015258789}
+  m_precedingControlPointPosition: {x: 28.794044, y: -4.1324053, z: 0.000015258789}
+  m_followingControlPointLocalPosition: {x: -196.7, y: 88.13333, z: -0.000030517578}
+  m_followingControlPointPosition: {x: 25.910837, y: -2.840556, z: -0.000030517578}
+  m_handleMode: 1
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
 --- !u!1 &3263820501372167001
 GameObject:
   m_ObjectHideFlags: 0
@@ -201847,6 +202601,122 @@ MonoBehaviour:
   m_amp2: 1
   m_speed1: 10
   m_speed2: 10
+--- !u!1 &3492634824045164972
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2095228357634413479}
+  - component: {fileID: 7976906688810102205}
+  m_Layer: 0
+  m_Name: Point 5
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2095228357634413479
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3492634824045164972}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 793.3, y: 277.3, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2860195072930358590}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7976906688810102205
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3492634824045164972}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 53.675003, y: -6.758334, z: 0}
+  m_precedingControlPointLocalPosition: {x: 193.1889, y: 61.74493, z: -0.000015258789}
+  m_precedingControlPointPosition: {x: 55.284912, y: -6.243793, z: -0.000015258789}
+  m_followingControlPointLocalPosition: {x: -178.54694, y: -57.06522, z: -0.000015258789}
+  m_followingControlPointPosition: {x: 52.18711, y: -7.233878, z: -0.000015258789}
+  m_handleMode: 1
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
+--- !u!1 &3499474191849100397
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2467129316539204701}
+  - component: {fileID: 750214135351035284}
+  m_Layer: 0
+  m_Name: Point 7
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2467129316539204701
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3499474191849100397}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -4230.48, y: 2086.33, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8002658912772423024}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &750214135351035284
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3499474191849100397}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 91.78767, y: -2.0474162, z: 0}
+  m_precedingControlPointLocalPosition: {x: 396.8097, y: -118.04875, z: -0.000030517578}
+  m_precedingControlPointPosition: {x: 95.09442, y: -3.0311556, z: -0.000030517578}
+  m_followingControlPointLocalPosition: {x: -572.59375, y: 170.34357, z: 0.000061035156}
+  m_followingControlPointPosition: {x: 87.01605, y: -0.627887, z: 0.000061035156}
+  m_handleMode: 1
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
 --- !u!1 &3530049002443178975
 GameObject:
   m_ObjectHideFlags: 0
@@ -230443,6 +231313,180 @@ MonoBehaviour:
   m_amp2: 1
   m_speed1: 10
   m_speed2: 10
+--- !u!1 &3641956790875848017
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 566091474429792003}
+  - component: {fileID: 4579600002310332453}
+  m_Layer: 0
+  m_Name: Point 16
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &566091474429792003
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3641956790875848017}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -5005.7, y: 493.3, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2860195072930358590}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4579600002310332453
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3641956790875848017}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 5.3500004, y: -4.958334, z: 0}
+  m_precedingControlPointLocalPosition: {x: 234.33063, y: 54.16124, z: 0}
+  m_precedingControlPointPosition: {x: 7.302755, y: -4.5069904, z: 0}
+  m_followingControlPointLocalPosition: {x: -358.2597, y: -82.805176, z: 0.000030517578}
+  m_followingControlPointPosition: {x: 2.3645022, y: -5.6483774, z: 0.000030517578}
+  m_handleMode: 1
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
+--- !u!1 &3684869371917151720
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2690291242409967714}
+  - component: {fileID: 4572184545714760309}
+  m_Layer: 0
+  m_Name: Point 7
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2690291242409967714
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3684869371917151720}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 754.85, y: 209.926, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 574761502049316352}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4572184545714760309
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3684869371917151720}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 177.54042, y: -7.85895, z: 0}
+  m_precedingControlPointLocalPosition: {x: -95.27829, y: 80.04026, z: 0.0000076293945}
+  m_precedingControlPointPosition: {x: 176.74644, y: -7.1919484, z: 0.0000076293945}
+  m_followingControlPointLocalPosition: {x: 82.12132, y: -68.98751, z: -0.0000076293945}
+  m_followingControlPointPosition: {x: 178.22476, y: -8.433846, z: -0.0000076293945}
+  m_handleMode: 1
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
+--- !u!1 &3918165262388684173
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7963554743866924635}
+  - component: {fileID: 9165482357124831298}
+  m_Layer: 0
+  m_Name: Point 10
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7963554743866924635
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3918165262388684173}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -1583.7, y: 106.3, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2860195072930358590}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &9165482357124831298
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3918165262388684173}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 33.86667, y: -8.183334, z: 0}
+  m_precedingControlPointLocalPosition: {x: 129.13705, y: -84.28582, z: 0.000015258789}
+  m_precedingControlPointPosition: {x: 34.94281, y: -8.885716, z: 0.000015258789}
+  m_followingControlPointLocalPosition: {x: -136.18726, y: 88.887405, z: -0.000015258789}
+  m_followingControlPointPosition: {x: 32.731777, y: -7.442606, z: -0.000015258789}
+  m_handleMode: 1
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
 --- !u!1 &3925354032309542659
 GameObject:
   m_ObjectHideFlags: 0
@@ -231689,6 +232733,122 @@ MonoBehaviour:
   m_amp2: 1
   m_speed1: 10
   m_speed2: 10
+--- !u!1 &3955494055508957580
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8070914588610377767}
+  - component: {fileID: 1851830732158117694}
+  m_Layer: 0
+  m_Name: Point 6
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8070914588610377767
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3955494055508957580}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 343.831, y: 347.522, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 574761502049316352}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1851830732158117694
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3955494055508957580}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 174.11526, y: -6.7123175, z: 0}
+  m_precedingControlPointLocalPosition: {x: -169.3111, y: 27.852257, z: 0}
+  m_precedingControlPointPosition: {x: 172.70435, y: -6.4802146, z: 0}
+  m_followingControlPointLocalPosition: {x: 149.49216, y: -24.591972, z: 0}
+  m_followingControlPointPosition: {x: 175.36102, y: -6.9172497, z: 0}
+  m_handleMode: 1
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
+--- !u!1 &4043483368765860092
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2985772992484168546}
+  - component: {fileID: 8503677356211883380}
+  m_Layer: 0
+  m_Name: Point 6
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2985772992484168546
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4043483368765860092}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 303.3, y: 33.3, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2860195072930358590}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8503677356211883380
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4043483368765860092}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 49.59167, y: -8.791667, z: 0}
+  m_precedingControlPointLocalPosition: {x: 156.33043, y: 79.50173, z: 0.000015258789}
+  m_precedingControlPointPosition: {x: 50.894424, y: -8.129153, z: 0.000015258789}
+  m_followingControlPointLocalPosition: {x: -144.66333, y: -73.568436, z: -0.000015258789}
+  m_followingControlPointPosition: {x: 48.386143, y: -9.404737, z: -0.000015258789}
+  m_handleMode: 1
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
 --- !u!1 &4110817247725801793
 GameObject:
   m_ObjectHideFlags: 0
@@ -233203,6 +234363,64 @@ MonoBehaviour:
   m_amp2: 1
   m_speed1: 10
   m_speed2: 10
+--- !u!1 &4365954714278491596
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4521698407835484545}
+  - component: {fileID: 4576545817433872005}
+  m_Layer: 0
+  m_Name: Point 5
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4521698407835484545
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4365954714278491596}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -212.15, y: 349.215, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8736911908372361651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4576545817433872005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4365954714278491596}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 169.51543, y: -2.2315419, z: 0}
+  m_precedingControlPointLocalPosition: {x: -175.11555, y: -21.53562, z: -0.000015258789}
+  m_precedingControlPointPosition: {x: 168.05612, y: -2.4110053, z: -0.000015258789}
+  m_followingControlPointLocalPosition: {x: 179.9916, y: 22.135271, z: 0}
+  m_followingControlPointPosition: {x: 171.01535, y: -2.047081, z: 0}
+  m_handleMode: 1
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
 --- !u!1 &4376802516177953065
 GameObject:
   m_ObjectHideFlags: 0
@@ -240131,6 +241349,122 @@ MonoBehaviour:
   m_amp2: 0.5
   m_speed1: 4
   m_speed2: 3
+--- !u!1 &4624635420976872092
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8650430466287044535}
+  - component: {fileID: 7625967181291270147}
+  m_Layer: 0
+  m_Name: Point 8
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8650430466287044535
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4624635420976872092}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 908.216, y: -73.201, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8736911908372361651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7625967181291270147
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4624635420976872092}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 178.85182, y: -5.751675, z: 0}
+  m_precedingControlPointLocalPosition: {x: -17.157227, y: 97.49162, z: 0.0000076293945}
+  m_precedingControlPointPosition: {x: 178.70883, y: -4.9392447, z: 0.0000076293945}
+  m_followingControlPointLocalPosition: {x: 16.232967, y: -92.23975, z: -0.000015258789}
+  m_followingControlPointPosition: {x: 178.98709, y: -6.52034, z: -0.000015258789}
+  m_handleMode: 1
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
+--- !u!1 &4630120694886469793
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2073051924653474313}
+  - component: {fileID: 4184471458552141028}
+  m_Layer: 0
+  m_Name: Point 6
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2073051924653474313
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4630120694886469793}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -3275.25, y: 1610.17, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8002658912772423024}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4184471458552141028
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4630120694886469793}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 99.747925, y: -6.0154166, z: 0}
+  m_precedingControlPointLocalPosition: {x: 120.63902, y: -150.65216, z: -0.000030517578}
+  m_precedingControlPointPosition: {x: 100.75324, y: -7.270852, z: -0.000030517578}
+  m_followingControlPointLocalPosition: {x: -168.45859, y: 210.3685, z: 0.000030517578}
+  m_followingControlPointPosition: {x: 98.34409, y: -4.262346, z: 0.000030517578}
+  m_handleMode: 1
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
 --- !u!1 &4784375447765686563
 GameObject:
   m_ObjectHideFlags: 0
@@ -242689,6 +244023,238 @@ MonoBehaviour:
   m_amp2: 1
   m_speed1: 10
   m_speed2: 10
+--- !u!1 &4937248266530126279
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6860167510125350026}
+  - component: {fileID: 1539851220630489899}
+  m_Layer: 0
+  m_Name: Point 4
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6860167510125350026
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4937248266530126279}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -722.346, y: 220.149, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 574761502049316352}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1539851220630489899
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4937248266530126279}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 165.23045, y: -7.773759, z: 0}
+  m_precedingControlPointLocalPosition: {x: -122.89693, y: -61.16344, z: 0}
+  m_precedingControlPointPosition: {x: 164.20633, y: -8.283454, z: 0}
+  m_followingControlPointLocalPosition: {x: 142.25903, y: 70.79959, z: 0}
+  m_followingControlPointPosition: {x: 166.41594, y: -7.183762, z: 0}
+  m_handleMode: 1
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
+--- !u!1 &5028507623985267855
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2253850679394614423}
+  - component: {fileID: 6995560638636020167}
+  m_Layer: 0
+  m_Name: Point 0
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2253850679394614423
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5028507623985267855}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 2336.04, y: 2587.02, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8002658912772423024}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6995560638636020167
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5028507623985267855}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 146.50867, y: 2.125, z: 0}
+  m_precedingControlPointLocalPosition: {x: 53.599983, y: 139.29999, z: -0.000015258789}
+  m_precedingControlPointPosition: {x: 146.95535, y: 3.2858338, z: -0.000015258789}
+  m_followingControlPointLocalPosition: {x: -53.599983, y: -139.29999, z: 0.000015258789}
+  m_followingControlPointPosition: {x: 146.062, y: 0.9641663, z: 0.000015258789}
+  m_handleMode: 2
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
+--- !u!1 &5290640692833952689
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1940774504255573261}
+  - component: {fileID: 3098728882365189882}
+  m_Layer: 0
+  m_Name: Point 8
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1940774504255573261
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5290640692833952689}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -6438, y: 2343.3, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8002658912772423024}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3098728882365189882
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5290640692833952689}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 73.39167, y: 0.09400025, z: 0}
+  m_precedingControlPointLocalPosition: {x: 488.18985, y: -163.14217, z: -0.000061035156}
+  m_precedingControlPointPosition: {x: 77.459915, y: -1.2655172, z: -0.000061035156}
+  m_followingControlPointLocalPosition: {x: -268.64673, y: 89.77574, z: 0.000030517578}
+  m_followingControlPointPosition: {x: 71.15295, y: 0.8421306, z: 0.000030517578}
+  m_handleMode: 1
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
+--- !u!1 &5297288863903951042
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2284463458093265142}
+  - component: {fileID: 997267396290502313}
+  m_Layer: 0
+  m_Name: Point 10
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2284463458093265142
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5297288863903951042}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 379.249, y: -598.538, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8736911908372361651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &997267396290502313
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5297288863903951042}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 174.44374, y: -10.129484, z: 0}
+  m_precedingControlPointLocalPosition: {x: 169.65355, y: 46.395355, z: 0}
+  m_precedingControlPointPosition: {x: 175.85753, y: -9.742856, z: 0}
+  m_followingControlPointLocalPosition: {x: -166.52924, y: -45.540947, z: 0}
+  m_followingControlPointPosition: {x: 173.05602, y: -10.508992, z: 0}
+  m_handleMode: 1
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
 --- !u!1 &5308710664274683827
 GameObject:
   m_ObjectHideFlags: 0
@@ -244460,6 +246026,64 @@ MonoBehaviour:
   - {fileID: 4230115193157284794}
   - {fileID: 8252092574617046}
   - {fileID: 1666784600021670077}
+--- !u!1 &5523082770202166867
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4824518531222998588}
+  - component: {fileID: 1361229809092614877}
+  m_Layer: 0
+  m_Name: Point 9
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4824518531222998588
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5523082770202166867}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 865.703, y: -358.288, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 574761502049316352}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1361229809092614877
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5523082770202166867}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 178.4642, y: -12.594067, z: 0}
+  m_precedingControlPointLocalPosition: {x: 58.024315, y: 79.57446, z: 0.0000076293945}
+  m_precedingControlPointPosition: {x: 178.94772, y: -11.930946, z: 0.0000076293945}
+  m_followingControlPointLocalPosition: {x: -79.60716, y: -109.17315, z: -0.000015258789}
+  m_followingControlPointPosition: {x: 177.80081, y: -13.503844, z: -0.000015258789}
+  m_handleMode: 1
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
 --- !u!1 &5549814295235598510
 GameObject:
   m_ObjectHideFlags: 0
@@ -253568,6 +255192,64 @@ MonoBehaviour:
   m_amp2: 0.5
   m_speed1: 12
   m_speed2: 22
+--- !u!1 &5721977620644481497
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6670417033718533148}
+  - component: {fileID: 7855164731494976460}
+  m_Layer: 0
+  m_Name: Point 4
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6670417033718533148
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5721977620644481497}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -722.346, y: 220.149, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8736911908372361651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7855164731494976460
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5721977620644481497}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 165.2638, y: -3.307092, z: 0}
+  m_precedingControlPointLocalPosition: {x: -122.89693, y: -61.16344, z: 0}
+  m_precedingControlPointPosition: {x: 164.23965, y: -3.8167872, z: 0}
+  m_followingControlPointLocalPosition: {x: 142.25903, y: 70.79959, z: 0}
+  m_followingControlPointPosition: {x: 166.44928, y: -2.7170951, z: 0}
+  m_handleMode: 1
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
 --- !u!1 &5734937687722588142
 GameObject:
   m_ObjectHideFlags: 0
@@ -253627,6 +255309,238 @@ MonoBehaviour:
     m_int: 0
     m_colour: {x: 0, y: 0, z: 0, w: 0}
     m_bool: 0
+--- !u!1 &5774137692801383941
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7962537016120715192}
+  - component: {fileID: 5396449524311980943}
+  m_Layer: 0
+  m_Name: Point 3
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7962537016120715192
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5774137692801383941}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -434.965, y: 637.038, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8002658912772423024}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5396449524311980943
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5774137692801383941}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 123.41697, y: -14.12485, z: 0}
+  m_precedingControlPointLocalPosition: {x: 457.21304, y: 10.990498, z: -0.000030517578}
+  m_precedingControlPointPosition: {x: 127.22707, y: -14.033263, z: -0.000030517578}
+  m_followingControlPointLocalPosition: {x: -484.24957, y: -11.640403, z: 0.000061035156}
+  m_followingControlPointPosition: {x: 119.381546, y: -14.221853, z: 0.000061035156}
+  m_handleMode: 1
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
+--- !u!1 &5887006196897648972
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5333485132178742803}
+  - component: {fileID: 8783537025177132002}
+  m_Layer: 0
+  m_Name: Point 9
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5333485132178742803
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5887006196897648972}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 865.703, y: -358.288, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8736911908372361651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8783537025177132002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5887006196897648972}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 178.49753, y: -8.1274, z: 0}
+  m_precedingControlPointLocalPosition: {x: 58.024315, y: 79.57446, z: 0.0000076293945}
+  m_precedingControlPointPosition: {x: 178.98106, y: -7.4642797, z: 0.0000076293945}
+  m_followingControlPointLocalPosition: {x: -79.60716, y: -109.17315, z: -0.000015258789}
+  m_followingControlPointPosition: {x: 177.83414, y: -9.037177, z: -0.000015258789}
+  m_handleMode: 1
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
+--- !u!1 &5944008786239103586
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4907325120745791345}
+  - component: {fileID: 4882300871821219566}
+  m_Layer: 0
+  m_Name: Point 0
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4907325120745791345
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5944008786239103586}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -142.04, y: -637.734, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8736911908372361651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4882300871821219566
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5944008786239103586}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 170.09969, y: -10.456118, z: 0}
+  m_precedingControlPointLocalPosition: {x: 56.0065, y: -10.349102, z: 0.0000038146973}
+  m_precedingControlPointPosition: {x: 170.5664, y: -10.54236, z: 0.0000038146973}
+  m_followingControlPointLocalPosition: {x: -56.0065, y: 10.349102, z: -0.0000038146973}
+  m_followingControlPointPosition: {x: 169.63295, y: -10.369875, z: -0.0000038146973}
+  m_handleMode: 2
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
+--- !u!1 &5958837096576619578
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3737511209024466747}
+  - component: {fileID: 3987778501959963391}
+  m_Layer: 0
+  m_Name: Point 9
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3737511209024466747
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5958837096576619578}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -7018.96, y: 2683.02, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8002658912772423024}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3987778501959963391
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5958837096576619578}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 68.55034, y: 2.9250002, z: 0}
+  m_precedingControlPointLocalPosition: {x: 58.095985, y: -33.971992, z: -0.0000076293945}
+  m_precedingControlPointPosition: {x: 69.03448, y: 2.6419008, z: -0.0000076293945}
+  m_followingControlPointLocalPosition: {x: -58.095985, y: 33.971992, z: 0.0000076293945}
+  m_followingControlPointPosition: {x: 68.0662, y: 3.2080996, z: 0.0000076293945}
+  m_handleMode: 2
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
 --- !u!1 &5985381216153490705
 GameObject:
   m_ObjectHideFlags: 0
@@ -254873,6 +256787,122 @@ MonoBehaviour:
   m_amp2: 1
   m_speed1: 10
   m_speed2: 10
+--- !u!1 &6012565078000589101
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5564744133703639402}
+  - component: {fileID: 4583670808001917759}
+  m_Layer: 0
+  m_Name: Point 3
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5564744133703639402
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6012565078000589101}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 2234.3, y: 134.3, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2860195072930358590}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4583670808001917759
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6012565078000589101}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 65.683334, y: -7.950001, z: 0}
+  m_precedingControlPointLocalPosition: {x: 244.2599, y: -115.574814, z: -0.000061035156}
+  m_precedingControlPointPosition: {x: 67.71884, y: -8.913124, z: -0.000061035156}
+  m_followingControlPointLocalPosition: {x: -248.97615, y: 117.80636, z: 0.000030517578}
+  m_followingControlPointPosition: {x: 63.608536, y: -6.9682813, z: 0.000030517578}
+  m_handleMode: 1
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
+--- !u!1 &6058646692553264526
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8415367848084449707}
+  - component: {fileID: 6245395901309696733}
+  m_Layer: 0
+  m_Name: Point 11
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8415367848084449707
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6058646692553264526}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -1972.7, y: 427.3, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2860195072930358590}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6245395901309696733
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6058646692553264526}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 30.625004, y: -5.508334, z: 0}
+  m_precedingControlPointLocalPosition: {x: 131.03578, y: -94.658844, z: -0.000015258789}
+  m_precedingControlPointPosition: {x: 31.716969, y: -6.2971582, z: -0.000015258789}
+  m_followingControlPointLocalPosition: {x: -121.81664, y: 87.99903, z: 0.000030517578}
+  m_followingControlPointPosition: {x: 29.609865, y: -4.7750087, z: 0.000030517578}
+  m_handleMode: 1
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
 --- !u!1 &6077616549173135039
 GameObject:
   m_ObjectHideFlags: 0
@@ -255043,6 +257073,64 @@ MonoBehaviour:
   m_amp2: 1
   m_speed1: 10
   m_speed2: 10
+--- !u!1 &6258666353674509466
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5078045485011089648}
+  - component: {fileID: 5221822475037747143}
+  m_Layer: 0
+  m_Name: Point 8
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5078045485011089648
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6258666353674509466}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -584.7, y: -150.7, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2860195072930358590}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5221822475037747143
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6258666353674509466}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 42.19167, y: -10.325001, z: 0}
+  m_precedingControlPointLocalPosition: {x: 166.29265, y: -13.054328, z: -0.000015258789}
+  m_precedingControlPointPosition: {x: 43.577442, y: -10.433786, z: -0.000015258789}
+  m_followingControlPointLocalPosition: {x: -186.70602, y: 14.656821, z: 0.000015258789}
+  m_followingControlPointPosition: {x: 40.635784, y: -10.202861, z: 0.000015258789}
+  m_handleMode: 1
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
 --- !u!1 &6371952021954080780
 GameObject:
   m_ObjectHideFlags: 0
@@ -313484,6 +315572,180 @@ MonoBehaviour:
   m_amp2: 1
   m_speed1: 10
   m_speed2: 10
+--- !u!1 &6514485166917721410
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8164776642781580381}
+  - component: {fileID: 2150540179018123922}
+  m_Layer: 0
+  m_Name: Point 13
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8164776642781580381
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6514485166917721410}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -3068.7, y: 869.3, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2860195072930358590}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2150540179018123922
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6514485166917721410}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 21.49167, y: -1.8250006, z: 0}
+  m_precedingControlPointLocalPosition: {x: 248.80803, y: -42.752758, z: 0}
+  m_precedingControlPointPosition: {x: 23.565071, y: -2.1812735, z: 0}
+  m_followingControlPointLocalPosition: {x: -252.34018, y: 43.359688, z: 0}
+  m_followingControlPointPosition: {x: 19.388836, y: -1.4636699, z: 0}
+  m_handleMode: 1
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
+--- !u!1 &6517792669734657783
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1581165171633209578}
+  - component: {fileID: 7391112501172707819}
+  m_Layer: 0
+  m_Name: Point 4
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1581165171633209578
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6517792669734657783}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -1933.85, y: 733.505, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8002658912772423024}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7391112501172707819
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6517792669734657783}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 110.92626, y: -13.320959, z: 0}
+  m_precedingControlPointLocalPosition: {x: 468.86224, y: -81.007256, z: 0.000030517578}
+  m_precedingControlPointPosition: {x: 114.833435, y: -13.996019, z: 0.000030517578}
+  m_followingControlPointLocalPosition: {x: -429.17477, y: 74.15028, z: -0.000030517578}
+  m_followingControlPointPosition: {x: 107.3498, y: -12.70304, z: -0.000030517578}
+  m_handleMode: 1
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
+--- !u!1 &6638692630662718791
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5417438898337134162}
+  - component: {fileID: 8164201507811106032}
+  m_Layer: 0
+  m_Name: Point 3
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5417438898337134162
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6638692630662718791}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -1028.78, y: -25.5339, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 574761502049316352}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8164201507811106032
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6638692630662718791}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 162.67685, y: -9.821116, z: 0}
+  m_precedingControlPointLocalPosition: {x: -25.058422, y: -82.326515, z: 0}
+  m_precedingControlPointPosition: {x: 162.46803, y: -10.50717, z: 0}
+  m_followingControlPointLocalPosition: {x: 29.116554, y: 95.65901, z: 0.0000076293945}
+  m_followingControlPointPosition: {x: 162.91948, y: -9.023958, z: 0.0000076293945}
+  m_handleMode: 1
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
 --- !u!1 &6662853615559019858
 GameObject:
   m_ObjectHideFlags: 0
@@ -381016,6 +383278,122 @@ MonoBehaviour:
   m_amp2: 1
   m_speed1: 10
   m_speed2: 10
+--- !u!1 &6688629351632897493
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2377406113328683342}
+  - component: {fileID: 6742942124156117608}
+  m_Layer: 0
+  m_Name: Point 15
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2377406113328683342
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6688629351632897493}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -4442.7, y: 707.3, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2860195072930358590}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6742942124156117608
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6688629351632897493}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 10.041667, y: -3.1750007, z: 0}
+  m_precedingControlPointLocalPosition: {x: 195.59337, y: 71.230545, z: 0.000030517578}
+  m_precedingControlPointPosition: {x: 11.671611, y: -2.5814128, z: 0.000030517578}
+  m_followingControlPointLocalPosition: {x: -190.9124, y: -69.52585, z: 0}
+  m_followingControlPointPosition: {x: 8.450728, y: -3.7543826, z: 0}
+  m_handleMode: 1
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
+--- !u!1 &6803535826924250700
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1338196525542985807}
+  - component: {fileID: 7374049390401453209}
+  m_Layer: 0
+  m_Name: Point 6
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1338196525542985807
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6803535826924250700}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 343.831, y: 347.522, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8736911908372361651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7374049390401453209
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6803535826924250700}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 174.14859, y: -2.24565, z: 0}
+  m_precedingControlPointLocalPosition: {x: -169.3111, y: 27.852257, z: 0}
+  m_precedingControlPointPosition: {x: 172.73767, y: -2.013548, z: 0}
+  m_followingControlPointLocalPosition: {x: 149.49216, y: -24.591972, z: 0}
+  m_followingControlPointPosition: {x: 175.39436, y: -2.4505832, z: 0}
+  m_handleMode: 1
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
 --- !u!1 &6950608104186422162
 GameObject:
   m_ObjectHideFlags: 0
@@ -436947,6 +439325,64 @@ MonoBehaviour:
   m_amp2: 1
   m_speed1: 10
   m_speed2: 10
+--- !u!1 &7183160768506153171
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6968297131189030019}
+  - component: {fileID: 2873771451199449495}
+  m_Layer: 0
+  m_Name: Point 0
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6968297131189030019
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7183160768506153171}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -142.04, y: -637.734, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 574761502049316352}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2873771451199449495
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7183160768506153171}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 170.06635, y: -14.922784, z: 0}
+  m_precedingControlPointLocalPosition: {x: 56.0065, y: -10.349102, z: 0.0000038146973}
+  m_precedingControlPointPosition: {x: 170.53307, y: -15.009027, z: 0.0000038146973}
+  m_followingControlPointLocalPosition: {x: -56.0065, y: 10.349102, z: -0.0000038146973}
+  m_followingControlPointPosition: {x: 169.59962, y: -14.836541, z: -0.0000038146973}
+  m_handleMode: 2
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
 --- !u!1 &7207425821760063751
 GameObject:
   m_ObjectHideFlags: 0
@@ -438609,6 +441045,122 @@ MonoBehaviour:
   m_amp2: 0.5
   m_speed1: 11
   m_speed2: 17
+--- !u!1 &7229453706266590650
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8875682329410706757}
+  - component: {fileID: 6540108400117652607}
+  m_Layer: 0
+  m_Name: Point 7
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8875682329410706757
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7229453706266590650}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 754.85, y: 209.926, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8736911908372361651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6540108400117652607
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7229453706266590650}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 177.57376, y: -3.3922834, z: 0}
+  m_precedingControlPointLocalPosition: {x: -95.27829, y: 80.04026, z: 0.0000076293945}
+  m_precedingControlPointPosition: {x: 176.77979, y: -2.7252815, z: 0.0000076293945}
+  m_followingControlPointLocalPosition: {x: 82.12132, y: -68.98751, z: -0.0000076293945}
+  m_followingControlPointPosition: {x: 178.2581, y: -3.9671795, z: -0.0000076293945}
+  m_handleMode: 1
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
+--- !u!1 &7394492310806650044
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2283505069079778329}
+  - component: {fileID: 1719659308973904508}
+  m_Layer: 0
+  m_Name: Point 2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2283505069079778329
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7394492310806650044}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -941.685, y: -303.099, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 574761502049316352}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1719659308973904508
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7394492310806650044}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 163.40263, y: -12.134159, z: 0}
+  m_precedingControlPointLocalPosition: {x: 54.635994, y: -88.380974, z: 0}
+  m_precedingControlPointPosition: {x: 163.85794, y: -12.870667, z: 0}
+  m_followingControlPointLocalPosition: {x: -51.073624, y: 82.61838, z: 0}
+  m_followingControlPointPosition: {x: 162.97702, y: -11.445672, z: 0}
+  m_handleMode: 1
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
 --- !u!1 &7441907905222028929
 GameObject:
   m_ObjectHideFlags: 0
@@ -443065,6 +445617,180 @@ MonoBehaviour:
   m_amp2: 0.5
   m_speed1: 12
   m_speed2: 22
+--- !u!1 &7531459823204610070
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4548789374380534633}
+  - component: {fileID: 2465415720383890137}
+  m_Layer: 0
+  m_Name: Point 9
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4548789374380534633
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7531459823204610070}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -1178.7, y: -97.7, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2860195072930358590}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2465415720383890137
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7531459823204610070}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 37.24167, y: -9.883334, z: 0}
+  m_precedingControlPointLocalPosition: {x: 174.93076, y: -49.885326, z: 0}
+  m_precedingControlPointPosition: {x: 38.69943, y: -10.299046, z: 0}
+  m_followingControlPointLocalPosition: {x: -152.54198, y: 43.50068, z: 0.000015258789}
+  m_followingControlPointPosition: {x: 35.970486, y: -9.520829, z: 0.000015258789}
+  m_handleMode: 1
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
+--- !u!1 &7591324376107564211
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7163442871220398550}
+  - component: {fileID: 6697407125324469570}
+  m_Layer: 0
+  m_Name: Point 17
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7163442871220398550
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7591324376107564211}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -6407.7, y: 365.3, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2860195072930358590}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6697407125324469570
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7591324376107564211}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: -6.3333335, y: -6.025001, z: 0}
+  m_precedingControlPointLocalPosition: {x: 140.2, y: 12.8, z: 0}
+  m_precedingControlPointPosition: {x: -5.1649985, y: -5.9183345, z: 0}
+  m_followingControlPointLocalPosition: {x: -140.2, y: -12.8, z: 0}
+  m_followingControlPointPosition: {x: -7.5016685, y: -6.1316676, z: 0}
+  m_handleMode: 2
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
+--- !u!1 &7591954022358448548
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8009850355393267202}
+  - component: {fileID: 6402480942893560856}
+  m_Layer: 0
+  m_Name: Point 5
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8009850355393267202
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7591954022358448548}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -3144.04, y: 1078.75, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8002658912772423024}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6402480942893560856
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7591954022358448548}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 100.84134, y: -10.443917, z: 0}
+  m_precedingControlPointLocalPosition: {x: 200.27661, y: -207.58566, z: 0.000030517578}
+  m_precedingControlPointPosition: {x: 102.51031, y: -12.173799, z: 0.000030517578}
+  m_followingControlPointLocalPosition: {x: -132.08463, y: 136.90501, z: -0.000015258789}
+  m_followingControlPointPosition: {x: 99.74063, y: -9.303042, z: -0.000015258789}
+  m_handleMode: 1
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
 --- !u!1 &7614325384364835019
 GameObject:
   m_ObjectHideFlags: 0
@@ -569507,6 +572233,122 @@ MonoBehaviour:
   m_amp2: 1
   m_speed1: 10
   m_speed2: 10
+--- !u!1 &7630945984062412395
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6981739341719107748}
+  - component: {fileID: 2068587626004941839}
+  m_Layer: 0
+  m_Name: Point 1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6981739341719107748
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7630945984062412395}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -702.105, y: -534.243, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8736911908372361651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2068587626004941839
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7630945984062412395}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 165.43246, y: -9.593692, z: 0}
+  m_precedingControlPointLocalPosition: {x: 140.08545, y: -72.059875, z: 0}
+  m_precedingControlPointPosition: {x: 166.59985, y: -10.194191, z: 0}
+  m_followingControlPointLocalPosition: {x: -107.0999, y: 55.09213, z: 0}
+  m_followingControlPointPosition: {x: 164.53996, y: -9.134591, z: 0}
+  m_handleMode: 1
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
+--- !u!1 &8104909522543880092
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5286323153108445195}
+  - component: {fileID: 8054957991595240383}
+  m_Layer: 0
+  m_Name: Point 1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5286323153108445195
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8104909522543880092}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -702.105, y: -534.243, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 574761502049316352}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8054957991595240383
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8104909522543880092}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 165.39912, y: -14.060358, z: 0}
+  m_precedingControlPointLocalPosition: {x: 140.08545, y: -72.059875, z: 0}
+  m_precedingControlPointPosition: {x: 166.56651, y: -14.660858, z: 0}
+  m_followingControlPointLocalPosition: {x: -107.0999, y: 55.09213, z: 0}
+  m_followingControlPointPosition: {x: 164.50664, y: -13.601258, z: 0}
+  m_handleMode: 1
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
 --- !u!1 &8228268181166052872
 GameObject:
   m_ObjectHideFlags: 0
@@ -572901,6 +575743,64 @@ MonoBehaviour:
   m_amp2: 1
   m_speed1: 10
   m_speed2: 10
+--- !u!1 &8279178433181713330
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5380090323891260866}
+  - component: {fileID: 6436306996050071831}
+  m_Layer: 0
+  m_Name: Point 1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5380090323891260866
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8279178433181713330}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 3300.3, y: -898.7, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2860195072930358590}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6436306996050071831
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8279178433181713330}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 74.56667, y: -16.558334, z: 0}
+  m_precedingControlPointLocalPosition: {x: 120.802925, y: -250.88403, z: 0}
+  m_precedingControlPointPosition: {x: 75.57336, y: -18.649035, z: 0}
+  m_followingControlPointLocalPosition: {x: -106.47727, y: 221.13242, z: -0.000015258789}
+  m_followingControlPointPosition: {x: 73.67937, y: -14.715565, z: -0.000015258789}
+  m_handleMode: 1
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
 --- !u!1 &8304876834951230278
 GameObject:
   m_ObjectHideFlags: 0
@@ -675064,6 +677964,64 @@ MonoBehaviour:
   m_amp2: 1
   m_speed1: 10
   m_speed2: 10
+--- !u!1 &8838853287972544607
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 435779422944967021}
+  - component: {fileID: 4378302008008635109}
+  m_Layer: 0
+  m_Name: Point 11
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &435779422944967021
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8838853287972544607}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -142.024, y: -637.785, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8736911908372361651}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4378302008008635109
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8838853287972544607}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 170.09981, y: -10.456541, z: 0}
+  m_precedingControlPointLocalPosition: {x: 52.127296, y: 3.9246948, z: -0.0000038146973}
+  m_precedingControlPointPosition: {x: 170.53421, y: -10.423837, z: -0.0000038146973}
+  m_followingControlPointLocalPosition: {x: -52.127296, y: -3.9246948, z: 0.0000038146973}
+  m_followingControlPointPosition: {x: 169.66542, y: -10.489248, z: 0.0000038146973}
+  m_handleMode: 2
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
 --- !u!1 &8871880753105087533
 GameObject:
   m_ObjectHideFlags: 0
@@ -726342,6 +729300,64 @@ Transform:
   - {fileID: 8216928735284684311}
   m_Father: {fileID: 44088549226870841}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &9161692946725243143
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 895776504193857822}
+  - component: {fileID: 6023901138891903982}
+  m_Layer: 0
+  m_Name: Point 10
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &895776504193857822
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9161692946725243143}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 379.249, y: -598.538, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 574761502049316352}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6023901138891903982
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9161692946725243143}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9cf9c5931a3b3c4ba456c8213d7ebfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierPoint
+  m_position: {x: 174.41042, y: -14.596151, z: 0}
+  m_precedingControlPointLocalPosition: {x: 169.65355, y: 46.395355, z: 0}
+  m_precedingControlPointPosition: {x: 175.82419, y: -14.209523, z: 0}
+  m_followingControlPointLocalPosition: {x: -166.52924, y: -45.540947, z: 0}
+  m_followingControlPointPosition: {x: 173.02267, y: -14.975659, z: 0}
+  m_handleMode: 1
+  m_normal: {x: 0, y: 1, z: 0}
+  m_autoCalculatedNormalAngleOffset: 0
+  m_intermediateNormals: []
+  m_extraData:
+    c1: 0
+    c2: 0
+    c3: 0
+    c4: 0
 --- !u!1001 &52062020599539315
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -727212,299 +730228,55 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 7784228997046276703, guid: 7db2215848fe1184abe9fc244db8ebeb, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7941610979329010975}
+    - targetCorrespondingSourceObject: {fileID: 7784228997046276703, guid: 7db2215848fe1184abe9fc244db8ebeb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4907325120745791345}
+    - targetCorrespondingSourceObject: {fileID: 7784228997046276703, guid: 7db2215848fe1184abe9fc244db8ebeb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6981739341719107748}
+    - targetCorrespondingSourceObject: {fileID: 7784228997046276703, guid: 7db2215848fe1184abe9fc244db8ebeb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1446796883624051680}
+    - targetCorrespondingSourceObject: {fileID: 7784228997046276703, guid: 7db2215848fe1184abe9fc244db8ebeb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8891750067820928967}
+    - targetCorrespondingSourceObject: {fileID: 7784228997046276703, guid: 7db2215848fe1184abe9fc244db8ebeb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6670417033718533148}
+    - targetCorrespondingSourceObject: {fileID: 7784228997046276703, guid: 7db2215848fe1184abe9fc244db8ebeb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4521698407835484545}
+    - targetCorrespondingSourceObject: {fileID: 7784228997046276703, guid: 7db2215848fe1184abe9fc244db8ebeb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1338196525542985807}
+    - targetCorrespondingSourceObject: {fileID: 7784228997046276703, guid: 7db2215848fe1184abe9fc244db8ebeb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8875682329410706757}
+    - targetCorrespondingSourceObject: {fileID: 7784228997046276703, guid: 7db2215848fe1184abe9fc244db8ebeb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8650430466287044535}
+    - targetCorrespondingSourceObject: {fileID: 7784228997046276703, guid: 7db2215848fe1184abe9fc244db8ebeb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5333485132178742803}
+    - targetCorrespondingSourceObject: {fileID: 7784228997046276703, guid: 7db2215848fe1184abe9fc244db8ebeb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2284463458093265142}
+    - targetCorrespondingSourceObject: {fileID: 7784228997046276703, guid: 7db2215848fe1184abe9fc244db8ebeb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 435779422944967021}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 7257347253784943884, guid: 7db2215848fe1184abe9fc244db8ebeb, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 8661561222525002460}
+      addedObject: {fileID: 8120740732431387558}
     - targetCorrespondingSourceObject: {fileID: 7257347253784943884, guid: 7db2215848fe1184abe9fc244db8ebeb, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 8120740732431387558}
+      addedObject: {fileID: 7952338620350971980}
   m_SourcePrefab: {fileID: 100100000, guid: 7db2215848fe1184abe9fc244db8ebeb, type: 3}
 --- !u!1 &8182999775618350816 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 7257347253784943884, guid: 7db2215848fe1184abe9fc244db8ebeb, type: 3}
   m_PrefabInstance: {fileID: 1529143668564763628}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &8661561222525002460
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8182999775618350816}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dab5c7d4c32e743048dfca98e2d5914f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.Splines::UnityEngine.Splines.SplineContainer
-  m_Spline:
-    m_EditModeType: 1
-    m_Knots: []
-    m_MetaData: []
-    m_Closed: 0
-    m_IntData:
-      m_Data: []
-    m_FloatData:
-      m_Data: []
-    m_Float4Data:
-      m_Data: []
-    m_ObjectData:
-      m_Data: []
-  m_Splines:
-  - m_EditModeType: 1
-    m_Knots:
-    - Position:
-        x: -142.04
-        y: -637.734
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -56.954647
-      TangentOut:
-        x: 0
-        y: 0
-        z: 56.954647
-      Rotation:
-        value:
-          x: -0.064512454
-          y: -0.70415777
-          z: -0.064512454
-          w: 0.70415777
-    - Position:
-        x: -702.105
-        y: -534.243
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -157.53271
-      TangentOut:
-        x: 0
-        y: 0
-        z: 120.4389
-      Rotation:
-        value:
-          x: -0.16639812
-          y: -0.68724936
-          z: -0.16639812
-          w: 0.68724936
-    - Position:
-        x: -941.685
-        y: -303.099
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -103.90519
-      TangentOut:
-        x: 0
-        y: 0
-        z: 97.13039
-      Rotation:
-        value:
-          x: -0.34430167
-          y: -0.61762154
-          z: -0.34430167
-          w: 0.61762154
-    - Position:
-        x: -1028.78
-        y: -25.5339
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -86.05568
-      TangentOut:
-        x: 0
-        y: 0
-        z: 99.99211
-      Rotation:
-        value:
-          x: -0.4209547
-          y: 0.56815237
-          z: 0.4209547
-          w: 0.56815237
-    - Position:
-        x: -722.346
-        y: 220.149
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -137.27571
-      TangentOut:
-        x: 0
-        y: 0
-        z: 158.90317
-      Rotation:
-        value:
-          x: -0.16182077
-          y: 0.6883415
-          z: 0.16182077
-          w: 0.6883415
-    - Position:
-        x: -212.15
-        y: 349.215
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -176.43481
-      TangentOut:
-        x: 0
-        y: 0
-        z: 181.34758
-      Rotation:
-        value:
-          x: -0.043235596
-          y: 0.7057837
-          z: 0.043235596
-          w: 0.7057837
-    - Position:
-        x: 343.831
-        y: 347.522
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -171.5867
-      TangentOut:
-        x: 0
-        y: 0
-        z: 151.50137
-      Rotation:
-        value:
-          x: 0.05758064
-          y: 0.70475847
-          z: -0.05758064
-          w: 0.70475847
-    - Position:
-        x: 754.85
-        y: 209.926
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -124.4363
-      TangentOut:
-        x: 0
-        y: 0
-        z: 107.25291
-      Rotation:
-        value:
-          x: 0.24203351
-          y: 0.6643943
-          z: -0.24203351
-          w: 0.6643943
-    - Position:
-        x: 908.216
-        y: -73.201
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -98.98982
-      TangentOut:
-        x: 0
-        y: 0
-        z: 93.65724
-      Rotation:
-        value:
-          x: 0.4546089
-          y: 0.5416002
-          z: -0.4546089
-          w: 0.5416002
-    - Position:
-        x: 865.703
-        y: -358.288
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -98.48306
-      TangentOut:
-        x: 0
-        y: 0
-        z: 135.11504
-      Rotation:
-        value:
-          x: 0.320476
-          y: -0.6303136
-          z: 0.320476
-          w: 0.6303136
-    - Position:
-        x: 379.249
-        y: -598.538
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -175.88307
-      TangentOut:
-        x: 0
-        y: 0
-        z: 172.64404
-      Rotation:
-        value:
-          x: 0.0940991
-          y: -0.70081764
-          z: 0.0940991
-          w: 0.70081764
-    - Position:
-        x: -142.024
-        y: -637.785
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -52.274837
-      TangentOut:
-        x: 0
-        y: 0
-        z: 52.274837
-      Rotation:
-        value:
-          x: 0.026562862
-          y: -0.70660764
-          z: 0.026562862
-          w: 0.70660764
-    m_MetaData:
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    m_Closed: 0
-    m_IntData:
-      m_Data: []
-    m_FloatData:
-      m_Data: []
-    m_Float4Data:
-      m_Data: []
-    m_ObjectData:
-      m_Data: []
-  m_Knots:
-    m_KnotsLink: []
 --- !u!114 &8120740732431387558
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -727540,6 +730312,29 @@ MonoBehaviour:
   m_parent_id: 0
   m_zoom: 1.2
   m_normal_only: 0
+--- !u!114 &7952338620350971980
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8182999775618350816}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3dbf94c21a22d74d895b2051a04ba1e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierSpline
+  m_loop: 0
+  drawGizmos: 0
+  gizmoColor: {r: 1, g: 1, b: 1, a: 1}
+  gizmoSmoothness: 4
+  m_autoConstructMode: 0
+  m_autoCalculateNormals: 0
+  m_autoCalculatedNormalsAngle: 0
+  m_autoCalculatedIntermediateNormalsCount: 10
+  m_evenlySpacedPointsResolution: 10
+  m_evenlySpacedPointsAccuracy: 3
+  m_pointCacheResolution: 100
 --- !u!4 &8736911908372361651 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7784228997046276703, guid: 7db2215848fe1184abe9fc244db8ebeb, type: 3}
@@ -728933,260 +731728,50 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 6363413104923437067, guid: 0605701d9a4c27640b3d6435dba48f64, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2253850679394614423}
+    - targetCorrespondingSourceObject: {fileID: 6363413104923437067, guid: 0605701d9a4c27640b3d6435dba48f64, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 900765786806998283}
+    - targetCorrespondingSourceObject: {fileID: 6363413104923437067, guid: 0605701d9a4c27640b3d6435dba48f64, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8424294009578026813}
+    - targetCorrespondingSourceObject: {fileID: 6363413104923437067, guid: 0605701d9a4c27640b3d6435dba48f64, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7962537016120715192}
+    - targetCorrespondingSourceObject: {fileID: 6363413104923437067, guid: 0605701d9a4c27640b3d6435dba48f64, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1581165171633209578}
+    - targetCorrespondingSourceObject: {fileID: 6363413104923437067, guid: 0605701d9a4c27640b3d6435dba48f64, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8009850355393267202}
+    - targetCorrespondingSourceObject: {fileID: 6363413104923437067, guid: 0605701d9a4c27640b3d6435dba48f64, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2073051924653474313}
+    - targetCorrespondingSourceObject: {fileID: 6363413104923437067, guid: 0605701d9a4c27640b3d6435dba48f64, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2467129316539204701}
+    - targetCorrespondingSourceObject: {fileID: 6363413104923437067, guid: 0605701d9a4c27640b3d6435dba48f64, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1940774504255573261}
+    - targetCorrespondingSourceObject: {fileID: 6363413104923437067, guid: 0605701d9a4c27640b3d6435dba48f64, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3737511209024466747}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 7659987708373699692, guid: 0605701d9a4c27640b3d6435dba48f64, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 5605103171758031296}
+      addedObject: {fileID: 7537160407677319022}
     - targetCorrespondingSourceObject: {fileID: 7659987708373699692, guid: 0605701d9a4c27640b3d6435dba48f64, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 7537160407677319022}
+      addedObject: {fileID: 2168545391850766192}
   m_SourcePrefab: {fileID: 100100000, guid: 0605701d9a4c27640b3d6435dba48f64, type: 3}
 --- !u!1 &6705291793066760471 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 7659987708373699692, guid: 0605701d9a4c27640b3d6435dba48f64, type: 3}
   m_PrefabInstance: {fileID: 3981258351705003387}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &5605103171758031296
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6705291793066760471}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dab5c7d4c32e743048dfca98e2d5914f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.Splines::UnityEngine.Splines.SplineContainer
-  m_Spline:
-    m_EditModeType: 1
-    m_Knots: []
-    m_MetaData: []
-    m_Closed: 0
-    m_IntData:
-      m_Data: []
-    m_FloatData:
-      m_Data: []
-    m_Float4Data:
-      m_Data: []
-    m_ObjectData:
-      m_Data: []
-  m_Splines:
-  - m_EditModeType: 1
-    m_Knots:
-    - Position:
-        x: 2336.04
-        y: 2587.02
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -149.25633
-      TangentOut:
-        x: 0
-        y: 0
-        z: 149.25633
-      Rotation:
-        value:
-          x: 0.40027684
-          y: -0.5829051
-          z: 0.40027684
-          w: 0.5829051
-    - Position:
-        x: 1800.04
-        y: 1194.02
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -413.24033
-      TangentOut:
-        x: 0
-        y: 0
-        z: 336.85892
-      Rotation:
-        value:
-          x: 0.27962115
-          y: -0.6494705
-          z: 0.27962115
-          w: 0.6494705
-    - Position:
-        x: 895.546
-        y: 787.136
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -351.08713
-      TangentOut:
-        x: 0
-        y: 0
-        z: 407.92987
-      Rotation:
-        value:
-          x: 0.09430503
-          y: -0.7007899
-          z: 0.09430503
-          w: 0.7007899
-    - Position:
-        x: -434.965
-        y: 637.038
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -457.34515
-      TangentOut:
-        x: 0
-        y: 0
-        z: 484.38953
-      Rotation:
-        value:
-          x: 0.008496883
-          y: -0.7070557
-          z: 0.008496883
-          w: 0.7070557
-    - Position:
-        x: -1933.85
-        y: 733.505
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -475.80875
-      TangentOut:
-        x: 0
-        y: 0
-        z: 435.53326
-      Rotation:
-        value:
-          x: -0.06041397
-          y: -0.70452124
-          z: -0.06041397
-          w: 0.70452124
-    - Position:
-        x: -3144.04
-        y: 1078.75
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -288.44846
-      TangentOut:
-        x: 0
-        y: 0
-        z: 190.23491
-      Rotation:
-        value:
-          x: -0.27644002
-          y: -0.650831
-          z: -0.27644002
-          w: 0.650831
-    - Position:
-        x: -3275.25
-        y: 1610.17
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -193.00221
-      TangentOut:
-        x: 0
-        y: 0
-        z: 269.50552
-      Rotation:
-        value:
-          x: -0.30615944
-          y: -0.63739026
-          z: -0.30615944
-          w: 0.63739026
-    - Position:
-        x: -4230.48
-        y: 2086.33
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -413.99692
-      TangentOut:
-        x: 0
-        y: 0
-        z: 597.39484
-      Rotation:
-        value:
-          x: -0.10187655
-          y: -0.6997293
-          z: -0.10187655
-          w: 0.6997293
-    - Position:
-        x: -6438
-        y: 2343.3
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -514.72784
-      TangentOut:
-        x: 0
-        y: 0
-        z: 283.25034
-      Rotation:
-        value:
-          x: -0.113531075
-          y: -0.69793314
-          z: -0.113531075
-          w: 0.69793314
-    - Position:
-        x: -7018.96
-        y: 2683.02
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -67.29964
-      TangentOut:
-        x: 0
-        y: 0
-        z: 67.29964
-      Rotation:
-        value:
-          x: -0.1849028
-          y: -0.6825034
-          z: -0.1849028
-          w: 0.6825034
-    m_MetaData:
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    m_Closed: 0
-    m_IntData:
-      m_Data: []
-    m_FloatData:
-      m_Data: []
-    m_Float4Data:
-      m_Data: []
-    m_ObjectData:
-      m_Data: []
-  m_Knots:
-    m_KnotsLink: []
 --- !u!114 &7537160407677319022
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -729217,6 +731802,29 @@ MonoBehaviour:
   m_delayed_by_id: 0
   m_has_disabled_by: 1
   m_disabled_by_id: 813
+--- !u!114 &2168545391850766192
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6705291793066760471}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3dbf94c21a22d74d895b2051a04ba1e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierSpline
+  m_loop: 0
+  drawGizmos: 0
+  gizmoColor: {r: 1, g: 1, b: 1, a: 1}
+  gizmoSmoothness: 4
+  m_autoConstructMode: 0
+  m_autoCalculateNormals: 0
+  m_autoCalculatedNormalsAngle: 0
+  m_autoCalculatedIntermediateNormalsCount: 10
+  m_evenlySpacedPointsResolution: 10
+  m_evenlySpacedPointsAccuracy: 3
+  m_pointCacheResolution: 100
 --- !u!4 &8002658912772423024 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6363413104923437067, guid: 0605701d9a4c27640b3d6435dba48f64, type: 3}
@@ -731358,13 +733966,49 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 7784228997046276703, guid: 7db2215848fe1184abe9fc244db8ebeb, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1856112929663683005}
+    - targetCorrespondingSourceObject: {fileID: 7784228997046276703, guid: 7db2215848fe1184abe9fc244db8ebeb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6968297131189030019}
+    - targetCorrespondingSourceObject: {fileID: 7784228997046276703, guid: 7db2215848fe1184abe9fc244db8ebeb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5286323153108445195}
+    - targetCorrespondingSourceObject: {fileID: 7784228997046276703, guid: 7db2215848fe1184abe9fc244db8ebeb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2283505069079778329}
+    - targetCorrespondingSourceObject: {fileID: 7784228997046276703, guid: 7db2215848fe1184abe9fc244db8ebeb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5417438898337134162}
+    - targetCorrespondingSourceObject: {fileID: 7784228997046276703, guid: 7db2215848fe1184abe9fc244db8ebeb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6860167510125350026}
+    - targetCorrespondingSourceObject: {fileID: 7784228997046276703, guid: 7db2215848fe1184abe9fc244db8ebeb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3055580033512240941}
+    - targetCorrespondingSourceObject: {fileID: 7784228997046276703, guid: 7db2215848fe1184abe9fc244db8ebeb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8070914588610377767}
+    - targetCorrespondingSourceObject: {fileID: 7784228997046276703, guid: 7db2215848fe1184abe9fc244db8ebeb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2690291242409967714}
+    - targetCorrespondingSourceObject: {fileID: 7784228997046276703, guid: 7db2215848fe1184abe9fc244db8ebeb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1663620070895486326}
+    - targetCorrespondingSourceObject: {fileID: 7784228997046276703, guid: 7db2215848fe1184abe9fc244db8ebeb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4824518531222998588}
+    - targetCorrespondingSourceObject: {fileID: 7784228997046276703, guid: 7db2215848fe1184abe9fc244db8ebeb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 895776504193857822}
+    - targetCorrespondingSourceObject: {fileID: 7784228997046276703, guid: 7db2215848fe1184abe9fc244db8ebeb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8932854997740202681}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 7257347253784943884, guid: 7db2215848fe1184abe9fc244db8ebeb, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 8471928697957120623}
+      addedObject: {fileID: 6424939791216102219}
     - targetCorrespondingSourceObject: {fileID: 7257347253784943884, guid: 7db2215848fe1184abe9fc244db8ebeb, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 6424939791216102219}
+      addedObject: {fileID: 436247151939189256}
   m_SourcePrefab: {fileID: 100100000, guid: 7db2215848fe1184abe9fc244db8ebeb, type: 3}
 --- !u!4 &574761502049316352 stripped
 Transform:
@@ -731376,286 +734020,6 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 7257347253784943884, guid: 7db2215848fe1184abe9fc244db8ebeb, type: 3}
   m_PrefabInstance: {fileID: 7781892010981801055}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &8471928697957120623
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1101573682687844691}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dab5c7d4c32e743048dfca98e2d5914f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.Splines::UnityEngine.Splines.SplineContainer
-  m_Spline:
-    m_EditModeType: 1
-    m_Knots: []
-    m_MetaData: []
-    m_Closed: 0
-    m_IntData:
-      m_Data: []
-    m_FloatData:
-      m_Data: []
-    m_Float4Data:
-      m_Data: []
-    m_ObjectData:
-      m_Data: []
-  m_Splines:
-  - m_EditModeType: 1
-    m_Knots:
-    - Position:
-        x: -142.04
-        y: -637.734
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -56.954647
-      TangentOut:
-        x: 0
-        y: 0
-        z: 56.954647
-      Rotation:
-        value:
-          x: -0.064512454
-          y: -0.70415777
-          z: -0.064512454
-          w: 0.70415777
-    - Position:
-        x: -702.105
-        y: -534.243
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -157.53271
-      TangentOut:
-        x: 0
-        y: 0
-        z: 120.4389
-      Rotation:
-        value:
-          x: -0.16639812
-          y: -0.68724936
-          z: -0.16639812
-          w: 0.68724936
-    - Position:
-        x: -941.685
-        y: -303.099
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -103.90519
-      TangentOut:
-        x: 0
-        y: 0
-        z: 97.13039
-      Rotation:
-        value:
-          x: -0.34430167
-          y: -0.61762154
-          z: -0.34430167
-          w: 0.61762154
-    - Position:
-        x: -1028.78
-        y: -25.5339
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -86.05568
-      TangentOut:
-        x: 0
-        y: 0
-        z: 99.99211
-      Rotation:
-        value:
-          x: -0.4209547
-          y: 0.56815237
-          z: 0.4209547
-          w: 0.56815237
-    - Position:
-        x: -722.346
-        y: 220.149
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -137.27571
-      TangentOut:
-        x: 0
-        y: 0
-        z: 158.90317
-      Rotation:
-        value:
-          x: -0.16182077
-          y: 0.6883415
-          z: 0.16182077
-          w: 0.6883415
-    - Position:
-        x: -212.15
-        y: 349.215
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -176.43481
-      TangentOut:
-        x: 0
-        y: 0
-        z: 181.34758
-      Rotation:
-        value:
-          x: -0.043235596
-          y: 0.7057837
-          z: 0.043235596
-          w: 0.7057837
-    - Position:
-        x: 343.831
-        y: 347.522
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -171.5867
-      TangentOut:
-        x: 0
-        y: 0
-        z: 151.50137
-      Rotation:
-        value:
-          x: 0.05758064
-          y: 0.70475847
-          z: -0.05758064
-          w: 0.70475847
-    - Position:
-        x: 754.85
-        y: 209.926
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -124.4363
-      TangentOut:
-        x: 0
-        y: 0
-        z: 107.25291
-      Rotation:
-        value:
-          x: 0.24203351
-          y: 0.6643943
-          z: -0.24203351
-          w: 0.6643943
-    - Position:
-        x: 908.216
-        y: -73.201
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -98.98982
-      TangentOut:
-        x: 0
-        y: 0
-        z: 93.65724
-      Rotation:
-        value:
-          x: 0.4546089
-          y: 0.5416002
-          z: -0.4546089
-          w: 0.5416002
-    - Position:
-        x: 865.703
-        y: -358.288
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -98.48306
-      TangentOut:
-        x: 0
-        y: 0
-        z: 135.11504
-      Rotation:
-        value:
-          x: 0.320476
-          y: -0.6303136
-          z: 0.320476
-          w: 0.6303136
-    - Position:
-        x: 379.249
-        y: -598.538
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -175.88307
-      TangentOut:
-        x: 0
-        y: 0
-        z: 172.64404
-      Rotation:
-        value:
-          x: 0.0940991
-          y: -0.70081764
-          z: 0.0940991
-          w: 0.70081764
-    - Position:
-        x: -142.024
-        y: -637.785
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -52.274837
-      TangentOut:
-        x: 0
-        y: 0
-        z: 52.274837
-      Rotation:
-        value:
-          x: 0.026562862
-          y: -0.70660764
-          z: 0.026562862
-          w: 0.70660764
-    m_MetaData:
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    m_Closed: 0
-    m_IntData:
-      m_Data: []
-    m_FloatData:
-      m_Data: []
-    m_Float4Data:
-      m_Data: []
-    m_ObjectData:
-      m_Data: []
-  m_Knots:
-    m_KnotsLink: []
 --- !u!114 &6424939791216102219
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -731691,6 +734055,29 @@ MonoBehaviour:
   m_parent_id: 0
   m_zoom: 1
   m_normal_only: 0
+--- !u!114 &436247151939189256
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1101573682687844691}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3dbf94c21a22d74d895b2051a04ba1e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierSpline
+  m_loop: 0
+  drawGizmos: 0
+  gizmoColor: {r: 1, g: 1, b: 1, a: 1}
+  gizmoSmoothness: 4
+  m_autoConstructMode: 0
+  m_autoCalculateNormals: 0
+  m_autoCalculatedNormalsAngle: 0
+  m_autoCalculatedIntermediateNormalsCount: 10
+  m_evenlySpacedPointsResolution: 10
+  m_evenlySpacedPointsAccuracy: 3
+  m_pointCacheResolution: 100
 --- !u!1001 &7857075011049250606
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -732637,420 +735024,74 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 6363413104923437067, guid: 0605701d9a4c27640b3d6435dba48f64, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7600219796745688281}
+    - targetCorrespondingSourceObject: {fileID: 6363413104923437067, guid: 0605701d9a4c27640b3d6435dba48f64, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5380090323891260866}
+    - targetCorrespondingSourceObject: {fileID: 6363413104923437067, guid: 0605701d9a4c27640b3d6435dba48f64, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2146651825869401969}
+    - targetCorrespondingSourceObject: {fileID: 6363413104923437067, guid: 0605701d9a4c27640b3d6435dba48f64, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5564744133703639402}
+    - targetCorrespondingSourceObject: {fileID: 6363413104923437067, guid: 0605701d9a4c27640b3d6435dba48f64, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8251299120511485041}
+    - targetCorrespondingSourceObject: {fileID: 6363413104923437067, guid: 0605701d9a4c27640b3d6435dba48f64, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2095228357634413479}
+    - targetCorrespondingSourceObject: {fileID: 6363413104923437067, guid: 0605701d9a4c27640b3d6435dba48f64, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2985772992484168546}
+    - targetCorrespondingSourceObject: {fileID: 6363413104923437067, guid: 0605701d9a4c27640b3d6435dba48f64, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1232100717111264041}
+    - targetCorrespondingSourceObject: {fileID: 6363413104923437067, guid: 0605701d9a4c27640b3d6435dba48f64, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5078045485011089648}
+    - targetCorrespondingSourceObject: {fileID: 6363413104923437067, guid: 0605701d9a4c27640b3d6435dba48f64, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4548789374380534633}
+    - targetCorrespondingSourceObject: {fileID: 6363413104923437067, guid: 0605701d9a4c27640b3d6435dba48f64, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7963554743866924635}
+    - targetCorrespondingSourceObject: {fileID: 6363413104923437067, guid: 0605701d9a4c27640b3d6435dba48f64, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8415367848084449707}
+    - targetCorrespondingSourceObject: {fileID: 6363413104923437067, guid: 0605701d9a4c27640b3d6435dba48f64, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3787584202755448798}
+    - targetCorrespondingSourceObject: {fileID: 6363413104923437067, guid: 0605701d9a4c27640b3d6435dba48f64, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8164776642781580381}
+    - targetCorrespondingSourceObject: {fileID: 6363413104923437067, guid: 0605701d9a4c27640b3d6435dba48f64, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8971367428377372220}
+    - targetCorrespondingSourceObject: {fileID: 6363413104923437067, guid: 0605701d9a4c27640b3d6435dba48f64, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2377406113328683342}
+    - targetCorrespondingSourceObject: {fileID: 6363413104923437067, guid: 0605701d9a4c27640b3d6435dba48f64, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 566091474429792003}
+    - targetCorrespondingSourceObject: {fileID: 6363413104923437067, guid: 0605701d9a4c27640b3d6435dba48f64, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7163442871220398550}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 7659987708373699692, guid: 0605701d9a4c27640b3d6435dba48f64, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 6838265908950334167}
+      addedObject: {fileID: 6131681995212993263}
     - targetCorrespondingSourceObject: {fileID: 7659987708373699692, guid: 0605701d9a4c27640b3d6435dba48f64, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 6131681995212993263}
+      addedObject: {fileID: 1564095326830328174}
   m_SourcePrefab: {fileID: 100100000, guid: 0605701d9a4c27640b3d6435dba48f64, type: 3}
 --- !u!1 &1563779305663218009 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 7659987708373699692, guid: 0605701d9a4c27640b3d6435dba48f64, type: 3}
   m_PrefabInstance: {fileID: 9222834112607341877}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &6838265908950334167
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1563779305663218009}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dab5c7d4c32e743048dfca98e2d5914f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.Splines::UnityEngine.Splines.SplineContainer
-  m_Spline:
-    m_EditModeType: 1
-    m_Knots: []
-    m_MetaData: []
-    m_Closed: 0
-    m_IntData:
-      m_Data: []
-    m_FloatData:
-      m_Data: []
-    m_Float4Data:
-      m_Data: []
-    m_ObjectData:
-      m_Data: []
-  m_Splines:
-  - m_EditModeType: 1
-    m_Knots:
-    - Position:
-        x: 3569.3
-        y: -1758.7
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -90.10887
-      TangentOut:
-        x: 0
-        y: 0
-        z: 90.10887
-      Rotation:
-        value:
-          x: -0.4187697
-          y: -0.5697648
-          z: -0.4187697
-          w: 0.5697648
-    - Position:
-        x: 3300.3
-        y: -898.7
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -278.45312
-      TangentOut:
-        x: 0
-        y: 0
-        z: 245.43217
-      Rotation:
-        value:
-          x: -0.37621942
-          y: -0.5987144
-          z: -0.37621942
-          w: 0.5987144
-    - Position:
-        x: 2908.3
-        y: -318.7
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -237.54237
-      TangentOut:
-        x: 0
-        y: 0
-        z: 255.84627
-      Rotation:
-        value:
-          x: -0.27017626
-          y: -0.65345603
-          z: -0.27017626
-          w: 0.65345603
-    - Position:
-        x: 2234.3
-        y: 134.3
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -270.223
-      TangentOut:
-        x: 0
-        y: 0
-        z: 275.44052
-      Rotation:
-        value:
-          x: -0.15498391
-          y: -0.689913
-          z: -0.15498391
-          w: 0.689913
-    - Position:
-        x: 1426.3
-        y: 377.3
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -255.37207
-      TangentOut:
-        x: 0
-        y: 0
-        z: 222.5589
-      Rotation:
-        value:
-          x: -0.023940694
-          y: -0.70670134
-          z: -0.023940694
-          w: 0.70670134
-    - Position:
-        x: 793.3
-        y: 277.3
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -202.81615
-      TangentOut:
-        x: 0
-        y: 0
-        z: 187.4445
-      Rotation:
-        value:
-          x: 0.108935565
-          y: -0.6986652
-          z: 0.108935565
-          w: 0.6986652
-    - Position:
-        x: 303.3
-        y: 33.3
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -175.38449
-      TangentOut:
-        x: 0
-        y: 0
-        z: 162.29536
-      Rotation:
-        value:
-          x: 0.16480428
-          y: -0.68763334
-          z: 0.16480428
-          w: 0.68763334
-    - Position:
-        x: -112.7
-        y: -182.7
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -150.79309
-      TangentOut:
-        x: 0
-        y: 0
-        z: 151.49101
-      Rotation:
-        value:
-          x: 0.07256624
-          y: -0.70337343
-          z: 0.07256624
-          w: 0.70337343
-    - Position:
-        x: -584.7
-        y: -150.7
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -166.80426
-      TangentOut:
-        x: 0
-        y: 0
-        z: 187.28044
-      Rotation:
-        value:
-          x: -0.02769081
-          y: -0.70656437
-          z: -0.02769081
-          w: 0.70656437
-    - Position:
-        x: -1178.7
-        y: -97.7
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -181.9047
-      TangentOut:
-        x: 0
-        y: 0
-        z: 158.62335
-      Rotation:
-        value:
-          x: -0.09790094
-          y: -0.70029664
-          z: -0.09790094
-          w: 0.70029664
-    - Position:
-        x: -1583.7
-        y: 106.3
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -154.20918
-      TangentOut:
-        x: 0
-        y: 0
-        z: 162.62822
-      Rotation:
-        value:
-          x: -0.20160936
-          y: -0.67775637
-          z: -0.20160936
-          w: 0.67775637
-    - Position:
-        x: -1972.7
-        y: 427.3
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -161.64987
-      TangentOut:
-        x: 0
-        y: 0
-        z: 150.27686
-      Rotation:
-        value:
-          x: -0.21759194
-          y: -0.6727954
-          z: -0.21759194
-          w: 0.6727954
-    - Position:
-        x: -2341.7
-        y: 659.3
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -163.58496
-      TangentOut:
-        x: 0
-        y: 0
-        z: 215.542
-      Rotation:
-        value:
-          x: -0.14783189
-          y: -0.6914809
-          z: -0.14783189
-          w: 0.6914809
-    - Position:
-        x: -3068.7
-        y: 869.3
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -252.45442
-      TangentOut:
-        x: 0
-        y: 0
-        z: 256.03833
-      Rotation:
-        value:
-          x: -0.060091086
-          y: -0.70454884
-          z: -0.060091086
-          w: 0.70454884
-    - Position:
-        x: -3845.7
-        y: 915.3
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -241.20784
-      TangentOut:
-        x: 0
-        y: 0
-        z: 217.38387
-      Rotation:
-        value:
-          x: 0.048773393
-          y: -0.7054227
-          z: 0.048773393
-          w: 0.7054227
-    - Position:
-        x: -4442.7
-        y: 707.3
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -208.1599
-      TangentOut:
-        x: 0
-        y: 0
-        z: 203.1782
-      Rotation:
-        value:
-          x: 0.12285128
-          y: -0.6963531
-          z: 0.12285128
-          w: 0.6963531
-    - Position:
-        x: -5005.7
-        y: 493.3
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -240.50839
-      TangentOut:
-        x: 0
-        y: 0
-        z: 367.70468
-      Rotation:
-        value:
-          x: 0.08013464
-          y: -0.70255136
-          z: 0.08013464
-          w: 0.70255136
-    - Position:
-        x: -6407.7
-        y: 365.3
-        z: 0
-      TangentIn:
-        x: -0
-        y: -0
-        z: -140.7831
-      TangentOut:
-        x: 0
-        y: 0
-        z: 140.7831
-      Rotation:
-        value:
-          x: 0.032178413
-          y: -0.7063742
-          z: 0.032178413
-          w: 0.7063742
-    m_MetaData:
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    - Mode: 0
-      Tension: 0.5
-    m_Closed: 0
-    m_IntData:
-      m_Data: []
-    m_FloatData:
-      m_Data: []
-    m_Float4Data:
-      m_Data: []
-    m_ObjectData:
-      m_Data: []
-  m_Knots:
-    m_KnotsLink: []
 --- !u!114 &6131681995212993263
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -733084,6 +735125,29 @@ MonoBehaviour:
   m_delayed_by_id: 0
   m_has_disabled_by: 0
   m_disabled_by_id: 0
+--- !u!114 &1564095326830328174
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1563779305663218009}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3dbf94c21a22d74d895b2051a04ba1e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BezierSolution.Runtime::BezierSolution.BezierSpline
+  m_loop: 0
+  drawGizmos: 0
+  gizmoColor: {r: 1, g: 1, b: 1, a: 1}
+  gizmoSmoothness: 4
+  m_autoConstructMode: 0
+  m_autoCalculateNormals: 0
+  m_autoCalculatedNormalsAngle: 0
+  m_autoCalculatedIntermediateNormalsCount: 10
+  m_evenlySpacedPointsResolution: 10
+  m_evenlySpacedPointsAccuracy: 3
+  m_pointCacheResolution: 100
 --- !u!4 &2860195072930358590 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6363413104923437067, guid: 0605701d9a4c27640b3d6435dba48f64, type: 3}

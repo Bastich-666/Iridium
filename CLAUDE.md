@@ -19,7 +19,7 @@ James works on two machines: paths are under `C:\Dev\` on one and `D:\` on the o
 
 - **Unity-native:**
   - Game objects become prefabs.
-  - Enemy and formation paths become **Unity Splines**.
+  - Enemy and formation paths become **Bezier Solution splines** (James, 2026-12-21, as in Thrusters 2; Unity Splines until then): a `BezierSpline` with one child object per point, edited in the Scene view. They make nothing visible or collidable in the game.
   - Levels are pulled out of the TMX files into prefabs and/or their own scenes.
 - **Remove the JEng layer** (`Scripts/JEng/`): the sprite batch and render feature, `Sprite` / `Texture`, the runtime TMX loader, the DirectInput-style input, the sound system, the console, and the other engine ports. Replace each with the Unity equivalent.
 - **The upgrade should still play like Iridium.** Restructuring keeps the gameplay as it is. Any deliberate change to gameplay, balance or look is James's decision. That includes fixing an `// ORIGINAL BUG:`. Ask first, and make each change in its own commit.

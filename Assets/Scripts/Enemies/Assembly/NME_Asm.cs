@@ -14,6 +14,8 @@
 //   - Refactor Phase 4c: NME_Asm is the component on the Assembly prefab (Assets/Prefabs/Enemies/Assembly.prefab,
 //     made by Iridium > Make Enemy Prefabs). Objects.Make puts a fresh one on a pooled instance of the prefab;
 //     App drives it. NME_Asm_Object is in NME_Asm_Object.cs.
+//   - Refactor Phase 5 (James, 2026-12-21): an assembly flies its object's Unity spline (Path_Curve), in place of
+//     the Spline2 NMEUtil.Make_Spline built.
 // --------------------------------------------------------------------------------------------------------------
 
 using System;
@@ -794,7 +796,7 @@ namespace Iridium
 		// Control
 		public NME_AMode        m_mode;
 		public float            m_efficiency;
-		public Spline2          m_spline = new Spline2();
+		public Path_Curve       m_spline = new Path_Curve();
 		public float            m_spos, m_speed, m_crash, m_cscale;
 		public float            m_slen, m_unit;
 
@@ -859,7 +861,9 @@ namespace Iridium
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		// Refactor Phase 4a: Load from the assembly prefab (Assets/Prefabs/Assemblies), as the original loader
 		// loaded data/assemblies/<assembly>.ass (AssemblyFileLoader in the editor; AssemblyCheck compares the two)
-		public bool Load( Poly path, string assembly, Asm_Def d, float scale )
+		// Refactor Phase 5 (James, 2026-12-21): path is the Unity spline the assembly flies (Path_Curve), in place of
+		// the polygon Make_Spline built a Spline2 from
+		public bool Load( Path_Curve path, string assembly, Asm_Def d, float scale )
 		{
 			App app = App.app;
 
@@ -870,8 +874,10 @@ namespace Iridium
 
 			m_filename = assembly;
 
-			// Build spline
-			m_slen = NMEUtil.Make_Spline( path, m_loop, m_spline, ref m_unit, m_reverse );
+			// Path
+			m_spline = path;
+			m_slen   = path.m_length;
+			m_unit   = path.m_unit;
 			m_gfx  = app.Add_Extra_GFX( assembly );
 
 			// Default parameters
@@ -921,10 +927,9 @@ namespace Iridium
 		// Refactor Phase 3e: from the level prefab (the path from the spline)
 		public bool Setup( Spawn_Assembly s )
 		{
-			App  app  = App.app;
-			Poly poly = s.Make_Poly();
+			App app = App.app;
 
-			if( poly.m_count == 0 )
+			if( s.Point_Count() == 0 )
 			{
 				App.Error( false, "Assembly ships require a poly with at least 1 section / 2 points\n" );
 				return( false );
@@ -944,7 +949,7 @@ namespace Iridium
 			if( !s.Assembly_Mode_Ok() )
 				return( false );
 
-			if( !Load( poly, s.Asm_Name(), GameData.Get().Find_Assembly( s.Asm_Name() ), s.m_zoom ) )
+			if( !Load( Path_Curve.From_Spawn( s, m_reverse ), s.Asm_Name(), GameData.Get().Find_Assembly( s.Asm_Name() ), s.m_zoom ) )
 			{
 				App.Error( false, "Failed to load external assembly setup file \"" + s.Asm_Name() + "\"\n" );
 				return( false );

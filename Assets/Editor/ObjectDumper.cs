@@ -140,6 +140,15 @@ namespace Iridium.EditorTools
 			if( typeof( Delegate ).IsAssignableFrom( t ) )
 				return;
 
+			// A path's curve (refactor Phase 5) by value: its sample table is thousands of points, and the flight shows
+			// in the ships' positions
+			if( v is Path_Curve pc )
+			{
+				m_lines.Add( path + " = Path_Curve n" + pc.Samples() + " f" + BitConverter.SingleToInt32Bits( pc.m_length ).ToString( "x8" ) +
+				             " f" + BitConverter.SingleToInt32Bits( pc.m_unit ).ToString( "x8" ) );
+				return;
+			}
+
 			// The game's objects first: once Object is a Unity component it is also a UnityEngine.Object
 			if( (v is Object) && m_objects.TryGetValue( v, out int index ) )
 			{

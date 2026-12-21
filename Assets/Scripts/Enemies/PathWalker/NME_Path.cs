@@ -7,6 +7,10 @@
 // Refactor Phase 4c: NME_Path is the component on the Path prefab (Assets/Prefabs/Enemies/Path.prefab, made by
 // Iridium > Make Enemy Prefabs). Objects.Make puts a fresh one on a pooled instance of the prefab; App drives it.
 // Split from NME_Path_Walker.cs (one class per file, so that each can be a prefab component).
+//
+// Refactor Phase 5 (James, 2026-12-21): the walkers fly the object's Unity spline (Path_Curve) in place of the
+// Spline2 NMEUtil.Make_Spline built from its points. A path's ships stand child gap x the craft's size apart
+// (James: "space between each ship e.g value * graphic size").
 // --------------------------------------------------------------------------------------------------------------
 
 using System;
@@ -27,7 +31,7 @@ namespace Iridium
 	public class NME_Path : NME
 	{
 		public bool              m_active;
-		public Spline2           m_spline = new Spline2();
+		public Path_Curve        m_spline = new Path_Curve();
 		public float             m_slen, m_unit;
 		public new Timer         m_timer  = new Timer();	// Hides Object::m_timer like the C++ member
 
@@ -105,10 +109,9 @@ namespace Iridium
 		// Refactor Phase 3e: from the level prefab (the path from the spline)
 		public bool Setup( Spawn_Path s )
 		{
-			App  app  = App.app;
-			Poly poly = s.Make_Poly();
+			App app = App.app;
 
-			if( poly.m_count == 0 )
+			if( s.Point_Count() == 0 )
 			{
 				App.Error( false, "Paths require a poly with at least 1 section / 2 points\n" );
 				return( false );
@@ -128,7 +131,7 @@ namespace Iridium
 			if( s.m_hard_only && (app.m_gmode != GM_Hard) )
 				return( false );
 
-			Setup_Spline( poly, m_loop, m_reverse );
+			Setup_Spline( s, m_reverse );
 			Setup_Edges();
 			Setup_Children( s.m_child_gap, s.m_batch_count, s.m_batch_size, null, s.m_delay_seconds, null );
 
@@ -142,10 +145,9 @@ namespace Iridium
 		// Refactor Phase 3e: from the level prefab (the path from the spline)
 		public bool Setup_Formation( Spawn_Formation s )
 		{
-			App  app  = App.app;
-			Poly poly = s.Make_Poly();
+			App app = App.app;
 
-			if( poly.m_count == 0 )
+			if( s.Point_Count() == 0 )
 			{
 				App.Error( false, "Paths require a poly with at least 1 section / 2 points\n" );
 				return( false );
@@ -169,7 +171,7 @@ namespace Iridium
 			if( !s.Mode_Ok() )
 				return( false );
 
-			Setup_Spline( poly, m_loop, m_reverse );
+			Setup_Spline( s, m_reverse );
 			Setup_Edges();
 			Setup_Children( s.m_batch_count, formation, delay_object, s.m_delay_seconds, disable_object );
 
@@ -344,9 +346,12 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Setup_Spline( Poly src, bool loop, bool reverse )
+		// Refactor Phase 5: the object's Unity spline (Path_Curve; the loop is in the spline: closed for a circuit)
+		public void Setup_Spline( Level_Path_Spawn s, bool reverse )
 		{
-			m_slen = NMEUtil.Make_Spline( src, loop, m_spline, ref m_unit, reverse );
+			m_spline = Path_Curve.From_Spawn( s, reverse );
+			m_slen   = m_spline.m_length;
+			m_unit   = m_spline.m_unit;
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -467,6 +472,15 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Refactor Phase 5 (James, 2026-12-21): ship c of a batch stands c x child gap x the craft's size (screen
+		// widths) behind the first, as a time along the path (was c x child gap x m_unit)
+		float Child_Gap( uint c, float child_gap )
+		{
+			float size = (m_craft_type != null) ? m_craft_type.m_size : 0.0f;
+
+			return( ((m_spline != null) && (m_spline.m_length > 0.0f)) ? (c * child_gap * size / m_spline.m_length) : 0.0f );
+		}
+
 		public void Setup_Children( float child_gap, uint batch_count, uint batch_size, Object delayed_by, float delay_start, Object disabled_by )
 		{
 			App app = App.app;
@@ -516,7 +530,7 @@ namespace Iridium
 						nc = (uint)n.m_anims.m_gfx.Get_Num_Cells();
 
 						n.m_ispos  =
-						n.m_spos   = (b * batch_gap) + (c * child_gap * m_unit);
+						n.m_spos   = (b * batch_gap) + Child_Gap( c, child_gap );
 						n.m_parent = this;
 
 						m_spline.Get_Position_Linear( n.m_spos, ref n.m_pos );

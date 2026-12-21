@@ -294,13 +294,9 @@ namespace Iridium.EditorTools
 				check.Parse( o.m_type );
 			}
 
-			// Paths as splines (closed when they loop, for the view)
+			// Paths as smooth splines (closed for a looping circuit: Level_Path_Spawn.Set_Path)
 			if( p is Level_Path_Spawn path )
-			{
-				bool loop = (p is Spawn_Path sp && sp.m_loop) || (p is Spawn_Formation sf && sf.m_loop) || (p is Spawn_Assembly sa && sa.m_loop);
-
-				path.Set_Path( points, loop );
-			}
+				path.Set_Path( points, path.Is_Loop() );
 
 			// Refactor Phase 5 step 4b: typed enemies as instances of their type's variant
 			p = PlaceVariants.Swap( p );

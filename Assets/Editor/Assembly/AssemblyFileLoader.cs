@@ -102,10 +102,9 @@ namespace Iridium.EditorTools
 		// NME_Asm.Setup( Spawn_Assembly ), loading data/assemblies/<s.m_assembly>.ass from the original folder
 		public static bool Setup( NME_Asm a, Spawn_Assembly s )
 		{
-			App  app  = App.app;
-			Poly poly = s.Make_Poly();
+			App app = App.app;
 
-			if( poly.m_count == 0 )
+			if( s.Point_Count() == 0 )
 			{
 				App.Error( false, "Assembly ships require a poly with at least 1 section / 2 points\n" );
 				return( false );
@@ -125,7 +124,7 @@ namespace Iridium.EditorTools
 			if( !s.Assembly_Mode_Ok() )
 				return( false );
 
-			if( !Load( a, poly, s.m_assembly, s.m_zoom ) )
+			if( !Load( a, Path_Curve.From_Spawn( s, a.m_reverse ), s.m_assembly, s.m_zoom ) )
 			{
 				App.Error( false, "Failed to load external assembly setup file \"" + s.m_assembly + "\"\n" );
 				return( false );
@@ -137,8 +136,8 @@ namespace Iridium.EditorTools
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
-		// NME_Asm::Load, from the original folder
-		public static bool Load( NME_Asm a, Poly path, string assembly, float scale )
+		// NME_Asm::Load, from the original folder (refactor Phase 5: path is the Unity spline's curve, as NME_Asm.Load)
+		public static bool Load( NME_Asm a, Path_Curve path, string assembly, float scale )
 		{
 			App    app = App.app;
 			CFile  f   = new CFile();
@@ -172,7 +171,9 @@ namespace Iridium.EditorTools
 			a.m_filename = assembly;
 
 			// Build spline
-			a.m_slen = NMEUtil.Make_Spline( path, a.m_loop, a.m_spline, ref a.m_unit, a.m_reverse );
+			a.m_spline = path;
+			a.m_slen   = path.m_length;
+			a.m_unit   = path.m_unit;
 			a.m_gfx  = app.Add_Extra_GFX( assembly );
 
 			// Default parameters

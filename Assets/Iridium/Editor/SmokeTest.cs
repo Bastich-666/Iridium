@@ -731,11 +731,13 @@ namespace Iridium.EditorTools
 		// Load every assembly prefab (no level placement, so it is not added to the game)
 		static void Assembly_Load_All( App app )
 		{
-			Poly path = new Poly();
+			// A straight path four screens long (refactor Phase 5: a Unity spline, as the levels' paths)
+			UnityEngine.Splines.Spline line = new UnityEngine.Splines.Spline();
 
-			path.Setup( 2 );
-			path.Set_Point( 0, new v3d( 0.0f, 0.0f, 0.0f ) );
-			path.Set_Point( 1, new v3d( app.m_level.m_pos_h * 4.0f, 0.0f, 0.0f ) );
+			line.Add( new UnityEngine.Splines.BezierKnot( new Unity.Mathematics.float3( 0.0f, 0.0f, 0.0f ) ), UnityEngine.Splines.TangentMode.AutoSmooth );
+			line.Add( new UnityEngine.Splines.BezierKnot( new Unity.Mathematics.float3( app.m_level.m_pos_h * 4.0f, 0.0f, 0.0f ) ), UnityEngine.Splines.TangentMode.AutoSmooth );
+
+			Path_Curve path = new Path_Curve( line, new v2d( 0.0f, 0.0f ), (float)app.m_level.m_pos_h, false );
 
 			foreach( Asm_Def d in GameData.Get().m_assemblies )
 			{

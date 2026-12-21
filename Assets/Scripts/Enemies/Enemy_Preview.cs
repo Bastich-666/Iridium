@@ -191,9 +191,9 @@ namespace Iridium
 
 		// The craft of a path or formation as they set off (NME_Path.Setup_Children and Tick): the first batch at the
 		// path's first point (its last if reversed), facing along the first section, rot as Tick works it out (from
-		// the position to the target ahead). A path's batch is a line of its craft child_gap apart behind the leader;
-		// a formation's craft stand offset_s behind and offset_xz beside, turned with the craft. Along the path a
-		// spacing s is s x unit, unit = 1 / (20 x length): s / 20 screen widths. Walkers are drawn at scale 1
+		// the position to the target ahead). A path's batch is a line of its craft child_gap x the craft's size apart
+		// behind the leader; a formation's craft stand offset_s behind and offset_xz beside, turned with the craft
+		// (offset_s x unit, unit = 1 / (20 x length): offset_s / 20 screen widths). Walkers are drawn at scale 1
 		// (Object.On_Make), whatever the path's depth.
 		static void Draw_Craft( Level_Path_Spawn s )
 		{
@@ -227,8 +227,9 @@ namespace Iridium
 				if( (path.m_craft_variant == null) || !path.m_craft_variant.Preview( s, out f ) || (f.m_sprite == null) )
 					return;
 
+				// Child gap x the craft's size apart (NME_Path.Child_Gap)
 				for( uint c=0; c<path.m_batch_size; c++ )
-					Draw_Craft_At( s, f, at - (dir * (c * path.m_child_gap * px / 20.0f)), new v2d( 0.0f, 0.0f ), rot, px );
+					Draw_Craft_At( s, f, at - (dir * (c * path.m_child_gap * f.m_width * px)), new v2d( 0.0f, 0.0f ), rot, px );
 
 				return;
 			}

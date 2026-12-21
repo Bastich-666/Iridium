@@ -93,7 +93,7 @@ Batch mode can't open the project while the Unity editor GUI has it open. Ask Ja
    - Prefab variants hold the data: the type tables (`NME_Turret_Types` and the others) become prefab variants with the stats in the inspector, family by family.
    - Placed enemies (James, 2026-12-20): the level prefabs hold instances of the type variants in place of the `Spawn_*` markers, and the path splines show the curve the ships fly. `App` still ticks everything, so the play check proves each step.
    - Last: the swap to `Update()`. Record a play check baseline first. Each object updates itself with `tscale` from a shared game clock, and `App` turns objects on and off by mode. The placed enemies become independent GameObjects in the level copy. Shots, missiles and effects stay with their managers.
-   - Right after the swap: ships fly the Unity Splines (a gameplay change, James's call, its own commit), with the enemy type moving along each path in the Scene view for level design.
+   - Ships fly the Unity Splines (a gameplay change, James's call, its own commit; James moved it ahead of the swap, 2026-12-21), with the enemy type moving along each path in the Scene view for level design (a time slider).
 6. **Front end and HUD:** menus, options, key redefine, shop, hiscores, name entry, HUD and radar in UI Toolkit (resolution independent).
 7. **Input, audio, saves:**
    - Input System actions with runtime rebinding.

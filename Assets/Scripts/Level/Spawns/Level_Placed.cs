@@ -118,11 +118,14 @@ namespace Iridium
 
 		void OnDrawGizmos()
 		{
+#if UNITY_EDITOR
 			// Refactor Phase 5 step 4: an enemy with a preview frame is drawn as that frame, without the box
+			// (Enemy_Preview.Draw is editor only)
 			Level_Spawn spawn = this as Level_Spawn;
 
 			if( (spawn != null) && Enemy_Preview.Draw( spawn ) )
 				return;
+#endif
 
 			Gizmos.color  = Gizmo_Colour();
 			Gizmos.matrix = transform.parent != null ? transform.parent.localToWorldMatrix : Matrix4x4.identity;

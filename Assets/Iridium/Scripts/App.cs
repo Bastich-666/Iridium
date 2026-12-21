@@ -184,43 +184,49 @@ namespace Iridium
 		// settings take effect the next time the game starts.
 		//
 		// In the editor the Game view owns the output, so nothing is changed and the current view size is used.
-		void Open_Display( ref int resx, ref int resy )
-		{
-			// The JEng busy wait to m_hz frames a second
-			Application.targetFrameRate = m_hz;
+        void Open_Display( ref int resx, ref int resy )
+        {
+            // The JEng busy wait to m_hz frames a second
+            Application.targetFrameRate = m_hz;
 
-#if UNITY_EDITOR
-			// Setting vSyncCount in the editor is saved into ProjectSettings, so it is left alone here
-			resx = Screen.width;
-			resy = Screen.height;
-#else
-			// Output (monitor) index. Unity orders displays its own way, which may not match the DXGI output order.
-			System.Collections.Generic.List<DisplayInfo> displays = new System.Collections.Generic.List<DisplayInfo>();
-			Screen.GetDisplayLayout( displays );
+        #if UNITY_EDITOR
+            // The Game view owns the output in the editor.
+            resx = Screen.width;
+            resy = Screen.height;
 
-			if( (m_display > 0) && (m_display < displays.Count) )
-				Screen.MoveMainWindowTo( displays[ (int)m_display ], Vector2Int.zero );
+        #elif UNITY_ANDROID
+            // Android manages the display and resolution.
+            // Use the actual device screen dimensions.
+            resx = Screen.width;
+            resy = Screen.height;
 
-			// Borderless is a full screen window in Unity, scaled to the monitor, rather than a resx x resy window
-			// with no frame
-			FullScreenMode mode = m_full ? FullScreenMode.ExclusiveFullScreen : m_borderless ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed;
+        #else
+            // Desktop display selection.
+            System.Collections.Generic.List<DisplayInfo> displays = new System.Collections.Generic.List<DisplayInfo>();
+            Screen.GetDisplayLayout( displays );
 
-			RefreshRate rate = new RefreshRate();
-			rate.numerator   = (uint)m_hz;
-			rate.denominator = 1;
+            if( (m_display > 0) && (m_display < displays.Count) )
+                Screen.MoveMainWindowTo( displays[ (int)m_display ], Vector2Int.zero );
 
-			Screen.SetResolution( resx, resy, mode, rate );
+            FullScreenMode mode = m_full ? FullScreenMode.ExclusiveFullScreen : m_borderless ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed;
 
-			// Present( m_vsync ? 1 : 0 )
-			QualitySettings.vSyncCount = m_vsync ? 1 : 0;
+            RefreshRate rate = new RefreshRate();
+            rate.numerator   = (uint)m_hz;
+            rate.denominator = 1;
 
-			// Swap chain SampleDesc.Count is 4 with MSAA on, 1 with it off
-			UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset urp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset;
+            Screen.SetResolution( resx, resy, mode, rate );
 
-			if( urp != null )
-				urp.msaaSampleCount = JEng.Get_MSAA() ? 4 : 1;
-#endif
-		}
+            QualitySettings.vSyncCount = m_vsync ? 1 : 0;
+
+            UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset urp =
+                UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as
+                UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset;
+
+            if( urp != null )
+                urp.msaaSampleCount = JEng.Get_MSAA() ? 4 : 1;
+        #endif
+        }
+
 
 		// --------------------------------------------------------------------------------------------------------------
 		// ~App()

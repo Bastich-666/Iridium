@@ -105,6 +105,46 @@ namespace Iridium
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
+		// Previews (NME_Silo.Init_* / Launch / Render): the closed lid (NME Silo_b cell 0, centred in the box, the
+		// "Tile centring"), sized as the silo sizes itself from its child (the child's type size, x1.5 for turrets
+		// and mines, x2.5 for launchers and rockets); with no child, twice the box as Init_* sets it. The child's
+		// frame is drawn over it.
+		public override bool Preview( out Preview_Frame f )
+		{
+			Preview_Frame child;
+
+			f          = new Preview_Frame();
+			f.m_sprite = Enemy_Preview.Cell( GFX_Types.GFX_NME_Silo_b, 0 );
+
+			if( Preview_Child( out child ) && !child.m_pixels )
+			{
+				f.m_width = child.m_width * (((m_silo_type == ST_Turret) || (m_silo_type == ST_Mine)) ? 1.5f : 2.5f);
+			}
+			else
+			{
+				f.m_pixels = true;
+				f.m_width  = m_size.x * 2.0f;
+			}
+
+			return( f.m_sprite != null );
+		}
+
+		public override bool Preview_Child( out Preview_Frame f )
+		{
+			if( m_child != null )
+				return( m_child.Preview( this, out f ) );
+
+			f = new Preview_Frame();
+
+			return( false );
+		}
+
+		public override bool Preview_Centred()
+		{
+			return( true );
+		}
+
+		// ----------------------------------------------------------------------------------------------------------
 		public override void Spawn( Enemy_Spawner spawner, v2d p, v2d sz )
 		{
 			NME_Silo silo = Objects.Make<NME_Silo>();

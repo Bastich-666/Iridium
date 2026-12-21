@@ -69,6 +69,21 @@ namespace Iridium
 			return( false );
 		}
 
+		// Where the frame's handle stands, from the object's top left (pixels, y down, as the setup works it out):
+		// the box centre if Preview_Centred, else the top left
+		public virtual v2d Preview_Offset()
+		{
+			return( Preview_Centred() ? new v2d( m_size.x * 0.5f, m_size.y * 0.5f ) : new v2d( 0.0f, 0.0f ) );
+		}
+
+		// A second frame drawn over the first at the same handle, unrotated (a silo's child)
+		public virtual bool Preview_Child( out Preview_Frame f )
+		{
+			f = new Preview_Frame();
+
+			return( false );
+		}
+
 		// ----------------------------------------------------------------------------------------------------------
 		// The 'h' / 'n' checks of the setup code
 		public bool Mode_Ok()

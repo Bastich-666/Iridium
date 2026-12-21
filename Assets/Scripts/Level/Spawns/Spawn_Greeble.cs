@@ -25,6 +25,28 @@ namespace Iridium
 			return( true );
 		}
 
+		// Previews (NME_Greeble.Init / Render): NME Greeble, the undamaged cell (m_cell * 2), the box's width, the
+		// sheet's aspect, centred in the box ("Tile centring"), drawn at m_rot + m_irot (both the object's rot)
+		public override bool Preview( out Preview_Frame f )
+		{
+			f          = new Preview_Frame();
+			f.m_sprite = Enemy_Preview.Cell( GFX_Types.GFX_NME_Greeble, (int)(m_cell * 2) );
+			f.m_pixels = true;
+			f.m_width  = m_size.x;
+
+			return( f.m_sprite != null );
+		}
+
+		public override bool Preview_Centred()
+		{
+			return( true );
+		}
+
+		public override float Preview_Rot()
+		{
+			return( m_rot + m_rot );
+		}
+
 		public override void Spawn( Enemy_Spawner spawner, v2d p, v2d sz )
 		{
 			NME_Greeble greeble = Objects.Make<NME_Greeble>();

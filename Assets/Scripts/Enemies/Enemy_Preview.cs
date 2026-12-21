@@ -26,6 +26,7 @@ namespace Iridium
 		public float              m_width;		// screen widths, or pixels if m_pixels
 		public float              m_height;		// the same units, 0 to keep the sprite's aspect
 		public bool               m_pixels;
+		public bool               m_right;		// S_Right: the handle is the frame's right edge (before rotation), else its centre
 	}
 
 	public static class Enemy_Preview
@@ -71,6 +72,23 @@ namespace Iridium
 			if( !spawn.Preview( out f ) || (f.m_sprite == null) )
 				return( false );
 
+			v2d     o  = spawn.Preview_Offset();
+			Vector3 at = new Vector3( o.x, -o.y, 0.0f );
+
+			if( !Draw_Frame( spawn, f, at, spawn.Preview_Rot() ) )
+				return( false );
+
+			Preview_Frame child;
+
+			if( spawn.Preview_Child( out child ) && (child.m_sprite != null) )
+				Draw_Frame( spawn, child, at, 0.0f );
+
+			return( true );
+		}
+
+		// One frame, its handle at 'at' (the object's local pixels, y up), rotated by rot (radians, anticlockwise)
+		static bool Draw_Frame( Level_Spawn spawn, Preview_Frame f, Vector3 at, float rot )
+		{
 			Material mat  = Get_Material();
 			Mesh     mesh = Get_Mesh( f.m_sprite );
 
@@ -89,16 +107,17 @@ namespace Iridium
 			Bounds    b      = f.m_sprite.bounds;
 			float     sx     = (b.size.x > 0.0f) ? (width / b.size.x) : 1.0f;
 			float     sy     = ((height > 0.0f) && (b.size.y > 0.0f)) ? (height / b.size.y) : sx;
-			float     rot    = spawn.Preview_Rot() * Mathf.Rad2Deg;
-			Vector3   at     = Vector3.zero;
 
-			if( spawn.Preview_Centred() )
-				at = new Vector3( spawn.m_size.x * 0.5f, -spawn.m_size.y * 0.5f, 0.0f );
+			Quaternion q      = Quaternion.Euler( 0.0f, 0.0f, rot * Mathf.Rad2Deg );
+			Vector3    c      = new Vector3( b.center.x * sx, b.center.y * sy, 0.0f );
+			Vector3    centre = at;
 
-			Quaternion q = Quaternion.Euler( 0.0f, 0.0f, rot );
-			Vector3    c = new Vector3( b.center.x * sx, b.center.y * sy, 0.0f );
+			// S_Right: the frame stands to the left of its handle, so its centre is half its width further left
+			if( f.m_right )
+				centre += q * new Vector3( -b.size.x * sx * 0.5f, 0.0f, 0.0f );
+
 			Matrix4x4  m = spawn.transform.localToWorldMatrix *
-						   Matrix4x4.TRS( at - (q * c), q, new Vector3( sx, sy, 1.0f ) );	// centred on the object, whatever the sprite's pivot
+						   Matrix4x4.TRS( centre - (q * c), q, new Vector3( sx, sy, 1.0f ) );	// whatever the sprite's pivot
 
 			mat.mainTexture = f.m_sprite.texture;
 

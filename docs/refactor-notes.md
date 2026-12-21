@@ -186,7 +186,7 @@ Grouped by how much they matter in play. File references are to the C# port.
     - [ ] Scene view previews of placed enemies: `Level_Placed.OnDrawGizmos` draws the frame the game draws (`Enemy_Preview.Draw`, `Graphics.DrawMeshNow`), the red box only where there is no frame. A gizmo draw only: no GameObjects, no components on the prefabs, nothing written to any asset, nothing in play. Flat: in the object's layer, the size over its scale (depth). Sheet names from `GFX_Files` (the `Init_GFX` list as a table). (The first try, hidden child SpriteRenderers made from `OnValidate`, broke the editor on prefab assets and was reverted: 66051241.)
       - [x] Mines, launchers, rockets, turrets, structures (placed instances).
       - [ ] A variant opened on its own (no `Level_Placed`: would need its own gizmo on the type component).
-      - [ ] Silos (with their child), greebles, engines, pushers.
+      - [x] Silos (the closed lid sized from the child, the child's frame over it), greebles (drawn at 2 x rot, as the game does), engines (right handle, rot + 180), pushers (first animation cell). `Level_Spawn.Preview_Offset` / `Preview_Child`, `Preview_Frame.m_right`. Play check `previews3` vs `previews2`: 0 differences; smoke and tutorial tests pass. James checked them in the Scene view.
       - [ ] Paths and formations (the craft at the path's start).
       - [ ] Laser walls (the beam between the handles).
       - [ ] Assemblies (the nested assembly at the level's scale).

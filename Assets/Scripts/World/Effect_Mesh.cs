@@ -186,7 +186,9 @@ namespace Iridium
 			if( m_puff != null )
 			{
 				m_renderer.sharedMaterial = m_puff;
-				m_renderer.sortingOrder   = Render_Backend.Look_Order( m_gfx, m_gfx );
+				// Over the fireballs (James, 2026-12-23), ground smoke too; their sparks go over the smoke
+				m_renderer.sortingOrder   = Mathf.Max( Render_Backend.Look_Order( m_gfx, m_gfx ),
+				                                      Render_Backend.Look_Order( m_gfx, App.app.m_gfx[ GFX_Types.GFX_Explosion ] ) );
 			}
 			else if( !Render_Backend.Look_State( m_gfx, m_batch_flags, m_renderer, m_props ) )
 			{

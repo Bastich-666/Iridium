@@ -164,7 +164,8 @@ namespace Iridium
 			if( m_burst != null )
 			{
 				m_burst.Show( progress, m_osp, Game_World.Depth_K( m_scale ), m_size.x, m_rot,
-				              Render_Backend.Look_Order( m_gfx, m_glow ) );
+				              Render_Backend.Look_Order( m_gfx, m_glow ),
+				              Render_Backend.Look_Order( m_gfx, app.m_gfx[ GFX_Explosion ] ) + 1 );		// over the smoke
 			}
 
 			Effect_Looks.Mesh( m_glow, BATCH, ground ? "Explosion Glows (ground)" : "Explosion Glows" )

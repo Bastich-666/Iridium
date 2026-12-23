@@ -113,6 +113,12 @@ Shader "Iridium/Sprite"
 				float2 jpos     : TEXCOORD3;
 			};
 
+			// Enhancement: the light of nearby explosions (Effect_Looks.Flash), game world draws only
+			#define BLASTS 8
+			float4 _Blasts[ BLASTS ];		// x, y = screen pixels as jpos, z = radius in pixels, w = strength
+			int    _BlastCount;
+			float  _DstBlend;
+
 			// ==================================================================================================
 			PixelInputType Sprite_VertexShader( Attributes input )
 			{
@@ -649,22 +655,46 @@ Shader "Iridium/Sprite"
 	}
 
 	// ==========================================================================================================
+	// Enhancement: a warm light round each blast, after Thrusters 2's BlastLight. It lights what is solid (the
+	// rock, ships, buildings), by the colour already there; additive draws (glows, shots, fire) are left alone.
+	// ==========================================================================================================
+	float4 Blast_Lit( float4 colour, float2 p )
+	{
+		if( (_World == 0.0f) || (_DstBlend == 1.0f) )
+			return( colour );
+
+		float light = 0.0f;
+
+		for( int i=0; i<_BlastCount; i++ )
+		{
+			float d = length( p - _Blasts[ i ].xy ) / _Blasts[ i ].z;
+			float f = saturate( 1.0f - (d * d) );
+
+			light += _Blasts[ i ].w * f * f;
+		}
+
+		colour.rgb += ((colour.rgb * 2.2f) + 0.06f) * float3( 1.0f, 0.55f, 0.22f ) * min( light, 1.0f );
+
+		return( colour );
+	}
+
+	// ==========================================================================================================
 	float4 Sprite_PixelShader( PixelInputType input ) : SV_TARGET
 	{
 		[branch] switch( _PShader )
 		{
-			case 1:  return( PS_Lightmap ( input ) );
+			case 1:  return( Blast_Lit( PS_Lightmap( input ), input.jpos ) );
 			case 2:  return( PS_Colour   ( input ) );
 			case 3:  return( PS_Blur     ( input ) );
 			case 4:  return( PS_Blur_More( input ) );
 			case 5:  return( PS_Distort  ( input ) );
-			case 6:  return( PS_Heat     ( input ) );
+			case 6:  return( Blast_Lit( PS_Heat( input ), input.jpos ) );
 			case 7:  return( PS_Sine_V   ( input ) );
 			case 8:  return( PS_Non_Zero ( input ) );
 			case 9:  return( PS_Liquid   ( input ) );
 			case 10: return( PS_Shockwave( input ) );
 			case 11: return( PS_Outline  ( input ) );
-			default: return( PS_Normal   ( input ) );
+			default: return( Blast_Lit( PS_Normal( input ), input.jpos ) );
 		}
 	}
 

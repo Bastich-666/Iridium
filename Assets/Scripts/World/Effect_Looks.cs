@@ -56,6 +56,9 @@ namespace Iridium
 
 			Effect_Ripple.Screen_Copy( app.m_distortion != 0 );
 
+			s_blast_count = 0;
+			Shader.SetGlobalInt( ID_BlastCount, 0 );
+
 			app.m_background.Update_Look( shown );
 			app.m_shields.Update_Look( shown );
 			app.m_shockwaves.Update_Look( shown );
@@ -144,6 +147,51 @@ namespace Iridium
 
 			b.gameObject.SetActive( false );
 			s_bursts.Push( b );
+		}
+
+		// ----------------------------------------------------------------------------------------------------------
+		// Enhancement: an explosion lights what is round it this frame (Iridium/Sprite). osp: where it is on screen,
+		// size: its width in screen widths, progress: 0..1 of the explosion, screen: the swap chain size in pixels
+		const int MAX_BLASTS = 8;
+
+		static readonly int ID_Blasts     = Shader.PropertyToID( "_Blasts" );
+		static readonly int ID_BlastCount = Shader.PropertyToID( "_BlastCount" );
+
+		static Vector4[] s_blasts = new Vector4[ MAX_BLASTS ];
+		static int       s_blast_count;
+
+		public static void Flash( v2d osp, float size, float progress, v2d screen )
+		{
+			progress = Mathf.Clamp01( progress );
+
+			// Up almost at once, then dying away and spreading a little
+			float strength = Mathf.Clamp( size * 18.0f, 0.3f, 1.0f ) * Mathf.Clamp01( progress * 12.0f ) * (1.0f - progress) * (1.0f - progress);
+			float radius   = (0.09f + (size * 1.8f)) * (0.8f + (0.3f * progress)) * screen.x;
+			int   slot     = s_blast_count;
+
+			if( strength <= 0.01f )
+				return;
+
+			if( slot == MAX_BLASTS )		// the weakest gives way
+			{
+				slot = 0;
+
+				for( int i=1; i<MAX_BLASTS; i++ )
+				{
+					if( s_blasts[ i ].w < s_blasts[ slot ].w )
+						slot = i;
+				}
+
+				if( s_blasts[ slot ].w >= strength )
+					return;
+			}
+			else
+				s_blast_count++;
+
+			s_blasts[ slot ] = new Vector4( osp.x * screen.x, osp.y * screen.y, radius, strength );
+
+			Shader.SetGlobalVectorArray( ID_Blasts, s_blasts );
+			Shader.SetGlobalInt( ID_BlastCount, s_blast_count );
 		}
 
 		// ----------------------------------------------------------------------------------------------------------

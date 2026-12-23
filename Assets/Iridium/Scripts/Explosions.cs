@@ -156,10 +156,13 @@ namespace Iridium
 					m_burst.Restart();
 			}
 
+			float progress = (m_frame + m_timer.Percent_Elapsed()) / m_gfx.Get_Num_Cells();
+
+			// Enhancement: it lights what is round it
+			Effect_Looks.Flash( m_osp, m_size.x, progress, app.m_jwin.Get_Swap_Chain().Get_Size() );
+
 			if( m_burst != null )
 			{
-				float progress = (m_frame + m_timer.Percent_Elapsed()) / m_gfx.Get_Num_Cells();
-
 				m_burst.Show( progress, m_osp, Game_World.Depth_K( m_scale ), m_size.x, m_rot,
 				              Render_Backend.Look_Order( m_gfx, m_glow ) );
 			}

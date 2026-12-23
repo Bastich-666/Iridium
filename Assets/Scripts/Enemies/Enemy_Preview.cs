@@ -16,8 +16,9 @@
 // Laser walls: the beam between each pair of handles, the six layers NME_Laser_Wall.Render draws (widths and
 // colours), added as the game adds them. Still: the cell is stretched along the beam, not scrolled or tiled.
 //
-// Paths and formations: the craft of the first batch as they set off from the path's start (Draw_Craft); Bezier
-// Solution draws the path's curve. Only the shape at the start: where the ships fly comes with the path curves.
+// Paths, formations and assemblies: every ship where it is at the time slider's time (s_seconds, set by
+// Editor/PathTimeOverlay.cs; Path_Preview works the places out as the game does). Bezier Solution draws the curve.
+// An assembly is its own sprites, undamaged, without the turrets and other systems attached to them.
 // --------------------------------------------------------------------------------------------------------------
 
 using System.Collections.Generic;
@@ -63,10 +64,13 @@ namespace Iridium
 		}
 
 #if UNITY_EDITOR
+		public static float                           s_seconds;		// the time the paths' ships are shown at
+
 		static Material                               s_material;
 		static Material                               s_additive;
 		static bool                                   s_additive_tint;	// s_additive is the legacy additive shader (_TintColor, x2)
 		static Dictionary<UnityEngine.Sprite, Mesh>   s_meshes = new Dictionary<UnityEngine.Sprite, Mesh>();
+		static List<Path_Ship>                        s_ships  = new List<Path_Ship>();
 
 		// NME_Laser_Wall.Render's layers, in its draw order: width over m_size.x (0.05), and colour
 		const float     BEAM_WIDTH = 0.05f;
@@ -93,10 +97,10 @@ namespace Iridium
 			if( wall != null )
 				return( Draw_Beams( wall ) );
 
-			// The craft (Bezier Solution draws the path's curve)
-			if( (spawn is Spawn_Path) || (spawn is Spawn_Formation) )
+			// The ships (Bezier Solution draws the path's curve)
+			if( spawn is Level_Path_Spawn )
 			{
-				Draw_Craft( (Level_Path_Spawn)spawn );
+				Draw_Ships( (Level_Path_Spawn)spawn );
 				return( false );
 			}
 
@@ -189,95 +193,38 @@ namespace Iridium
 			return( drawn );
 		}
 
-		// The craft of a path or formation as they set off (NME_Path.Setup_Children and Tick): the first batch at the
-		// path's first point (its last if reversed), facing along the first section, rot as Tick works it out (from
-		// the position to the target ahead). A path's batch is a line of its craft child_gap x the craft's size apart
-		// behind the leader; a formation's craft stand offset_s behind and offset_xz beside, turned with the craft
-		// (offset_s x unit, unit = 1 / (20 x length): offset_s / 20 screen widths). Walkers are drawn at scale 1
-		// (Object.On_Make), whatever the path's depth.
-		static void Draw_Craft( Level_Path_Spawn s )
+		// The ships of a path, formation or assembly at the slider's time. They are drawn at scale 1 (Object.On_Make for
+		// walkers; an assembly's sprites are within a few hundredths of it), whatever the path's depth.
+		static void Draw_Ships( Level_Path_Spawn s )
 		{
-			int n = s.Point_Count();
+			float  px    = Screen_Pixels( s );
+			v2d    o     = s.Pixel_Pos();
+			string sheet = (s is Spawn_Assembly asm) ? asm.Asm_Name() : null;
+			float  zoom  = (s is Spawn_Assembly asz) ? asz.m_zoom : 1.0f;
 
-			if( n < 2 )
-				return;
+			Path_Preview.Ships( s, px, s_seconds, s_ships );
 
-			Spawn_Path      path = s as Spawn_Path;
-			Spawn_Formation form = s as Spawn_Formation;
-			bool            rev  = (path != null) ? path.m_reverse : form.m_reverse;
-
-			Vector2 p0  = s.Point( rev ? (n - 1) : 0 );
-			Vector2 p1  = s.Point( rev ? (n - 2) : 1 );
-			v2d     at  = new v2d( p0.x, p0.y );
-			v2d     dir = new v2d( p1.x - p0.x, p1.y - p0.y );
-			float   len = dir.Magnitude();
-
-			if( len <= 0.0f )
-				return;
-
-			dir /= len;
-
-			float rot = MiscMath.Calc_Angle( -dir.x, -dir.y ) - MiscMath.D90;	// Tick: vec = pos - target
-			float px  = Screen_Pixels( s );
-
-			Preview_Frame f;
-
-			if( path != null )
+			foreach( Path_Ship ship in s_ships )
 			{
-				if( (path.m_craft_variant == null) || !path.m_craft_variant.Preview( s, out f ) || (f.m_sprite == null) )
-					return;
+				Preview_Frame f = new Preview_Frame();
 
-				// Child gap x the craft's size apart (NME_Path.Child_Gap)
-				for( uint c=0; c<path.m_batch_size; c++ )
-					Draw_Craft_At( s, f, at - (dir * (c * path.m_child_gap * f.m_width * px)), new v2d( 0.0f, 0.0f ), rot, px );
+				if( ship.m_object != null )
+				{
+					// Hidden until the object over it is destroyed
+					if( !string.IsNullOrEmpty( ship.m_object.m_hidden_by ) )
+						continue;
 
-				return;
-			}
-
-			NME_Formation fm    = Find_Formation( form.m_formation );
-			Craft_Type[]  craft = GameData.Get().m_craft_variants;
-
-			if( (fm == null) || (fm.m_data == null) || (craft == null) )
-				return;
-
-			for( int c=0; (c < fm.m_size) && (c < fm.m_data.Length); c++ )
-			{
-				NME_Form fc = fm.m_data[ c ];
-
-				if( (fc == null) || (fc.m_type_index < 0) || (fc.m_type_index >= craft.Length) || (craft[ fc.m_type_index ] == null) )
+					// NME_Asm_Object.Render: the undamaged cell, size x scale (a height is in screen heights, 16:9)
+					f.m_sprite = Cell( sheet, Mathf.Max( ship.m_object.m_spridx, 0 ) );
+					f.m_width  = ship.m_object.m_size.x * zoom * ship.m_object.m_scale;
+					f.m_height = Mathf.Max( ship.m_object.m_size.y, 0.0f ) * zoom * ship.m_object.m_scale * 9.0f / 16.0f;
+				}
+				else if( (ship.m_craft == null) || !ship.m_craft.Preview( s, out f ) )
 					continue;
 
-				if( !craft[ fc.m_type_index ].Preview( s, out f ) || (f.m_sprite == null) )
-					continue;
-
-				Draw_Craft_At( s, f, at - (dir * (fc.m_offset_s * px / 20.0f)), fc.m_offset_xz, rot, px );
+				if( f.m_sprite != null )
+					Draw_Frame( s, f, new Vector3( (ship.m_pos.x * px) - o.x, o.y - (ship.m_pos.y * px), 0.0f ), ship.m_rot, 1.0f );
 			}
-		}
-
-		// One craft at pos (the object's pixels, y down), moved by offset (screen widths) turned with it (Tick)
-		static void Draw_Craft_At( Level_Spawn s, Preview_Frame f, v2d pos, v2d offset, float rot, float px )
-		{
-			v2d o = offset * px;
-
-			o.Rotate( -rot );
-			pos += o;
-
-			Draw_Frame( s, f, new Vector3( pos.x, -pos.y, 0.0f ), rot, 1.0f );
-		}
-
-		// The formation table's entry (NME_Formations.Find, from the asset)
-		static NME_Formation Find_Formation( string name )
-		{
-			FormationTable table = GameData.Get().m_formations;
-
-			if( (table == null) || (table.m_formations == null) || (name == null) )
-				return( null );
-
-			foreach( NME_Formation fm in table.m_formations )
-				if( (fm != null) && (fm.m_name != null) && (string.CompareOrdinal( fm.m_name, name ) == 0) )
-					return( fm );
-
-			return( null );
 		}
 
 		// A sprite of width x height level pixels (height 0: the sprite's aspect), its handle at 'at' (the object's

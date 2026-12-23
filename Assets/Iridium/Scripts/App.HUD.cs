@@ -1182,6 +1182,14 @@ namespace Iridium
 
 			m_objects.Tick( tscale );
 
+			// The rest of the frame follows the objects (Late_Update)
+			m_after_objects = After_Objects.Game_Over;
+			m_after_tscale  = tscale;
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		void Late_Game_Over( float tscale )
+		{
 			m_weapons.Update( tscale );
 			m_awards.Update( tscale );
 			m_shields.Update( tscale );

@@ -158,7 +158,8 @@ namespace Iridium
 		}
 
 		// --------------------------------------------------------------------------------------------------------------
-		// jeng->Run(): one window update per frame
+		// jeng->Run(): one window update per frame. Refactor Phase 5: the frame is split around the game's objects.
+		// Update does what comes before them, LateUpdate what comes after them and draws.
 		void Update()
 		{
 			if( m_jwin == null )
@@ -167,6 +168,15 @@ namespace Iridium
 			m_jwin.Begin_Frame();
 
 			Update( m_jwin );
+		}
+
+		// --------------------------------------------------------------------------------------------------------------
+		void LateUpdate()
+		{
+			if( m_jwin == null )
+				return;
+
+			Late_Update( m_jwin );
 			Render( m_jwin );
 
 			// Refactor Phase 5: the GameObjects follow this frame's objects
@@ -176,6 +186,34 @@ namespace Iridium
 			m_jwin.Get_Console().Render();
 
 			m_jwin.End_Frame();
+		}
+
+		// --------------------------------------------------------------------------------------------------------------
+		// One whole frame, for the editor checks (they run outside play mode, where Unity calls neither message)
+		public void Run_Frame()
+		{
+			Update();
+			LateUpdate();
+		}
+
+		// What is left of this frame's game update once the objects have run (set by Update_Game / Update_Game_Over)
+		enum After_Objects { None, Game, Game_Over }
+
+		After_Objects m_after_objects;
+		float         m_after_tscale;
+
+		// --------------------------------------------------------------------------------------------------------------
+		public void Late_Update( JEng_Window jwin )
+		{
+			After_Objects after = m_after_objects;
+
+			m_after_objects = After_Objects.None;
+
+			switch( after )
+			{
+				case After_Objects.Game:      Late_Game( m_after_tscale );         break;
+				case After_Objects.Game_Over: Late_Game_Over( m_after_tscale );    break;
+			}
 		}
 
 		// --------------------------------------------------------------------------------------------------------------

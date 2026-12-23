@@ -230,7 +230,7 @@ namespace Iridium.EditorTools
 		{
 			Timer.s_manual_clock += Timer.Ticks_Per_Second() / 60;
 
-			Invoke( app, "Update" );
+			app.Run_Frame();
 		}
 
 		// ----------------------------------------------------------------------------------------------------------

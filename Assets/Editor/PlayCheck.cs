@@ -260,6 +260,7 @@ namespace Iridium.EditorTools
 			Feed_Keys( jwin.Get_Input().Get_Keyboard(), frame );
 
 			app.Update( jwin );
+			app.Late_Update( jwin );
 			app.Render( jwin );
 
 			Objects.Sync_Transforms();

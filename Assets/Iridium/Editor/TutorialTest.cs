@@ -158,7 +158,7 @@ namespace Iridium.EditorTools
 			for( int i=0; i<frames; i++ )
 			{
 				Thread.Sleep( 1 );
-				Invoke( app, "Update" );
+				app.Run_Frame();
 			}
 		}
 

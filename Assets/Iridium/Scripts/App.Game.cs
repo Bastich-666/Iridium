@@ -577,6 +577,15 @@ namespace Iridium
 			m_nme.Update( tscale );
 			m_objects.Tick( tscale );
 
+			// The rest of the frame follows the objects (Late_Update)
+			m_after_objects = After_Objects.Game;
+			m_after_tscale  = tscale;
+		}
+
+		// --------------------------------------------------------------------------------------------------------------
+		// Update_Game once the objects have run: collisions, shots, mode changes and the background
+		void Late_Game( float tscale )
+		{
 			if( m_level.m_current == null )
 				return;
 

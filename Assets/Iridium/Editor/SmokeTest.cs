@@ -74,7 +74,7 @@ namespace Iridium.EditorTools
 
 					Thread.Sleep( 1 );
 
-					Invoke( app, "Update" );
+					app.Run_Frame();
 
 					if( (frame % 100) == 0 )
 					{
@@ -148,7 +148,7 @@ namespace Iridium.EditorTools
 			for( int i=0; i<5; i++ )
 			{
 				Thread.Sleep( 1 );
-				Invoke( app, "Update" );
+				app.Run_Frame();
 			}
 
 			Debug.Log( "SMOKE: title mode " + app.m_mode );
@@ -354,7 +354,7 @@ namespace Iridium.EditorTools
 			// Render the table and name entry pages once each
 			app.m_mode = IMode.C_Hiscores_Hard;
 			app.Start_Hiscores();
-			Invoke( app, "Update" );
+			app.Run_Frame();
 			Debug.Log( "SMOKE: hiscore page rendered, mode " + app.m_mode );
 		}
 
@@ -409,7 +409,7 @@ namespace Iridium.EditorTools
 			for( int i=0; i<5; i++ )
 			{
 				Thread.Sleep( 1 );
-				Invoke( app, "Update" );
+				app.Run_Frame();
 			}
 
 			Debug.Log( "SMOKE: level intro rendered, mode " + app.m_mode + " preview frames ok" );
@@ -420,14 +420,14 @@ namespace Iridium.EditorTools
 			for( int i=0; i<5; i++ )
 			{
 				Thread.Sleep( 1 );
-				Invoke( app, "Update" );
+				app.Run_Frame();
 			}
 
 			app.m_mode = C_Dead;
 			app.m_timer.Set_Seconds( 0.0f );
 			app.m_player.m_score = 1000;
 			Thread.Sleep( 2 );
-			Invoke( app, "Update" );
+			app.Run_Frame();
 			Debug.Log( "SMOKE: game over -> mode " + app.m_mode + " hisc_index " + app.m_hisc_index );
 
 			// Back into a game for the remaining tests
@@ -438,7 +438,7 @@ namespace Iridium.EditorTools
 			for( int i=0; i<5; i++ )
 			{
 				Thread.Sleep( 1 );
-				Invoke( app, "Update" );
+				app.Run_Frame();
 			}
 		}
 
@@ -805,7 +805,7 @@ namespace Iridium.EditorTools
 
 				Thread.Sleep( 1 );
 
-				Invoke( app, "Update" );
+				app.Run_Frame();
 
 				if( (frame % 25) == 0 )
 				{

@@ -25,6 +25,8 @@ namespace Iridium
 		public uint      m_drop_credits;		// "credits" property
 		public Vector2[] m_points;			// polygon points, offsets from the object in pixels (y down); paths use their spline
 
+		[System.NonSerialized] public bool m_live;		// in the level copy, with its enemy on it (Objects)
+
 		// ----------------------------------------------------------------------------------------------------------
 		// The TMX object position (pixels, y down)
 		public v2d Pixel_Pos()
@@ -118,6 +120,10 @@ namespace Iridium
 
 		void OnDrawGizmos()
 		{
+			// The enemy itself is here now
+			if( m_live )
+				return;
+
 #if UNITY_EDITOR
 			// Refactor Phase 5 step 4: an enemy with a preview frame is drawn as that frame, without the box
 			// (Enemy_Preview.Draw is editor only)

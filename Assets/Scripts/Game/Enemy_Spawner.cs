@@ -82,8 +82,15 @@ namespace Iridium
 			v2d   p, sz;
 			float s;
 
-			foreach( Level_Spawn spawn in app.m_level.m_tiles.m_map.GetComponentsInChildren<Level_Spawn>( true ) )
+			// Refactor Phase 5 step 5: each enemy lives on its own object in the level copy (fresh for this set up, so
+			// the two lists are in the same order)
+			Level_Spawn[] placed = app.m_level.m_tiles.m_map.GetComponentsInChildren<Level_Spawn>( true );
+			Level_Spawn[] copies = Level_Tiles.World_Copy().GetComponentsInChildren<Level_Spawn>( true );
+
+			for( int n=0; n<placed.Length; n++ )
 			{
+				Level_Spawn spawn = placed[ n ];
+
 				// Tile index
 				s = (float)app.m_level.m_tile_pixel_width;
 				p = spawn.Pixel_Pos() / s;
@@ -97,7 +104,7 @@ namespace Iridium
 				sz  = new v2d( spawn.m_size.x, spawn.m_size.y ) / s;
 				sz *= app.m_level.m_tile_width;
 
-				spawn.Spawn( this, p, sz );
+				spawn.Spawn( this, p, sz, copies[ n ].gameObject );
 			}
 
 			app.m_level.m_current.Cache();

@@ -312,11 +312,9 @@ namespace Iridium
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		// Make this level's instance the one drawn (the C++ built its section sprites here: Generate_Buffers)
+		// Refactor Phase 5 step 5: a fresh copy every level set up, as the enemies live on its objects
 		public void Instantiate()
 		{
-			if( (s_instance_of == this) && (s_world != null) )
-				return;
-
 			Release_Instance();
 
 			s_instance_of = this;
@@ -347,6 +345,12 @@ namespace Iridium
 			}
 
 			Place_Markers();
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		public static Level_Map World_Copy()
+		{
+			return( s_world );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -383,6 +387,13 @@ namespace Iridium
 
 			if( s_world != null )
 			{
+				// The enemies living on the copy go with it (the game's list is cleared by the set up that follows)
+				foreach( Object o in s_world.GetComponentsInChildren<Object>( true ) )
+					Objects.Release( o );
+
+				// Destroy waits for the end of the frame: hidden at once
+				s_world.gameObject.SetActive( false );
+
 				if( Application.isPlaying )
 					UnityEngine.Object.Destroy( s_world.gameObject );
 				else

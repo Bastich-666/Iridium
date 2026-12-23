@@ -41,9 +41,9 @@ namespace Iridium
 		{
 			return( true );
 		}
-		public override void Spawn( Enemy_Spawner spawner, v2d p, v2d sz )
+		public override void Spawn( Enemy_Spawner spawner, v2d p, v2d sz, UnityEngine.GameObject on )
 		{
-			NME_Launcher launcher = Objects.Make<NME_Launcher>();
+			NME_Launcher launcher = Objects.Make<NME_Launcher>( on );
 
 			if( launcher.Setup( p, sz, this ) )
 				spawner.Add( launcher );

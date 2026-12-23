@@ -37,9 +37,9 @@ namespace Iridium
 			return( Variant_Name( m_mine ) );
 		}
 
-		public override void Spawn( Enemy_Spawner spawner, v2d p, v2d sz )
+		public override void Spawn( Enemy_Spawner spawner, v2d p, v2d sz, UnityEngine.GameObject on )
 		{
-			NME_Mine mine = Objects.Make<NME_Mine>();
+			NME_Mine mine = Objects.Make<NME_Mine>( on );
 
 			if( mine.Setup( p, this ) )
 				spawner.Add( mine );

@@ -112,9 +112,9 @@ namespace Iridium
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
-		public override void Spawn( Enemy_Spawner spawner, v2d p, v2d sz )
+		public override void Spawn( Enemy_Spawner spawner, v2d p, v2d sz, UnityEngine.GameObject on )
 		{
-			NME_Path path = Objects.Make<NME_Path>();
+			NME_Path path = Objects.Make<NME_Path>( on );
 
 			if( path.Setup( this ) )
 				spawner.Add( path );

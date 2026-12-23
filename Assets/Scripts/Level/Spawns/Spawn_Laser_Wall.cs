@@ -106,9 +106,9 @@ namespace Iridium
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
-		public override void Spawn( Enemy_Spawner spawner, v2d p, v2d sz )
+		public override void Spawn( Enemy_Spawner spawner, v2d p, v2d sz, UnityEngine.GameObject on )
 		{
-			NME_Laser_Wall wall = Objects.Make<NME_Laser_Wall>();
+			NME_Laser_Wall wall = Objects.Make<NME_Laser_Wall>( on );
 
 			if( wall.Setup( this ) )
 				spawner.Add( wall );

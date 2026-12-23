@@ -41,9 +41,9 @@ namespace Iridium
 		{
 			return( m_rot );
 		}
-		public override void Spawn( Enemy_Spawner spawner, v2d p, v2d sz )
+		public override void Spawn( Enemy_Spawner spawner, v2d p, v2d sz, UnityEngine.GameObject on )
 		{
-			NME_Rocket rocket = Objects.Make<NME_Rocket>();
+			NME_Rocket rocket = Objects.Make<NME_Rocket>( on );
 
 			if( rocket.Setup( p, sz, this ) )
 				spawner.Add( rocket );

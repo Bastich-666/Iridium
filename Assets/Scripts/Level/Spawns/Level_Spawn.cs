@@ -26,8 +26,9 @@ namespace Iridium
 		public abstract bool Parse( string type, out string error );
 
 		// Create and add the enemy (p, sz: the object's position and size in screen units, as Enemy_Spawner.Setup
-		// worked them out)
-		public abstract void Spawn( Enemy_Spawner spawner, v2d p, v2d sz );
+		// worked them out). on: this object's GameObject in the level copy, which the enemy lives on (Phase 5 step 5);
+		// the settings are read from this component, in the prefab asset.
+		public abstract void Spawn( Enemy_Spawner spawner, v2d p, v2d sz, UnityEngine.GameObject on );
 
 		// ----------------------------------------------------------------------------------------------------------
 		// Refactor Phase 5 step 4b: a typed enemy is placed as an instance of its type's variant (Enemy_Type), and

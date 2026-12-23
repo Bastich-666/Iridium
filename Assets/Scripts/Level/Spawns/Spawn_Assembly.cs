@@ -156,9 +156,9 @@ namespace Iridium
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
-		public override void Spawn( Enemy_Spawner spawner, v2d p, v2d sz )
+		public override void Spawn( Enemy_Spawner spawner, v2d p, v2d sz, UnityEngine.GameObject on )
 		{
-			NME_Asm assembly = Objects.Make<NME_Asm>();
+			NME_Asm assembly = Objects.Make<NME_Asm>( on );
 
 			if( assembly.Setup( this ) )
 				spawner.Add( assembly );

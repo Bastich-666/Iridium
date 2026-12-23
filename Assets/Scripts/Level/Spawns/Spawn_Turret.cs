@@ -41,9 +41,9 @@ namespace Iridium
 		{
 			return( true );
 		}
-		public override void Spawn( Enemy_Spawner spawner, v2d p, v2d sz )
+		public override void Spawn( Enemy_Spawner spawner, v2d p, v2d sz, UnityEngine.GameObject on )
 		{
-			NME_Turret turret = Objects.Make<NME_Turret>();
+			NME_Turret turret = Objects.Make<NME_Turret>( on );
 
 			if( turret.Setup( p, sz, this ) )
 				spawner.Add( turret );

@@ -145,9 +145,9 @@ namespace Iridium
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
-		public override void Spawn( Enemy_Spawner spawner, v2d p, v2d sz )
+		public override void Spawn( Enemy_Spawner spawner, v2d p, v2d sz, UnityEngine.GameObject on )
 		{
-			NME_Silo silo = Objects.Make<NME_Silo>();
+			NME_Silo silo = Objects.Make<NME_Silo>( on );
 
 			if( silo.Setup( p, sz, this ) )
 				spawner.Add( silo );

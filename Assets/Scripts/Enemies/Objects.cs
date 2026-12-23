@@ -28,7 +28,10 @@ namespace Iridium
 		static HashSet<Object>            s_live   = new HashSet<Object>();					// made and not released
 		static Dictionary<Object, Object> s_prefab = new Dictionary<Object, Object>();		// live object > its prefab
 
+		static HashSet<Object>            s_placed = new HashSet<Object>();					// live on a level copy's object
+
 		public static int Live_Count()		{ return( s_live.Count ); }
+		public static int Placed_Count()	{ return( s_placed.Count ); }
 
 		public static IEnumerable<Object> Live()	{ return( s_live ); }		// for the editor checks
 
@@ -62,10 +65,48 @@ namespace Iridium
 			return( o );
 		}
 
+		// An enemy placed in a level (refactor Phase 5 step 5): its component goes on its own object in the level
+		// copy, not on a pooled one
+		public static T Make<T>( GameObject on ) where T : Object
+		{
+			// The prefab's copy of the component is the inspector's template
+			foreach( Object old in on.GetComponents<Object>() )
+				UnityEngine.Object.DestroyImmediate( old );
+
+			// Out from under the object layer's pixel scale: Sync_Transform writes the copy's own space
+			on.transform.SetParent( on.transform.root, false );
+			on.SetActive( true );
+
+			if( on.TryGetComponent( out Level_Placed placed ) )
+				placed.m_live = true;
+
+			T o = on.AddComponent<T>();
+
+			s_live.Add( o );
+			s_placed.Add( o );
+
+			o.On_Make();
+
+			return( o );
+		}
+
 		public static void Release( Object o )
 		{
 			if( !s_live.Remove( o ) )
 				return;
+
+			if( s_placed.Remove( o ) )
+			{
+				if( (UnityEngine.Object)o != null )
+				{
+					GameObject on = o.gameObject;
+
+					UnityEngine.Object.DestroyImmediate( o );
+					on.SetActive( false );
+				}
+
+				return;
+			}
 
 			s_prefab.TryGetValue( o, out Object prefab );
 			s_prefab.Remove( o );

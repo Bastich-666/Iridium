@@ -87,9 +87,9 @@ namespace Iridium
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
-		public override void Spawn( Enemy_Spawner spawner, v2d p, v2d sz )
+		public override void Spawn( Enemy_Spawner spawner, v2d p, v2d sz, UnityEngine.GameObject on )
 		{
-			NME_Asteroid_Spawner asteroids = Objects.Make<NME_Asteroid_Spawner>();
+			NME_Asteroid_Spawner asteroids = Objects.Make<NME_Asteroid_Spawner>( on );
 
 			if( asteroids.Setup( this ) )
 				spawner.Add( asteroids );

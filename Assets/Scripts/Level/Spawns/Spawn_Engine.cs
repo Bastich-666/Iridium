@@ -42,9 +42,9 @@ namespace Iridium
 			return( m_rot + MiscMath.D180 );
 		}
 
-		public override void Spawn( Enemy_Spawner spawner, v2d p, v2d sz )
+		public override void Spawn( Enemy_Spawner spawner, v2d p, v2d sz, UnityEngine.GameObject on )
 		{
-			NME_Engine engine = Objects.Make<NME_Engine>();
+			NME_Engine engine = Objects.Make<NME_Engine>( on );
 
 			if( engine.Setup( p, sz, this ) )
 				spawner.Add( engine );

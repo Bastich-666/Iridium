@@ -683,7 +683,7 @@ Shader "Iridium/Sprite"
 			light += _Blasts[ i ].w * f * f;
 		}
 
-		colour.rgb += ((colour.rgb * 2.2f) + 0.06f) * float3( 1.0f, 0.55f, 0.22f ) * min( light, 1.0f );
+		colour.rgb += ((colour.rgb * 2.2f) + 0.06f) * float3( 1.0f, 0.55f, 0.22f ) * (min( light, 1.0f ) * 0.55f);
 
 		return( colour );
 	}

@@ -100,7 +100,7 @@ namespace Iridium
 		public void Puff( float progress, v2d pos, float size, float angle, RGBA colour, uint flags, float scale )
 		{
 			if( !Object_Look.World_Quad( m_gfx, 0, pos, new v2d( size * PUFF_SIZE, -1 ), angle, colour, flags, m_batch_flags,
-			                             Game_World.Depth_K( scale ), transform, m_qv, m_qc, m_qu ) )
+			                             Game_World.Depth_K( scale ) * Game_World.OVER, transform, m_qv, m_qc, m_qu ) )
 				return;
 
 			int frame = PUFF_FIRST + (int)(Mathf.Clamp01( progress ) * (PUFF_LAST - PUFF_FIRST) + 0.5f);

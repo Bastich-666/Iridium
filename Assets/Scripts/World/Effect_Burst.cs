@@ -69,6 +69,8 @@ namespace Iridium
 		// angle in radians; order: its place in the world's draw order
 		public void Show( float progress, v2d osp, float k, float size, float angle, int order )
 		{
+			k *= Game_World.OVER;		// never lost to an assembly's depth
+
 			transform.position   = Game_World.From_Screen( osp, k );
 			transform.rotation   = Quaternion.Euler( 0.0f, 0.0f, -angle * Mathf.Rad2Deg );
 			transform.localScale = Vector3.one * (size * Game_World.Units() / (k * DIAMETER));

@@ -62,6 +62,8 @@ namespace Iridium
 		// progress 0..1 of the shockwave; at screen position osp and depth k; size: its full width in screen widths
 		public void Show( float progress, v2d osp, float k, float size )
 		{
+			k *= Game_World.OVER;		// never lost to an assembly's depth
+
 			float width = size * SIZE * Game_World.Units() / k;
 
 			transform.position   = Game_World.From_Screen( osp, k );

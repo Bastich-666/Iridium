@@ -85,6 +85,11 @@ namespace Iridium
 			return( Mathf.Max( scale + App.app.m_level.m_bottom_offset, MIN_K ) );
 		}
 
+		// The effects upgrade's particles, puffs and ripple test depth, and the assemblies write it, so one at its
+		// own depth can lose to them. They are placed this much nearer (and sized to match, so they look the same):
+		// what covers what is then the draw order alone, as with the original's flat sprites
+		public const float OVER = 2.0f;
+
 		public static float Depth( float k )
 		{
 			float g = Units();

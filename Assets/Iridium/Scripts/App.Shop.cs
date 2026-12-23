@@ -21,6 +21,8 @@ namespace Iridium
 		// ==========================================================================================================
 		// Shop
 		// ==========================================================================================================
+		UI_View m_shop_view;
+
 		public void Render_Shop( JEng_Window jwin )
 		{
 			float   yp, h;
@@ -40,6 +42,9 @@ namespace Iridium
 			// Background
 			m_gfx[ GFX_Shop_Bkg ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter );
 			Render_Logo( new v2d(0.5f, 0.2f), RGBA.WHITE );
+
+			// Refactor Phase 6: the rest of the shop is on the UI
+			UI_View shop_view = Show_View( ref m_shop_view );
 
 			// Colour
 			clr = RGBA.WHITE;
@@ -164,7 +169,7 @@ namespace Iridium
 					yp+=h;
 				}
 
-				m_gfx[ GFX_Ugd_Icons ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
+				shop_view.Next_Batch().Set( m_gfx[ GFX_Ugd_Icons ], S_Alpha|S_Filter|S_Clear );
 			}
 
 			// Save progress info
@@ -252,14 +257,12 @@ namespace Iridium
 				m_font.String( new v2d(0.44f, yp),  new v2d(1.0f, h), 0.04f, clr,  S_Base|S_Left, "credits and weapon configuration settings" );
 			}
 
-			m_gfx[ GFX_Menu_Background   ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-			m_gfx[ GFX_Menu_Buttons      ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-			m_gfx[ GFX_Shop_Levels       ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-			m_gfx[ GFX_Menu_Value        ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-
-			m_font.Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-
-			m_menu_font.Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
+			shop_view.Next_Batch().Set( m_gfx[ GFX_Menu_Background ], S_Alpha|S_Filter|S_Clear );
+			shop_view.Next_Batch().Set( m_gfx[ GFX_Menu_Buttons    ], S_Alpha|S_Filter|S_Clear );
+			shop_view.Next_Batch().Set( m_gfx[ GFX_Shop_Levels     ], S_Alpha|S_Filter|S_Clear );
+			shop_view.Next_Batch().Set( m_gfx[ GFX_Menu_Value      ], S_Alpha|S_Filter|S_Clear );
+			shop_view.Next_Batch().Set( m_font,                       S_Alpha|S_Filter|S_Clear );
+			shop_view.Next_Batch().Set( m_menu_font,                  S_Alpha|S_Filter|S_Clear );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

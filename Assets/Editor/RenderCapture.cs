@@ -276,6 +276,19 @@ namespace Iridium.EditorTools
 			app.m_mode = C_Quit;
 			Step( app, 40 );
 			Capture( "pause" );
+
+			// Shop, with money for some upgrades, part way through its slide in too, and the save slots
+			Play_Level( app, 0, new int[] { 10 } );
+			app.m_player.m_level = 4;
+			app.m_mode           = C_Shop;
+			app.Start_Shop();
+			Step( app, 7 );
+			Capture( "shop_slide" );
+			Step( app, 40 );
+			Capture( "shop" );
+			app.m_menu.Select( app.g_saves.m_id, true );
+			Step( app, 40 );
+			Capture( "saves" );
 		}
 
 		static void Step( App app, int frames )

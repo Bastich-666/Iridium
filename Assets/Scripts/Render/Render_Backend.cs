@@ -116,6 +116,7 @@ namespace Iridium
 		static Camera       s_camera;
 		static Camera       s_letterbox;
 		static Material[]   s_materials;
+		static Material[]   s_over;			// by blend: an object's reverse Z draw in the world
 		static List<Slot>   s_slots  = new List<Slot>();
 		static Dictionary<Sprite, Sprite_Meshes> s_meshes = new Dictionary<Sprite, Sprite_Meshes>();
 		static List<Sprite> s_prune  = new List<Sprite>();
@@ -623,6 +624,7 @@ namespace Iridium
 				}
 
 				s_materials = new Material[ 12 ];
+				s_over      = new Material[ 4 ];
 
 				for( int blend=0; blend<4; blend++ )
 				{
@@ -637,6 +639,16 @@ namespace Iridium
 
 						s_materials[ (blend * 3) + z ] = m;
 					}
+
+					// Refactor Phase 5: Z_Reverse without the test (Draw_Owned)
+					Material over = new Material( s_materials[ (blend * 3) + Z_Reverse ] );
+
+					over.name      = "Iridium Sprite " + blend + "_over";
+					over.hideFlags = HideFlags.DontSave;
+
+					over.SetFloat( "_ZTest", (float)CompareFunction.Always );
+
+					s_over[ blend ] = over;
 				}
 			}
 

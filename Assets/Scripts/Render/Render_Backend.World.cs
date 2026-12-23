@@ -204,8 +204,18 @@ namespace Iridium
 
 			int indices = World_Mesh( c, w, h, q0, quads, Game_World.Depth_K( o.m_scale ), o.transform );
 
-			if( indices > 0 )
-				Show_World( Owner_Slot( o ), c, glow, order, quads, indices );
+			if( indices == 0 )
+				return;
+
+			World_Slot slot = Owner_Slot( o );
+
+			Show_World( slot, c, glow, order, quads, indices );
+
+			// An assembly's body (the only object drawn reverse Z) is drawn over the tile layers before it. In the
+			// original all of them share one depth, so its test always passed; here each layer has its own, and a
+			// part further away than one was lost behind it
+			if( (c.pass % 3) == Z_Reverse )
+				slot.renderer.sharedMaterial = s_over[ c.pass / 3 ];
 		}
 
 		// A draw's quads q0 .. q0 + quads - 1 into the world at depth k, relative to ot, in s_vtemp / s_itemp; the

@@ -236,6 +236,8 @@ Grouped by how much they matter in play. File references are to the C# port.
 
   - [ ] **10, overload (2026-12-23):** shots fired while overloaded are drawn again by colour addition with a wider glow (white-hot on the red blaster), and a light with in-falling sparks builds at the nose while charging (`Effect_Charge`). Look only, no option. Awaiting James's look.
 
+- **Assembly depth fix (2026-12-23):** in the world, assembly bodies were lost behind tile layers drawn before them but standing nearer (the original draws all of them at one depth). Their reverse Z draw now skips the depth test (`Render_Backend.s_over`). Checked by James.
+
 - **Phase 6, front end and HUD (plan agreed 2026-12-23):** UI Toolkit draws what `App` and the menus already hold; the logic stays. The look is kept, bitmap font included (the Audiowide note is not taken up). The backgrounds, title logo, story, backers and credits art stay as they are.
   - [x] **1, shared panel and stat bars (2026-12-23):** `UI_Screen`, `UI_View`, `UI_Image`; the four bars. The UI is over everything, so the bars fade under the level intro's background. Checked by James.
   - [ ] **2, rest of the HUD (2026-12-23):** score, lives, upgrades, radar, task info, the level intro's text and game over. `UI_Batch` draws the quads the JEng `Sprite` already lays out, so **Phase 8 must still replace that layout** (bitmap font included). The intro's background, map, highlights and logo stay on the screen (its text now passes over the logo, not under it, while the logo slides in), and the HUD is on the UI under the pause menu too (step 3). Awaiting James's check.

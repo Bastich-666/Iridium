@@ -691,6 +691,22 @@ Shader "Iridium/Sprite"
 	// ==========================================================================================================
 	// Enhancement: scorch marks. Rock only (Tilemap draws in the world), at the depth of what blew up.
 	// ==========================================================================================================
+	// Smooth random blotches, 0..1, with no direction to them
+	float Hash( float2 p )
+	{
+		return( frac( sin( dot( p, float2( 127.1f, 311.7f ) ) ) * 43758.5453f ) );
+	}
+
+	float Blotch( float2 p )
+	{
+		float2 i = floor( p ), f = frac( p );
+
+		f = f * f * (3.0f - (2.0f * f));
+
+		return( lerp( lerp( Hash( i ),                    Hash( i + float2( 1.0f, 0.0f ) ), f.x ),
+		              lerp( Hash( i + float2( 0.0f, 1.0f ) ), Hash( i + float2( 1.0f, 1.0f ) ), f.x ), f.y ) );
+	}
+
 	float4 Scorched( float4 colour, PixelInputType input )
 	{
 		if( (_World == 0.0f) || (input.tile == 0.0f) || (_DstBlend == 1.0f) )
@@ -710,7 +726,7 @@ Shader "Iridium/Sprite"
 			float a    = atan2( d.y, d.x );
 			float seed = _Scorches[ i ].x * 7.3f;
 
-			r *= 1.0f + (0.18f * sin( (a * 5.0f) + seed )) + (0.12f * sin( (a * 11.0f) - (seed * 2.0f) )) + (0.08f * sin( (d.x + d.y) * 23.0f ));
+			r *= 1.0f + (0.18f * sin( (a * 5.0f) + seed )) + (0.12f * sin( (a * 11.0f) - (seed * 2.0f) )) + (0.45f * (Blotch( (d * 9.0f) + seed ) - 0.5f));
 
 			float f = 1.0f - smoothstep( 0.35f, 1.0f, r );
 

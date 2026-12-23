@@ -116,6 +116,8 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **.spr parser (editor only)**: `new/Render/Import/SpriteParse.cs`, `SpriteSheetStore.cs`: `Sprite` partial. JEng5: `Sprite.cpp`
 - **Shader**: `Assets/Shaders/Sprite.shader` (`Iridium/Sprite`). JEng5: `Shader/`
 
+- **Overload looks**: `new/World/Effect_Charge.cs` (the light at the nose while the main weapon charges); hot shots in `Zap.Update_Look` (`Zap.m_hot`, `Render_Backend.Make_Additive`).
+
 ## Refactor: levels (Phase 3, new)
 
 - **Level prefab root**: `new/Level/Level_Map.cs`: `Level_Map` (`Layer_Data`, `Tile_Ids` editor only; prefabs in `Assets/Levels`). C++: `TMX.cpp` (map)

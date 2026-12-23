@@ -234,6 +234,8 @@ Grouped by how much they matter in play. File references are to the C# port.
 - **Screenshot** (Print Screen) writes `screen_grab 0-nnn.jpg` to the working folder, as the original does. In a build that is the folder the exe runs from; consider the user data folder.
 - **Screen mode** is applied at start up from config.txt, as in the original (the options menu only edits config.txt). Borderless is Unity's full screen window rather than a frameless resx x resy window, and the display index follows Unity's display order, which may differ from DXGI's. Nothing is applied in the editor.
 
+  - [ ] **10, overload (2026-12-23):** shots fired while overloaded are drawn again by colour addition with a wider glow (white-hot on the red blaster), and a light with in-falling sparks builds at the nose while charging (`Effect_Charge`). Look only, no option. Awaiting James's look.
+
 - **Phase 6, front end and HUD (plan agreed 2026-12-23):** UI Toolkit draws what `App` and the menus already hold; the logic stays. The look is kept, bitmap font included (the Audiowide note is not taken up). The backgrounds, title logo, story, backers and credits art stay as they are.
   - [x] **1, shared panel and stat bars (2026-12-23):** `UI_Screen`, `UI_View`, `UI_Image`; the four bars. The UI is over everything, so the bars fade under the level intro's background. Checked by James.
   - [ ] **2:** rest of the HUD and radar, task info, level intro, game over.

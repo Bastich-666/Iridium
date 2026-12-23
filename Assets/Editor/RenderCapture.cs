@@ -102,6 +102,27 @@ namespace Iridium.EditorTools
 					app.m_shields.Add( GFX_Types.GFX_Shield, 0.35f, app.m_player );
 				Frame( app );
 				Capture( "shield_13" );
+				app.m_shields.Init();
+				app.m_player.m_weapon = ZType.Z_Blaster;
+				for( int i=0; i<120; i++ )
+					Frame( app );
+				app.m_controls.m_overload_charging = true;
+				app.m_controls.m_overload_value    = 1.0f;
+				Effect_Looks.Update( true );
+				Capture( "charge_full" );
+				app.m_controls.m_overload_charging = false;
+				app.m_controls.m_overload          = 1;
+				for( int i=0; i<8; i++ )
+				{
+					app.m_player.Main_Gun( true );
+					Frame( app );
+					app.m_controls.m_overload = 1;
+				}
+				Capture( "hot_shots" );
+				foreach( Zap z in app.m_weapons.m_zap )
+					z.m_hot = false;
+				Effect_Looks.Update( true );
+				Capture( "cold_shots" );
 			}
 			catch( Exception e )
 			{

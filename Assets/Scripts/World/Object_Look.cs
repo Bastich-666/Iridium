@@ -111,7 +111,8 @@ namespace Iridium
 		// ----------------------------------------------------------------------------------------------------------
 		// One frame of gfx as gfx.Set_Frame( f, cell, pos, size, angle, colour, flags ) would add it, drawn by a batch
 		// rendered with batch_flags (S_Alpha, S_Addition and so on, used until the batch has been drawn once)
-		public void Frame( Sprite gfx, int cell, v2d pos, v2d size, float angle, RGBA colour, uint flags, uint batch_flags )
+		// add: by colour addition, whatever the batch's own blend
+		public void Frame( Sprite gfx, int cell, v2d pos, v2d size, float angle, RGBA colour, uint flags, uint batch_flags, bool add = false )
 		{
 			Sprite_Cell sc = (gfx != null) ? gfx.Clamped_Cell( cell ) : null;
 
@@ -133,6 +134,9 @@ namespace Iridium
 				m_used--;
 				return;
 			}
+
+			if( add )
+				Render_Backend.Make_Additive( p.renderer );
 
 			if( !p.renderer.enabled )
 				p.renderer.enabled = true;

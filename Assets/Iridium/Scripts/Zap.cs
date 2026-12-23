@@ -69,6 +69,7 @@ namespace Iridium
 		public Object m_target;
 
 		public Object_Look m_look;			// refactor Phase 5: its look in the game world while live
+		public bool        m_hot;			// enhancement: allocated while the main weapon was overloaded
 		public bool        m_drawn;			// refactor Phase 5: Render has drawn this shot, the sizes below are what it drew
 		public float       m_drawn_w,		// the shot's width (enemy shots sparkle with frand)
 		                   m_drawn_g1,		// the glow size (the first glow of a rocket or missile)
@@ -577,6 +578,14 @@ namespace Iridium
 				}
 			}
 
+			// Enhancement (James, 2026-12-23): the player's overloaded shots burn hot, a copy of the shot and a wider
+			// glow added over them
+			if( m_hot && (m_mode == Z_Player) && ((m_type == Z_Blaster) || (m_type == Z_Plasma) || (m_type == Z_Laser) || (m_type == Z_Beam)) )
+			{
+				m_look.Frame( m_gfx, m_frame, m_osp, sz, rot, new RGBA(0.45f,0.85f,1,0.9f), S_Centre, Batch_Flags(), true );
+				m_look.Frame( s, 0, m_osp, new v2d( sz.x * 1.6f, sz.x * 0.9f ), -m_rot, new RGBA(0.3f,0.75f,1,0.55f), S_Centre, GLOW );
+			}
+
 			m_look.End();
 		}
 
@@ -751,6 +760,8 @@ namespace Iridium
 			{
 				if( m_zap[ i ].m_gfx == null )
 				{
+					m_zap[ i ].m_hot = App.app.m_controls.m_overload > 0;
+
 					return( m_zap[ i ] );
 				}
 			}

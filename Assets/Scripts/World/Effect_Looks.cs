@@ -67,6 +67,7 @@ namespace Iridium
 			app.m_awards.Update_Look( shown );
 			app.m_smoke.Update_Look( shown );
 			app.m_weapons.Update_Look( shown );
+			Effect_Charge.Update( shown );
 
 			s_mesh_quads = 0;
 

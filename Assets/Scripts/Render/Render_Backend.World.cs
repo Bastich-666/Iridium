@@ -458,6 +458,18 @@ namespace Iridium
 			return( ((with != null) && s_sprite_draws.TryGetValue( with, out Sprite_Draw d )) ? Math.Min( d.order, short.MaxValue ) : 0 );
 		}
 
+		// Enhancement: a look already set by Look_State, drawn by colour addition instead, over its batch
+		public static void Make_Additive( MeshRenderer r )
+		{
+			int i = System.Array.IndexOf( s_materials, r.sharedMaterial );
+
+			if( i < 0 )
+				return;
+
+			r.sharedMaterial = s_materials[ (B_Add * 3) + (i % 3) ];
+			r.sortingOrder   = Math.Min( r.sortingOrder + 1, short.MaxValue );
+		}
+
 		public static bool Look_State( Sprite spr, uint batch_flags, MeshRenderer r, MaterialPropertyBlock p )
 		{
 			if( (s_materials == null) || (spr == null) )

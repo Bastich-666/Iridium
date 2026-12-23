@@ -8,6 +8,7 @@
 // from Update_Look with the frame Render adds.
 // --------------------------------------------------------------------------------------------------------------
 
+using System.Collections.Generic;
 using static Iridium.SpriteDefs;
 
 namespace Iridium
@@ -114,6 +115,9 @@ namespace Iridium
 
 		public Shield[] m_Shields = new Shield[ MAX_ShieldS ];
 
+		// Enhancement (James, 2026-12-23): the freshest shield on each ship, the only one of its shields shown
+		Dictionary<Object, Shield> m_freshest = new Dictionary<Object, Shield>();
+
 		public Shields()
 		{
 			for( int i=0; i<MAX_ShieldS; i++ )
@@ -150,11 +154,24 @@ namespace Iridium
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		// Refactor Phase 5 step 2: every shield's look in the game world (Effect_Looks.Update)
+		// Enhancement: every hit adds a shield, and drawn on top of each other they add up to solid white, so a
+		// ship shows only its freshest one. The list itself is as before
 		public void Update_Look( bool shown )
 		{
-			for( uint i=0; i<MAX_ShieldS; i++ )
+			m_freshest.Clear();
+
+			foreach( Shield s in m_Shields )
 			{
-				m_Shields[ i ].Update_Look( shown );
+				if( s.m_gfx == null )
+					continue;
+
+				if( !m_freshest.TryGetValue( s.m_location, out Shield best ) || (s.m_timer.Percent_Remaining() > best.m_timer.Percent_Remaining()) )
+					m_freshest[ s.m_location ] = s;
+			}
+
+			foreach( Shield s in m_Shields )
+			{
+				s.Update_Look( shown && (s.m_gfx != null) && (m_freshest[ s.m_location ] == s) );
 			}
 		}
 

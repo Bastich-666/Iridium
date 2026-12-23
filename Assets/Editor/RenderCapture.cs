@@ -91,6 +91,16 @@ namespace Iridium.EditorTools
 				Play_Explosions( app, new int[] { 3, 12, 24, 40, 120 } );
 				Play_Smoke( app, new int[] { 40, 80, 130 } );
 				Capture_Menus( app );
+				Play_Level( app, 0, new int[] { 120 } );
+				app.m_shields.Init();
+				app.m_shields.Add( GFX_Types.GFX_Shield, 0.35f, app.m_player );
+				app.m_player.m_health = 1.0f;
+				Frame( app );
+				Capture( "shield_1" );
+				for( int i=0; i<12; i++ )
+					app.m_shields.Add( GFX_Types.GFX_Shield, 0.35f, app.m_player );
+				Frame( app );
+				Capture( "shield_13" );
 			}
 			catch( Exception e )
 			{

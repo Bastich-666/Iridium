@@ -238,8 +238,8 @@ Grouped by how much they matter in play. File references are to the C# port.
 
 - **Phase 6, front end and HUD (plan agreed 2026-12-23):** UI Toolkit draws what `App` and the menus already hold; the logic stays. The look is kept, bitmap font included (the Audiowide note is not taken up). The backgrounds, title logo, story, backers and credits art stay as they are.
   - [x] **1, shared panel and stat bars (2026-12-23):** `UI_Screen`, `UI_View`, `UI_Image`; the four bars. The UI is over everything, so the bars fade under the level intro's background. Checked by James.
-  - [ ] **2, rest of the HUD (2026-12-23):** score, lives, upgrades, radar, task info, the level intro's text and game over. `UI_Batch` draws the quads the JEng `Sprite` already lays out, so **Phase 8 must still replace that layout** (bitmap font included). The intro's background, map, highlights and logo stay on the screen (its text now passes over the logo, not under it, while the logo slides in), and the HUD stays there while the pause menu is up (goes with step 3). Awaiting James's check.
-  - [ ] **3:** menus, options, pause.
+  - [ ] **2, rest of the HUD (2026-12-23):** score, lives, upgrades, radar, task info, the level intro's text and game over. `UI_Batch` draws the quads the JEng `Sprite` already lays out, so **Phase 8 must still replace that layout** (bitmap font included). The intro's background, map, highlights and logo stay on the screen (its text now passes over the logo, not under it, while the logo slides in), and the HUD is on the UI under the pause menu too (step 3). Awaiting James's check.
+  - [ ] **3, menus, options, pause (2026-12-23):** `App.Draw_Menu` puts the menu batches on the UI; the page arrows and the splash fade moved with them, as they draw over the menus. The shop's menu is still on the screen (step 4). Capture scenes `main_menu`, `main_fade`, `options`, `pause`. Awaiting James's check.
   - [ ] **4:** shop.
   - [ ] **5:** hiscores, name entry, key and pad setup.
 

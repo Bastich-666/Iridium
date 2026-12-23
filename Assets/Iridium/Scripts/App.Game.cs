@@ -1081,7 +1081,7 @@ namespace Iridium
 					spr.Set_Frame( f, 1, new v2d(1.0f,0.5f), new v2d(0.05f, -1), 0.0f, RGBA.WHITE, S_Centre|S_Right );
 				}
 
-				spr.Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
+				Show_View( ref m_arrow_view ).Next_Batch().Set( spr, S_Alpha|S_Filter|S_Clear );
 			}
 		}
 

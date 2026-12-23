@@ -919,11 +919,7 @@ namespace Iridium
 
 					m_menu.Render();
 
-					m_gfx[ GFX_Menu_Background   ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-					m_gfx[ GFX_Menu_Buttons      ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-					m_gfx[ GFX_Menu_Buttons_Wide ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-					m_gfx[ GFX_Menu_Value        ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-					m_menu_font.Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
+					Draw_Menu();
 					break;
 
 				case C_Shop:

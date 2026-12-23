@@ -741,14 +741,10 @@ namespace Iridium
 			return( view );
 		}
 
-		// A HUD batch, on the UI. The pause menu is still drawn to the screen, which is under the UI, so while it
-		// is up the HUD is drawn there too (until step 3)
+		// A HUD batch, on the UI
 		void Draw_HUD_Batch( Sprite gfx, uint flags )
 		{
-			if( m_mode == C_Quit )
-				gfx.Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, flags );
-			else
-				m_hud_view.Next_Batch().Set( gfx, flags );
+			m_hud_view.Next_Batch().Set( gfx, flags );
 		}
 
 		// ==========================================================================================================
@@ -790,8 +786,7 @@ namespace Iridium
 				return;
 			}
 
-			if( m_mode != C_Quit )
-				Show_View( ref m_hud_view );
+			Show_View( ref m_hud_view );
 
 			RGBA  clr, bclr;
 			v2d   p;

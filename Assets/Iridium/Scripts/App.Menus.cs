@@ -1086,6 +1086,23 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Refactor Phase 6: the menus and pause menu on the UI, with the page arrows and the splash fade, which
+		// are drawn over them
+		UI_View m_menu_view, m_arrow_view, m_splash_view;
+
+		// What m_menu.Render has laid out, in the order the batches were drawn
+		void Draw_Menu()
+		{
+			UI_View view = Show_View( ref m_menu_view );
+
+			view.Next_Batch().Set( m_gfx[ GFX_Menu_Background   ], S_Alpha|S_Filter|S_Clear );
+			view.Next_Batch().Set( m_gfx[ GFX_Menu_Buttons      ], S_Alpha|S_Filter|S_Clear );
+			view.Next_Batch().Set( m_gfx[ GFX_Menu_Buttons_Wide ], S_Alpha|S_Filter|S_Clear );
+			view.Next_Batch().Set( m_gfx[ GFX_Menu_Value        ], S_Alpha|S_Filter|S_Clear );
+			view.Next_Batch().Set( m_menu_font,                    S_Alpha|S_Filter|S_Clear );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public void Render_Splash_Fade()
 		{
 			if( !m_splash_fade.Expired() )
@@ -1093,7 +1110,8 @@ namespace Iridium
 				float p   = m_splash_fade.Percent_Remaining();
 				RGBA  clr = new RGBA(1,1,1,p);
 
-				m_splash.Render( new v2d(0,0), new v2d(1,1), 0.0f, 1, S_Alpha|S_Filter|S_Top_Left, clr );
+				// Refactor Phase 6: on the UI, over everything else
+				Show_View( ref m_splash_view ).Next_Batch().Set( m_splash, S_Alpha|S_Filter|S_Top_Left, 1, clr );
 			}
 		}
 
@@ -1222,12 +1240,7 @@ namespace Iridium
 
 			m_menu.Render();
 
-			m_gfx[ GFX_Menu_Background   ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-			m_gfx[ GFX_Menu_Buttons      ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-			m_gfx[ GFX_Menu_Buttons_Wide ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-			m_gfx[ GFX_Menu_Value        ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-
-			m_menu_font.Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
+			Draw_Menu();
 
 			Show_Directions( true, true, true, true );
 

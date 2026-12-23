@@ -260,6 +260,12 @@ namespace Iridium.EditorTools
 		static void Capture_Menus( App app )
 		{
 			app.Setup_Frontend( C_Main_Menu );
+			Step( app, 40 );
+			Capture( "main_menu" );
+			app.m_splash_fade.Set_Seconds( 1.0f );
+			Step( app, 30 );
+			Capture( "main_fade" );
+			app.m_splash_fade.Set_Seconds( 0.0f );
 			Step( app, 10 );
 			app.m_menu.Select( app.g_options.m_id, true );
 			Step( app, 40 );

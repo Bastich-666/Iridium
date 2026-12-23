@@ -38,11 +38,17 @@ namespace Iridium
 		// As gfx.Render( (0,0), (1,1), 0, 0, flags ) would draw it now
 		public void Set( Sprite gfx, uint flags )
 		{
+			Set( gfx, flags, 0, RGBA.WHITE );
+		}
+
+		// As gfx.Render( (0,0), (1,1), 0, index, flags, tint ) would draw it now
+		public void Set( Sprite gfx, uint flags, uint index, RGBA tint )
+		{
 			m_points.Clear();
 			m_uvs.Clear();
 			m_colours.Clear();
 
-			Texture texture = gfx.Get_Texture( 0 );
+			Texture texture = gfx.Get_Texture( (int)index );
 			int     count   = (gfx.m_vbuffer != null) ? System.Math.Min( gfx.Get_Count(), gfx.m_vbuffer.Length / 4 ) : 0;
 
 			m_texture = (texture != null) ? texture.Get_Texture() : null;
@@ -59,7 +65,7 @@ namespace Iridium
 
 				m_points .Add( new Vector2( (j.x / w) + 0.5f, 0.5f - (j.y / h) ) );
 				m_uvs    .Add( new Vector2( v.u, 1.0f - v.v ) );		// flipped, as Iridium/Sprite does
-				m_colours.Add( new Color( v.r, v.g, v.b, v.a ) );
+				m_colours.Add( new Color( v.r * tint.x, v.g * tint.y, v.b * tint.z, v.a * tint.w ) );
 			}
 
 			if( (flags & S_Clear) != 0 )

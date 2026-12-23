@@ -18,9 +18,10 @@ namespace Iridium
 
 		static uint s_seed;
 
-		ParticleSystem         m_system;
-		ParticleSystemRenderer m_renderer;
-		float                  m_time;
+		ParticleSystem           m_system;		// the fireball, with the sparks as its child
+		ParticleSystem[]         m_systems;
+		ParticleSystemRenderer[] m_renderers;
+		float                    m_time;
 		bool                   m_started;
 
 		// ----------------------------------------------------------------------------------------------------------
@@ -35,12 +36,16 @@ namespace Iridium
 			go.hideFlags = HideFlags.DontSave;
 
 			if( Game_World.World_Layer() >= 0 )
-				go.layer = Game_World.World_Layer();
+			{
+				foreach( Transform t in go.GetComponentsInChildren<Transform>( true ) )
+					t.gameObject.layer = Game_World.World_Layer();
+			}
 
 			Effect_Burst b = go.AddComponent<Effect_Burst>();
 
-			b.m_system   = go.GetComponent<ParticleSystem>();
-			b.m_renderer = go.GetComponent<ParticleSystemRenderer>();
+			b.m_system    = go.GetComponent<ParticleSystem>();
+			b.m_systems   = go.GetComponentsInChildren<ParticleSystem>( true );
+			b.m_renderers = go.GetComponentsInChildren<ParticleSystemRenderer>( true );
 
 			return( b );
 		}
@@ -48,9 +53,13 @@ namespace Iridium
 		// A new explosion: its own particles
 		public void Restart()
 		{
-			m_system.Stop( false, ParticleSystemStopBehavior.StopEmittingAndClear );
-			m_system.useAutoRandomSeed = false;
-			m_system.randomSeed        = ++s_seed;
+			m_system.Stop( true, ParticleSystemStopBehavior.StopEmittingAndClear );
+
+			foreach( ParticleSystem p in m_systems )
+			{
+				p.useAutoRandomSeed = false;
+				p.randomSeed        = ++s_seed;
+			}
 
 			m_time    = 0.0f;
 			m_started = false;
@@ -64,18 +73,19 @@ namespace Iridium
 			transform.rotation   = Quaternion.Euler( 0.0f, 0.0f, -angle * Mathf.Rad2Deg );
 			transform.localScale = Vector3.one * (size * Game_World.Units() / (k * DIAMETER));
 
-			m_renderer.sortingOrder = order;
+			foreach( ParticleSystemRenderer r in m_renderers )
+				r.sortingOrder = order;
 
 			float time = Mathf.Max( Mathf.Clamp01( progress ) * LIFE, 0.001f );
 
 			if( !m_started )
 			{
-				m_system.Simulate( time, false, true, false );
+				m_system.Simulate( time, true, true, false );
 				m_started = true;
 			}
 			else if( time > m_time )
 			{
-				m_system.Simulate( time - m_time, false, false, false );
+				m_system.Simulate( time - m_time, true, false, false );
 			}
 
 			m_time = time;

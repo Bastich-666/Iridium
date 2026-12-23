@@ -30,6 +30,7 @@
 // --------------------------------------------------------------------------------------------------------------
 
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 namespace Iridium
 {
@@ -159,6 +160,18 @@ namespace Iridium
 				s_camera.orthographic  = false;
 				s_camera.nearClipPlane = 0.01f;
 				s_camera.farClipPlane  = 100000.0f;
+
+				// Enhancement (James, 2026-12-23): bloom over the game's picture. Only this camera post processes, so
+				// the HUD and the menus stay sharp
+				if( (GameData.Get() != null) && (GameData.Get().m_bloom != null) )
+				{
+					s_camera.GetUniversalAdditionalCameraData().renderPostProcessing = true;
+
+					UnityEngine.Rendering.Volume volume = go.AddComponent<UnityEngine.Rendering.Volume>();
+
+					volume.isGlobal      = true;
+					volume.sharedProfile = GameData.Get().m_bloom;
+				}
 			}
 
 			return( s_camera );

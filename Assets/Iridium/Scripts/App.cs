@@ -175,12 +175,42 @@ namespace Iridium
 		}
 
 		// --------------------------------------------------------------------------------------------------------------
+		// Sprites whose one frame is set at load time are laid out in pixels, for the output size of that moment.
+		// The original's window never changed size; the editor's Game view and a Unity window can
+		v2d m_layout_size;
+
+		void Check_Layout()
+		{
+			v2d size = m_jwin.Get_Swap_Chain().Get_Size();
+
+			if( (size.x == m_layout_size.x) && (size.y == m_layout_size.y) )
+				return;
+
+			m_layout_size = size;
+
+			v2d  centre = new v2d(0.5f,0.5f), full = new v2d(1.0f, 1.0f);
+
+			if( m_splash != null )
+				m_splash.Set_Frame( 0, 0, new v2d(0,0), new v2d(1,-1), 0.0f, RGBA.WHITE, S_Top_Left );
+
+			m_gfx[ GFX_Title                 ]?.Set_Frame( 0, 0, new v2d(0,0), new v2d(0.8f, -1.0f), 0.0f, RGBA.WHITE, S_Centre );
+			m_gfx[ GFX_Name_Entry_Background ]?.Set_Frame( 0, 0, centre, full, 0.0f, RGBA.WHITE, S_Centre );
+			m_gfx[ GFX_High_Score_Top        ]?.Set_Frame( 0, 0, new v2d(0.5f,0.0f), new v2d(1.0f, -1.0f), 0.0f, RGBA.WHITE, S_Centre|S_Top );
+			m_gfx[ GFX_Preview_Bkg           ]?.Set_Frame( 0, 0, centre, full, 0.0f, RGBA.WHITE, S_Centre );
+			m_gfx[ GFX_Shop_Bkg              ]?.Set_Frame( 0, 0, centre, full, 0.0f, RGBA.WHITE, S_Centre );
+
+			m_video?.Layout();
+		}
+
+		// ==========================================================================================================
 		void LateUpdate()
 		{
 			if( m_jwin == null )
 				return;
 
 			Late_Update( m_jwin );
+
+			Check_Layout();
 
 			// Refactor Phase 6: the views shown while rendering are the ones on the UI
 			UI_Screen.Begin_Frame();

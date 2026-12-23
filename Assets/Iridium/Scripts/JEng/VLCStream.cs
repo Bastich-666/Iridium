@@ -36,6 +36,7 @@ namespace Iridium
 		public uint          m_width, m_height;
 
 		bool                 m_seek_pending;
+		bool                 m_wanted;					// Play() and no Stop() since
 		float                m_seek_percentage;
 
 		public VLC_Stream()
@@ -138,6 +139,10 @@ namespace Iridium
 			if( m_mp == null )
 				return;
 
+			// A looping video that stopped by itself (seen when the Game view was resized) is started again
+			if( m_wanted && m_mp.isLooping && m_mp.isPrepared && !m_mp.isPlaying )
+				m_mp.Play();
+
 			if( m_sprite != null )
 			{
 				// Map / memcpy / Unmap of the decoded frame
@@ -162,6 +167,18 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// The full screen frame again, for a new output size (as App.Video sets it up)
+		public void Layout()
+		{
+			if( m_sprite == null )
+				return;
+
+			v2d sz = new v2d( 1.0f, ((float)m_height / (float)m_width) / m_jwin.Get_Swap_Chain().Get_Aspect() );
+
+			m_sprite.Set_Frame( 0, 0, new v2d(0.5f,0.5f), sz, 0.0f, RGBA.WHITE, S_Centre );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public void Render( v2d pos, v2d sz, float angle, RGBA colour, uint flags )
 		{
 			if( m_sprite != null )
@@ -183,12 +200,16 @@ namespace Iridium
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public void Play()
 		{
+			m_wanted = true;
+
 			if( m_mp != null )
 				m_mp.Play();
 		}
 
 		public void Stop()
 		{
+			m_wanted = false;
+
 			if( m_mp != null )
 			{
 				m_mp.Stop();

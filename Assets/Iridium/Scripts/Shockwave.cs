@@ -21,6 +21,7 @@ namespace Iridium
 		public Timer  m_timer = new Timer();
 		public bool   m_relative;
 		public Object_Look m_look;			// refactor Phase 5: its look in the game world while live
+		Effect_Ripple      m_ripple;		// effects upgrade: the screen ripple over it
 
 		public Shockwave()
 		{
@@ -114,13 +115,35 @@ namespace Iridium
 			float p   = 1.0f - ((s < 0.5f) ? 0.0f : ((s-0.5f) * 2.0f));
 			RGBA  clr = new RGBA( 1,1,1,p );
 
+			// Effects upgrade: the screen ripple over the ring (the Distortion option)
+			if( App.app.m_distortion == 0 )
+				Release_Ripple();
+			else
+			{
+				if( m_ripple == null )
+					m_ripple = Effect_Looks.Take_Ripple();
+
+				if( m_ripple != null )
+					m_ripple.Show( s, m_osp, Game_World.Depth_K( m_scale ), m_size.x );
+			}
+
 			m_look.Begin_Effect( m_scale, m_osp );
 			m_look.Frame( m_gfx, 0, m_osp, new v2d( m_size.x * s, -1 ), 0.0f, clr, S_Centre, S_Addition|S_Filter|S_Clear );
 			m_look.End();
 		}
 
+		void Release_Ripple()
+		{
+			if( m_ripple != null )
+				Effect_Looks.Give_Back_Ripple( m_ripple );
+
+			m_ripple = null;
+		}
+
 		void Release_Look()
 		{
+			Release_Ripple();
+
 			if( m_look != null )
 				Effect_Looks.Give_Back( m_look );
 

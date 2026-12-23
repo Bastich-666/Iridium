@@ -33,6 +33,7 @@ namespace Iridium
 		static Stack<Object_Look>              s_free   = new Stack<Object_Look>();
 		static Dictionary<Sprite, Effect_Mesh> s_meshes = new Dictionary<Sprite, Effect_Mesh>();
 		static Stack<Effect_Burst>             s_bursts = new Stack<Effect_Burst>();
+		static Stack<Effect_Ripple>            s_ripples = new Stack<Effect_Ripple>();
 
 		public static int s_made;			// GameObjects created
 		public static int s_in_use;			// looks held by an effect
@@ -52,6 +53,8 @@ namespace Iridium
 				if( m != null )
 					m.Begin();
 			}
+
+			Effect_Ripple.Screen_Copy( app.m_distortion != 0 );
 
 			app.m_background.Update_Look( shown );
 			app.m_shields.Update_Look( shown );
@@ -144,6 +147,33 @@ namespace Iridium
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
+		// A screen ripple for a shockwave (null if GameData has no material)
+		public static Effect_Ripple Take_Ripple()
+		{
+			Effect_Ripple r = null;
+
+			while( (s_ripples.Count > 0) && (r == null) )
+				r = s_ripples.Pop();
+
+			if( r == null )
+				r = Effect_Ripple.Make( GameData.Get().m_ripple, Root() );
+
+			if( r != null )
+				r.gameObject.SetActive( true );
+
+			return( r );
+		}
+
+		public static void Give_Back_Ripple( Effect_Ripple r )
+		{
+			if( r == null )
+				return;
+
+			r.gameObject.SetActive( false );
+			s_ripples.Push( r );
+		}
+
+		// ----------------------------------------------------------------------------------------------------------
 		// The mesh for sprite batch gfx this frame (made the first time, named name, drawn with batch_flags); add
 		// quads with its Frame. Only between the Begin and End of Update
 		public static Effect_Mesh Mesh( Sprite gfx, uint batch_flags, string name )
@@ -175,6 +205,7 @@ namespace Iridium
 				s_free.Clear();
 				s_meshes.Clear();
 				s_bursts.Clear();
+				s_ripples.Clear();
 			}
 
 			return( s_root.transform );

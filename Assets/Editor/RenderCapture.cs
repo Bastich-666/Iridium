@@ -90,6 +90,7 @@ namespace Iridium.EditorTools
 				// Two explosions as a destroyed enemy makes them, in level 1-1
 				Play_Explosions( app, new int[] { 3, 12, 24, 40 } );
 				Play_Smoke( app, new int[] { 40, 80, 130 } );
+				Capture_Menus( app );
 			}
 			catch( Exception e )
 			{
@@ -205,6 +206,22 @@ namespace Iridium.EditorTools
 
 				Capture( "smoke_" + shot );
 			}
+		}
+
+		// The options screen and the pause menu (their item lists)
+		static void Capture_Menus( App app )
+		{
+			app.Setup_Frontend( C_Main_Menu );
+			Step( app, 10 );
+			app.m_menu.Select( app.g_options.m_id, true );
+			Step( app, 40 );
+			Capture( "options" );
+
+			Play_Level( app, 0, new int[] { 60 } );
+			app.m_menu.Select( app.g_quit.m_id, true );
+			app.m_mode = C_Quit;
+			Step( app, 40 );
+			Capture( "pause" );
 		}
 
 		static void Step( App app, int frames )

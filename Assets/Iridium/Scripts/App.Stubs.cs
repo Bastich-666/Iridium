@@ -32,6 +32,7 @@ namespace Iridium
 			MI_Charged,
 			MI_Shake,
 			MI_Smoke,
+			MI_Distortion,
 			MI_Upload,
 			MI_Ctrl_Tips,
 			MI_Key_Left,

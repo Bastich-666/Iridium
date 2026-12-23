@@ -57,6 +57,7 @@ namespace Iridium
 		public GMode            m_gmode;
 		public uint             m_shake_screen;
 		public uint             m_dynamic_smoke;
+		public uint             m_distortion;			// enhancement: the blast ripple (0 off, 1 on)
 		public Menu_Group       g_main;
 		public Menu_Group       g_options;
 		public Menu_Group       g_keyboard;
@@ -317,6 +318,7 @@ namespace Iridium
 						f.Write( "charged           " + m_charged_notification_type           + "\n" );
 						f.Write( "shake_screen      " + m_shake_screen                        + "\n" );
 						f.Write( "dynamic_smoke     " + m_dynamic_smoke                       + "\n" );
+						f.Write( "distortion        " + m_distortion                          + "\n" );
 
 						f.Write( "games_played      " + (int)m_game_count                     + "\n" );
 						f.Write( "tutorials         " + (m_tutorials_finished ? "true":"false") + "\n" );
@@ -345,6 +347,7 @@ namespace Iridium
 		void OnDestroy()
 		{
 			Render_Backend.Shutdown();
+			Effect_Ripple.Screen_Copy( true );		// the renderer asset as it was
 
 			if( (m_jwin != null) && (m_jwin.Get_Sound_System() != null) )
 				m_jwin.Get_Sound_System().Shutdown();
@@ -408,6 +411,7 @@ namespace Iridium
 			m_gmode        = GM_Unset;
 			m_shake_screen = 2;
 			m_dynamic_smoke = 1;
+			m_distortion    = 1;
 
 			g_main         = null;
 			g_options      = null;
@@ -688,6 +692,10 @@ namespace Iridium
 			param = config.Find( "Dynamic_Smoke" );
 			if( param != null )
 				m_dynamic_smoke = param.m_dword;
+
+			param = config.Find( "distortion" );
+			if( param != null )
+				m_distortion = param.m_dword;
 
 			param = config.Find( "games_played" );
 			if( param != null )
@@ -1082,6 +1090,10 @@ namespace Iridium
 
 						case MI.MI_Smoke:
 							Setup_Dynamic_Smoke();
+							break;
+
+						case MI.MI_Distortion:
+							Setup_Distortion();
 							break;
 					}
 					break;

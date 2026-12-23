@@ -5,7 +5,7 @@
 // are not copied any more, their importers read the original files.
 //
 // Textures under Assets/Iridium/Data get uncompressed, full size import settings so the pixels match the
-// original DDS / PNG data. The JEng sprite shader uses its own samplers, so wrap / filter settings here only
+// original DDS / PNG data (Android is compressed, to save memory and size). The JEng sprite shader uses its own samplers, so wrap / filter settings here only
 // affect the editor preview.
 // --------------------------------------------------------------------------------------------------------------
 
@@ -18,6 +18,12 @@ namespace Iridium.EditorTools
 	// ==============================================================================================================
 	public class DataTexturePostprocessor : AssetPostprocessor
 	{
+		// Raised when these settings change, so textures already imported are imported again
+		public override uint GetVersion()
+		{
+			return( 1 );
+		}
+
 		void OnPreprocessTexture()
 		{
 			if( !assetPath.StartsWith( ImportOriginalData.Dest_Root + "/", StringComparison.OrdinalIgnoreCase ) )
@@ -55,6 +61,16 @@ namespace Iridium.EditorTools
 			ti.filterMode          = FilterMode.Trilinear;
 			ti.maxTextureSize      = 8192;
 			ti.textureCompression  = TextureImporterCompression.Uncompressed;
+
+			// Android only: ASTC, a quarter of the size (the whole set is loaded at start up). Other platforms keep
+			// the settings above
+			TextureImporterPlatformSettings android = ti.GetPlatformTextureSettings( "Android" );
+
+			android.overridden     = true;
+			android.maxTextureSize = 8192;
+			android.format         = TextureImporterFormat.ASTC_4x4;
+
+			ti.SetPlatformTextureSettings( android );
 		}
 	}
 

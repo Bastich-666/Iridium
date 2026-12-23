@@ -247,6 +247,11 @@ Grouped by how much they matter in play. File references are to the C# port.
 
 ---
 
+**Android (physical controls; James, 2026-12-23):** input works as it is.
+- [x] The original textures are ASTC 4x4 on Android only (`DataImporters.cs`); the Windows texture data is byte-identical. `space 64.png` had a failed import left in the Library and needed a forced re-import.
+- [ ] Test on hardware: load time, memory, frame rate in big explosions, softness of the art. Then, if wanted, render resolution, cheaper bloom, smaller videos, asset packs for Google Play.
+- [ ] Signing: the project points at a keystore path on the other machine (`C:/Dev/...`); set it, or untick Custom Keystore for test builds.
+
 ## 3. Awkward code worth restructuring
 
 - **App god class** (`App.cpp`, about 8.2k lines). Already split into partial classes; split further by responsibility.

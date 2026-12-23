@@ -4,7 +4,8 @@
 //
 // Units are the TMX map's pixels (64 per tile, y down), so the game's maths stays as it was. The object sits under
 // a "Spawns" transform of its object layer whose scale maps pixels onto the Tilemaps, and its local position is
-// (x, -y) in pixels: exact both ways. Polygon and path points are kept as offsets from the object, the values the
+// (x, -y) in pixels of its handle: the TMX position (the object's top left) plus Handle_Offset, the middle of its
+// sprite for an enemy drawn there. Exact both ways. Polygon and path points are kept as offsets from the object, the values the
 // .tmx file holds; the game adds the position to them the way the TMX parser did (Build_Poly), so the result is
 // bit for bit the same.
 //
@@ -28,17 +29,42 @@ namespace Iridium
 		[System.NonSerialized] public bool m_live;		// in the level copy, with its enemy on it (Objects)
 
 		// ----------------------------------------------------------------------------------------------------------
+		// Where the Scene view's handle stands, from the TMX position (pixels, y down). It depends on the size and
+		// rotation, so set those before Set_Pixel_Pos.
+		public virtual v2d Handle_Offset()
+		{
+			return( new v2d( 0.0f, 0.0f ) );
+		}
+
+		// What a float handle cannot hold of the TMX position (under a thousandth of a pixel), so that it reads back
+		// bit for bit
+		[SerializeField, HideInInspector]
+		Vector2 m_handle_rest;
+
 		// The TMX object position (pixels, y down)
 		public v2d Pixel_Pos()
 		{
 			Vector3 p = transform.localPosition;
+			v2d     o = Handle_Offset();
 
-			return( new v2d( p.x, -p.y ) );
+			// Rounded to float before the remainder goes on (Mono may hold the difference more precisely)
+			float x = (float)(p.x - o.x);
+			float y = (float)(-p.y - o.y);
+
+			return( new v2d( (float)(x + m_handle_rest.x), (float)(y + m_handle_rest.y) ) );
 		}
 
 		public void Set_Pixel_Pos( float x, float y )
 		{
-			transform.localPosition = new Vector3( x, -y, 0.0f );
+			v2d o = Handle_Offset();
+
+			transform.localPosition = new Vector3( x + o.x, -(y + o.y), 0.0f );
+
+			m_handle_rest = new Vector2();
+
+			v2d back = Pixel_Pos();
+
+			m_handle_rest = new Vector2( x - back.x, y - back.y );
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
@@ -136,8 +162,9 @@ namespace Iridium
 			Gizmos.color  = Gizmo_Colour();
 			Gizmos.matrix = transform.parent != null ? transform.parent.localToWorldMatrix : Matrix4x4.identity;
 
-			Vector3 p = transform.localPosition;
-			int     n = Point_Count();
+			v2d     tl = Pixel_Pos();
+			Vector3 p  = new Vector3( tl.x, -tl.y, 0.0f );
+			int     n  = Point_Count();
 
 			if( this is Level_Path_Spawn )
 			{

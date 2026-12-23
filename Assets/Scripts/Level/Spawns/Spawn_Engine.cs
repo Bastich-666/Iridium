@@ -37,6 +37,18 @@ namespace Iridium
 			return( coff );
 		}
 
+		// The frame's handle is its right edge, so its middle is half a width along the engine
+		public override v2d Handle_Offset()
+		{
+			v2d   p = Preview_Offset();
+			float w = m_size.x * 0.5f;
+
+			p.x += w * System.MathF.Cos( m_rot );
+			p.y -= w * System.MathF.Sin( m_rot );
+
+			return( p );
+		}
+
 		public override float Preview_Rot()
 		{
 			return( m_rot + MiscMath.D180 );

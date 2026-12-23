@@ -365,7 +365,7 @@ namespace Iridium
 
 			foreach( Level_Placed p in s_world.GetComponentsInChildren<Level_Placed>( true ) )
 			{
-				v2d pos = (p.Pixel_Pos() / s) * app.m_level.m_tile_width;
+				v2d pos = ((p.Pixel_Pos() + p.Handle_Offset()) / s) * app.m_level.m_tile_width;
 
 				p.transform.position = Game_World.From_Game( pos, Game_World.Depth_K( p.m_scale ) );
 			}

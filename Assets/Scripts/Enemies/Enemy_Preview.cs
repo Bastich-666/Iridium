@@ -109,8 +109,10 @@ namespace Iridium
 			if( !spawn.Preview( out f ) || (f.m_sprite == null) )
 				return( false );
 
+			// From the object's handle
 			v2d     o  = spawn.Preview_Offset();
-			Vector3 at = new Vector3( o.x, -o.y, 0.0f );
+			v2d     h  = spawn.Handle_Offset();
+			Vector3 at = new Vector3( o.x - h.x, h.y - o.y, 0.0f );
 
 			if( !Draw_Frame( spawn, f, at, spawn.Preview_Rot() ) )
 				return( false );

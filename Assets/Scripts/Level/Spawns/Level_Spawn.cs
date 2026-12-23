@@ -77,6 +77,12 @@ namespace Iridium
 			return( Preview_Centred() ? new v2d( m_size.x * 0.5f, m_size.y * 0.5f ) : new v2d( 0.0f, 0.0f ) );
 		}
 
+		// The object's handle stands in the middle of that frame
+		public override v2d Handle_Offset()
+		{
+			return( Preview_Offset() );
+		}
+
 		// A second frame drawn over the first at the same handle, unrotated (a silo's child)
 		public virtual bool Preview_Child( out Preview_Frame f )
 		{

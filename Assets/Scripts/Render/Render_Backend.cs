@@ -736,6 +736,9 @@ namespace Iridium
 			return( s );
 		}
 
+		// Where the game's picture is on the screen (0..1, bottom left origin), for the UI
+		public static Rect Viewport => (s_camera != null) ? s_camera.rect : new Rect( 0, 0, 1, 1 );
+
 		// world: the world camera shows the game's picture this frame (Phase 5 step 2)
 		static void Setup_Cameras( Vector2 vp_pos, Vector2 vp_size, bool world )
 		{
@@ -924,6 +927,7 @@ namespace Iridium
 
 		public static void Shutdown()
 		{
+			UI_Screen.Shutdown();
 			Release_World();
 			s_sprite_draws.Clear();
 

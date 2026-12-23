@@ -104,6 +104,8 @@ namespace Iridium
 		JEng_Window     m_jwin;
 
 		string          m_sprite_name;
+
+		public string Name => m_sprite_name;
 		int             m_count, m_max_frame;
 
 		internal Sprite_VType[] m_vbuffer;

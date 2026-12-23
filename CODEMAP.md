@@ -134,6 +134,11 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **Assembly prefabs**: `new/Enemies/Assembly/Asm_Def.cs`, `Asm_Part_Def.cs`, `Asm_Object_Def.cs`, `Asm_Attach.cs` (prefabs in `Assets/Prefabs/Assemblies`, listed in `GameData.m_assemblies`; built by `NME_Asm.Load( Poly, string, Asm_Def, float )`). C++: `NME Assembly.cpp` (`Load`)
 - **Object factory**: `new/Enemies/Objects.cs`: `Objects.Make<T>()` makes the player and every enemy and runs `On_Make()`, `Objects.Release` gives it back; `Object_Pool.cs` holds the GameObjects ("Iridium Objects"): enemy prefab instances (`GameData.Find_Enemy`) with a fresh component each time, or plain GameObjects for classes not moved yet (4c)
 
+## Refactor: front end and HUD (Phase 6, new)
+
+- `new/UI/UI_Screen.cs` (the UI Toolkit panel over the game's viewport; `App.LateUpdate` calls `Begin_Frame` / `End_Frame` round `Render`), `UI_View.cs` (one part of the screen, shown only on the frames it asks to be), `UI_Image.cs` (a sprite cell placed in screen coordinates).
+- `Assets/UI/Game Panel.asset` (`GameData.m_ui_panel`) and its theme. The stat bars (`Stat_Bars` in `App.HUD.cs`) are the first on it.
+
 ## Editor tools and checks
 
 - **Import Data Tables / check**: `Assets/Editor/ImportDataTables.cs`, `DataTableCheck.cs`

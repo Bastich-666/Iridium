@@ -2,6 +2,8 @@
 // Port of App.cpp: Stat_Bars, Render_Bar, edge radar, HUD, task info, level intro and game over
 //
 // Original: Iridium (c) J.S.Roberts 2016 - 2019
+//
+// Refactor Phase 6 step 1: the stat bars are drawn on the UI Toolkit panel (UI_Screen).
 // --------------------------------------------------------------------------------------------------------------
 
 using System;
@@ -26,6 +28,9 @@ namespace Iridium
 		public float  m_health, m_shields, m_overload, m_ammo;
 		public bool   m_generate;
 
+		SpriteSet m_set;			// refactor Phase 6: the bar graphics
+		UI_View   m_view;			// and their view on the UI
+
 		public Stat_Bars()
 		{
 			m_gfx      = null;
@@ -40,6 +45,7 @@ namespace Iridium
 		public void Init( Sprite gfx )
 		{
 			m_gfx = gfx;
+			m_set = GameData.Get().Find_Sprite_Set( JEng.Get_Texture_Path() + gfx.Name + ".spr" );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -96,9 +102,15 @@ namespace Iridium
 
 			m_generate = false;
 
-			m_gfx.Clear_Frames();
+			if( (m_view == null) || (m_view.panel == null) )
+			{
+				m_view = new UI_View();
 
-			int   f;
+				UI_Screen.Add( m_view );
+			}
+
+			m_view.Show();
+
 			float w;
 			RGBA  clr;
 
@@ -110,18 +122,14 @@ namespace Iridium
 			Set_Ammo( app.m_player.Get_2nd_Level() );
 
 			// Health
-			f = m_gfx.Add_Frame();
 			w = SB_Bar * m_health;
-			m_gfx.Set_Frame( f, 7, new v2d(SB_Edge,SB_BarY), new v2d( w, SB_BarH), 0.0f, clr, S_Left|S_Top );
-			f = m_gfx.Add_Frame();
-			m_gfx.Set_Frame( f, 8, new v2d(SB_Edge+w-SB_Hilite,SB_BarY), new v2d( SB_Hilite, SB_BarH), 0.0f, clr, S_Left|S_Top );
+			Frame( 7, new v2d(SB_Edge,SB_BarY), new v2d( w, SB_BarH), clr, S_Left|S_Top );
+			Frame( 8, new v2d(SB_Edge+w-SB_Hilite,SB_BarY), new v2d( SB_Hilite, SB_BarH), clr, S_Left|S_Top );
 
 			// Shields
-			f = m_gfx.Add_Frame();
 			w = SB_Bar * m_shields;
-			m_gfx.Set_Frame( f, 9, new v2d(0.5f-SB_HMiddle,SB_BarY), new v2d( w, SB_BarH), 0.0f, clr, S_Right|S_Top );
-			f = m_gfx.Add_Frame();
-			m_gfx.Set_Frame( f, 10, new v2d(0.5f-SB_HMiddle-w,SB_BarY), new v2d( SB_Hilite, SB_BarH), 0.0f, clr, S_Left|S_Top );
+			Frame( 9, new v2d(0.5f-SB_HMiddle,SB_BarY), new v2d( w, SB_BarH), clr, S_Right|S_Top );
+			Frame( 10, new v2d(0.5f-SB_HMiddle-w,SB_BarY), new v2d( SB_Hilite, SB_BarH), clr, S_Left|S_Top );
 
 			// Overload
 			bool show = true;
@@ -132,50 +140,47 @@ namespace Iridium
 
 			if( show )
 			{
-				f = m_gfx.Add_Frame();
 				w = SB_Bar * m_overload;
-				m_gfx.Set_Frame( f, 11, new v2d(0.5f+SB_HMiddle,SB_BarY), new v2d( w, SB_BarH), 0.0f, clr, S_Left|S_Top );
-				f = m_gfx.Add_Frame();
-				m_gfx.Set_Frame( f, 12, new v2d(0.5f+SB_HMiddle+w,SB_BarY), new v2d( SB_Hilite, SB_BarH), 0.0f, clr, S_Right|S_Top );
+				Frame( 11, new v2d(0.5f+SB_HMiddle,SB_BarY), new v2d( w, SB_BarH), clr, S_Left|S_Top );
+				Frame( 12, new v2d(0.5f+SB_HMiddle+w,SB_BarY), new v2d( SB_Hilite, SB_BarH), clr, S_Right|S_Top );
 			}
 
 			// Ammo
-			f = m_gfx.Add_Frame();
 			w = SB_Bar * m_ammo;
-			m_gfx.Set_Frame( f, 13, new v2d(1.0f-SB_Edge,SB_BarY), new v2d( w, SB_BarH), 0.0f, clr, S_Right|S_Top );
-			f = m_gfx.Add_Frame();
-			m_gfx.Set_Frame( f, 14, new v2d(1.0f-SB_Edge-w,SB_BarY), new v2d( SB_Hilite, SB_BarH), 0.0f, clr, S_Right|S_Top );
+			Frame( 13, new v2d(1.0f-SB_Edge,SB_BarY), new v2d( w, SB_BarH), clr, S_Right|S_Top );
+			Frame( 14, new v2d(1.0f-SB_Edge-w,SB_BarY), new v2d( SB_Hilite, SB_BarH), clr, S_Right|S_Top );
 
 			// Middle section - Shield & Overload
-			f = m_gfx.Add_Frame();
-			m_gfx.Set_Frame( f, 0, new v2d(0.5f,0.0f), new v2d( SB_Middle, SB_Height), 0.0f, clr, S_Centre|S_Top );
+			Frame( 0, new v2d(0.5f,0.0f), new v2d( SB_Middle, SB_Height), clr, S_Centre|S_Top );
 
-			f = m_gfx.Add_Frame();
-			m_gfx.Set_Frame( f, 6, new v2d(0.5f-SB_ECentreX,SB_ECentreY), new v2d( SB_Icon, -1), 0.0f, clr, S_Centre );
+			Frame( 6, new v2d(0.5f-SB_ECentreX,SB_ECentreY), new v2d( SB_Icon, -1), clr, S_Centre );
 
-			f = m_gfx.Add_Frame();
-			m_gfx.Set_Frame( f, 3, new v2d(0.5f+SB_ECentreX,SB_ECentreY), new v2d( SB_Icon, -1), 0.0f, clr, S_Centre );
+			Frame( 3, new v2d(0.5f+SB_ECentreX,SB_ECentreY), new v2d( SB_Icon, -1), clr, S_Centre );
 
 			// Left section - Health
-			f = m_gfx.Add_Frame();
-			m_gfx.Set_Frame( f, 2, new v2d(0.0f,0.0f), new v2d( SB_Edge, SB_Height), 0.0f, clr, S_Left|S_Top );
+			Frame( 2, new v2d(0.0f,0.0f), new v2d( SB_Edge, SB_Height), clr, S_Left|S_Top );
 
-			f = m_gfx.Add_Frame();
-			m_gfx.Set_Frame( f, 4, new v2d(SB_ECentreX,SB_ECentreY), new v2d( SB_Icon, -1), 0.0f, clr, S_Centre );
+			Frame( 4, new v2d(SB_ECentreX,SB_ECentreY), new v2d( SB_Icon, -1), clr, S_Centre );
 
 			// Right section - Ammo
-			f = m_gfx.Add_Frame();
-			m_gfx.Set_Frame( f, 1, new v2d(1.0f,0.0f), new v2d( SB_Edge, SB_Height), 0.0f, clr, S_Right|S_Top );
+			Frame( 1, new v2d(1.0f,0.0f), new v2d( SB_Edge, SB_Height), clr, S_Right|S_Top );
 
 			// NOTE: the ammo icon uses WHITE, so it does not fade with the rest (as the original)
-			f = m_gfx.Add_Frame();
-			m_gfx.Set_Frame( f, 5, new v2d(1.0f-SB_ECentreX,SB_ECentreY), new v2d( SB_Icon, -1), 0.0f, RGBA.WHITE, S_Centre );
+			Frame( 5, new v2d(1.0f-SB_ECentreX,SB_ECentreY), new v2d( SB_Icon, -1), RGBA.WHITE, S_Centre );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Render()
+		// Refactor Phase 6: shows this frame's bars. opacity: under a screen fading in over them
+		public void Render( float opacity = 1.0f )
 		{
-			m_gfx.Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clamp );
+			if( m_view != null )
+				m_view.style.opacity = opacity;
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		void Frame( int cell, v2d pos, v2d size, RGBA clr, uint flags )
+		{
+			m_view.Next_Image().Place( m_set.m_sprites[ cell ], pos, size, clr, flags );
 		}
 	}
 
@@ -991,6 +996,9 @@ namespace Iridium
 
 				Render_Game( m_jwin );
 				Render_HUD();
+
+				// Refactor Phase 6: the UI is over everything, so it fades as the background comes in over it
+				m_stat_bars.Render( 1.0f - clr.w );
 			}
 
 			// Background

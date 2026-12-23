@@ -14,6 +14,7 @@ using System.IO;
 using System.Reflection;
 using System.Threading;
 using UnityEngine;
+using UnityEngine.UIElements;
 using static Iridium.IMode;
 
 namespace Iridium.EditorTools
@@ -339,6 +340,31 @@ namespace Iridium.EditorTools
 			        (d.renderType == UnityEngine.Rendering.Universal.CameraRenderType.Overlay) );
 		}
 
+		// Refactor Phase 6: the UI panel over the cameras' picture. Outside play mode nothing repaints it, so it
+		// is asked to here (UIElementsRuntimeUtility is internal)
+		static void Draw_UI( RenderTexture rt )
+		{
+			PanelSettings settings = UI_Screen.Settings;
+
+			if( settings == null )
+				return;
+
+			const BindingFlags all  = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+			Type               util = typeof( UIDocument ).Assembly.GetType( "UnityEngine.UIElements.UIElementsRuntimeUtility" );
+
+			settings.targetTexture = rt;
+
+			util.GetMethod( "UpdatePanels", all ).Invoke( null, null );
+
+			foreach( object panel in (System.Collections.IEnumerable)util.GetMethod( "GetSortedPlayerPanels", all ).Invoke( null, null ) )
+			{
+				util.GetMethod( "RepaintPanel", all ).Invoke( null, new object[] { panel } );
+				util.GetMethod( "RenderPanel",  all ).Invoke( null, new object[] { panel, false } );
+			}
+
+			settings.targetTexture = null;
+		}
+
 		static void Capture( string name )
 		{
 			int w = Screen.width, h = Screen.height;
@@ -361,6 +387,8 @@ namespace Iridium.EditorTools
 				cam.Render();
 				cam.targetTexture = old;
 			}
+
+			Draw_UI( rt );
 
 			RenderTexture prev = RenderTexture.active;
 			RenderTexture.active = rt;

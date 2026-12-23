@@ -181,7 +181,11 @@ namespace Iridium
 				return;
 
 			Late_Update( m_jwin );
+
+			// Refactor Phase 6: the views shown while rendering are the ones on the UI
+			UI_Screen.Begin_Frame();
 			Render( m_jwin );
+			UI_Screen.End_Frame( Render_Backend.Viewport );
 
 			// Refactor Phase 5: the GameObjects follow this frame's objects
 			Objects.Sync_Transforms();

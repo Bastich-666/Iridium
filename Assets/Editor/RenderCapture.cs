@@ -123,6 +123,17 @@ namespace Iridium.EditorTools
 					z.m_hot = false;
 				Effect_Looks.Update( true );
 				Capture( "cold_shots" );
+				Play_Level( app, 0, new int[] { 200 } );
+				app.m_mode       = IMode.C_Level_Intro;
+				app.m_fade_state = FState.Fade_Finished;
+				Frame( app );
+				Capture( "intro" );
+				app.m_logo_pos = new v2d( 0.5f, 0.4f );		// where the logo comes to rest
+				Frame( app );
+				Capture( "intro_rest" );
+				app.m_mode = IMode.C_Dead;
+				Frame( app );
+				Capture( "game_over" );
 			}
 			catch( Exception e )
 			{

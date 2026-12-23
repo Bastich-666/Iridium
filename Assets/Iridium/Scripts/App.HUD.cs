@@ -3,7 +3,8 @@
 //
 // Original: Iridium (c) J.S.Roberts 2016 - 2019
 //
-// Refactor Phase 6 step 1: the stat bars are drawn on the UI Toolkit panel (UI_Screen).
+// Refactor Phase 6 steps 1 and 2: the stat bars, the rest of the HUD and radar, the level intro's text and game
+// over are drawn on the UI Toolkit panel (UI_Screen).
 // --------------------------------------------------------------------------------------------------------------
 
 using System;
@@ -174,7 +175,10 @@ namespace Iridium
 		public void Render( float opacity = 1.0f )
 		{
 			if( m_view != null )
+			{
 				m_view.style.opacity = opacity;
+				m_view.BringToFront();		// over the rest of the HUD
+			}
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -717,6 +721,37 @@ namespace Iridium
 		}
 
 		// ==========================================================================================================
+		// Refactor Phase 6: the HUD, the level intro's text and game over on the UI
+		// ==========================================================================================================
+		UI_View m_hud_view, m_intro_view, m_over_view;
+
+		// The view for this frame, emptied and put over those shown before it
+		static UI_View Show_View( ref UI_View view )
+		{
+			if( (view == null) || (view.panel == null) )
+			{
+				view = new UI_View();
+
+				UI_Screen.Add( view );
+			}
+
+			view.Show();
+			view.BringToFront();
+
+			return( view );
+		}
+
+		// A HUD batch, on the UI. The pause menu is still drawn to the screen, which is under the UI, so while it
+		// is up the HUD is drawn there too (until step 3)
+		void Draw_HUD_Batch( Sprite gfx, uint flags )
+		{
+			if( m_mode == C_Quit )
+				gfx.Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, flags );
+			else
+				m_hud_view.Next_Batch().Set( gfx, flags );
+		}
+
+		// ==========================================================================================================
 		// HUD
 		// ==========================================================================================================
 		public void Render_HUD()
@@ -754,6 +789,9 @@ namespace Iridium
 				m_font.Clear_Frames();
 				return;
 			}
+
+			if( m_mode != C_Quit )
+				Show_View( ref m_hud_view );
 
 			RGBA  clr, bclr;
 			v2d   p;
@@ -857,25 +895,25 @@ namespace Iridium
 			// Render_Radar only adds frames (it draws nothing and uses no rand()), so it now runs first.
 			Render_Radar();
 
-			m_gfx[ GFX_Overlay_Highlight ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-			m_gfx[ GFX_Overlay_Edge      ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
+			Draw_HUD_Batch( m_gfx[ GFX_Overlay_Highlight ], S_Alpha|S_Filter|S_Clear );
+			Draw_HUD_Batch( m_gfx[ GFX_Overlay_Edge      ], S_Alpha|S_Filter|S_Clear );
 
 
 			Render_Task_Info( tfade );
 			m_stat_bars.Generate( tfade );
 
-			m_gfx[ GFX_Score        ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Clamp|S_Filter|S_Clear );
-			m_gfx[ GFX_Lives        ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Clamp|S_Filter|S_Clear );
-			m_gfx[ GFX_Ugd_Cash     ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Clamp|S_Filter|S_Clear );
-			m_gfx[ GFX_Ugd_Bkg      ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Clamp|S_Filter|S_Clear );
-			m_gfx[ GFX_Ugd_Progress ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Clamp|S_Filter|S_Clear );
-			m_gfx[ GFX_Ugd_Panel    ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Clamp|S_Filter|S_Clear );
-			m_gfx[ GFX_Ugd_Level    ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Clamp|S_Filter|S_Clear );
-			m_gfx[ GFX_Ugd_Icons    ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Clamp|S_Filter|S_Clear );
-			m_gfx[ GFX_Ugd_Hilight  ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Clamp|S_Filter|S_Clear );
-			m_gfx[ GFX_Ugd_Flash    ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Clamp|S_Filter|S_Clear );
+			Draw_HUD_Batch( m_gfx[ GFX_Score        ], S_Alpha|S_Clamp|S_Filter|S_Clear );
+			Draw_HUD_Batch( m_gfx[ GFX_Lives        ], S_Alpha|S_Clamp|S_Filter|S_Clear );
+			Draw_HUD_Batch( m_gfx[ GFX_Ugd_Cash     ], S_Alpha|S_Clamp|S_Filter|S_Clear );
+			Draw_HUD_Batch( m_gfx[ GFX_Ugd_Bkg      ], S_Alpha|S_Clamp|S_Filter|S_Clear );
+			Draw_HUD_Batch( m_gfx[ GFX_Ugd_Progress ], S_Alpha|S_Clamp|S_Filter|S_Clear );
+			Draw_HUD_Batch( m_gfx[ GFX_Ugd_Panel    ], S_Alpha|S_Clamp|S_Filter|S_Clear );
+			Draw_HUD_Batch( m_gfx[ GFX_Ugd_Level    ], S_Alpha|S_Clamp|S_Filter|S_Clear );
+			Draw_HUD_Batch( m_gfx[ GFX_Ugd_Icons    ], S_Alpha|S_Clamp|S_Filter|S_Clear );
+			Draw_HUD_Batch( m_gfx[ GFX_Ugd_Hilight  ], S_Alpha|S_Clamp|S_Filter|S_Clear );
+			Draw_HUD_Batch( m_gfx[ GFX_Ugd_Flash    ], S_Alpha|S_Clamp|S_Filter|S_Clear );
 
-			m_font.Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
+			Draw_HUD_Batch( m_font, S_Alpha|S_Filter|S_Clear );
 
 
 			m_stat_bars.Render();
@@ -968,7 +1006,7 @@ namespace Iridium
 			}
 
 			// Render
-			m_task_font.Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
+			Draw_HUD_Batch( m_task_font, S_Alpha|S_Filter|S_Clear );
 		}
 
 		// ==========================================================================================================
@@ -999,6 +1037,9 @@ namespace Iridium
 
 				// Refactor Phase 6: the UI is over everything, so it fades as the background comes in over it
 				m_stat_bars.Render( 1.0f - clr.w );
+
+				if( m_hud_view != null )
+					m_hud_view.style.opacity = 1.0f - clr.w;
 			}
 
 			// Background
@@ -1130,7 +1171,7 @@ namespace Iridium
 
 
 			// Render text
-			m_font.Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
+			Show_View( ref m_intro_view ).Next_Batch().Set( m_font, S_Alpha|S_Filter|S_Clear );
 
 			Render_Logo( new v2d(0.5f, 0.4f), clr );
 		}
@@ -1173,7 +1214,7 @@ namespace Iridium
 				s.Set_Frame( f, 0, new v2d(0.5f,0.5f), new v2d(sz,-1), a, clr, S_Centre );
 			}
 
-			s.Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
+			Show_View( ref m_over_view ).Next_Batch().Set( s, S_Alpha|S_Filter|S_Clear );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

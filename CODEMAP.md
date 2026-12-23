@@ -138,7 +138,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 
 ## Refactor: front end and HUD (Phase 6, new)
 
-- `new/UI/UI_Screen.cs` (the UI Toolkit panel over the game's viewport; `App.LateUpdate` calls `Begin_Frame` / `End_Frame` round `Render`), `UI_View.cs` (one part of the screen, shown only on the frames it asks to be), `UI_Image.cs` (a sprite cell placed in screen coordinates).
+- `new/UI/UI_Screen.cs` (the UI Toolkit panel over the game's viewport; `App.LateUpdate` calls `Begin_Frame` / `End_Frame` round `Render`), `UI_View.cs` (one part of the screen, shown only on the frames it asks to be), `UI_Image.cs` (a sprite cell placed in screen coordinates), `UI_Batch.cs` (the quads of a JEng sprite batch; `App.Draw_HUD_Batch` in `App.HUD.cs`).
 - `Assets/UI/Game Panel.asset` (`GameData.m_ui_panel`) and its theme. The stat bars (`Stat_Bars` in `App.HUD.cs`) are the first on it.
 
 ## Editor tools and checks

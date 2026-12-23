@@ -238,7 +238,7 @@ Grouped by how much they matter in play. File references are to the C# port.
 
 - **Phase 6, front end and HUD (plan agreed 2026-12-23):** UI Toolkit draws what `App` and the menus already hold; the logic stays. The look is kept, bitmap font included (the Audiowide note is not taken up). The backgrounds, title logo, story, backers and credits art stay as they are.
   - [x] **1, shared panel and stat bars (2026-12-23):** `UI_Screen`, `UI_View`, `UI_Image`; the four bars. The UI is over everything, so the bars fade under the level intro's background. Checked by James.
-  - [ ] **2:** rest of the HUD and radar, task info, level intro, game over.
+  - [ ] **2, rest of the HUD (2026-12-23):** score, lives, upgrades, radar, task info, the level intro's text and game over. `UI_Batch` draws the quads the JEng `Sprite` already lays out, so **Phase 8 must still replace that layout** (bitmap font included). The intro's background, map, highlights and logo stay on the screen (its text now passes over the logo, not under it, while the logo slides in), and the HUD stays there while the pause menu is up (goes with step 3). Awaiting James's check.
   - [ ] **3:** menus, options, pause.
   - [ ] **4:** shop.
   - [ ] **5:** hiscores, name entry, key and pad setup.

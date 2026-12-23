@@ -40,14 +40,26 @@ namespace Iridium
 		// This frame's next image
 		public UI_Image Next_Image()
 		{
+			return( Next<UI_Image>() );
+		}
+
+		// This frame's next sprite batch
+		public UI_Batch Next_Batch()
+		{
+			return( Next<UI_Batch>() );
+		}
+
+		// A view keeps to one kind of child, so those of earlier frames are used again
+		T Next<T>() where T : VisualElement, new()
+		{
 			if( m_count == childCount )
-				Add( new UI_Image() );
+				Add( new T() );
 
-			UI_Image image = (UI_Image)this[ m_count++ ];
+			T child = (T)this[ m_count++ ];
 
-			image.style.display = DisplayStyle.Flex;
+			child.style.display = DisplayStyle.Flex;
 
-			return( image );
+			return( child );
 		}
 	}
 }

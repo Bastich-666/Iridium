@@ -1180,7 +1180,8 @@ namespace Iridium
 			// Update position
 			m_nme.Update( tscale );
 
-			m_objects.Tick( tscale );
+			// The objects update themselves from here
+			Game_Clock.Run( tscale );
 
 			// The rest of the frame follows the objects (Late_Update)
 			m_after_objects = After_Objects.Game_Over;

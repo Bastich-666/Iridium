@@ -33,6 +33,8 @@ namespace Iridium
 	}
 
 	// ==============================================================================================================
+	// Refactor Phase 5: App's Update starts the frame before any object's Update
+	[DefaultExecutionOrder( -100 )]
 	public partial class App : MonoBehaviour
 	{
 		// extern App *app;
@@ -205,6 +207,15 @@ namespace Iridium
 		// --------------------------------------------------------------------------------------------------------------
 		public void Late_Update( JEng_Window jwin )
 		{
+			// Any object that has not stepped itself, then the removals
+			if( Game_Clock.s_running )
+			{
+				m_objects.Finish_Frame();
+				Game_Clock.s_running = false;
+			}
+
+			m_objects.Release_Removed();
+
 			After_Objects after = m_after_objects;
 
 			m_after_objects = After_Objects.None;
@@ -903,6 +914,8 @@ namespace Iridium
 		{
 			DX_Keyboard kb;
 			uint        id;
+
+			Game_Clock.New_Frame();
 
 			m_controls.Update();
 

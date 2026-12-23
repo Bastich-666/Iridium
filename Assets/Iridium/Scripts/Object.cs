@@ -112,8 +112,8 @@ namespace Iridium
 	// ==============================================================================================================
 	// Base object class
 	//
-	// A Unity component since refactor Phase 4c, made and given back by Objects (on a GameObject from
-	// Object_Pool) and still driven by App (Tick, Render), with no Unity messages of its own.
+	// A Unity component since refactor Phase 4c, made and given back by Objects. Since Phase 5 step 5 an object in
+	// the game's list updates itself (Update > Step > Tick) on the shared Game_Clock.
 	// ==============================================================================================================
 	public class Object : UnityEngine.MonoBehaviour
 	{
@@ -144,6 +144,36 @@ namespace Iridium
 		public uint     m_drop_credits;
 		public bool     m_disable;
 		public bool     m_critical;			// If this is destroyed it can potentually split an assembly (pre calc lookup)
+
+		// In the game's list (Game_Objects), so it updates itself; the last Game_Clock frame it stepped in
+		[System.NonSerialized] public bool m_listed;
+		[System.NonSerialized] public int  m_ticked;
+
+		void Update()
+		{
+			Step();
+		}
+
+		// One frame of the object, once, if the game's clock is running. An object that flagged itself leaves the
+		// list here and is released after the objects have run (Game_Objects.Release_Removed).
+		public void Step()
+		{
+			if( !m_listed || !Game_Clock.s_running || (m_ticked == Game_Clock.s_frame) )
+				return;
+
+			App app = App.app;
+
+			// The level was left earlier in the frame
+			if( app.m_level.m_current == null )
+				return;
+
+			m_ticked = Game_Clock.s_frame;
+
+			Tick( Game_Clock.s_tscale );
+
+			if( m_remove && (app.m_level.m_current != null) )
+				app.m_objects.Unlink( this );
+		}
 
 		// The constructor (Object::Object and each derived class's): Objects.Make calls it once the object exists.
 		// A derived class calls base.On_Make() first, so the order is the C++ constructor order.

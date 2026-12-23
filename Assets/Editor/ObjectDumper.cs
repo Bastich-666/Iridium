@@ -199,6 +199,10 @@ namespace Iridium.EditorTools
 					if( f.FieldType == typeof( Object_Look ) )
 						continue;
 
+					// Nor how the object is driven (Phase 5 step 5)
+					if( (b == typeof( Object )) && ((f.Name == "m_listed") || (f.Name == "m_ticked")) )
+						continue;
+
 					Inline( path + "." + f.Name, f.GetValue( v ) );
 				}
 			}

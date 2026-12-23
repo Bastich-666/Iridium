@@ -20,6 +20,8 @@ using static Iridium.GMode;
 namespace Iridium
 {
 	// ==============================================================================================================
+	// Refactor Phase 5 (update order): before its asteroids, which read its clipping
+	[UnityEngine.DefaultExecutionOrder( -30 )]
 	public class NME_Asteroid_Spawner : NME
 	{
 		public const int MAX_ADendancies = 256;

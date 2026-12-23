@@ -31,6 +31,8 @@ namespace Iridium
 {
 	// ==============================================================================================================
 	// ==============================================================================================================
+	// Refactor Phase 5 (update order): after its assembly, before the systems on it, which read its clipping
+	[UnityEngine.DefaultExecutionOrder( -25 )]
 	public class NME_Asm_Object : NME
 	{
 		[NonSerialized]		// hides Object.m_parent: Unity cannot serialize two fields of one name

@@ -42,6 +42,8 @@ namespace Iridium
 	}
 
 	// ==============================================================================================================
+	// Refactor Phase 5 (update order): after its assembly part, before the child it places
+	[UnityEngine.DefaultExecutionOrder( -20 )]
 	public class NME_Silo : NME
 	{
 		public const int MAX_SDendancies = 256;

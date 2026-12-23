@@ -28,6 +28,8 @@ using static Iridium.ZType;
 namespace Iridium
 {
 	// ==============================================================================================================
+	// Refactor Phase 5 (update order): before the ships it places
+	[UnityEngine.DefaultExecutionOrder( -30 )]
 	public class NME_Path : NME
 	{
 		public bool              m_active;

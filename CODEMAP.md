@@ -9,6 +9,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **Boot, members, Update / Render dispatch**: `port/App.cs`: `App`, `GFX_Array`. C++: `App.h`, `App.cpp`
 - **Object list service (Phase 5 step 3)**: `new/Game/Game_Objects.cs`: `Game_Objects` (`App.m_objects`), the game's object list, player first (`Tick`, `Find`, `Add`, `Clear`, walks from `m_first`). C++: `App.cpp` (`m_active`, `Update_Objects`, `Find_Object`, `Add_Object`, `Clear_Objects`)
 - **Enemy spawner service (Phase 5 step 3)**: `new/Game/Enemy_Spawner.cs`: `Enemy_Spawner` (`App.m_spawner`), the enemy slots `m_nme` (`Add`, `Remove`, `Clear`, `Pause`, `Resume`) and `Setup`, which makes the level's enemies from its spawn markers. C++: `NME.cpp` (`NME_Handler`)
+- **Game clock and self-update (Phase 5 step 5)**: `new/Game/Game_Clock.cs`: the frame's time step; `Object.Update` > `Step` > `Tick` (`port/Object.cs`), with `Game_Objects.Finish_Frame` / `Release_Removed` run by `App.LateUpdate`; update order by `DefaultExecutionOrder`
 - **Enums and defines**: `port/AppDefs.cs`: `IMode`, `GMode`, `FState`, `OType`, `GFX_Types`, `AppDefs`. C++: `App.h`, `Object.h`
 - **Game flow, level setup, camera**: `port/App.Game.cs`: `App`. C++: `App.cpp`
 - **HUD, stat bars, radar, task info, game over**: `port/App.HUD.cs`: `App`, `Stat_Bars`. C++: `App.cpp`

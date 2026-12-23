@@ -768,6 +768,8 @@ namespace Iridium
 		BLM_Invalid
 	}
 
+	// Refactor Phase 5 (update order): before the parts and systems it places
+	[UnityEngine.DefaultExecutionOrder( -30 )]
 	public class NME_Asm : NME
 	{
 		public const uint MAX_DLevel = 16;

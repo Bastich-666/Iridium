@@ -635,6 +635,8 @@ namespace Iridium
 	}
 
 	// ==============================================================================================================
+	// Refactor Phase 5 (update order): first: it moves the camera, and the enemies read where it is
+	[UnityEngine.DefaultExecutionOrder( -50 )]
 	public class Player : Object
 	{
 		const float Max_Turbo    = 0.01f;

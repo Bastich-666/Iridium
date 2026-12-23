@@ -10,6 +10,8 @@
 //   -playCompare  a tag recorded earlier; every dump is compared with it line by line
 //   -playLevels   level indices (t0..t2 for the tutorials) or "all"; default 1-1, 2-2, 2-4, 3-1, 5-1
 //   -playFrames   frames per level (default 2000)
+//   -playShuffle  a seed: the objects step in their execution order, shuffled within each order (as Unity may run
+//                 them), in place of list order. Differences from a list order run are expected.
 //   -playWorldShot  also save the game's frame beside the world camera's view at each dump, and that view pulled
 //                 back to four screens across (Logs/worldshot/;
 //                 run without -nographics)
@@ -52,6 +54,7 @@ namespace Iridium.EditorTools
 		static int      s_differences, s_compared, s_dumps;
 		static int      s_transforms, s_transform_bad, s_layers, s_at_game_pos;		// Phase 5 world check
 		static bool     s_world_shot;
+		static System.Random s_shuffle;
 		static Button[] s_keys;
 
 		// ----------------------------------------------------------------------------------------------------------
@@ -61,10 +64,13 @@ namespace Iridium.EditorTools
 
 			s_world_shot = Array.IndexOf( args, "-playWorldShot" ) >= 0;
 
+			s_shuffle = null;
+
 			for( int i=0; i<args.Length-1; i++ )
 			{
 				switch( args[ i ] )
 				{
+					case "-playShuffle":  s_shuffle = new System.Random( int.Parse( args[ i+1 ] ) ); break;
 					case "-playTag":      s_tag     = args[ i+1 ];             break;
 					case "-playCompare":  s_compare = args[ i+1 ];             break;
 					case "-playLevels":   s_levels  = args[ i+1 ];             break;
@@ -260,6 +266,9 @@ namespace Iridium.EditorTools
 			Feed_Keys( jwin.Get_Input().Get_Keyboard(), frame );
 
 			app.Update( jwin );
+			if( (s_shuffle != null) && Game_Clock.s_running )
+				Step_Shuffled( app );
+
 			app.Late_Update( jwin );
 			app.Render( jwin );
 
@@ -271,6 +280,24 @@ namespace Iridium.EditorTools
 
 		// Fire (right shift in the default map) held, released for 10 frames every 120; up and down on a 4 second
 		// cycle; right and left now and then
+		static void Step_Shuffled( App app )
+		{
+			List<(int order, int roll, Object o)> list = new List<(int, int, Object)>();
+
+			for( Object o = app.m_objects.m_first; !ReferenceEquals( o, null ); o = o.m_next )
+			{
+				DefaultExecutionOrder a = o.GetType().GetCustomAttribute<DefaultExecutionOrder>();
+
+				list.Add( ((a != null) ? a.order : 0, s_shuffle.Next(), o) );
+			}
+
+			list.Sort( (x, y) => (x.order != y.order) ? x.order.CompareTo( y.order ) : x.roll.CompareTo( y.roll ) );
+
+			foreach( (int order, int roll, Object o) e in list )
+				e.o.Step();
+		}
+
+		// ----------------------------------------------------------------------------------------------------------
 		static void Feed_Keys( DX_Keyboard kb, int frame )
 		{
 			int v = frame % 240;

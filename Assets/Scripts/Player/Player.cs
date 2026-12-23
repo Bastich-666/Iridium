@@ -2015,6 +2015,7 @@ namespace Iridium
 			app.m_mode = C_Die;
 
 			Rumble.Pulse( 1.0f, 1.0f, 1.0f );
+			Effect_Scorch.Add( m_pos, m_scale, 0.1f );
 
 			if( (app.m_cheats & Cheat_Lives) == 0 )
 				m_lives -= 1;

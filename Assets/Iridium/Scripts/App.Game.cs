@@ -100,6 +100,7 @@ namespace Iridium
 						// Force correct on scrrne positions
 						m_weapons.Clear();
 						m_explosions.Init();
+						Effect_Scorch.Clear();
 						m_objects.Tick( 0.0f );
 
 						// Play sample
@@ -723,6 +724,7 @@ namespace Iridium
 
 			m_awards.Clear();
 			m_explosions.Init();
+			Effect_Scorch.Clear();
 			m_controls.Clear();
 			m_weapons.Clear();
 			m_smoke.Clear();
@@ -958,6 +960,9 @@ namespace Iridium
 
 				if( relative && (m_player != null) )		// enhancement: pad vibration
 					Rumble.Blast( base_size, pos - m_player.m_pos );
+
+				if( relative )								// enhancement: a mark on any rock beside it
+					Effect_Scorch.Add( pos, scale, base_size );
 			}
 		}
 

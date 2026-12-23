@@ -57,6 +57,7 @@ namespace Iridium
 			Effect_Ripple.Screen_Copy( app.m_distortion != 0 );
 
 			s_blast_count = 0;
+			Effect_Scorch.Tick( (app.m_mode == IMode.C_Quit) ? 0.0f : Time.deltaTime );
 			Shader.SetGlobalInt( ID_BlastCount, 0 );
 
 			app.m_background.Update_Look( shown );

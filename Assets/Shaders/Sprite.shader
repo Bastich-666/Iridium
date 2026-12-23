@@ -111,6 +111,8 @@ Shader "Iridium/Sprite"
 				float4 vpos     : TEXCOORD1;
 				float4 spos     : TEXCOORD2;
 				float2 jpos     : TEXCOORD3;
+				float3 wpos     : TEXCOORD4;
+				float  tile     : TEXCOORD5;		// 1 = a Tilemap draw
 			};
 
 			// Enhancement: the light of nearby explosions (Effect_Looks.Flash), game world draws only
@@ -118,6 +120,12 @@ Shader "Iridium/Sprite"
 			float4 _Blasts[ BLASTS ];		// x, y = screen pixels as jpos, z = radius in pixels, w = strength
 			int    _BlastCount;
 			float  _DstBlend;
+
+			// Enhancement: scorch marks on the tile layers (Effect_Scorch)
+			#define SCORCHES 32
+			float4 _Scorches[ SCORCHES ];		// world x, y, z, radius
+			float4 _ScorchStates[ SCORCHES ];	// x = strength, y = ember
+			int    _ScorchCount;
 
 			// ==================================================================================================
 			PixelInputType Sprite_VertexShader( Attributes input )
@@ -127,6 +135,8 @@ Shader "Iridium/Sprite"
 				float3 world = TransformObjectToWorld( input.position );
 
 				output.position = TransformWorldToHClip( world );
+				output.wpos     = world;
+				output.tile     = (_TileMap.x != 0.0f) ? 1.0f : 0.0f;
 
 				float2 j;
 
@@ -679,22 +689,61 @@ Shader "Iridium/Sprite"
 	}
 
 	// ==========================================================================================================
+	// Enhancement: scorch marks. Rock only (Tilemap draws in the world), at the depth of what blew up.
+	// ==========================================================================================================
+	float4 Scorched( float4 colour, PixelInputType input )
+	{
+		if( (_World == 0.0f) || (input.tile == 0.0f) || (_DstBlend == 1.0f) )
+			return( colour );
+
+		float soot = 0.0f, ember = 0.0f;
+
+		for( int i=0; i<_ScorchCount; i++ )
+		{
+			float2 d = input.wpos.xy - _Scorches[ i ].xy;
+			float  r = length( d ) / _Scorches[ i ].w;
+
+			if( (r >= 1.4f) || (abs( input.wpos.z - _Scorches[ i ].z ) > 0.25f) )
+				continue;
+
+			// A ragged edge, different for each mark
+			float a    = atan2( d.y, d.x );
+			float seed = _Scorches[ i ].x * 7.3f;
+
+			r *= 1.0f + (0.18f * sin( (a * 5.0f) + seed )) + (0.12f * sin( (a * 11.0f) - (seed * 2.0f) )) + (0.08f * sin( (d.x + d.y) * 23.0f ));
+
+			float f = 1.0f - smoothstep( 0.35f, 1.0f, r );
+
+			soot  = max( soot,  f * _ScorchStates[ i ].x );
+			ember = max( ember, f * f * _ScorchStates[ i ].y );
+		}
+
+		// The glow follows the rock's own light and shade
+		float3 glow = float3( 1.0f, 0.4f, 0.09f ) * (((colour.rgb * 1.6f) + 0.05f) * ember);
+
+		colour.rgb *= 1.0f - (0.78f * soot);
+		colour.rgb += glow;
+
+		return( colour );
+	}
+
+	// ==========================================================================================================
 	float4 Sprite_PixelShader( PixelInputType input ) : SV_TARGET
 	{
 		[branch] switch( _PShader )
 		{
-			case 1:  return( Blast_Lit( PS_Lightmap( input ), input.jpos ) );
+			case 1:  return( Blast_Lit( Scorched( PS_Lightmap( input ), input ), input.jpos ) );
 			case 2:  return( PS_Colour   ( input ) );
 			case 3:  return( PS_Blur     ( input ) );
 			case 4:  return( PS_Blur_More( input ) );
 			case 5:  return( PS_Distort  ( input ) );
-			case 6:  return( Blast_Lit( PS_Heat( input ), input.jpos ) );
+			case 6:  return( Blast_Lit( Scorched( PS_Heat( input ), input ), input.jpos ) );
 			case 7:  return( PS_Sine_V   ( input ) );
 			case 8:  return( PS_Non_Zero ( input ) );
 			case 9:  return( PS_Liquid   ( input ) );
 			case 10: return( PS_Shockwave( input ) );
 			case 11: return( PS_Outline  ( input ) );
-			default: return( Blast_Lit( PS_Normal( input ), input.jpos ) );
+			default: return( Blast_Lit( Scorched( PS_Normal( input ), input ), input.jpos ) );
 		}
 	}
 

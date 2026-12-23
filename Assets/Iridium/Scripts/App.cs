@@ -58,6 +58,7 @@ namespace Iridium
 		public uint             m_shake_screen;
 		public uint             m_dynamic_smoke;
 		public uint             m_distortion;			// enhancement: the blast ripple (0 off, 1 on)
+		public uint             m_rumble;			// enhancement: pad vibration (0 off, 1 on)
 		public Menu_Group       g_main;
 		public Menu_Group       g_options;
 		public Menu_Group       g_keyboard;
@@ -184,6 +185,12 @@ namespace Iridium
 
 			// Refactor Phase 5: the GameObjects follow this frame's objects
 			Objects.Sync_Transforms();
+
+			// Enhancement: pad vibration, while a level is being played
+			DX_Controller pad = (m_controls != null) ? m_controls.m_joypad : null;
+
+			Rumble.Tick( (pad != null) ? pad.Get_Device() as UnityEngine.InputSystem.Gamepad : null,
+			             (m_rumble != 0) && ((m_mode == IMode.C_Active) || (m_mode == IMode.C_Die)) );
 
 			// m_intuition->Render() runs after the viewports
 			m_jwin.Get_Console().Render();
@@ -319,6 +326,7 @@ namespace Iridium
 						f.Write( "shake_screen      " + m_shake_screen                        + "\n" );
 						f.Write( "dynamic_smoke     " + m_dynamic_smoke                       + "\n" );
 						f.Write( "distortion        " + m_distortion                          + "\n" );
+						f.Write( "rumble            " + m_rumble                              + "\n" );
 
 						f.Write( "games_played      " + (int)m_game_count                     + "\n" );
 						f.Write( "tutorials         " + (m_tutorials_finished ? "true":"false") + "\n" );
@@ -348,6 +356,7 @@ namespace Iridium
 		{
 			Render_Backend.Shutdown();
 			Effect_Ripple.Screen_Copy( true );		// the renderer asset as it was
+			Rumble.Stop();
 
 			if( (m_jwin != null) && (m_jwin.Get_Sound_System() != null) )
 				m_jwin.Get_Sound_System().Shutdown();
@@ -412,6 +421,7 @@ namespace Iridium
 			m_shake_screen = 2;
 			m_dynamic_smoke = 1;
 			m_distortion    = 1;
+			m_rumble        = 1;
 
 			g_main         = null;
 			g_options      = null;
@@ -696,6 +706,10 @@ namespace Iridium
 			param = config.Find( "distortion" );
 			if( param != null )
 				m_distortion = param.m_dword;
+
+			param = config.Find( "rumble" );
+			if( param != null )
+				m_rumble = param.m_dword;
 
 			param = config.Find( "games_played" );
 			if( param != null )
@@ -1094,6 +1108,10 @@ namespace Iridium
 
 						case MI.MI_Distortion:
 							Setup_Distortion();
+							break;
+
+						case MI.MI_Rumble:
+							Setup_Rumble();
 							break;
 					}
 					break;

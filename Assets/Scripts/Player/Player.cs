@@ -1934,6 +1934,15 @@ namespace Iridium
 				if( (app.m_cheats & Cheat_Damage) != 0 )
 					damage = 0.0f;
 
+				// Enhancement: the pad feels the hit, harder once it reaches the hull
+				if( damage > 0.0f )
+				{
+					if( damage > m_shield )
+						Rumble.Pulse( 0.75f, 0.6f, 0.3f );
+					else
+						Rumble.Pulse( 0.2f, 0.55f, 0.15f );
+				}
+
 				if( (m_shield > 0.0f) && (damage > m_shield) )
 				{
 					damage   -= m_shield;
@@ -2004,6 +2013,8 @@ namespace Iridium
 
 			app.Play_Explosion( 1.0f );
 			app.m_mode = C_Die;
+
+			Rumble.Pulse( 1.0f, 1.0f, 1.0f );
 
 			if( (app.m_cheats & Cheat_Lives) == 0 )
 				m_lives -= 1;

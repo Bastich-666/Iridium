@@ -458,6 +458,17 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Enhancement (James, 2026-12-23): pad vibration
+		public void Setup_Rumble()
+		{
+			Menu_Item itm = m_menu.Get( (uint)MI_Rumble );
+
+			m_rumble = itm.Get_Value();
+
+			itm.Text( (m_rumble != 0) ? "Rumble: |C255255000On" : "Rumble: |C255255000Off" );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		// Steam leaderboard upload (Steam_Integration). Out of scope: Steam is not ported.
 		public void Setup_Upload( uint table_id, bool upload )
 		{
@@ -740,7 +751,7 @@ namespace Iridium
 
 			float     left, width, height, scale, offset;
 			uint      i, j;
-			Menu_Item prx, sfx, vbk, vfx, msx, crg, shk, smk, dst;
+			Menu_Item prx, sfx, vbk, vfx, msx, crg, shk, smk, dst, rmb;
 
 			bar = m_gfx[ GFX_Menu_Value ];
 
@@ -800,8 +811,8 @@ namespace Iridium
 			bkg    = m_gfx[ GFX_Menu_Buttons_Wide ];
 			height = 0.055f;
 			scale  = 0.0375f;
-			// Enhancement: one more row (Distortion), so the rows are a little closer (0.055 in the original)
-			height = 0.051f;
+			// Enhancement: two more rows (Distortion, Rumble), so the rows are a little closer (0.055 in the original)
+			height = 0.048f;
 			      g_options  .Add( (uint)MI_Na,            new v2d(width,height), m_menu_font, "Keyboard", scale, bkg, 1, g_keyboard.m_id,        0,                           0,                     0, null, 0          );
 			      g_options  .Add( (uint)MI_Na,            new v2d(width,height), m_menu_font, "Joypad",   scale, bkg, 1, g_joypad.m_id,          0,                           0,                     0, null, 0          );
 			      g_options  .Add( (uint)MI_Na,            new v2d(width,height), m_menu_font, "Music",    scale, bkg, 1, g_music.m_id,           0,                           0,                     0, null, 0          );
@@ -816,6 +827,7 @@ namespace Iridium
 			shk = g_options  .Add( (uint)MI_Shake,         new v2d(width,height), m_menu_font, "",         scale, bkg, 1, GI_None,                m_shake_screen,              3,                     0, null, 0          );
 			smk = g_options  .Add( (uint)MI_Smoke,         new v2d(width,height), m_menu_font, "",         scale, bkg, 1, GI_None,                m_dynamic_smoke,             3,                     0, null, 0          );
 			dst = g_options  .Add( (uint)MI_Distortion,    new v2d(width,height), m_menu_font, "",         scale, bkg, 1, GI_None,                m_distortion,                2,                     0, null, 0          );
+			rmb = g_options  .Add( (uint)MI_Rumble,        new v2d(width,height), m_menu_font, "",         scale, bkg, 1, GI_None,                m_rumble,                    2,                     0, null, 0          );
 			      g_options  .Add( (uint)MI_Na,            new v2d(width,height), m_menu_font, "Back",     scale, bkg, 1, GI_Back,                0,                           0,                     0, null, DIK.DIK_ESCAPE );
 
 			height = 0.055f;
@@ -885,6 +897,7 @@ namespace Iridium
 			g_quit     .Add( shk, false );		// Menu item reuse
 			g_quit     .Add( smk, false );		// Menu item reuse
 			g_quit     .Add( dst, false );		// Menu item reuse
+			g_quit     .Add( rmb, false );		// Menu item reuse
 			g_quit     .Add( (uint)MI_Exit,          new v2d(width,height), m_menu_font, "Quit",           scale, bkg, 1, GI_None,          0,               0,                         0, null, 0          );
 
 			// Shop menu - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -932,6 +945,7 @@ namespace Iridium
 			Setup_Shake_Screen();
 			Setup_Dynamic_Smoke();
 			Setup_Distortion();
+			Setup_Rumble();
 			Setup_Upload( 0, false );
 			Setup_Keys();
 			Setup_Joypad();
@@ -1376,6 +1390,10 @@ namespace Iridium
 
 				case MI_Distortion:
 					Setup_Distortion();
+					break;
+
+				case MI_Rumble:
+					Setup_Rumble();
 					break;
 
 				case MI_Upload:

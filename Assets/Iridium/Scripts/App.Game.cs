@@ -953,7 +953,12 @@ namespace Iridium
 			}
 
 			if( base_size > 0.025f )
+			{
 				m_shockwaves.Add( GFX_Shockwave, 0.3f, pos, base_vec, new v2d(base_size*2.5f,-1), scale );
+
+				if( relative && (m_player != null) )		// enhancement: pad vibration
+					Rumble.Blast( base_size, pos - m_player.m_pos );
+			}
 		}
 
 		// ==========================================================================================================

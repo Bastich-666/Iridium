@@ -33,6 +33,7 @@ namespace Iridium
 			MI_Shake,
 			MI_Smoke,
 			MI_Distortion,
+			MI_Rumble,
 			MI_Upload,
 			MI_Ctrl_Tips,
 			MI_Key_Left,

@@ -89,7 +89,7 @@ namespace Iridium.EditorTools
 
 				// Two explosions as a destroyed enemy makes them, in level 1-1
 				Play_Explosions( app, new int[] { 3, 12, 24, 40 } );
-				Play_Smoke( app, new int[] { 40, 80 } );
+				Play_Smoke( app, new int[] { 40, 80, 130 } );
 			}
 			catch( Exception e )
 			{

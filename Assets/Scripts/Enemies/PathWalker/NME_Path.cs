@@ -8,8 +8,8 @@
 // Iridium > Make Enemy Prefabs). Objects.Make puts a fresh one on a pooled instance of the prefab; App drives it.
 // Split from NME_Path_Walker.cs (one class per file, so that each can be a prefab component).
 //
-// Refactor Phase 5 (James, 2026-12-21): the walkers fly the object's Unity spline (Path_Curve) in place of the
-// Spline2 NMEUtil.Make_Spline built from its points. A path's ships stand child gap x the craft's size apart
+// Refactor Phase 5 (James, 2026-12-21): the walkers fly the object's path spline (Path_Curve; a Bezier Solution
+// spline) in place of the Spline2 NMEUtil.Make_Spline built from its points. A path's ships stand child gap x the craft's size apart
 // (James: "space between each ship e.g value * graphic size").
 // --------------------------------------------------------------------------------------------------------------
 
@@ -346,7 +346,7 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		// Refactor Phase 5: the object's Unity spline (Path_Curve; the loop is in the spline: closed for a circuit)
+		// Refactor Phase 5: the object's path spline (Path_Curve; the loop is in the spline: a loop for a circuit)
 		public void Setup_Spline( Level_Path_Spawn s, bool reverse )
 		{
 			m_spline = Path_Curve.From_Spawn( s, reverse );

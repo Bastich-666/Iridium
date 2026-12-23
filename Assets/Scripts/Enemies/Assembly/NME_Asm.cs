@@ -14,8 +14,8 @@
 //   - Refactor Phase 4c: NME_Asm is the component on the Assembly prefab (Assets/Prefabs/Enemies/Assembly.prefab,
 //     made by Iridium > Make Enemy Prefabs). Objects.Make puts a fresh one on a pooled instance of the prefab;
 //     App drives it. NME_Asm_Object is in NME_Asm_Object.cs.
-//   - Refactor Phase 5 (James, 2026-12-21): an assembly flies its object's Unity spline (Path_Curve), in place of
-//     the Spline2 NMEUtil.Make_Spline built.
+//   - Refactor Phase 5 (James, 2026-12-21): an assembly flies its object's path spline (Path_Curve; a Bezier
+//     Solution spline), in place of the Spline2 NMEUtil.Make_Spline built.
 // --------------------------------------------------------------------------------------------------------------
 
 using System;
@@ -861,8 +861,8 @@ namespace Iridium
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		// Refactor Phase 4a: Load from the assembly prefab (Assets/Prefabs/Assemblies), as the original loader
 		// loaded data/assemblies/<assembly>.ass (AssemblyFileLoader in the editor; AssemblyCheck compares the two)
-		// Refactor Phase 5 (James, 2026-12-21): path is the Unity spline the assembly flies (Path_Curve), in place of
-		// the polygon Make_Spline built a Spline2 from
+		// Refactor Phase 5 (James, 2026-12-21): path is the spline the assembly flies (Path_Curve), in place of the
+		// polygon Make_Spline built a Spline2 from
 		public bool Load( Path_Curve path, string assembly, Asm_Def d, float scale )
 		{
 			App app = App.app;

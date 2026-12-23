@@ -205,9 +205,12 @@ namespace Iridium.EditorTools
 				EditorUtility.CopySerialized( c, to );
 			}
 
-			// Refactor Phase 5: a path's Bezier Solution points (child objects) move across, in their order
-			if( spawn is Level_Path_Spawn path )
+			// Refactor Phase 5: a path's Bezier Solution points (child objects) move across, in their order. The
+			// BezierSpline the added spawn required made two points of its own (its Reset): they go first.
+			if( spawn is Level_Path_Spawn )
 			{
+				PathSplines.Strip_Points( go );
+
 				foreach( BezierSolution.BezierPoint bp in p.GetComponentsInChildren<BezierSolution.BezierPoint>( true ) )
 					bp.transform.SetParent( go.transform, false );
 

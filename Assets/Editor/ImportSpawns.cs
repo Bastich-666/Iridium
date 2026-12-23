@@ -3,8 +3,8 @@
 //
 // Places what the TMX map objects were into the level prefabs: an instance of a spawn prefab (Assets/Prefabs/
 // Spawns, one per kind: Turret, Path, Silo_Mine, ...) per enemy object, and the level markers (Coll, Check, Exit),
-// each with the settings parsed once from the object's type string (Level_Spawn.Parse) and its path as a Unity
-// spline. Reads the original .tmx files (read only) with the original parser.
+// each with the settings parsed once from the object's type string (Level_Spawn.Parse) and its path as a Bezier
+// Solution spline (PathSplines.Set_Path). Reads the original .tmx files (read only) with the original parser.
 //
 // Each object layer of a level prefab gets a "Spawns" child holding them, in the order of the TMX objects (the
 // order the game sets them up). Its scale maps the TMX pixels onto the Tilemaps, so an object's local position is
@@ -314,16 +314,27 @@ namespace Iridium.EditorTools
 			s_placed++;
 		}
 
-		// The position and polygon from the prefab against the parse, bit for bit
+		// The position and polygon from the prefab against the parse, bit for bit. A spline loops only for a circuit,
+		// a looping path that repeats its first point at the end, and leaves the repeat out (PathSplines.Set_Path), so
+		// that last point is not looked for; the bounds are the same without it.
 		static bool Exact( Level_Placed p, TMX_Object_Ex o )
 		{
-			v2d  pos  = p.Pixel_Pos();
-			Poly poly = p.Make_Poly();
+			v2d  pos   = p.Pixel_Pos();
+			Poly poly  = p.Make_Poly();
+			uint count = o.m_poly.m_count;
 
 			if( !Same( pos.x, o.m_pos.x ) || !Same( pos.y, o.m_pos.y ) )
 				return( false );
 
-			if( poly.m_count != o.m_poly.m_count )
+			if( (p is Level_Path_Spawn path) && path.Path_Loops() )
+			{
+				if( (count <= 2) || !Same( o.m_poly.m_points[ 0 ], o.m_poly.m_points[ count - 1 ] ) )
+					return( false );
+
+				count--;
+			}
+
+			if( poly.m_count != count )
 				return( false );
 
 			for( uint i=0; i<poly.m_count; i++ )
@@ -341,6 +352,11 @@ namespace Iridium.EditorTools
 		static bool Same( float a, float b )
 		{
 			return( BitConverter.SingleToInt32Bits( a ) == BitConverter.SingleToInt32Bits( b ) );
+		}
+
+		static bool Same( v3d a, v3d b )
+		{
+			return( Same( a.x, b.x ) && Same( a.y, b.y ) && Same( a.z, b.z ) );
 		}
 	}
 }

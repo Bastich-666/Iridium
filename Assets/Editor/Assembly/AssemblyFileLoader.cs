@@ -136,7 +136,7 @@ namespace Iridium.EditorTools
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
-		// NME_Asm::Load, from the original folder (refactor Phase 5: path is the Unity spline's curve, as NME_Asm.Load)
+		// NME_Asm::Load, from the original folder (refactor Phase 5: path is the path spline's curve, as NME_Asm.Load)
 		public static bool Load( NME_Asm a, Path_Curve path, string assembly, float scale )
 		{
 			App    app = App.app;

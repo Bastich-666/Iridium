@@ -16,8 +16,8 @@
 // Laser walls: the beam between each pair of handles, the six layers NME_Laser_Wall.Render draws (widths and
 // colours), added as the game adds them. Still: the cell is stretched along the beam, not scrolled or tiled.
 //
-// Paths and formations: the craft of the first batch as they set off from the path's start (Draw_Craft), with the
-// path's line gizmo still drawn. Only the shape at the start: where the ships fly comes with the path curves.
+// Paths and formations: the craft of the first batch as they set off from the path's start (Draw_Craft); Bezier
+// Solution draws the path's curve. Only the shape at the start: where the ships fly comes with the path curves.
 // --------------------------------------------------------------------------------------------------------------
 
 using System.Collections.Generic;
@@ -93,7 +93,7 @@ namespace Iridium
 			if( wall != null )
 				return( Draw_Beams( wall ) );
 
-			// The craft, and the line gizmo for the path
+			// The craft (Bezier Solution draws the path's curve)
 			if( (spawn is Spawn_Path) || (spawn is Spawn_Formation) )
 			{
 				Draw_Craft( (Level_Path_Spawn)spawn );

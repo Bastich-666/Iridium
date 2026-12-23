@@ -449,6 +449,15 @@ namespace Iridium
 				s_sprite_draws[ c.sprite ] = new Sprite_Draw { c = c, order = order };
 		}
 
+		// The place in the world's order of a look that stands in for the batch drawn (which then needs no world
+		// copy): that of the batch with (additive, so which of the two goes first makes no difference)
+		public static int Look_Order( Sprite drawn, Sprite with )
+		{
+			s_look_sprites.Add( drawn );
+
+			return( ((with != null) && s_sprite_draws.TryGetValue( with, out Sprite_Draw d )) ? Math.Min( d.order, short.MaxValue ) : 0 );
+		}
+
 		public static bool Look_State( Sprite spr, uint batch_flags, MeshRenderer r, MaterialPropertyBlock p )
 		{
 			if( (s_materials == null) || (spr == null) )

@@ -4,8 +4,10 @@
 //
 //   - one pooled GameObject per live effect, holding an Object_Look begun with Begin_Effect (shields, shockwaves,
 //     awards, shots): Take / Give_Back
-//   - one renderer per sprite batch for the effects the Thrusters 2 upgrade replaces later (explosions, smoke): an
-//     Effect_Mesh rebuilt every frame with every live effect's quads: Mesh
+//   - explosions (the Thrusters 2 upgrade): one pooled particle burst per live explosion (Effect_Burst):
+//     Take_Burst / Give_Back_Burst
+//   - one renderer per sprite batch for the smoke, which the upgrade replaces later: an Effect_Mesh rebuilt every
+//     frame with every live effect's quads: Mesh
 //   - the level background (nebula, blobs, background objects, star layers) the same way, at the back of the
 //     world (Game_World.BACKGROUND_K)
 //
@@ -30,6 +32,7 @@ namespace Iridium
 		static GameObject                      s_root;
 		static Stack<Object_Look>              s_free   = new Stack<Object_Look>();
 		static Dictionary<Sprite, Effect_Mesh> s_meshes = new Dictionary<Sprite, Effect_Mesh>();
+		static Stack<Effect_Burst>             s_bursts = new Stack<Effect_Burst>();
 
 		public static int s_made;			// GameObjects created
 		public static int s_in_use;			// looks held by an effect
@@ -114,6 +117,33 @@ namespace Iridium
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
+		// A particle burst for an explosion (null if GameData has no prefab)
+		public static Effect_Burst Take_Burst()
+		{
+			Effect_Burst b = null;
+
+			while( (s_bursts.Count > 0) && (b == null) )
+				b = s_bursts.Pop();
+
+			if( b == null )
+				b = Effect_Burst.Make( GameData.Get().m_explosion_burst, Root() );
+
+			if( b != null )
+				b.gameObject.SetActive( true );
+
+			return( b );
+		}
+
+		public static void Give_Back_Burst( Effect_Burst b )
+		{
+			if( b == null )
+				return;
+
+			b.gameObject.SetActive( false );
+			s_bursts.Push( b );
+		}
+
+		// ----------------------------------------------------------------------------------------------------------
 		// The mesh for sprite batch gfx this frame (made the first time, named name, drawn with batch_flags); add
 		// quads with its Frame. Only between the Begin and End of Update
 		public static Effect_Mesh Mesh( Sprite gfx, uint batch_flags, string name )
@@ -144,6 +174,7 @@ namespace Iridium
 
 				s_free.Clear();
 				s_meshes.Clear();
+				s_bursts.Clear();
 			}
 
 			return( s_root.transform );

@@ -38,6 +38,9 @@ namespace Iridium
 		public Asm_Def[]      m_assemblies;           // the assembly prefabs (Iridium > Import Assemblies)
 		public Object[]       m_enemies;              // the object prefabs (enemies and the player), one per class (Iridium > Make Enemy Prefabs)
 
+		// Effects upgrade: the particle burst each explosion shows (from Thrusters 2)
+		public GameObject     m_explosion_burst;
+
 		static GameData s_data;
 		Dictionary<string, SpriteSheet> m_sheet_lookup;
 		Dictionary<string, SpriteSet>   m_set_lookup;

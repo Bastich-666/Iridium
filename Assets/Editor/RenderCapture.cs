@@ -86,6 +86,9 @@ namespace Iridium.EditorTools
 				Play_Level( app, 0, new int[] { 10, 30, 60, 300, 1200 } );
 				Play_Level( app, 5, new int[] { 10, 30, 60, 300, 1200 } );
 				Play_Level( app, 7, new int[] { 10, 30, 60, 300, 900, 1500 } );
+
+				// Two explosions as a destroyed enemy makes them, in level 1-1
+				Play_Explosions( app, new int[] { 3, 12, 24, 40 } );
 			}
 			catch( Exception e )
 			{
@@ -137,6 +140,32 @@ namespace Iridium.EditorTools
 
 				if( (s_probe_level == (int)level) && (s_probe_shot == shot) )
 					Probe();
+			}
+		}
+
+		// An air explosion right of the player and a ground one below that, captured after the given frames
+		static void Play_Explosions( App app, int[] shots )
+		{
+			Play_Level( app, 0, new int[] { 120 } );
+
+			Player p = app.m_player;
+
+			app.Add_Explosion( GFX_Types.GFX_Explosion, GFX_Types.GFX_Glow, p.m_pos + new v2d( 0.2f, -0.08f ), new v2d(0,0), 6,
+			                   new v2d(0.9f, 1.1f), 0.1f, 0.01f, new v2d(0.00025f, 0.00125f), new v2d(0.085f,-1), p.m_scale );
+			app.Add_Explosion( GFX_Types.GFX_Explosion_Back, GFX_Types.GFX_Glow_Back, p.m_pos + new v2d( 0.2f, 0.12f ), new v2d(0,0), 3,
+			                   new v2d(0.9f, 1.1f), 0.0f, 0.005f, new v2d(0.00005f, 0.0001f), new v2d(0.085f,-1), 1.0f );
+
+			int frame = 0;
+
+			foreach( int shot in shots )
+			{
+				for( ; frame<shot; frame++ )
+				{
+					p.m_health = 1.0f;
+					Frame( app );
+				}
+
+				Capture( "boom_" + shot );
 			}
 		}
 

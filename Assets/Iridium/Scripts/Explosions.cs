@@ -4,8 +4,9 @@
 // Original: Iridium (c) J.S.Roberts 2016 - 2019
 // Description: Expolision effects
 //
-// Refactor Phase 5 step 2: the live explosions and their glows are also drawn in the game world, one Effect_Mesh
-// per sprite batch (Effect_Looks), set every frame from Update_Look with the frames Render adds.
+// Refactor Phase 5 step 2: the live explosions and their glows are also drawn in the game world (Effect_Looks),
+// set every frame from Update_Look: the glow as Render adds it (one Effect_Mesh per sprite batch), and since the
+// effects upgrade the explosion itself as a particle burst (Effect_Burst) in place of the sprite's animation.
 // --------------------------------------------------------------------------------------------------------------
 
 using static Iridium.MiscMath;
@@ -31,6 +32,8 @@ namespace Iridium
 		public bool   m_delayed;
 		public bool   m_relative;
 		public float  m_glow_r;			// refactor Phase 5: the glow size Render last drew (it picks one with frand each frame)
+
+		Effect_Burst  m_burst;			// effects upgrade: what it shows in the world
 
 		public Explosion()
 		{
@@ -68,12 +71,16 @@ namespace Iridium
 			m_delayed  = false;
 			m_relative = false;
 			m_glow_r   = 0.0f;
+
+			Release_Look();
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public void Setup( GFX_Types explosion_gfx, GFX_Types glow_gfx, float rate, v2d location, v2d size, v2d vec, float scale, float delay_seconds = 0.0f, bool relative = true )
 		{
 			App app = App.app;
+
+			Release_Look();
 
 			m_gfx   = app.m_gfx[ explosion_gfx ];
 			m_glow  = app.m_gfx[ glow_gfx ];
@@ -124,25 +131,49 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		// Refactor Phase 5 step 2: the frames Render adds, at the depth of its game scale (Update places m_osp with
-		// m_scale + m_bottom_offset), the glow at the size Render drew. The batches they join: GFX_Explosion and
-		// GFX_Glow (App.Render_Game, air) or GFX_Explosion_Back and GFX_Glow_Back (ground), all drawn
-		// S_Addition|S_Filter|S_Clear
-		public void Update_Look()
+		// Refactor Phase 5 step 2: at the depth of its game scale (Update places m_osp with m_scale +
+		// m_bottom_offset): the burst at the explosion's progress, and the glow Render adds at the size it drew. The
+		// glow's batch is GFX_Glow (App.Render_Game, air) or GFX_Glow_Back (ground), drawn S_Addition|S_Filter|S_Clear;
+		// the burst takes the glow's place in the order
+		public void Update_Look( bool shown )
 		{
-			if( m_delayed || (m_gfx == null) )
+			if( !shown || m_delayed || (m_gfx == null) )
+			{
+				Release_Look();
 				return;
+			}
 
 			const uint BATCH = S_Addition|S_Filter|S_Clear;
 
 			App  app    = App.app;
 			bool ground = (m_gfx == app.m_gfx[ GFX_Explosion_Back ]);
 
-			Effect_Looks.Mesh( m_gfx, BATCH, ground ? "Explosions (ground)" : "Explosions" )
-			            .Frame( m_frame, m_osp, m_size, m_rot, RGBA.WHITE, S_Addition|S_Centre, m_scale );
+			if( m_burst == null )
+			{
+				m_burst = Effect_Looks.Take_Burst();
+
+				if( m_burst != null )
+					m_burst.Restart();
+			}
+
+			if( m_burst != null )
+			{
+				float progress = (m_frame + m_timer.Percent_Elapsed()) / m_gfx.Get_Num_Cells();
+
+				m_burst.Show( progress, m_osp, Game_World.Depth_K( m_scale ), m_size.x, m_rot,
+				              Render_Backend.Look_Order( m_gfx, m_glow ) );
+			}
 
 			Effect_Looks.Mesh( m_glow, BATCH, ground ? "Explosion Glows (ground)" : "Explosion Glows" )
 			            .Frame( 0, m_osp, new v2d(m_glow_r,m_glow_r), 0.0f, new RGBA(1.0f,0.2f,0.1f,0.2f), S_Centre, m_scale );
+		}
+
+		void Release_Look()
+		{
+			if( m_burst != null )
+				Effect_Looks.Give_Back_Burst( m_burst );
+
+			m_burst = null;
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -251,12 +282,9 @@ namespace Iridium
 		// of a level
 		public void Update_Look( bool shown )
 		{
-			if( !shown )
-				return;
-
 			for( uint i=0; i<MAX_EXPLOSIONS; i++ )
 			{
-				m_explosions[ i ].Update_Look();
+				m_explosions[ i ].Update_Look( shown );
 			}
 		}
 

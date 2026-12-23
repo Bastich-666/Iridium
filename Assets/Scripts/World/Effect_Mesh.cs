@@ -42,10 +42,6 @@ namespace Iridium
 		const int   PUFF_LAST  = 16;	// but gone: the particle has its own fade)
 		const float PUFF_SIZE  = 1.1f;	// a puff fills about this much less of its cell than the sprite it replaces
 
-		// Enhancement (James, 2026-12-23): a puff starts black and turns white before its fade out
-		const float PUFF_BLACK = 0.25f;	// progress it is black until
-		const float PUFF_WHITE = 0.85f;	// and white from
-
 		// ----------------------------------------------------------------------------------------------------------
 		// The mesh for sprite batch gfx, drawn with batch_flags (used until the batch has been drawn once)
 		public static Effect_Mesh Make( Sprite gfx, uint batch_flags, string name, Transform parent )
@@ -120,10 +116,6 @@ namespace Iridium
 				float v = (m_qu[ i ].y > (lo.y + hi.y) * 0.5f) ? 1.0f : 0.0f;
 
 				m_qu[ i ] = (cell + new Vector2( u, v )) / PUFF_TILES;
-
-				float shade = Mathf.InverseLerp( PUFF_BLACK, PUFF_WHITE, progress );
-
-				m_qc[ i ] = new Color( shade, shade, shade, m_qc[ i ].a );
 			}
 
 			Add_Quad();

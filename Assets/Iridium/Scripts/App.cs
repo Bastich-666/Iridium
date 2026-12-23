@@ -194,7 +194,8 @@ namespace Iridium
 			DX_Controller pad = (m_controls != null) ? m_controls.m_joypad : null;
 
 			Rumble.Tick( (pad != null) ? pad.Get_Device() as UnityEngine.InputSystem.Gamepad : null,
-			             (m_rumble != 0) && ((m_mode == IMode.C_Active) || (m_mode == IMode.C_Die)) );
+			             (m_rumble != 0) && ((m_mode == IMode.C_Active) || (m_mode == IMode.C_Die)),
+			             ((m_mode == IMode.C_Active) && m_controls.m_overload_charging) ? m_controls.m_overload_value : 0.0f );
 
 			// m_intuition->Render() runs after the viewports
 			m_jwin.Get_Console().Render();

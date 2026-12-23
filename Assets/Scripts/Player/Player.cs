@@ -748,6 +748,8 @@ namespace Iridium
 					pct *= 0.4f;
 					pct += 0.6f;
 
+					Rumble.Shot();
+
 					zp.y -= 0.005f * pct;
 
 					z.m_pos   = zp;
@@ -1014,6 +1016,7 @@ namespace Iridium
 							z.m_timer.Set_Seconds( z.m_duration );
 
 							app.Play( SFX_Player_Rockets, 0.8f );
+							Rumble.Launch();
 
 							z.m_pos   = m_pos;
 						}
@@ -1095,6 +1098,7 @@ namespace Iridium
 						z.m_timer.Set_Seconds( z.m_duration );
 
 						app.Play( SFX_Player_Missiles, 0.8f );
+						Rumble.Launch();
 					}
 
 					if( p != null )

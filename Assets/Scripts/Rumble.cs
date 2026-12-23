@@ -2,7 +2,8 @@
 // Enhancement (James, 2026-12-23): gamepad vibration, as in Thrusters 2. Iridium had none.
 //
 // A blast near the ship kicks the pad, weaker with distance; a hit on the ship is a sharp tap, harder on the
-// hull than on the shields; dying is the strongest. Only the pad chosen in the joypad menu rumbles, only while
+// hull than on the shields; dying is the strongest. Every shot is a small tick, and the main weapon's charge
+// builds as a steady vibration under it all. Only the pad chosen in the joypad menu rumbles, only while
 // a level is being played (not paused), and Rumble: Off in the options turns it off.
 //
 // Each kick fades out over its time; kicks that overlap take the strongest of them. App.Update calls Tick.
@@ -24,6 +25,18 @@ namespace Iridium
 		static Kick[]  s_kicks = new Kick[ MAX_KICKS ];
 		static Gamepad s_pad;				// the pad whose motors are running
 		static float   s_low, s_high;
+
+		// A shot leaving the ship
+		public static void Shot()
+		{
+			Pulse( 0.0f, 0.18f, 0.07f );
+		}
+
+		// A rocket or missile leaving the ship
+		public static void Launch()
+		{
+			Pulse( 0.15f, 0.3f, 0.12f );
+		}
 
 		// low: the heavy motor, high: the light one (0..1)
 		public static void Pulse( float low, float high, float seconds )
@@ -60,8 +73,9 @@ namespace Iridium
 				Pulse( a, a * 0.45f, 0.15f + (0.35f * a) );
 		}
 
-		// pad: the game's pad (null: none). live: a level is being played and Rumble is on
-		public static void Tick( Gamepad pad, bool live )
+		// pad: the game's pad (null: none). live: a level is being played and Rumble is on.
+		// charge: how far the main weapon's overload has charged (0..1, 0 when it is not charging)
+		public static void Tick( Gamepad pad, bool live, float charge )
 		{
 			float low = 0.0f, high = 0.0f, now = Time.unscaledTime;
 
@@ -82,12 +96,21 @@ namespace Iridium
 				}
 			}
 
+			// The charge rises from barely there, slowly at first, and holds when full
+			if( live && (charge > 0.0f) )
+			{
+				charge = Mathf.Clamp01( charge );
+
+				low  = Mathf.Max( low,  0.05f + (0.4f * charge * charge) );
+				high = Mathf.Max( high, 0.12f * charge );
+			}
+
 			Drive( live ? pad : null, low, high );
 		}
 
 		public static void Stop()
 		{
-			Tick( null, false );
+			Tick( null, false, 0.0f );
 		}
 
 		static void Drive( Gamepad pad, float low, float high )

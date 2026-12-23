@@ -78,6 +78,10 @@ namespace Iridium
 					s_mesh_quads += m.m_quads;
 				}
 			}
+
+			// Debris goes over the fireballs, as their sparks do
+			Effect_Debris.Tick( (app.m_mode == IMode.C_Quit) ? 0.0f : Time.deltaTime, shown, Root(),
+			                    Render_Backend.Look_Order( app.m_gfx[ GFX_Types.GFX_Explosion ], app.m_gfx[ GFX_Types.GFX_Explosion ] ) + 1 );
 		}
 
 		// ----------------------------------------------------------------------------------------------------------

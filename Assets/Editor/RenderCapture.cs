@@ -146,6 +146,8 @@ namespace Iridium.EditorTools
 		}
 
 		// An air explosion right of the player and a ground one below that, captured after the given frames
+		static float s_debris;
+
 		static void Play_Explosions( App app, int[] shots )
 		{
 			Play_Level( app, 0, new int[] { 120 } );
@@ -167,6 +169,9 @@ namespace Iridium.EditorTools
 					Frame( app );
 				}
 
+				Effect_Debris.Tick( shot / 150.0f - s_debris, false, null, 0 );		// (Time stands still here)
+				s_debris = shot / 150.0f;
+				Frame( app );
 				Capture( "boom_" + shot );
 			}
 		}

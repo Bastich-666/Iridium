@@ -2016,6 +2016,7 @@ namespace Iridium
 
 			Rumble.Pulse( 1.0f, 1.0f, 1.0f );
 			Effect_Scorch.Add( m_pos, m_scale, 0.1f );
+			Effect_Debris.Burst( m_pos, new v2d(0,0), m_scale, 0.14f );
 
 			if( (app.m_cheats & Cheat_Lives) == 0 )
 				m_lives -= 1;

@@ -9,6 +9,7 @@
 // --------------------------------------------------------------------------------------------------------------
 
 using System;
+using Material = UnityEngine.Material;
 using static Iridium.MiscMath;
 using static Iridium.SpriteDefs;
 using static Iridium.OType;
@@ -110,8 +111,18 @@ namespace Iridium
 			osp.y /= app.m_jwin.Get_Swap_Chain().Get_Aspect();
 			osp   += new v2d( 0.5f, 0.5f );
 
-			Effect_Looks.Mesh( app.m_gfx[ air ? GFX_Smoke : GFX_Smoke_Back ], BATCH, air ? "Smoke" : "Smoke (ground)" )
-			            .Frame( 0, osp, new v2d(sz,-1), rot, clr, S_Alpha|S_Centre, scl );
+			Effect_Mesh mesh = Effect_Looks.Mesh( app.m_gfx[ air ? GFX_Smoke : GFX_Smoke_Back ], BATCH, air ? "Smoke" : "Smoke (ground)" );
+
+			// Effects upgrade: the puff flipbook, where its texture is there (it is not in git)
+			Material puff = GameData.Get().m_smoke_puff;
+
+			if( (puff != null) && (puff.mainTexture != null) )
+			{
+				mesh.m_puff = puff;
+				mesh.Puff( pct, osp, sz, rot, clr, S_Alpha|S_Centre, scl );
+			}
+			else
+				mesh.Frame( 0, osp, new v2d(sz,-1), rot, clr, S_Alpha|S_Centre, scl );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

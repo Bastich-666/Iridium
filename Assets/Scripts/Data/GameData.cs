@@ -40,6 +40,7 @@ namespace Iridium
 
 		// Effects upgrade: the particle burst each explosion shows (from Thrusters 2)
 		public GameObject     m_explosion_burst;
+		public Material       m_smoke_puff;          // a 5 x 5 flipbook the smoke particles are drawn with
 
 		static GameData s_data;
 		Dictionary<string, SpriteSheet> m_sheet_lookup;

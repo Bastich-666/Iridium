@@ -89,6 +89,7 @@ namespace Iridium.EditorTools
 
 				// Two explosions as a destroyed enemy makes them, in level 1-1
 				Play_Explosions( app, new int[] { 3, 12, 24, 40 } );
+				Play_Smoke( app, new int[] { 40, 80 } );
 			}
 			catch( Exception e )
 			{
@@ -166,6 +167,43 @@ namespace Iridium.EditorTools
 				}
 
 				Capture( "boom_" + shot );
+			}
+		}
+
+		// A smoke emitter on each side of depth 1.06 (the smoke and ground smoke batches), right of the player
+		static void Play_Smoke( App app, int[] shots )
+		{
+			Play_Level( app, 0, new int[] { 120 } );
+
+			Player p = app.m_player;
+
+			// (Add_Emitter for a fixed place never finds a slot, an original quirk: the slots are set up here)
+			app.m_smoke.m_emitters[ 0 ].Setup( 0.1f, p.m_pos + new v2d( 0.3f, -0.08f ), new v2d( 0.06f, 0.06f ), 1.1f );
+			app.m_smoke.m_emitters[ 1 ].Setup( 0.1f, p.m_pos + new v2d( 0.3f, 0.12f ), new v2d( 0.04f, 0.04f ), 1.0f );
+			app.m_smoke.m_emitter_max = 2;
+
+			// And one on an enemy in view, as a destroyed greeble or turret adds its own
+			foreach( NME n in app.m_spawner.m_nme )
+			{
+				if( (n != null) && !n.m_clipped && (n.m_osp.x > 0.55f) && (n.m_osp.x < 0.95f) && (n.m_osp.y > 0.2f) && (n.m_osp.y < 0.7f) )
+				{
+					bool added = app.m_smoke.Add_Emitter( 0.25f, n ) != null;
+					Debug.Log( "CAPTURE: smoke on " + n.GetType().Name + " " + added );
+					break;
+				}
+			}
+
+			int frame = 0;
+
+			foreach( int shot in shots )
+			{
+				for( ; frame<shot; frame++ )
+				{
+					p.m_health = 1.0f;
+					Frame( app );
+				}
+
+				Capture( "smoke_" + shot );
 			}
 		}
 

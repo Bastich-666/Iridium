@@ -33,6 +33,15 @@ namespace Iridium
 
 		public int m_quads;			// quads this frame
 
+		// Effects upgrade: drawn with this material in place of the batch's, its texture a PUFF_TILES x PUFF_TILES
+		// flipbook (Puff); null: the batch's own look
+		public Material m_puff;
+
+		const int   PUFF_TILES = 5;
+		const int   PUFF_FIRST = 5;		// the flipbook's thick, billowing frames (the first are dots, the last all
+		const int   PUFF_LAST  = 16;	// but gone: the particle has its own fade)
+		const float PUFF_SIZE  = 1.1f;	// a puff fills about this much less of its cell than the sprite it replaces
+
 		// ----------------------------------------------------------------------------------------------------------
 		// The mesh for sprite batch gfx, drawn with batch_flags (used until the batch has been drawn once)
 		public static Effect_Mesh Make( Sprite gfx, uint batch_flags, string name, Transform parent )
@@ -85,6 +94,31 @@ namespace Iridium
 		public void Frame( int cell, v2d pos, v2d size, float angle, RGBA colour, uint flags, float scale )
 		{
 			Frame_K( cell, pos, size, angle, colour, flags, Game_World.Depth_K( scale ) );
+		}
+
+		// One smoke particle with the flipbook: as Frame draws the sprite's cell 0, at progress 0..1 of its life
+		public void Puff( float progress, v2d pos, float size, float angle, RGBA colour, uint flags, float scale )
+		{
+			if( !Object_Look.World_Quad( m_gfx, 0, pos, new v2d( size * PUFF_SIZE, -1 ), angle, colour, flags, m_batch_flags,
+			                             Game_World.Depth_K( scale ), transform, m_qv, m_qc, m_qu ) )
+				return;
+
+			int frame = PUFF_FIRST + (int)(Mathf.Clamp01( progress ) * (PUFF_LAST - PUFF_FIRST) + 0.5f);
+
+			// The frames read left to right from the top row
+			Vector2 cell = new Vector2( frame % PUFF_TILES, PUFF_TILES - 1 - (frame / PUFF_TILES) );
+			Vector2 lo   = Vector2.Min( Vector2.Min( m_qu[ 0 ], m_qu[ 1 ] ), Vector2.Min( m_qu[ 2 ], m_qu[ 3 ] ) );
+			Vector2 hi   = Vector2.Max( Vector2.Max( m_qu[ 0 ], m_qu[ 1 ] ), Vector2.Max( m_qu[ 2 ], m_qu[ 3 ] ) );
+
+			for( int i=0; i<4; i++ )
+			{
+				float u = (m_qu[ i ].x > (lo.x + hi.x) * 0.5f) ? 1.0f : 0.0f;
+				float v = (m_qu[ i ].y > (lo.y + hi.y) * 0.5f) ? 1.0f : 0.0f;
+
+				m_qu[ i ] = (cell + new Vector2( u, v )) / PUFF_TILES;
+			}
+
+			Add_Quad();
 		}
 
 		// The same at depth factor k (the background, at the back of the world)
@@ -149,7 +183,12 @@ namespace Iridium
 			m_mesh.SetTriangles( m_tris, 0 );
 			m_mesh.RecalculateBounds();
 
-			if( !Render_Backend.Look_State( m_gfx, m_batch_flags, m_renderer, m_props ) )
+			if( m_puff != null )
+			{
+				m_renderer.sharedMaterial = m_puff;
+				m_renderer.sortingOrder   = Render_Backend.Look_Order( m_gfx, m_gfx );
+			}
+			else if( !Render_Backend.Look_State( m_gfx, m_batch_flags, m_renderer, m_props ) )
 			{
 				m_renderer.enabled = false;
 				return;

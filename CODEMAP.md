@@ -1,7 +1,7 @@
 # Code map
 
 One line per system: main files, key classes, and the original C++ file.
-`port/` = `Assets/Iridium/Scripts`, `jeng/` = `Assets/Iridium/Scripts/JEng`, `new/` = `Assets/Scripts`.
+`port/` = `Assets/Iridium/Scripts`, `new/` = `Assets/Scripts`.
 C++ game files are in the original game folder; JEng5 files are in the JEng5 folder (paths in CLAUDE.md).
 
 ## App (driver and front end, port)
@@ -73,13 +73,13 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **Steam**: not ported. C++: `Steam.cpp`
 - **In-game editor**: out of scope. C++: `Editor.cpp`
 
-## JEng layer (port, to be removed): the maths
+## Maths (Phase 8e, kept as ported)
 
-- **Maths, CRT rand**: `jeng/MiscMath.cs`: `MiscMath`. JEng5: `Math/Misc Math.cpp`
-- **Vectors**: `jeng/Vector.cs`: `v2d`, `v3d`. JEng5: `Math/Vector.cpp`
-- **Bounds, planes**: `jeng/Bounds.cs`: `AABB`, `CPlane`. JEng5: `Math/Bounds.cpp`, `Math/Plane.cpp`
-- **Polygons**: `jeng/Poly.cs`: `Poly`. JEng5: `Math/Poly.cpp`
-- **Colours**: `jeng/Colour.cs`: `RGBA`. JEng5: `Misc/Colour.cpp`
+- **Maths, CRT rand**: `new/Maths/MiscMath.cs`: `MiscMath`. JEng5: `Math/Misc Math.cpp`
+- **Vectors**: `new/Maths/Vector.cs`: `v2d`, `v3d`. JEng5: `Math/Vector.cpp`
+- **Bounds, planes**: `new/Maths/Bounds.cs`: `AABB`, `CPlane`. JEng5: `Math/Bounds.cpp`, `Math/Plane.cpp`
+- **Polygons**: `new/Maths/Poly.cs`: `Poly`. JEng5: `Math/Poly.cpp`
+- **Colours**: `new/Maths/Colour.cs`: `RGBA`. JEng5: `Misc/Colour.cpp`
 
 ## Files and settings (Phase 8c)
 

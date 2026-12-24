@@ -34,6 +34,21 @@ namespace Iridium
 		const uint T_OFFSET        = 17;
 		const uint T_PIXEL_OFFSET  = 18;
 
+		// The original tries "<texture path><name>" + .dds, .png, .jpg, .bmp in that order. DDS files were converted
+		// to PNG on import and are looked up under their original .dds name, so the same priority applies.
+		public static UnityEngine.Texture2D Find_Texture( string filename )
+		{
+			foreach( string ext in new[] { ".dds", ".png", ".jpg", ".bmp" } )
+			{
+				UnityEngine.Texture2D t = JEng.Get_Asset( JEng.Get_Texture_Path() + filename + ext ) as UnityEngine.Texture2D;
+
+				if( t != null )
+					return( t );
+			}
+
+			return( null );
+		}
+
 		public bool Parse( string filename, List<string> errors )
 		{
 			IOToken tokens = new IOToken();
@@ -153,7 +168,7 @@ namespace Iridium
 
 						f.Get_String( out buf, 512 );
 
-						if( Load_Texture( (int)n, buf ) )
+						if( Load_Texture( (int)n, buf, Find_Texture( buf ) ) )
 						{
 							tx  = m_textures[ n ];
 							tps = tx.Get_Size();

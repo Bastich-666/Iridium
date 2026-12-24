@@ -1,11 +1,6 @@
 // --------------------------------------------------------------------------------------------------------------
-// Port of the parts of JEng5 Texture.cpp / Texture Manager.cpp used by Iridium.
-//
-// The C++ tries "<texture path><name>" + .dds, .png, .jpg, .bmp in that order (from disk the first
-// one found wins). DDS files were converted to PNG on import but are still indexed under their
-// original .dds name, so the same priority applies.
-//
-// Original: J-Eng-5 (c) J.S.Roberts 2002 - 2019
+// A Unity texture with the name sheets share it by (the parts of JEng5 Texture.cpp / Texture Manager.cpp used by
+// Iridium). The textures are the sprite assets' own references (refactor Phase 8).
 // --------------------------------------------------------------------------------------------------------------
 
 using System;
@@ -38,28 +33,10 @@ namespace Iridium
 			m_glow_buffer = glow_buffer;
 		}
 
-		// The sprite assets hold their textures; without one (the editor's .spr parse) the file is looked up by name
-		public bool Initialize( string filename, Texture2D asset = null )
+		public bool Initialize( string filename, Texture2D asset )
 		{
-			string[] formats = { ".dds", ".png", ".jpg", ".bmp" };
-
 			m_filename = filename;
 			m_texture  = asset;
-
-			if( m_texture != null )
-				return( true );
-
-#if UNITY_EDITOR
-			foreach( string ext in formats )
-			{
-				string fname = JEng.Get_Texture_Path() + filename + ext;
-
-				m_texture = JEng.Get_Asset( fname ) as Texture2D;
-
-				if( m_texture != null )
-					break;
-			}
-#endif
 
 			return( m_texture != null );
 		}
@@ -83,7 +60,7 @@ namespace Iridium
 	{
 		static Dictionary<string, Texture> s_cache = new Dictionary<string, Texture>( StringComparer.OrdinalIgnoreCase );
 
-		public static Texture Load( string filename, UnityEngine.Texture2D asset = null )
+		public static Texture Load( string filename, UnityEngine.Texture2D asset )
 		{
 			if( s_cache.TryGetValue( filename, out Texture t ) )
 				return( t );

@@ -1,5 +1,5 @@
 // --------------------------------------------------------------------------------------------------------------
-// Port of JEng5 Sprite.cpp / Sprite.h (sprite rendering interface)
+// The sprite drawing API (from JEng5 Sprite.cpp / Sprite.h; part of the render code since refactor Phase 8)
 //
 // The D3D11 dynamic vertex buffer is a CPU array (m_vbuffer). Render() does not draw straight away:
 // it records a draw (matrix, texture, states and the first m_count quads) with Render_Backend, which turns the
@@ -163,18 +163,11 @@ namespace Iridium
 			m_cb_count        = 0;
 		}
 
-		// Frees the D3D vertex buffer in the C++ (nothing to free here)
-		public void Release()
-		{
-		}
-
 		// --------------------------------------------------------------------------------------------------------------
 		// Alloc
 		// --------------------------------------------------------------------------------------------------------------
 		public bool Allocate_Frames( int num )
 		{
-			Release();
-
 			m_max_frame = num;
 
 			// Initialize vertex array to zeros at first.
@@ -269,7 +262,8 @@ namespace Iridium
 			Sprite_Shader.Set_Mask( texture );
 		}
 
-		public bool Load_Texture( int index, string filename, UnityEngine.Texture2D asset = null )
+		// The name is the key sheets share a texture by (and what log messages show)
+		public bool Load_Texture( int index, string filename, UnityEngine.Texture2D asset )
 		{
 			if( (m_textures != null) && (index < m_num_textures) )
 			{
@@ -411,11 +405,6 @@ namespace Iridium
 				Load_Set( set );
 
 			return( true );
-		}
-
-		public bool Save( string filename )
-		{
-			return( false );
 		}
 
 		// --------------------------------------------------------------------------------------------------------------

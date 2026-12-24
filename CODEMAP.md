@@ -159,5 +159,6 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **Play check** (fixed clock, seed and input; every object dumped at set frames and compared with a recorded run): `Assets/Editor/PlayCheck.cs`, with the field dumper `Assets/Editor/ObjectDumper.cs` (shared with AssemblyCheck)
 - **Render captures**: `Assets/Editor/RenderCapture.cs`
 - **Original data import (port)**: `Assets/Editor/ImportOriginalData.cs`, `DataImporters.cs`
+- **Licences beside a desktop build**: `Assets/Editor/CopyLicences.cs`
 - **Scene setup**: `Assets/Editor/SceneSetup.cs` (scene: `Assets/Scenes/Main.unity`)
 - **Smoke and tutorial tests**: `Assets/Editor/SmokeTest.cs`, `TutorialTest.cs`

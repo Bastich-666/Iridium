@@ -26,4 +26,5 @@ console.Dispose();
 
 ## Font
 Audiowide by Brian J. Bonislawsky (Astigmatic), SIL Open Font License 1.1. Ship the licence text with any
-product that includes it: https://openfontlicense.org
+product that includes it: it is in `Resources/DevConsole/Audiowide-OFL.txt`, beside the font (from Google Fonts,
+`ofl/audiowide/OFL.txt`).

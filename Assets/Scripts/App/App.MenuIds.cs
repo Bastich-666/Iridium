@@ -1,5 +1,5 @@
 // --------------------------------------------------------------------------------------------------------------
-// App.cpp methods from later phases. Each keeps the original name and signature with an empty body.
+// The menu item ids (App.cpp)
 // --------------------------------------------------------------------------------------------------------------
 
 namespace Iridium

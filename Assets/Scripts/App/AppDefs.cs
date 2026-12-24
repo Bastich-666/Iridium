@@ -359,7 +359,6 @@ namespace Iridium
 	public static class AppDefs
 	{
 		// App.h
-		public const int  MAX_Scroll_Lines = 3;
 		public const int  MAX_Ref_Axis     = 8;
 		public const int  MAX_Ref_Buttons  = 16;
 

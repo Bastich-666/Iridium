@@ -14,7 +14,7 @@ namespace Iridium.EditorTools
 {
 	public static class SceneSetup
 	{
-		const string Scene_Path    = "Assets/Iridium/Scenes/Main.unity";
+		const string Scene_Path    = "Assets/Scenes/Main.unity";
 
 		// --------------------------------------------------------------------------------------------------------------
 		[MenuItem( "Iridium/Setup Scene" )]

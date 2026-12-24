@@ -79,7 +79,6 @@ namespace Iridium
 		public v2d              m_logo_pos, m_logo_v1, m_logo_v2, m_logo_v3, m_logo_sz;
 		public float            m_sfx_volume_scale, m_vfx_volume_scale;
 		public uint             m_sfx_volume, m_vfx_volume;
-		public bool             m_music_delayed;
 		public Music_Handler    m_music;
 		public IMode            m_mode, m_lmode;
 		public Timer            m_timer, m_game_timer, m_fade_timer;
@@ -97,7 +96,6 @@ namespace Iridium
 		public v2d              m_shake;			// Magnitude of the shake (scaled by time)
 		public Controls         m_controls;
 		public Sprite           m_font;
-		public Sprite           m_glow_font;
 		public Sprite           m_menu_font;
 		public bool             m_pause;
 		public bool             m_disable;
@@ -108,7 +106,6 @@ namespace Iridium
 		public float            m_hisc_y, m_hisc_spd;		// Leaderboard display position and speed
 		public string           m_hisc_name;				// Currently name entered
 		public uint             m_hisc_idx;					// Current letter onte name entry grid selected
-		public int              m_menu_index, m_menu_item;
 		public float[]          m_ref_axis;
 		public Player           m_player;
 		public Game_Objects     m_objects = new Game_Objects();	// the object list (Phase 5 step 3; was m_active)
@@ -125,9 +122,7 @@ namespace Iridium
 		public Shockwaves       m_shockwaves;
 		public Coll_Handler     m_coll;
 		public Timer            m_stimer;
-		public float            m_last_shield, m_last_health, m_last_2nd, m_last_overload;
-		public bool             m_no_hiscore;
-		public uint             m_shop_sel, m_shop_offset;
+		public uint             m_shop_sel;
 		public Scroller         m_instructions;
 		public Scroller         m_story;
 		public Scroller         m_backer;
@@ -509,7 +504,6 @@ namespace Iridium
 			m_shake = new v2d(0,0);
 
 			m_font      = null;
-			m_glow_font = null;
 			m_menu_font = null;
 
 			m_pause   = false;
@@ -519,17 +513,9 @@ namespace Iridium
 			m_hisc_index = -1;
 			m_hisc_name  = "";
 
-			m_menu_index = 0;
-			m_menu_item  = 0;
-
 			m_objects.Set_Player( m_player );
 
 			m_stimer.Reset();
-
-			m_last_shield   =
-			m_last_health   =
-			m_last_2nd      =
-			m_last_overload = -1.0f;
 
 			m_task_font = null;
 			m_task_pos  = 0;
@@ -802,14 +788,12 @@ namespace Iridium
 			m_controls.Load();
 
 			m_font      = Safe_GFX_Loader( "Iridium Font" );
-			m_glow_font = Safe_GFX_Loader( "Iridium Font" );
 			m_menu_font = Safe_GFX_Loader( "Iridium Font" );
 			m_task_font = Safe_GFX_Loader( "Iridium Font" );
 
 			Init_GFX();
 
-			m_shop_sel    =
-			m_shop_offset = 0;
+			m_shop_sel = 0;
 
 			Splash_Screen(0);
 
@@ -870,7 +854,6 @@ namespace Iridium
 
 			m_video.Init();
 			m_video.Play_Attract();
-			m_music_delayed = true;
 
 			Setup_Frontend( C_Title );
 

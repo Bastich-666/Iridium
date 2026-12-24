@@ -86,13 +86,6 @@ namespace Iridium
 		}
 
 		// --------------------------------------------------------------------------------------------------------------
-		public void Stop_Voice( VFX_Types snd )
-		{
-			if( snd < MAX_VFX_Types )
-				m_voice.Stop( snd );
-		}
-
-		// --------------------------------------------------------------------------------------------------------------
 		public void Play_Explosion( float volume )
 		{
 			m_explosion_volume += volume;

@@ -47,7 +47,7 @@ namespace Iridium
 		public UnityEngine.Audio.AudioMixer m_mixer;  // Music, Effects and Voice groups under Master (Game_Audio)
 
 		// The original files the game still reads, as assets (Iridium > Link Data Files)
-		public TextAsset[]                    m_text_files;        // Assets/Iridium/Data/*.txt, read as "data/<name>.txt"
+		public TextAsset[]                    m_text_files;        // Assets/Text/*.txt, read as "data/<name>.txt"
 		public UnityEngine.Video.VideoClip    m_attract_video;     // data/demo.mp4
 		public UnityEngine.Video.VideoClip    m_completion_video;  // data/end.mp4
 

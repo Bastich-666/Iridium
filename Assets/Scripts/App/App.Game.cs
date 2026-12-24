@@ -659,9 +659,6 @@ namespace Iridium
 			m_shake_timer.Reset();
 			m_shake = new v2d(0,0);
 
-			m_last_shield =
-			m_last_health = -1.0f;
-
 			m_game_timer.Reset();
 		}
 
@@ -699,9 +696,6 @@ namespace Iridium
 
 			m_shake_timer.Reset();
 			m_shake = new v2d(0,0);
-
-			m_last_shield =
-			m_last_health = -1.0f;
 
 			m_game_timer.Reset();
 		}
@@ -906,25 +900,6 @@ namespace Iridium
 			m_shockwaves.Resume();
 			m_smoke.Resume();
 			m_spawner.Resume();
-		}
-
-		// ==========================================================================================================
-		public float RelX( float p1, float p2 )
-		{
-			float relx;
-
-			relx = p1 - p2;
-
-			return( relx );
-		}
-
-		public float RelX( float p )
-		{
-			float relx;
-
-			relx = p - m_player.m_pos.x;
-
-			return( relx );
 		}
 
 		public v2d Rel( v2d p )

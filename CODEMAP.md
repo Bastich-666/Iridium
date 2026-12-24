@@ -1,51 +1,51 @@
 # Code map
 
 One line per system: main files, key classes, and the original C++ file.
-`port/` = `Assets/Iridium/Scripts`, `new/` = `Assets/Scripts`.
+`new/` = `Assets/Scripts` (`Assets/Iridium`, the faithful port's folder, is gone since Phase 8f).
 C++ game files are in the original game folder; JEng5 files are in the JEng5 folder (paths in CLAUDE.md).
 
 ## App (driver and front end, port)
 
-- **Boot, members, Update / Render dispatch**: `port/App.cs`: `App`, `GFX_Array`. C++: `App.h`, `App.cpp`
+- **Boot, members, Update / Render dispatch**: `new/App/App.cs`: `App`, `GFX_Array`. C++: `App.h`, `App.cpp`
 - **Object list service (Phase 5 step 3)**: `new/Game/Game_Objects.cs`: `Game_Objects` (`App.m_objects`), the game's object list, player first (`Tick`, `Find`, `Add`, `Clear`, walks from `m_first`). C++: `App.cpp` (`m_active`, `Update_Objects`, `Find_Object`, `Add_Object`, `Clear_Objects`)
 - **Enemy spawner service (Phase 5 step 3)**: `new/Game/Enemy_Spawner.cs`: `Enemy_Spawner` (`App.m_spawner`), the enemy slots `m_nme` (`Add`, `Remove`, `Clear`, `Pause`, `Resume`) and `Setup`, which makes the level's enemies from its spawn markers. C++: `NME.cpp` (`NME_Handler`)
-- **Game clock and self-update (Phase 5 step 5)**: `new/Game/Game_Clock.cs`: the frame's time step; `Object.Update` > `Step` > `Tick` (`port/Object.cs`), with `Game_Objects.Finish_Frame` / `Release_Removed` run by `App.LateUpdate`; update order by `DefaultExecutionOrder`
-- **Enums and defines**: `port/AppDefs.cs`: `IMode`, `GMode`, `FState`, `OType`, `GFX_Types`, `AppDefs`. C++: `App.h`, `Object.h`
-- **Game flow, level setup, camera**: `port/App.Game.cs`: `App`. C++: `App.cpp`
-- **HUD, stat bars, radar, task info, game over**: `port/App.HUD.cs`: `App`, `Stat_Bars`. C++: `App.cpp`
-- **Menus, options, redefine, title, resolutions**: `port/App.Menus.cs`: `App`, `Mode`, `Resolutions`. C++: `App.cpp`
-- **Hiscore tables, name entry, Game_Finished**: `port/App.Hiscores.cs`: `App`. C++: `App.cpp`
-- **Shop and game completion**: `port/App.Shop.cs`: `App`. C++: `App.cpp`
-- **Sound and voice wrappers**: `port/App.Audio.cs`: `App`. C++: `App.cpp`
-- **Console hooks and cheats**: `port/App.Console.cs`: `Con_Catch_All`, `Con_Cheat`. C++: `App.cpp`
-- **Video playback**: `port/App.Video.cs`: `Video_Playback`. C++: `App.cpp`
-- **Logging**: `port/App.Log.cs`: `App`. C++: `App.cpp`
-- **MI enum (leftover stubs file)**: `port/App.Stubs.cs`: `MI`. C++: `App.cpp`
-- **Menu widgets**: `port/Menu.cs`: `Menu_Controller`, `Menu_Group`, `Menu_Item`. C++: `Menu.cpp`
-- **Scrolling text pages**: `port/Scroller.cs`: `Scroller`. C++: `Scroller.cpp`
+- **Game clock and self-update (Phase 5 step 5)**: `new/Game/Game_Clock.cs`: the frame's time step; `Object.Update` > `Step` > `Tick` (`new/Game/Object.cs`), with `Game_Objects.Finish_Frame` / `Release_Removed` run by `App.LateUpdate`; update order by `DefaultExecutionOrder`
+- **Enums and defines**: `new/App/AppDefs.cs`: `IMode`, `GMode`, `FState`, `OType`, `GFX_Types`, `AppDefs`. C++: `App.h`, `Object.h`
+- **Game flow, level setup, camera**: `new/App/App.Game.cs`: `App`. C++: `App.cpp`
+- **HUD, stat bars, radar, task info, game over**: `new/App/App.HUD.cs`: `App`, `Stat_Bars`. C++: `App.cpp`
+- **Menus, options, redefine, title, resolutions**: `new/App/App.Menus.cs`: `App`, `Mode`, `Resolutions`. C++: `App.cpp`
+- **Hiscore tables, name entry, Game_Finished**: `new/App/App.Hiscores.cs`: `App`. C++: `App.cpp`
+- **Shop and game completion**: `new/App/App.Shop.cs`: `App`. C++: `App.cpp`
+- **Sound and voice wrappers**: `new/App/App.Audio.cs`: `App`. C++: `App.cpp`
+- **Console hooks and cheats**: `new/App/App.Console.cs`: `Con_Catch_All`, `Con_Cheat`. C++: `App.cpp`
+- **Video playback**: `new/App/App.Video.cs`: `Video_Playback`. C++: `App.cpp`
+- **Logging**: `new/App/App.Log.cs`: `App`. C++: `App.cpp`
+- **Menu item ids**: `new/App/App.MenuIds.cs`: `MI`. C++: `App.cpp`
+- **Menu widgets**: `new/UI/Menu.cs`: `Menu_Controller`, `Menu_Group`, `Menu_Item`. C++: `Menu.cpp`
+- **Scrolling text pages**: `new/UI/Scroller.cs`: `Scroller`. C++: `Scroller.cpp`
 
 ## Gameplay (port)
 
-- **Base game object, animation**: `port/Object.cs`: `Object`, `Anim`. A MonoBehaviour (comparing by reference); constructors are `On_Make()`, `Update( float )` is `Tick( float )` (4c); `Sync_Transform()` stands the GameObject in the game world (Phase 5, called by `Objects.Sync_Transforms` from `App.Update`). C++: `Object.cpp`
+- **Base game object, animation**: `new/Game/Object.cs`: `Object`, `Anim`. A MonoBehaviour (comparing by reference); constructors are `On_Make()`, `Update( float )` is `Tick( float )` (4c); `Sync_Transform()` stands the GameObject in the game world (Phase 5, called by `Objects.Sync_Transforms` from `App.Update`). C++: `Object.cpp`
 - **Player, orbs, outriggers**: `new/Player/Player.cs`: `Player`, `Orbs`, `OutRig`, `OutRiggers`; `Player` is the component on `Assets/Prefabs/Player.prefab` (4c). C++: `Player.cpp`
-- **Controls**: `port/Controls.cs`: `Controls`. C++: `Controls.cpp`
-- **Weapons and shots**: `port/Zap.cs`: `Zap`, `Weapons`, `ZType`, `ZMode`. C++: `Zap.cpp`
-- **Upgrades (player side)**: `port/Upgrades.cs`: `Upgrades`, `Upgrade`, `UTypes`, `WType`. C++: `Upgrades.cpp`
-- **Collision (polys vs tiles)**: `port/Coll.cs`: `Coll_Handler`. C++: `Coll.cpp`
-- **Level, tasks, checkpoints**: `port/Level.cs`: `Level`, `Level_Data`, `Level_Tasks`, `Level_CP`. C++: `Level.cpp`
+- **Controls**: `new/Input/Controls.cs`: `Controls`. C++: `Controls.cpp`
+- **Weapons and shots**: `new/World/Zap.cs`: `Zap`, `Weapons`, `ZType`, `ZMode`. C++: `Zap.cpp`
+- **Upgrades (player side)**: `new/Player/Upgrades.cs`: `Upgrades`, `Upgrade`, `UTypes`, `WType`. C++: `Upgrades.cpp`
+- **Collision (polys vs tiles)**: `new/Game/Coll.cs`: `Coll_Handler`. C++: `Coll.cpp`
+- **Level, tasks, checkpoints**: `new/Level/Level.cs`: `Level`, `Level_Data`, `Level_Tasks`, `Level_CP`. C++: `Level.cpp`
 - **TMX game helpers (editor only since 3f)**: `Assets/Editor/TMX/TMXControl.cs`: `TMX_Map`, `TMX_Object_Ex`, `TMX_TLayer_Ex`. C++: `TMX Control.cpp`
-- **Background, stars, blobs**: `port/Background.cs`: `Background`, `Star_Layer`, `Blob` (`Update_Look`: the background in effect meshes at the back of the world, Phase 5 step 2). C++: `Background.cpp`
-- **Bonuses and awards**: `port/Bonus.cs`: `Bonus`, `Awards`. C++: `Bonus.cpp`
-- **Explosions**: `port/Explosions.cs`: `Explosions`, `Explosion`. C++: `Explosions.cpp`
-- **Shields**: `port/Shields.cs`: `Shields`, `Shield`. C++: `Shields.cpp`
-- **Shockwaves**: `port/Shockwave.cs`: `Shockwaves`, `Shockwave`. C++: `Shockwave.cpp`
-- **Smoke particles**: `port/Smoke.cs`: `Smoke_Handler`, `Smoke_Emitter`. C++: `Smoke.cpp`
+- **Background, stars, blobs**: `new/World/Background.cs`: `Background`, `Star_Layer`, `Blob` (`Update_Look`: the background in effect meshes at the back of the world, Phase 5 step 2). C++: `Background.cpp`
+- **Bonuses and awards**: `new/World/Bonus.cs`: `Bonus`, `Awards`. C++: `Bonus.cpp`
+- **Explosions**: `new/World/Explosions.cs`: `Explosions`, `Explosion`. C++: `Explosions.cpp`
+- **Shields**: `new/World/Shields.cs`: `Shields`, `Shield`. C++: `Shields.cpp`
+- **Shockwaves**: `new/World/Shockwave.cs`: `Shockwaves`, `Shockwave`. C++: `Shockwave.cpp`
+- **Smoke particles**: `new/World/Smoke.cs`: `Smoke_Handler`, `Smoke_Emitter`. C++: `Smoke.cpp`
 
 - **Game world (Phase 5)**: `new/World/Game_World.cs`: `Game_World`, the one place game and world space meet (the level prefab's space, a perspective world camera that reproduces the game's projection, depth from the scale); the level's one instance, in the world, is made in `Level_Tiles.Instantiate` (World layer), its tile layers placed by `Level_Tile_Layer.Place_World`. The backend's drawing is on the Screen layer.
 
 ## Enemies (port)
 
-- **Enemy base and handler**: `port/NME.cs`: `NME`, `NME_Handler`, `NMEUtil`. C++: `NME.cpp`
+- **Enemy base and handler**: `new/Enemies/NME.cs`: `NME`, `NME_Handler`, `NMEUtil`. C++: `NME.cpp`
 - **Assemblies (.ass)**: `new/Enemies/Assembly/NME_Asm.cs`: `NME_Asm`, `NME_Asm_Part`, `NME_Asm_Link`, `NME_AMode`, `NSM`; `NME_Asm_Object.cs`: `NME_Asm_Object`. `NME_Asm` and `NME_Asm_Object` are the components on `Assets/Prefabs/Enemies/Assembly.prefab` and `AssemblyObject.prefab` (4c). C++: `NME Assembly.cpp`
 - **Asteroids**: `new/Enemies/Asteroid/NME_Asteroid.cs` and `NME_Asteroid_Spawner.cs`, the components on `Assets/Prefabs/Enemies/Asteroid.prefab` and `AsteroidSpawner.prefab` (4c). C++: `NME Asteroid.cpp`
 - **Engines**: `new/Enemies/Engine/NME_Engine.cs`: `NME_Engine`, the component on `Assets/Prefabs/Enemies/Engine.prefab` (4c). C++: `NME Engine.cpp`
@@ -62,14 +62,14 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 
 ## Audio, saves, hiscores (port)
 
-- **Sound effects**: `port/Samples.cs`: `Sounds`, `SFX`, `SFX_Types`. C++: `Samples.cpp`
-- **Voices**: `port/Voice.cs`: `Voice_Bank`, `Voice`, `VFX_Types`. C++: `Voice.cpp`
-- **Music**: `port/MusicHandler.cs`: `Music_Handler`, `Audio_Track`, `MId`. C++: `Music Handler.cpp`
-- **Save slots**: `port/State.cs`: `Save_Manager`, `Save_State`, `SData`. C++: `State.cpp`
-- **Input** (Phase 7): `Assets/Input/Iridium.inputactions`, read by `new/Input/Game_Input.cs` for `port/Controls.cs` (bindings overridden from `Controls.m_map`)
-- **Developer console** (reusable, no game code): `Assets/DevConsole` (`DevConsole.cs` commands and editing, `DevConsoleView.cs` window, drag and menu, `DevConsoleBuiltins.cs`, README). Iridium's commands and `|c` codes: `new/Console/Console.cs`, hooks in `port/App.Console.cs`
+- **Sound effects**: `new/Audio/Samples.cs`: `Sounds`, `SFX`, `SFX_Types`. C++: `Samples.cpp`
+- **Voices**: `new/Audio/Voice.cs`: `Voice_Bank`, `Voice`, `VFX_Types`. C++: `Voice.cpp`
+- **Music**: `new/Audio/MusicHandler.cs`: `Music_Handler`, `Audio_Track`, `MId`. C++: `Music Handler.cpp`
+- **Save slots**: `new/Saves/State.cs`: `Save_Manager`, `Save_State`, `SData`. C++: `State.cpp`
+- **Input** (Phase 7): `Assets/Input/Iridium.inputactions`, read by `new/Input/Game_Input.cs` for `new/Input/Controls.cs` (bindings overridden from `Controls.m_map`)
+- **Developer console** (reusable, no game code): `Assets/DevConsole` (`DevConsole.cs` commands and editing, `DevConsoleView.cs` window, drag and menu, `DevConsoleBuiltins.cs`, README). Iridium's commands and `|c` codes: `new/Console/Console.cs`, hooks in `new/App/App.Console.cs`
 - **Original game import** (Phase 7, saves and hiscores, once): `new/Saves/Original_Import.cs`; the merges are `Hiscore.Merge` and `Save_Manager.Merge`
-- **Hiscore IO**: `port/Hiscore.cs`: `Hiscore`, `HTable`, `HSdata`. C++: `Hiscore.cpp`
+- **Hiscore IO**: `new/Saves/Hiscore.cs`: `Hiscore`, `HTable`, `HSdata`. C++: `Hiscore.cpp`
 - **Steam**: not ported. C++: `Steam.cpp`
 - **In-game editor**: out of scope. C++: `Editor.cpp`
 
@@ -93,7 +93,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **Video stream**: `new/Render/Video_Stream.cs`: `Video_Stream`. JEng5: `VLC Stream.cpp`
 - **Key map**: `new/Input/KeyCon.cs`: `Key_Con`. JEng5: `Edit.cpp`
 - **Raw keys, mouse and pads** (not game controls): `new/Input/Raw_Input.cs` (`Input_Devices`, `Key_States`, `Mouse_State`, `Pad`), key codes in `new/Input/DIK.cs`
-- **Sound player**: `new/Audio/Sound.cs` (one sound and its channels), `new/Audio/Game_Audio.cs` (host object, cache, volume curve, mixer levels, music files), `Assets/Audio/Iridium.mixer` (Master, Music, Effects, Voice; set in `GameData.m_mixer`). The sliders reach it through `App.Apply_Volumes` (`port/App.Audio.cs`). JEng5: `Sound System.cpp` (DirectSound rules)
+- **Sound player**: `new/Audio/Sound.cs` (one sound and its channels), `new/Audio/Game_Audio.cs` (host object, cache, volume curve, mixer levels, music files), `Assets/Audio/Iridium.mixer` (Master, Music, Effects, Voice; set in `GameData.m_mixer`). The sliders reach it through `App.Apply_Volumes` (`new/App/App.Audio.cs`). JEng5: `Sound System.cpp` (DirectSound rules)
 - **Asset lookup**: `GameData` holds what the game reads by name (`m_text_files`, the videos; `Iridium > Link Data Files`), sheets and sets hold their textures. The editor importers look original paths up with `Game_Files.Get_Asset` (editor only). JEng5: none (port only)
 - **TMX loader (editor only since 3f)**: `Assets/Editor/TMX/TMX.cs`: `TMX`, `TMX_TLayer`, `TMX_OLayer`, `TMX_Object`. JEng5: `TMX.cpp`
 
@@ -158,6 +158,6 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **Make Enemy Prefabs**: `Assets/Editor/MakeEnemyPrefabs.cs` (one prefab per moved enemy class in `Assets/Prefabs/Enemies`, listed in `GameData.m_enemies`)
 - **Play check** (fixed clock, seed and input; every object dumped at set frames and compared with a recorded run): `Assets/Editor/PlayCheck.cs`, with the field dumper `Assets/Editor/ObjectDumper.cs` (shared with AssemblyCheck)
 - **Render captures**: `Assets/Editor/RenderCapture.cs`
-- **Original data import (port)**: `Assets/Iridium/Editor/ImportOriginalData.cs`, `DataImporters.cs`
-- **Scene setup**: `Assets/Iridium/Editor/SceneSetup.cs` (scene: `Assets/Iridium/Scenes/Main.unity`)
-- **Smoke and tutorial tests**: `Assets/Iridium/Editor/SmokeTest.cs`, `TutorialTest.cs`
+- **Original data import (port)**: `Assets/Editor/ImportOriginalData.cs`, `DataImporters.cs`
+- **Scene setup**: `Assets/Editor/SceneSetup.cs` (scene: `Assets/Scenes/Main.unity`)
+- **Smoke and tutorial tests**: `Assets/Editor/SmokeTest.cs`, `TutorialTest.cs`

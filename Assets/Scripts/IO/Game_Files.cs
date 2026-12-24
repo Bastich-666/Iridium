@@ -118,8 +118,18 @@ namespace Iridium
 
 #if UNITY_EDITOR
 		// Editor only: the imported original files by their original path ("data/..."), as the importers look them up.
-		// Assets/Iridium/Data keeps the original paths (a .dds is stored as .dds.png); the videos are in
-		// Assets/Iridium/Video. The game itself does not use this: it holds references.
+		// This table says where each kind is kept in the project; the names below it are unchanged (a .dds is stored
+		// as .dds.png). The game itself does not use this: it holds references.
+		public static readonly (string original, string project)[] DATA_FOLDERS =
+		{
+			( "data/textures/", "Assets/Textures" ),
+			( "data/sounds/",   "Assets/Audio/Sounds" ),
+			( "data/music/",    "Assets/Audio/Music" ),
+			( "data/levels/",   "Assets/Levels/Pictures" ),
+			( "data/",          "Assets/Text" ),
+			( "data/",          "Assets/Video" ),			// the videos were in data too
+		};
+
 		static System.Collections.Generic.Dictionary<string,string> s_files;
 
 		public static void Forget_Assets()
@@ -133,8 +143,11 @@ namespace Iridium
 			{
 				s_files = new System.Collections.Generic.Dictionary<string,string>();
 
-				foreach( string root in new[] { "Assets/Iridium/Data", "Assets/Iridium/Video" } )
+				foreach( (string original, string root) in DATA_FOLDERS )
 				{
+					if( !UnityEditor.AssetDatabase.IsValidFolder( root ) )
+						continue;
+
 					foreach( string guid in UnityEditor.AssetDatabase.FindAssets( "", new[] { root } ) )
 					{
 						string path = UnityEditor.AssetDatabase.GUIDToAssetPath( guid );
@@ -147,7 +160,7 @@ namespace Iridium
 						if( rel.EndsWith( ".dds.png", StringComparison.OrdinalIgnoreCase ) )
 							rel = rel.Substring( 0, rel.Length - 4 );
 
-						s_files[ Normalise( "data/" + rel ) ] = path;
+						s_files[ Normalise( original + rel ) ] = path;
 					}
 				}
 			}

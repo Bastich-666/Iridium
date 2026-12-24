@@ -1,11 +1,11 @@
 // --------------------------------------------------------------------------------------------------------------
-// Import settings for the original data copied under Assets/Iridium/Data.
+// Import settings for the original data copied into the project (Game_Files.DATA_FOLDERS).
 //
 // The raw text importer for .tmx / .tsx / .ass is gone: the levels (refactor Phase 3f) and assemblies (Phase 4b)
 // are not copied any more, their importers read the original files.
 //
-// Textures under Assets/Iridium/Data get uncompressed, full size import settings so the pixels match the
-// original DDS / PNG data (Android is compressed, to save memory and size). The JEng sprite shader uses its own samplers, so wrap / filter settings here only
+// Its textures get uncompressed, full size import settings so the pixels match the
+// original DDS / PNG data (Android is compressed, to save memory and size). The sprite shader uses its own samplers, so wrap / filter settings here only
 // affect the editor preview.
 // --------------------------------------------------------------------------------------------------------------
 
@@ -26,7 +26,7 @@ namespace Iridium.EditorTools
 
 		void OnPreprocessTexture()
 		{
-			if( !assetPath.StartsWith( ImportOriginalData.Dest_Root + "/", StringComparison.OrdinalIgnoreCase ) )
+			if( !ImportOriginalData.Is_Imported( assetPath ) )
 				return;
 
 			TextureImporter ti = (TextureImporter)assetImporter;
@@ -75,18 +75,18 @@ namespace Iridium.EditorTools
 	}
 
 	// ==============================================================================================================
-	// Audio under Assets/Iridium/Data: sound effects and voices are decompressed on load (FMOD createSound),
+	// Audio from the original data: sound effects and voices are decompressed on load (FMOD createSound),
 	// music is streamed (FMOD createStream). The game sets base frequencies itself, so the sample rate is kept.
 	// ==============================================================================================================
 	public class DataAudioPostprocessor : AssetPostprocessor
 	{
 		void OnPreprocessAudio()
 		{
-			if( !assetPath.StartsWith( ImportOriginalData.Dest_Root + "/", StringComparison.OrdinalIgnoreCase ) )
+			if( !ImportOriginalData.Is_Imported( assetPath ) )
 				return;
 
 			AudioImporter ai     = (AudioImporter)assetImporter;
-			bool          stream = assetPath.StartsWith( ImportOriginalData.Dest_Root + "/music/", StringComparison.OrdinalIgnoreCase );
+			bool          stream = assetPath.StartsWith( "Assets/Audio/Music/", StringComparison.OrdinalIgnoreCase );
 
 			AudioImporterSampleSettings s = ai.defaultSampleSettings;
 

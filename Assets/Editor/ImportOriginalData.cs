@@ -2,7 +2,7 @@
 // Iridium > Import Original Data
 //
 // Copies the original game data (read only, never modified) from the original game's data folder into
-// Assets/Iridium/Data, keeping the same relative paths, then links what the game reads by name in GameData.
+// the project, by kind (Game_Files.DATA_FOLDERS), keeping the names below, then links what the game reads by name in GameData.
 //
 // DDS textures (all uncompressed 32 bit RGBA) are converted to PNG on the way in, saved as "<name>.dds.png"
 // so they can't clash with a PNG of the same name; the importers look them up under their original .dds path.
@@ -21,7 +21,6 @@ namespace Iridium.EditorTools
 	public static class ImportOriginalData
 	{
 		public static readonly string Source_Root = ImportDataTables.ORIGINAL_ROOT + "data";
-		public const string Dest_Root   = "Assets/Iridium/Data";
 
 		// Folders left for later phases (or never used at runtime)
 		static readonly string[] s_skip_dirs = { "shaders", "upgrades" };
@@ -93,7 +92,7 @@ namespace Iridium.EditorTools
 
 					if( string.Equals( ext, ".dds", StringComparison.OrdinalIgnoreCase ) )
 					{
-						string dst = Path.Combine( Dest_Root, rel + ".png" );
+						string dst = Project_Path( rel + ".png" );
 
 						if( Up_To_Date( src, dst ) || Convert_DDS( src, dst ) )
 							converted++;
@@ -107,7 +106,7 @@ namespace Iridium.EditorTools
 						continue;
 					}
 
-					string dest = Path.Combine( Dest_Root, rel );
+					string dest = Project_Path( rel );
 
 					if( !Up_To_Date( src, dest ) )
 					{
@@ -129,6 +128,32 @@ namespace Iridium.EditorTools
 			Link_Files();
 
 			Debug.Log( "Iridium import: " + copied + " copied, " + converted + " DDS converted, " + skipped + " skipped" );
+		}
+
+		// --------------------------------------------------------------------------------------------------------------
+		// Where a file under the original data folder is kept in the project ("" is the text files' folder)
+		static string Project_Path( string rel )
+		{
+			foreach( (string original, string root) in Game_Files.DATA_FOLDERS )
+			{
+				string prefix = original.Substring( "data/".Length );
+
+				if( rel.StartsWith( prefix, StringComparison.OrdinalIgnoreCase ) )
+					return( rel.Length == prefix.Length ? root : root + "/" + rel.Substring( prefix.Length ) );
+			}
+
+			return( null );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// True for an asset in one of the folders the original data is imported into
+		public static bool Is_Imported( string asset_path )
+		{
+			foreach( (string original, string root) in Game_Files.DATA_FOLDERS )
+				if( asset_path.StartsWith( root + "/", StringComparison.OrdinalIgnoreCase ) )
+					return( true );
+
+			return( false );
 		}
 
 		// --------------------------------------------------------------------------------------------------------------
@@ -230,7 +255,7 @@ namespace Iridium.EditorTools
 
 			List<TextAsset> texts = new List<TextAsset>();
 
-			foreach( string path in Directory.GetFiles( Dest_Root, "*.txt" ) )
+			foreach( string path in Directory.GetFiles( Project_Path( "" ), "*.txt" ) )
 				texts.Add( AssetDatabase.LoadAssetAtPath<TextAsset>( path.Replace( '\\', '/' ) ) );
 
 			texts.Sort( ( a, b ) => string.CompareOrdinal( a.name.ToLowerInvariant(), b.name.ToLowerInvariant() ) );

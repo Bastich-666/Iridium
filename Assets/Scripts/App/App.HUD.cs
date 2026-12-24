@@ -1,5 +1,5 @@
 // --------------------------------------------------------------------------------------------------------------
-// Port of App.cpp: Stat_Bars, Render_Bar, edge radar, HUD, task info, level intro and game over
+// Port of App.cpp: Stat_Bars, edge radar, HUD, task info, level intro and game over
 //
 // Original: Iridium (c) J.S.Roberts 2016 - 2019
 //
@@ -27,7 +27,6 @@ namespace Iridium
 	{
 		public Sprite m_gfx;
 		public float  m_health, m_shields, m_overload, m_ammo;
-		public bool   m_generate;
 
 		SpriteSet m_set;			// refactor Phase 6: the bar graphics
 		UI_View   m_view;			// and their view on the UI
@@ -39,7 +38,6 @@ namespace Iridium
 			m_shields  =
 			m_overload =
 			m_ammo     = 0.0f;
-			m_generate = false;
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -56,32 +54,27 @@ namespace Iridium
 			m_shields  =
 			m_overload =
 			m_ammo     = 0.0f;
-			m_generate = true;
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public void Set_Health( float percentage )
 		{
 			m_health   = percentage;
-			m_generate = true;
 		}
 
 		public void Set_Shields( float percentage )
 		{
 			m_shields  = percentage;
-			m_generate = true;
 		}
 
 		public void Set_Overload( float percentage )
 		{
 			m_overload = percentage;
-			m_generate = true;
 		}
 
 		public void Set_Ammo( float percentage )
 		{
 			m_ammo     = percentage;
-			m_generate = true;
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -100,8 +93,6 @@ namespace Iridium
 		public void Generate( float alpha )
 		{
 			App app = App.app;
-
-			m_generate = false;
 
 			if( (m_view == null) || (m_view.panel == null) )
 			{
@@ -195,120 +186,6 @@ namespace Iridium
 		public static uint timeGetTime()
 		{
 			return( unchecked( (uint)Environment.TickCount ) );
-		}
-
-		// ==========================================================================================================
-		// NOTE: not called anywhere in the game
-		public void Render_Bar( uint spr1, uint spr2, v2d pos, v2d size, float p, RGBA colour1, RGBA colour2, bool reverse, bool solid )
-		{
-			float       t1, t2;
-			Sprite      g1, g2;
-			int         f,c;
-			Sprite_Cell cell;
-
-			// Empty bar
-			g1 = (spr1 < (uint)MAX_GFX_Types) ? m_gfx[ (GFX_Types)spr1 ] : null;
-			g2 = (spr2 < (uint)MAX_GFX_Types) ? m_gfx[ (GFX_Types)spr2 ] : null;
-
-			if( p <= 0.0f )
-			{
-				if( g2 != null )
-				{
-					f = g2.Add_Frame();
-					g2.Set_Frame( f, 0, pos, size, 0.0f, colour2, S_Top_Left );
-				}
-			}
-
-			// Full bar
-			else if( p >= 1.0f )
-			{
-				if( g1 != null )
-				{
-					c = g1.Get_Num_Cells();
-					c = (c == 1) ? 0 : rand()%c;
-
-					// Set cell uv to full
-					if( !solid )
-					{
-						cell = g1.Get_Cell( 0 );
-
-						if( reverse )
-						{
-							cell.pos  = new v2d(0,0);
-							cell.size = new v2d(1,1);
-						}
-						else
-						{
-							cell.pos  = new v2d(1,0);
-							cell.size = new v2d(-1,1);
-						}
-					}
-
-					// Add and setup frame
-					f = g1.Add_Frame();
-					g1.Set_Frame( f, c, pos, size, 0.0f, colour1, S_Top_Left );
-				}
-			}
-
-			// Partial bar
-			else
-			{
-				// Set index (ORIGINAL BUG: g1 is used before the NULL check)
-				c = g1.Get_Num_Cells();
-				c = (c == 1) ? 0 : rand()%c;
-
-				// Set cell uv to full
-				if( !solid )
-				{
-					if( g1 != null )
-					{
-						cell = g1.Get_Cell( 0 );
-
-						if( reverse )
-						{
-							cell.pos  = new v2d(0,0);
-							cell.size = new v2d(p,1);
-						}
-						else
-						{
-							cell.pos  = new v2d(p,0);
-							cell.size = new v2d(-p,1);
-						}
-					}
-				}
-
-				t1 = size.x * p;
-				t2 = size.x - t1;
-
-				if( reverse )
-				{
-					if( g1 != null )
-					{
-						f = g1.Add_Frame();
-						g1.Set_Frame( f, c, pos, new v2d(t1, size.y), 0.0f, colour1, S_Top_Left );
-					}
-
-					if( g2 != null )
-					{
-						f = g2.Add_Frame();
-						g2.Set_Frame( f, 0, new v2d(pos.x+t1, pos.y), new v2d(t2, size.y), 0.0f, colour2, S_Top_Left );
-					}
-				}
-				else
-				{
-					if( g1 != null )
-					{
-						f = g1.Add_Frame();
-						g1.Set_Frame( f, c, new v2d(pos.x+t2, pos.y), new v2d(t1, size.y), 0.0f, colour1, S_Top_Left );
-					}
-
-					if( g2 != null )
-					{
-						f = g2.Add_Frame();
-						g2.Set_Frame( f, 0, pos, new v2d(t2, size.y), 0.0f, colour2, S_Top_Left );
-					}
-				}
-			}
 		}
 
 		// ==========================================================================================================

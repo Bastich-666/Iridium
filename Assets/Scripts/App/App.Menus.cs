@@ -26,12 +26,10 @@ namespace Iridium
 	public class Mode
 	{
 		public uint m_index;
-		public int  m_mode_id;
 		public int  m_w, m_h;
 
 		public Mode()
 		{
-			m_mode_id =
 			m_w       =
 			m_h       = -1;
 		}
@@ -99,7 +97,6 @@ namespace Iridium
 				if( (m.width != resx) || (m.height != resy ) )
 				{
 					m_mode[ m_count ].m_index   = m_count;
-					m_mode[ m_count ].m_mode_id = (int)i;
 					m_mode[ m_count ].m_w       = m.width;
 					m_mode[ m_count ].m_h       = m.height;
 
@@ -470,12 +467,6 @@ namespace Iridium
 			m_rumble = itm.Get_Value();
 
 			itm.Text( (m_rumble != 0) ? "Rumble: |C255255000On" : "Rumble: |C255255000Off" );
-		}
-
-		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		// Steam leaderboard upload (Steam_Integration). Out of scope: Steam is not ported.
-		public void Setup_Upload( uint table_id, bool upload )
-		{
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -955,37 +946,12 @@ namespace Iridium
 			Setup_Dynamic_Smoke();
 			Setup_Distortion();
 			Setup_Rumble();
-			Setup_Upload( 0, false );
 			Setup_Keys();
 			Setup_Joypad();
 
 			// Select main menu
 			m_menu.Select( g_main.m_id, true );
 			m_menu.Menu_On();
-		}
-
-		// ==========================================================================================================
-		public uint Key_Pressed()
-		{
-			Key_States kb = m_window.Get_Input().Get_Keyboard();
-			uint        i,k;
-
-			if( kb != null )
-			{
-				i = 0;
-
-				while( (k = keys[ i++ ]) != 0xffffffff )
-				{
-					if( kb.m_key[ k ].Pressed() )
-					{
-						m_controls.Clear();
-
-						return( k );
-					}
-				}
-			}
-
-			return( 0xffffffff );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -1402,10 +1368,6 @@ namespace Iridium
 
 				case MI_Rumble:
 					Setup_Rumble();
-					break;
-
-				case MI_Upload:
-					Setup_Upload( id, true );
 					break;
 
 				case MI_Key_Left:

@@ -2,14 +2,12 @@
 // Iridium > Import Original Data
 //
 // Copies the original game data (read only, never modified) from the original game's data folder into
-// Assets/Iridium/Data, keeping the same relative paths, then builds Resources/DataIndex which maps each
-// original path ("data/levels.txt", "data/textures/player x360.dds") to its imported asset. That index
-// stands in for the JEng 7z resource file.
+// Assets/Iridium/Data, keeping the same relative paths, then links what the game reads by name in GameData.
 //
 // DDS textures (all uncompressed 32 bit RGBA) are converted to PNG on the way in, saved as "<name>.dds.png"
-// so they can't clash with a PNG of the same name, and indexed under their original .dds path.
+// so they can't clash with a PNG of the same name; the importers look them up under their original .dds path.
 //
-// Imports text data, sprites, textures, levels, sounds and music. Video comes in Phase 5.
+// Imports text data, sprites, textures, levels, sounds and music.
 // --------------------------------------------------------------------------------------------------------------
 
 using System;
@@ -24,10 +22,6 @@ namespace Iridium.EditorTools
 	{
 		public static readonly string Source_Root = ImportDataTables.ORIGINAL_ROOT + "data";
 		public const string Dest_Root   = "Assets/Iridium/Data";
-		public const string Index_Path  = "Assets/Iridium/Resources/DataIndex.asset";
-
-		// Other folders indexed as if they were in data/ (the videos are data/demo.mp4 and data/end.mp4)
-		static readonly string[] s_extra_roots = { "Assets/Iridium/Video" };
 
 		// Folders left for later phases (or never used at runtime)
 		static readonly string[] s_skip_dirs = { "shaders", "upgrades" };
@@ -132,7 +126,7 @@ namespace Iridium.EditorTools
 
 			AssetDatabase.Refresh();
 
-			Build_Index();
+			Link_Files();
 
 			Debug.Log( "Iridium import: " + copied + " copied, " + converted + " DDS converted, " + skipped + " skipped" );
 		}
@@ -221,80 +215,34 @@ namespace Iridium.EditorTools
 		}
 
 		// --------------------------------------------------------------------------------------------------------------
-		[MenuItem( "Iridium/Rebuild Data Index" )]
-		public static void Build_Index()
+		[MenuItem( "Iridium/Link Data Files" )]
+		public static void Link_Files()
 		{
-			DataIndex index = AssetDatabase.LoadAssetAtPath<DataIndex>( Index_Path );
+			JEng.Forget_Assets();
 
-			if( index == null )
+			GameData gd = AssetDatabase.LoadAssetAtPath<GameData>( "Assets/Resources/GameData.asset" );
+
+			if( gd == null )
 			{
-				Directory.CreateDirectory( Path.GetDirectoryName( Index_Path ) );
-				index = ScriptableObject.CreateInstance<DataIndex>();
-				AssetDatabase.CreateAsset( index, Index_Path );
+				Debug.LogError( "Iridium: GameData asset not found (run Iridium > Import Data Tables)" );
+				return;
 			}
 
-			index.m_entries.Clear();
+			List<TextAsset> texts = new List<TextAsset>();
 
-			string[] guids = AssetDatabase.FindAssets( "", new[] { Dest_Root } );
+			foreach( string path in Directory.GetFiles( Dest_Root, "*.txt" ) )
+				texts.Add( AssetDatabase.LoadAssetAtPath<TextAsset>( path.Replace( '\\', '/' ) ) );
 
-			foreach( string guid in guids )
-			{
-				string path = AssetDatabase.GUIDToAssetPath( guid );
+			texts.Sort( ( a, b ) => string.CompareOrdinal( a.name.ToLowerInvariant(), b.name.ToLowerInvariant() ) );
 
-				if( AssetDatabase.IsValidFolder( path ) )
-					continue;
+			gd.m_text_files       = texts.ToArray();
+			gd.m_attract_video    = JEng.Get_Asset( "data/demo.mp4" ) as UnityEngine.Video.VideoClip;
+			gd.m_completion_video = JEng.Get_Asset( "data/end.mp4" )  as UnityEngine.Video.VideoClip;
 
-				UnityEngine.Object asset = AssetDatabase.LoadMainAssetAtPath( path );
-
-				if( asset == null )
-					continue;
-
-				// Textures are indexed as Texture2D (the main asset of a texture import)
-				string rel = path.Substring( Dest_Root.Length + 1 );
-
-				if( rel.EndsWith( ".dds.png", StringComparison.OrdinalIgnoreCase ) )
-					rel = rel.Substring( 0, rel.Length - 4 );
-
-				DataIndex.Entry e;
-
-				e.m_path  = JEng.Normalise( "data/" + rel );
-				e.m_asset = asset;
-
-				index.m_entries.Add( e );
-			}
-
-			foreach( string root in s_extra_roots )
-			{
-				if( !AssetDatabase.IsValidFolder( root ) )
-					continue;
-
-				foreach( string guid in AssetDatabase.FindAssets( "", new[] { root } ) )
-				{
-					string path = AssetDatabase.GUIDToAssetPath( guid );
-
-					if( AssetDatabase.IsValidFolder( path ) )
-						continue;
-
-					UnityEngine.Object asset = AssetDatabase.LoadMainAssetAtPath( path );
-
-					if( asset == null )
-						continue;
-
-					DataIndex.Entry e;
-
-					e.m_path  = JEng.Normalise( "data/" + path.Substring( root.Length + 1 ) );
-					e.m_asset = asset;
-
-					index.m_entries.Add( e );
-				}
-			}
-
-			index.m_entries.Sort( ( a, b ) => string.CompareOrdinal( a.m_path, b.m_path ) );
-
-			EditorUtility.SetDirty( index );
+			EditorUtility.SetDirty( gd );
 			AssetDatabase.SaveAssets();
 
-			Debug.Log( "Iridium: DataIndex built with " + index.m_entries.Count + " entries" );
+			Debug.Log( "Iridium: " + texts.Count + " text files and the videos linked in GameData" );
 		}
 	}
 }

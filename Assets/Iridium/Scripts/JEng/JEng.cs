@@ -5,7 +5,8 @@
 //   D3D_SwapChain  - size / aspect, depth clear
 //   JEng_Viewport  - size / aspect
 //
-// The original 7z resource file is replaced by the imported project data (DataIndex asset).
+// The original 7z resource file is replaced by the imported project data: the game holds direct references in
+// GameData and the tables; the editor importers look files up by their original path (Get_Asset).
 // Disk paths (save data) live in Application.persistentDataPath (the original used
 // "Saved Games/Nebula-Design/Iridium").
 //
@@ -24,7 +25,6 @@ namespace Iridium
 	// ==============================================================================================================
 	public static class JEng
 	{
-		static DataIndex s_index;
 		static string    s_path_data = null;
 		static string    s_path_texture = "data/textures/";
 
@@ -64,8 +64,6 @@ namespace Iridium
 		public static void Initialize( string config_to_use )
 		{
 			Get_Seconds_Active();
-
-			Load_Index();
 
 			// Load system config file
 			string config_with_path;
@@ -157,25 +155,46 @@ namespace Iridium
 			return( string.Join( "/", outp ) );
 		}
 
-		public static void Load_Index()
-		{
-			s_index = Resources.Load<DataIndex>( "DataIndex" );
+#if UNITY_EDITOR
+		// Editor only: the imported original files by their original path ("data/..."), as the importers look them up.
+		// Assets/Iridium/Data keeps the original paths (a .dds is stored as .dds.png); the videos are in
+		// Assets/Iridium/Video. The game itself does not use this: it holds references.
+		static System.Collections.Generic.Dictionary<string,string> s_files;
 
-			if( s_index == null )
-				Debug.LogError( "JEng: DataIndex asset not found (run Iridium > Import Original Data)" );
-			else
-				s_index.Build();
+		public static void Forget_Assets()
+		{
+			s_files = null;
 		}
 
 		public static UnityEngine.Object Get_Asset( string filename )
 		{
-			if( s_index == null )
-				return( null );
+			if( s_files == null )
+			{
+				s_files = new System.Collections.Generic.Dictionary<string,string>();
 
-			return( s_index.Find( Normalise( filename ) ) );
+				foreach( string root in new[] { "Assets/Iridium/Data", "Assets/Iridium/Video" } )
+				{
+					foreach( string guid in UnityEditor.AssetDatabase.FindAssets( "", new[] { root } ) )
+					{
+						string path = UnityEditor.AssetDatabase.GUIDToAssetPath( guid );
+
+						if( UnityEditor.AssetDatabase.IsValidFolder( path ) )
+							continue;
+
+						string rel = path.Substring( root.Length + 1 );
+
+						if( rel.EndsWith( ".dds.png", StringComparison.OrdinalIgnoreCase ) )
+							rel = rel.Substring( 0, rel.Length - 4 );
+
+						s_files[ Normalise( "data/" + rel ) ] = path;
+					}
+				}
+			}
+
+			return( s_files.TryGetValue( Normalise( filename ), out string found ) ?
+			        UnityEditor.AssetDatabase.LoadMainAssetAtPath( found ) : null );
 		}
 
-#if UNITY_EDITOR
 		// Editor data import (Iridium > Import Data Tables): when set, "data/..." files are read from this folder on
 		// disk (the original game folder, read only) instead of the project data
 		public static string s_import_root = null;
@@ -192,12 +211,9 @@ namespace Iridium
 			}
 #endif
 
-			UnityEngine.Object o = Get_Asset( filename );
+			TextAsset text = GameData.Get().Find_Text( Normalise( filename ) );
 
-			if( o is TextAsset ta )
-				return( ta.bytes );
-
-			return( null );
+			return( (text != null) ? text.bytes : null );
 		}
 
 		public static uint Get_File_Size( string filename )

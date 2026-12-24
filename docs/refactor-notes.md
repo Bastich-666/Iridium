@@ -258,6 +258,9 @@ Grouped by how much they matter in play. File references are to the C# port.
 - [ ] **3a, sound player** (2026-12-24): `Assets/Scripts/Audio` replaces `JEng/SoundSystem.cs` with the same channel rules, volume curve and frequencies; a scripted run of effects, voices and music gave identical source states before and after. Awaiting James's listen.
 - [ ] **3b, AudioMixer** (2026-12-24): `Assets/Audio/Iridium.mixer`; the sliders and `mvol` set its groups on the shipped curve, each source keeps the call's and sample's volume. Levels match the old player within 0.12%. Sounds already playing now follow a moved slider, and `sfx play` follows the effects slider. Mixer levels only take in Play mode, so the edit mode checks do not hear them. Awaiting James's listen.
 
+**Phase 8: remove the rest of JEng** (plan given to James, 2026-12-24; the sprite and maths choices in 8b and 8e still to be confirmed)
+- [ ] **8a, asset lookup** (2026-12-24): `DataIndex` is gone. The text files and videos are linked in `GameData`; textures come from the sprite assets. A build no longer includes files nothing loads (72 sounds, 80 textures, 1 music track that is not on the track list).
+
 **Android (physical controls; James, 2026-12-23):** input works as it is.
 - [x] The original textures are ASTC 4x4 on Android only (`DataImporters.cs`); the Windows texture data is byte-identical. `space 64.png` had a failed import left in the Library and needed a forced re-import.
 - [ ] Test on hardware: load time, memory, frame rate in big explosions, softness of the art. Then, if wanted, render resolution, cheaper bloom, smaller videos, asset packs for Google Play.

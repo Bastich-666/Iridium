@@ -39,12 +39,12 @@ namespace Iridium
 			App app = App.app;
 
 			m_attract = new VLC_Stream();
-			m_attract.Initialize( app.m_jwin, "data\\demo.mp4", true );
+			m_attract.Initialize( app.m_jwin, GameData.Get().m_attract_video, "data\\demo.mp4", true );
 			m_attract.Setup_Sprite( new v2d(0.5f, 0.5f), new v2d(1.0f, 1.0f), 0.0f, RGBA.WHITE, S_Centre );
 
 			// Demo_Version is not defined
 			m_completion = new VLC_Stream();
-			m_completion.Initialize( app.m_jwin, "data\\end.mp4", true );
+			m_completion.Initialize( app.m_jwin, GameData.Get().m_completion_video, "data\\end.mp4", true );
 			m_completion.Setup_Sprite( new v2d(0.5f, 0.5f), new v2d(1.0f, 1.0f), 0.0f, RGBA.WHITE, S_Centre );
 		}
 

@@ -57,7 +57,6 @@ namespace Iridium.EditorTools
 		{
 			uint flags = TMX.TMX_flags;
 
-			JEng.Load_Index();
 			JEng.s_import_root = ImportDataTables.ORIGINAL_ROOT;
 			TMX.TMX_flags      = TMX.TMX_Textures;		// as App sets it
 

@@ -28,7 +28,7 @@ namespace Iridium
 				for( int i=0; i<sheet.m_texture_count; i++ )
 				{
 					if( !string.IsNullOrEmpty( sheet.m_textures[ i ] ) )
-						Load_Texture( i, sheet.m_textures[ i ] );
+						Load_Texture( i, sheet.m_textures[ i ], sheet.m_texture_assets[ i ] );
 				}
 			}
 
@@ -84,7 +84,7 @@ namespace Iridium
 				Allocate_Frames( set.m_frames );
 
 			Allocate_Textures( 1 );
-			Load_Texture( 0, set.m_texture );
+			Load_Texture( 0, set.m_texture, System.Array.Find( set.m_sprites, s => s != null )?.texture );
 
 			Allocate_Cells( set.m_sprites.Length );
 

@@ -86,7 +86,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **Video stream**: `jeng/VLCStream.cs`: `VLC_Stream`. JEng5: `VLC Stream.cpp`
 - **Config files**: `jeng/Config.cs`: `Config`, `Param`. JEng5: `Misc/Config.cpp`
 - **File IO**: `jeng/File.cs`: `CFile`, `Latin1`. JEng5: `Misc/File.cpp`
-- **Asset lookup**: `jeng/DataIndex.cs`: `DataIndex`. JEng5: none (port only)
+- **Asset lookup**: `GameData` holds what the game reads by name (`m_text_files`, the videos; `Iridium > Link Data Files`), sheets and sets hold their textures. The editor importers look original paths up with `JEng.Get_Asset` (editor only). JEng5: none (port only)
 - **Tokeniser**: `jeng/Token.cs`: `IOToken`. JEng5: `Misc/Token.cpp`
 - **Timer**: `jeng/Timer.cs`: `Timer`. JEng5: `Misc/Timer.cpp`
 - **Misc helpers, encryption**: `jeng/Misc.cs`: `Misc`. JEng5: `Misc/Misc.cpp`, `Misc/Encryption.cpp`

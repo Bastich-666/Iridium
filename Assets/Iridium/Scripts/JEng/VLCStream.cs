@@ -48,14 +48,14 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Initialize( JEng_Window jwin, string filename, bool loop )
+		public void Initialize( JEng_Window jwin, VideoClip clip, string filename, bool loop )
 		{
 			// Store base window pointer
 			m_jwin = jwin;
 
 			m_filename = filename;
 
-			m_clip = JEng.Get_Asset( filename ) as VideoClip;
+			m_clip = clip;
 
 			if( m_clip == null )
 			{

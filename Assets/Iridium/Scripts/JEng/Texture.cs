@@ -38,13 +38,18 @@ namespace Iridium
 			m_glow_buffer = glow_buffer;
 		}
 
-		public bool Initialize( string filename )
+		// The sprite assets hold their textures; without one (the editor's .spr parse) the file is looked up by name
+		public bool Initialize( string filename, Texture2D asset = null )
 		{
 			string[] formats = { ".dds", ".png", ".jpg", ".bmp" };
 
 			m_filename = filename;
-			m_texture  = null;
+			m_texture  = asset;
 
+			if( m_texture != null )
+				return( true );
+
+#if UNITY_EDITOR
 			foreach( string ext in formats )
 			{
 				string fname = JEng.Get_Texture_Path() + filename + ext;
@@ -54,6 +59,7 @@ namespace Iridium
 				if( m_texture != null )
 					break;
 			}
+#endif
 
 			return( m_texture != null );
 		}
@@ -77,14 +83,14 @@ namespace Iridium
 	{
 		static Dictionary<string, Texture> s_cache = new Dictionary<string, Texture>( StringComparer.OrdinalIgnoreCase );
 
-		public static Texture Load( string filename )
+		public static Texture Load( string filename, UnityEngine.Texture2D asset = null )
 		{
 			if( s_cache.TryGetValue( filename, out Texture t ) )
 				return( t );
 
 			t = new Texture();
 
-			if( !t.Initialize( filename ) )
+			if( !t.Initialize( filename, asset ) )
 				return( null );
 
 			s_cache[ filename ] = t;

@@ -89,7 +89,6 @@ namespace Iridium.EditorTools
 
 			Parsed p = new Parsed();
 
-			JEng.Load_Index();
 
 			JEng.s_import_root = ORIGINAL_ROOT;
 

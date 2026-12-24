@@ -5,7 +5,7 @@
 // char mapping (Latin-1) so every offset and length matches the original.
 //
 // Loading: the original first looks in the 7z resource (jeng->Get_File) then on disk. Here the
-// resource is the imported project data (JEng.Get_File, backed by the DataIndex asset) and disk
+// resource is the imported project data (JEng.Get_File: the text files linked in GameData) and disk
 // is the user data folder or an absolute path.
 //
 // The C++ reads data[length] (one past the end) in several places. For string sources that is the

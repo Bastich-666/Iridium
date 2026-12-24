@@ -8,7 +8,7 @@
 // GameData; any other sheet is saved to Assets/Sprites/<name>.asset with what the sprites cannot hold. After the
 // first import the sprites and sheets are the master copy: importing again replaces them.
 //
-// Textures are looked up as the game does (Texture_Manager through the DataIndex), so cell pixel sizes use the
+// Textures are looked up as the game does (Texture_Manager, by file name in the editor), so cell pixel sizes use the
 // same texture sizes as the run time parse did.
 //
 // Batch: -executeMethod Iridium.EditorTools.ImportSpriteSheets.Import
@@ -67,7 +67,6 @@ namespace Iridium.EditorTools
 		// Parses one original .spr into a fresh sprite. null if the file is missing.
 		public static Sprite Parse( string name, List<string> errors )
 		{
-			JEng.Load_Index();
 			JEng.s_import_root = ImportDataTables.ORIGINAL_ROOT;
 
 			try

@@ -269,11 +269,11 @@ namespace Iridium
 			Sprite_Shader.Set_Mask( texture );
 		}
 
-		public bool Load_Texture( int index, string filename )
+		public bool Load_Texture( int index, string filename, UnityEngine.Texture2D asset = null )
 		{
 			if( (m_textures != null) && (index < m_num_textures) )
 			{
-				Texture tex = Texture_Manager.Load( filename );
+				Texture tex = Texture_Manager.Load( filename, asset );
 
 				if( tex == null )
 				{

@@ -46,6 +46,11 @@ namespace Iridium
 		public UnityEngine.InputSystem.InputActionAsset m_input_actions;   // the game and menu controls (Game_Input)
 		public UnityEngine.Audio.AudioMixer m_mixer;  // Music, Effects and Voice groups under Master (Game_Audio)
 
+		// The original files the game still reads, as assets (Iridium > Link Data Files)
+		public TextAsset[]                    m_text_files;        // Assets/Iridium/Data/*.txt, read as "data/<name>.txt"
+		public UnityEngine.Video.VideoClip    m_attract_video;     // data/demo.mp4
+		public UnityEngine.Video.VideoClip    m_completion_video;  // data/end.mp4
+
 		public UnityEngine.UIElements.PanelSettings m_ui_panel;   // the front end and HUD (UI_Screen)
 
 		static GameData s_data;
@@ -65,6 +70,21 @@ namespace Iridium
 			}
 
 			return( s_data );
+		}
+
+		// path: "data/<name>.txt", normalised
+		public TextAsset Find_Text( string path )
+		{
+			if( m_text_files != null )
+			{
+				foreach( TextAsset t in m_text_files )
+				{
+					if( (t != null) && (path == "data/" + t.name.ToLowerInvariant() + ".txt") )
+						return( t );
+				}
+			}
+
+			return( null );
 		}
 
 		// path: "data/textures/<name>.spr" (any case or slashes)

@@ -135,13 +135,19 @@ namespace Iridium
 			return( Load_Music( clip ) );
 		}
 
-		// Imported data first (the JEng resource file), then a plain file on disk
+		// A built in track named by its original path first, then a plain file on disk
 		static AudioClip Find_Clip( string filename )
 		{
-			AudioClip clip = JEng.Get_Asset( filename ) as AudioClip;
+			if( JEng.Normalise( filename ).StartsWith( "data/" ) )
+			{
+				string name = Path.GetFileNameWithoutExtension( filename );
 
-			if( clip != null )
-				return( clip );
+				foreach( MusicTable.Track t in GameData.Get().m_music.m_tracks )
+				{
+					if( (t.m_clip != null) && string.Equals( t.m_clip.name, name, StringComparison.OrdinalIgnoreCase ) )
+						return( t.m_clip );
+				}
+			}
 
 			string path = JEng.Disk_Path( filename );
 

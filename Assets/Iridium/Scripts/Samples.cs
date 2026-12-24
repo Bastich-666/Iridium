@@ -65,31 +65,12 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public bool Load( string filename, float base_volume )
-		{
-			Sound_System ss = App.app.m_jwin.Get_Sound_System();
-
-			m_sound       = ss.Load( filename, SType.ST_2D );
-			m_base_volume = base_volume;
-
-			if( m_sound != null )
-				return( true );
-
-			return( false );
-		}
-
-		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public bool Load( AudioClip clip, float base_volume )
 		{
-			Sound_System ss = App.app.m_jwin.Get_Sound_System();
-
-			m_sound       = ss.Load( clip, SType.ST_2D );
+			m_sound       = App.app.m_audio.Load( clip );
 			m_base_volume = base_volume;
 
-			if( m_sound != null )
-				return( true );
-
-			return( false );
+			return( m_sound != null );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -97,8 +78,7 @@ namespace Iridium
 		{
 			if( m_sound != null )
 			{
-				m_sound.Select_Channel( channel );
-				m_sound.Play( volume * m_base_volume, false );
+				m_sound.Play( volume * m_base_volume, false, channel );
 			}
 		}
 
@@ -107,8 +87,7 @@ namespace Iridium
 		{
 			if( m_sound != null )
 			{
-				m_sound.Select_Channel( channel );
-				m_sound.Play( volume * m_base_volume, true );
+				m_sound.Play( volume * m_base_volume, true, channel );
 			}
 		}
 
@@ -117,8 +96,7 @@ namespace Iridium
 		{
 			if( m_sound != null )
 			{
-				m_sound.Select_Channel( channel );
-				m_sound.Stop();
+				m_sound.Stop( channel );
 			}
 		}
 
@@ -127,8 +105,7 @@ namespace Iridium
 		{
 			if( m_sound != null )
 			{
-				m_sound.Select_Channel( channel );
-				return( m_sound.Playing() );
+				return( m_sound.Playing( channel ) );
 			}
 
 			return( false );
@@ -139,8 +116,7 @@ namespace Iridium
 		{
 			if( m_sound != null )
 			{
-				m_sound.Select_Channel( channel );
-				m_sound.Set_Volume( volume * m_base_volume );
+				m_sound.Set_Volume( volume * m_base_volume, channel );
 			}
 		}
 	}

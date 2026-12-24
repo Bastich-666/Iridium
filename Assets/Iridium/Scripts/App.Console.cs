@@ -372,7 +372,7 @@ namespace Iridium
 								{
 									s = app.m_sounds.m_sfx[ i ];
 									if( (s != null) && (s.m_sound != null) )
-										parent.Print( "|c255255255 " + i.ToString( "00" ) + " - " + s.m_base_volume.ToString( "0.00" ) + " - " + s.m_sound.Get_Filename() );
+										parent.Print( "|c255255255 " + i.ToString( "00" ) + " - " + s.m_base_volume.ToString( "0.00" ) + " - " + s.m_sound.Name );
 									else
 										// ORIGINAL BUG: the format has %.2f with no argument for it
 										parent.Print( "|c255255255 " + i.ToString( "00" ) + " - 0.00 - NULL" );

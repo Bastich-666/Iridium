@@ -132,7 +132,7 @@ namespace Iridium.EditorTools
 				if( s.m_base_volume != e.m_volume )
 					d.Add( "samples[" + e.m_type + "] volume: parsed " + e.m_volume + ", game " + s.m_base_volume );
 
-				if( (s.m_sound == null) || (s.m_sound.m_sound != e.m_clip) )
+				if( (s.m_sound == null) || (s.m_sound.m_clip != e.m_clip) )
 					d.Add( "samples[" + e.m_type + "] clip differs" );
 			}
 
@@ -151,7 +151,7 @@ namespace Iridium.EditorTools
 					for( int i=0; i<gb.m_speach.Length; i++ )
 					{
 						AudioClip pc = pb.m_clips[ i ];
-						AudioClip gc = (gb.m_speach[ i ] != null) ? gb.m_speach[ i ].m_sound : null;
+						AudioClip gc = (gb.m_speach[ i ] != null) ? gb.m_speach[ i ].m_clip : null;
 
 						if( pc != gc )
 							d.Add( "voices[" + b + "][" + (VFX_Types)i + "] clip differs" );

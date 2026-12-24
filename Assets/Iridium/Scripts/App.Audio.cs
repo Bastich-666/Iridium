@@ -59,10 +59,7 @@ namespace Iridium
 		{
 			if( snd < MAX_SFX_Types )
 			{
-				Sound sfx = m_sounds.m_sfx[ (int)snd ].m_sound;
-
-				sfx.Select_Channel( channel );
-				sfx.Set_Frequency( frequency );
+				m_sounds.m_sfx[ (int)snd ].m_sound.Set_Frequency( frequency, channel );
 			}
 		}
 

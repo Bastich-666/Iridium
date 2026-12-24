@@ -119,8 +119,6 @@ namespace Iridium
 		// From the voice table (imported from voices.txt). Slots without a clip stay null, as in the original.
 		public void Load( VoiceTable.Bank bank )
 		{
-			Sound_System ss = App.app.m_jwin.Get_Sound_System();
-
 			m_name = bank.m_name;
 
 			for( int i=0; i<(int)MAX_VFX_Types; i++ )
@@ -128,7 +126,7 @@ namespace Iridium
 				if( (bank.m_clips == null) || (i >= bank.m_clips.Length) || (bank.m_clips[ i ] == null) )
 					continue;
 
-				m_speach[ i ] = ss.Load( bank.m_clips[ i ], SType.ST_2D );
+				m_speach[ i ] = App.app.m_audio.Load( bank.m_clips[ i ] );
 
 				if( m_speach[ i ] == null )
 					App.Error( true, "Voice bank failed to load sample: " + bank.m_clips[ i ].name + " \n" );
@@ -140,7 +138,7 @@ namespace Iridium
 		{
 			for( uint i=0; i<(uint)MAX_VFX_Types; i++ )
 			{
-				m_speach[ i ].Stop_All();
+				m_speach[ i ].Stop();
 			}
 		}
 	}
@@ -198,8 +196,7 @@ namespace Iridium
 
 				// SHIPPED: the source calls Play( volume, 0 ) where 0 is the FMOD loop flag. In the DirectSound
 				// build that argument was the channel, so voices always play on channel 0.
-				vfx.Select_Channel( 0 );
-				vfx.Play( App.app.m_vfx_volume_scale, false );
+				vfx.Play( App.app.m_vfx_volume_scale, false, 0 );
 			}
 		}
 
@@ -208,8 +205,7 @@ namespace Iridium
 		{
 			Sound vfx = m_active.m_speach[ (int)sample ];
 
-			vfx.Select_Channel( 0 );
-			vfx.Stop();
+			vfx.Stop( 0 );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -217,9 +213,7 @@ namespace Iridium
 		{
 			Sound vfx = m_active.m_speach[ (int)sample ];
 
-			vfx.Select_Channel( 0 );
-
-			return( vfx.Playing() );
+			return( vfx.Playing( 0 ) );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

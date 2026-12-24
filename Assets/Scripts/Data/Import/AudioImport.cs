@@ -2,7 +2,7 @@
 // Import only (editor): the original samples.txt, voices.txt and music.txt readers, moved here from
 // Samples.cs (Sounds::Init / Setup_Sample), Voice.cs (Voice::Init, Voice_Bank::Load / Load_Sample) and
 // MusicHandler.cs (the music.txt part of Music_Handler::Init). Where the original loaded a sound, the
-// import looks up the project AudioClip with the same path rules (Sound_System::Load): "data/sounds/" +
+// import looks up the project AudioClip with the same path rules (the original loader): "data/sounds/" +
 // name for samples and voices, the raw path for music.
 // --------------------------------------------------------------------------------------------------------------
 

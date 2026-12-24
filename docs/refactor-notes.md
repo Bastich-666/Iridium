@@ -255,7 +255,8 @@ Grouped by how much they matter in play. File references are to the C# port.
   - [ ] 2b, key and pad rebinding screens capture from the Input System (`Game_Input`), still bound on release and stored as before. Not `PerformInteractiveRebinding`, which binds on press. Tested with a made up keyboard and pad; play check unchanged. Smoke test, tutorial test and captures still to run (editor was open). Awaiting James's check.
   - [ ] 2c, `JEng/Input.cs` deleted: what reads raw keys (name entry, menu shortcuts, pause, console, cheats, screenshot) uses `Scripts/Input/Raw_Input.cs`, key codes in `DIK.cs`. Awaiting James's check.
 - [ ] **Developer console upgrade** (James, 2026-12-24): rebuilt as `Assets/DevConsole`, reusable in other projects (UI Toolkit, Audiowide, namespace `DevTools`, its own asmdef). Drag by the title bar, system info on first open, Amiga style menu on the held right button. `JEng/Console.cs` is gone. The Audiowide licence (OFL) text should ship with builds. Awaiting James's check.
-- [ ] **3, audio:** an AudioMixer with music, effects and voice groups, the current volume levels kept.
+- [ ] **3a, sound player** (2026-12-24): `Assets/Scripts/Audio` replaces `JEng/SoundSystem.cs` with the same channel rules, volume curve and frequencies; a scripted run of effects, voices and music gave identical source states before and after. Awaiting James's listen.
+- [ ] **3b, AudioMixer:** music, effects and voice groups under Master, the current volume levels kept.
 
 **Android (physical controls; James, 2026-12-23):** input works as it is.
 - [x] The original textures are ASTC 4x4 on Android only (`DataImporters.cs`); the Windows texture data is byte-identical. `space 64.png` had a failed import left in the Library and needed a forced re-import.
@@ -288,9 +289,9 @@ marked `SHIPPED:` in the code.
 
 | Where | Source (FMOD, 2023) | Port (shipped) |
 |---|---|---|
-| `JEng/SoundSystem.cs` channels | `Select_Channel( 255 )` sets an index past the 4 FMOD channels, so every default-channel sound is silent. | DirectSound rules: 32 channels per sample, 255 plays on a free channel, stops all, and volume / frequency / playing use the last channel played. |
-| `JEng/SoundSystem.cs` volume | Linear FMOD volume. | `Convert_Volume_2dB` (hundredths of a dB), so gain = volume ^ 2.5. |
-| `JEng/SoundSystem.cs` frequency | Each FMOD play starts at the default frequency. | A DirectSound channel keeps the last frequency it was given. |
+| `Audio/Sound.cs` channels | `Select_Channel( 255 )` sets an index past the 4 FMOD channels, so every default-channel sound is silent. | DirectSound rules: 32 channels per sample, 255 plays on a free channel, stops all, and volume / frequency / playing use the last channel played. |
+| `Audio/Sound.cs` volume | Linear FMOD volume. | `Convert_Volume_2dB` (hundredths of a dB), so gain = volume ^ 2.5. |
+| `Audio/Sound.cs` frequency | Each FMOD play starts at the default frequency. | A DirectSound channel keeps the last frequency it was given. |
 | `App.Audio.cs` Play / Loop / Stop / Playing | Goes straight to the `Sound`, which skips the per-sample volume in `samples.txt`. | Goes through `SFX`, so the `samples.txt` volume applies. This is inferred: `SFX` keeps the DirectSound signature, which suggests the shipped `App` called it. Check against the exe in Phase 5. |
 | `Voice.cs` Play | `Play( volume, 0 )`, where 0 is the FMOD loop flag. | In DirectSound that argument was the channel, so voices play on channel 0. |
 | `MusicHandler.cs` Play | Starts a track at volume 1.0, so the music volume option only applies after it is changed. | Starts at `m_volume_scale`, as in the commented-out shipped call `music->Play( m_last, m_volume_scale )`. |

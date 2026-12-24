@@ -346,7 +346,6 @@ namespace Iridium
 		JEng_Viewport m_viewport;
 		Input_Devices         m_input;
 		Console       m_console = new Console();
-		Sound_System  m_sound;
 
 		// Frame timing
 		uint   m_frame_count;
@@ -367,10 +366,6 @@ namespace Iridium
 			m_input = new Input_Devices();
 			m_input.Initialize();
 
-			m_sound = new Sound_System();
-			if( !m_sound.Initialize( 1024 ) )
-				App.Error( true, "Failed to initialize the sound system\n" );
-
 			m_frame_count       = 0;
 			m_fps               = 0;
 			m_fps_timer         = new Timer();
@@ -386,7 +381,6 @@ namespace Iridium
 		public D3D_SwapChain Get_Swap_Chain()    { return( m_d3d_swap_chain ); }
 		public JEng_Viewport Get_Viewport( uint index ) { return( m_viewport ); }
 		public Input_Devices         Get_Input()         { return( m_input ); }
-		public Sound_System  Get_Sound_System()  { return( m_sound ); }
 		public uint          Get_FPS()           { return( m_fps ); }
 		public Console       Get_Console()       { return( m_console ); }
 

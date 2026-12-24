@@ -196,21 +196,21 @@ namespace Iridium
 			{
 				m_last = track.m_path;
 
-				Sound_System ss = App.app.m_jwin.Get_Sound_System();
+				Game_Audio audio = App.app.m_audio;
 
-				if( ss != null )
+				if( audio != null )
 				{
 					if( m_stream != null )
 					{
-						m_stream.Stop_All();
+						m_stream.Stop();
 						m_stream.Free();
 						m_stream = null;
 					}
 
 					if( track.m_clip != null )
-						m_stream = ss.Load( track.m_clip, SType.ST_Stream, SoundDefs.SF_Loop | SoundDefs.SF_RAW_Path );
+						m_stream = audio.Load_Music( track.m_clip );
 					else
-						m_stream = ss.Load( m_last, SType.ST_Stream, SoundDefs.SF_Loop | SoundDefs.SF_RAW_Path );
+						m_stream = audio.Load_Music( m_last );
 
 					if( m_stream != null )
 					{

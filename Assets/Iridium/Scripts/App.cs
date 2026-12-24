@@ -54,6 +54,7 @@ namespace Iridium
 		public Timer            m_splash_fade;
 		public GFX_Array        m_gfx;
 		public Sounds           m_sounds;
+		public Game_Audio       m_audio;
 		public GMode            m_gmode;
 		public uint             m_shake_screen;
 		public uint             m_dynamic_smoke;
@@ -391,8 +392,7 @@ namespace Iridium
 			Effect_Ripple.Screen_Copy( true );		// the renderer asset as it was
 			Rumble.Stop();
 
-			if( (m_jwin != null) && (m_jwin.Get_Sound_System() != null) )
-				m_jwin.Get_Sound_System().Shutdown();
+			m_audio?.Shutdown();
 		}
 
 		// ==========================================================================================================
@@ -770,6 +770,7 @@ namespace Iridium
 			Open_Display( ref resx, ref resy );
 
 			m_jwin = new JEng_Window( resx, resy, m_hz );
+			m_audio = new Game_Audio();
 
 			Log( "Screen opened\n" );
 

@@ -32,7 +32,7 @@ namespace Iridium.EditorTools
 
 		static readonly HashSet<string> s_shared = new HashSet<string>
 		{
-			"App", "JEng_Window", "Sprite", "Texture", "Level", "Level_Data", "Level_Tiles", "Level_Tile_Layer", "NME_Handler",
+			"App", "Game_Window", "Sprite", "Texture", "Level", "Level_Data", "Level_Tiles", "Level_Tile_Layer", "NME_Handler",
 			"Coll_Handler", "NME_Formation", "NME_Formations", "SFX", "Sound_Handler", "Music_Handler", "Player",
 		};
 

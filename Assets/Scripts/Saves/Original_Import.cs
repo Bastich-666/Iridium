@@ -53,7 +53,7 @@ namespace Iridium
 		{
 			string marker;
 
-			JEng.Data_Path( out marker, MARKER, false );
+			Game_Files.Data_Path( out marker, MARKER, false );
 
 			if( (folder == null) || !Directory.Exists( folder ) || File.Exists( marker ) )
 				return;

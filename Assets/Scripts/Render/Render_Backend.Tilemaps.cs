@@ -60,9 +60,9 @@ namespace Iridium
 		}
 
 		// Sprite.Render's world matrix
-		public static Matrix4x4 World_Matrix( JEng_Window jwin, v2d pos, v2d size, float angle, uint flags, float depth )
+		public static Matrix4x4 World_Matrix( Game_Window window, v2d pos, v2d size, float angle, uint flags, float depth )
 		{
-			v2d sz = jwin.Get_Swap_Chain().Get_Size();
+			v2d sz = window.Get_Size();
 
 			// Convert % to pixels unless already in pixels
 			if( (flags & S_Pixels) == 0 )

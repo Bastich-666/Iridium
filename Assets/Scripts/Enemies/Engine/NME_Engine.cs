@@ -198,7 +198,7 @@ namespace Iridium
 				v.Rotate( -m_rot );
 
 				// Apply
-				v   *= app.m_jwin.Get_Time_Scale();
+				v   *= app.m_window.Get_Time_Scale();
 
 				app.m_player.m_vec -= v;
 			}

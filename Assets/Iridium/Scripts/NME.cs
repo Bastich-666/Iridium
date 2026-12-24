@@ -342,7 +342,7 @@ namespace Iridium
 				}
 				else
 				{
-					vscale = 0.01f * app.m_jwin.Get_Time_Scale();
+					vscale = 0.01f * app.m_window.Get_Time_Scale();
 
 					if( vol > vscale )
 						vol -= vscale;

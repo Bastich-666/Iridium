@@ -204,7 +204,7 @@ namespace Iridium
 				}
 
 				r  = spd * 0.01f;
-				r *= app.m_jwin.Get_Time_Scale();
+				r *= app.m_window.Get_Time_Scale();
 
 				m_spin = Wrap_Angle( m_spin + r );
 

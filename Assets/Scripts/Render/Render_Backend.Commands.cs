@@ -1,7 +1,7 @@
 // --------------------------------------------------------------------------------------------------------------
 // Render backend, the recording half: the frame's draw list (refactor Phase 2).
 //
-// Sprite.Render, D3D_SwapChain.Clear_Depth_Stencil / Clear_Render_Target / Set_Render_Target append commands
+// Sprite.Render, Clear_Depth / Clear_Colour / Set_Target append commands
 // here during App.Update, in the order the C++ drew them. Render_Frame (Render_Backend.cs) turns them into Unity
 // renderers at the end of the update.
 //
@@ -24,7 +24,7 @@ namespace Iridium
 		public const int Z_On      = 1;
 		public const int Z_Reverse = 2;
 
-		// Render targets (the screen and JEng_Window's two glow buffers)
+		// Render targets (the screen and Game_Window's two glow buffers)
 		public const int T_Buffer  = 0;
 		public const int T_Glow_0  = 1;
 		public const int T_Glow_1  = 2;
@@ -97,7 +97,7 @@ namespace Iridium
 		static Sprite_VType[] s_vertices = new Sprite_VType[ 65536 ];
 		static int            s_vertex_count;
 
-		// Viewport (JEng_Viewport, 0-1 of the output with a top left origin) and glow buffer size (JEng_Window)
+		// Viewport (the letterbox, 0-1 of the output with a top left origin) and glow buffer size (Game_Window)
 		static Vector2        s_viewport_pos  = new Vector2( 0, 0 );
 		static Vector2        s_viewport_size = new Vector2( 1, 1 );
 		static int            s_glow_w = 1, s_glow_h = 1;

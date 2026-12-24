@@ -169,7 +169,7 @@ namespace Iridium
 			m_world_placed = false;
 
 			// Tilemap local units to the section vertex space: a tile centre (x, y) was at (x, -y) tiles there
-			v2d   sz   = app.m_jwin.Get_Swap_Chain().Get_Size();
+			v2d   sz   = app.m_window.Get_Size();
 			float tw   = app.m_level.m_tile_width  * sz.x;
 			float th   = app.m_level.m_tile_height * sz.y;
 			float cell = tm.layoutGrid.cellSize.x;
@@ -215,7 +215,7 @@ namespace Iridium
 		{
 			Render_Backend.Draw_State( flags, out int blend, out int zmode, out bool filter, out int mode );
 
-			Matrix4x4 world = Render_Backend.World_Matrix( App.app.m_jwin, pos, size, 0.0f, flags, 1.0f );
+			Matrix4x4 world = Render_Backend.World_Matrix( App.app.m_window, pos, size, 0.0f, flags, 1.0f );
 
 			Render_Backend.Draw_Tilemap( m_renderer, m_glow_mesh, m_tile_map, world, m_texture, RGBA.WHITE, blend, zmode, filter, mode );
 
@@ -234,7 +234,7 @@ namespace Iridium
 			m_world_scale = scale;
 			m_world_frame = Game_World.s_frame;
 
-			Game_World.Place_Layer( m_world, m_world_local, scale, App.app.m_jwin.Get_Swap_Chain().Get_Size() );
+			Game_World.Place_Layer( m_world, m_world_local, scale, App.app.m_window.Get_Size() );
 
 			if( !m_world_placed )
 			{
@@ -293,7 +293,7 @@ namespace Iridium
 
 					sp    = app.m_pos;
 					sp   *= scale;
-					sp.y /= app.m_jwin.Get_Swap_Chain().Get_Aspect();
+					sp.y /= app.m_window.Get_Aspect();
 					sp   -= new v2d(0.5f,0.5f);
 
 					// JSR - DEBUG - GLITCH - gap along the bottom and right edges
@@ -306,11 +306,11 @@ namespace Iridium
 
 						// Refactor (James): the Thrusters 2 style outline instead of the blurred glow. The layer goes into the
 						// glow buffer at its screen size (the buffer covers the whole screen), not the C++ eighth.
-						app.m_jwin.Glow_Setup();
+						app.m_window.Glow_Setup();
 						Render_Section( -sp, new v2d(scale, scale), S_Alpha|S_Filter|S_Reverse_Z|S_Clamp );
 
 						v2d pos = app.m_player.m_osp;
-						app.m_jwin.Glow_Outline( clr, pos );
+						app.m_window.Glow_Outline( clr, pos );
 					}
 
 					// Addition

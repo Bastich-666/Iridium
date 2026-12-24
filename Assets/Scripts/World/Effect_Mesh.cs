@@ -137,7 +137,7 @@ namespace Iridium
 			if( (m_gfx == null) || (m_gfx.m_vbuffer == null) || !Game_World.Active() )
 				return;
 
-			Matrix4x4 world = Render_Backend.World_Matrix( App.app.m_jwin, pos, new v2d(1,1), 0.0f, m_batch_flags, 1.0f );
+			Matrix4x4 world = Render_Backend.World_Matrix( App.app.m_window, pos, new v2d(1,1), 0.0f, m_batch_flags, 1.0f );
 			int       n     = System.Math.Min( m_gfx.Get_Count(), m_gfx.m_vbuffer.Length / 4 );
 
 			for( int f=0; f<n; f++ )

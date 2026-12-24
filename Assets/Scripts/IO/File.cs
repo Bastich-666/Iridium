@@ -6,7 +6,7 @@
 // char mapping (Latin-1) so every offset and length matches the original.
 //
 // Loading: the original first looks in the 7z resource (jeng->Get_File) then on disk. Here the
-// resource is the imported project data (JEng.Get_File: the text files linked in GameData) and disk
+// resource is the imported project data (Game_Files.Get_File: the text files linked in GameData) and disk
 // is the user data folder or an absolute path.
 //
 // The C++ reads data[length] (one past the end) in several places. For string sources that is the
@@ -82,13 +82,13 @@ namespace Iridium
 		public static uint Size( string filename )
 		{
 			// Resource file
-			uint len = JEng.Get_File_Size( filename );
+			uint len = Game_Files.Get_File_Size( filename );
 
 			if( len > 0 )
 				return( len );
 
 			// Disk based file
-			string path = JEng.Disk_Path( filename );
+			string path = Game_Files.Disk_Path( filename );
 
 			if( !File.Exists( path ) )
 				return( 0 );
@@ -98,10 +98,10 @@ namespace Iridium
 
 		public static bool Exists( string filename )
 		{
-			if( JEng.Get_File_Size( filename ) > 0 )
+			if( Game_Files.Get_File_Size( filename ) > 0 )
 				return( true );
 
-			return( File.Exists( JEng.Disk_Path( filename ) ) );
+			return( File.Exists( Game_Files.Disk_Path( filename ) ) );
 		}
 
 		public static bool End_Char( byte l, CF_Mode mode )
@@ -345,13 +345,13 @@ namespace Iridium
 			// Resource file
 			uint len;
 
-			len = JEng.Get_File_Size( filename );
+			len = Game_Files.Get_File_Size( filename );
 
 			if( len > 0 )
 			{
 				m_name = filename;
 
-				byte[] d = JEng.Get_File( filename );
+				byte[] d = Game_Files.Get_File( filename );
 
 				m_data   = d;
 				m_size   = (d != null) ? (uint)d.Length : 0;
@@ -373,7 +373,7 @@ namespace Iridium
 
 			try
 			{
-				byte[] d = File.ReadAllBytes( JEng.Disk_Path( filename ) );
+				byte[] d = File.ReadAllBytes( Game_Files.Disk_Path( filename ) );
 				Array.Copy( d, m_data, Math.Min( d.Length, (int)m_size ) );
 			}
 			catch( Exception )

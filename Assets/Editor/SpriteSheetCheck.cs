@@ -40,7 +40,7 @@ namespace Iridium.EditorTools
 			{
 				List<string> errors = new List<string>();
 				Sprite       parsed = ImportSpriteSheets.Parse( name, errors );
-				string       path   = JEng.Get_Texture_Path() + name + ".spr";
+				string       path   = Game_Files.Get_Texture_Path() + name + ".spr";
 				SpriteSheet  sheet  = GameData.Get().Find_Sprite_Sheet( path );
 				SpriteSet    set    = GameData.Get().Find_Sprite_Set( path );
 
@@ -94,7 +94,7 @@ namespace Iridium.EditorTools
 		static void Compare( string sheet, string path, object a, object b, Type type )
 		{
 			// Not state from the file
-			if( (path == ".m_jwin") || (path == ".m_version") )
+			if( (path == ".m_window") || (path == ".m_version") )
 				return;
 
 			if( (a == null) || (b == null) )

@@ -123,7 +123,7 @@ namespace Iridium
 			foreach( MusicTable.Track t in GameData.Get().m_music.m_tracks )
 				Add_Track( t.m_title, t.m_clip );
 
-			Config config = JEng.config;
+			Config config = Game_Files.config;
 			Param  param;
 
 			param = config.Find( "music_volume" );

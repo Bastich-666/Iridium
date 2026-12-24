@@ -370,7 +370,7 @@ namespace Iridium
 
 			for( i=0; i<MAX_Save_States; i++ )
 			{
-				JEng.Data_Path( out fname, "slot " + i + ".dat", true );
+				Game_Files.Data_Path( out fname, "slot " + i + ".dat", true );
 
 				if( CFile.Exists( fname ) )
 				{
@@ -397,7 +397,7 @@ namespace Iridium
 
 				m_state[ slot ].Encode();
 
-				JEng.Data_Path( out fname, "slot " + slot + ".dat", false );
+				Game_Files.Data_Path( out fname, "slot " + slot + ".dat", false );
 
 				m_state[ slot ].Save( fname );
 			}
@@ -407,7 +407,7 @@ namespace Iridium
 				{
 					if( m_state[ i ] != null )
 					{
-						JEng.Data_Path( out fname, "slot " + i + ".dat", false );
+						Game_Files.Data_Path( out fname, "slot " + i + ".dat", false );
 
 						m_state[ i ].Save( fname );
 					}

@@ -29,7 +29,7 @@ namespace Iridium
 		{
 			float tscale;
 
-			tscale      = app.m_jwin.Get_Time_Scale();
+			tscale      = app.m_window.Get_Time_Scale();
 			m_hisc_spd += (app.m_controls.m_vertical * 0.0008f * tscale);
 			m_hisc_y   -= m_hisc_spd;
 
@@ -724,7 +724,7 @@ namespace Iridium
 			}
 
 			// Update the explsion effects
-			float tscale = m_jwin.Get_Time_Scale();
+			float tscale = m_window.Get_Time_Scale();
 
 			m_explosions.Update( tscale );
 			m_shockwaves.Update( tscale );
@@ -740,7 +740,7 @@ namespace Iridium
 			float       t;
 
 			l    = m_player.m_level >> 2;
-			kb   = m_jwin.Get_Input().Get_Keyboard();
+			kb   = m_window.Get_Input().Get_Keyboard();
 			key  = false;
 			end  = false;
 

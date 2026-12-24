@@ -137,7 +137,7 @@ namespace Iridium
 				g  = app.m_gfx[ GFX_Player_Orb ];
 				nc = (uint)g.Get_Num_Cells();
 				sz = new v2d(0.025f, -1.0f);
-				a  = app.m_jwin.Get_Swap_Chain().Get_Aspect();
+				a  = app.m_window.Get_Aspect();
 
 				for( i=0; i<lvl; i++ )
 				{
@@ -347,7 +347,7 @@ namespace Iridium
 				clr = RGBA.WHITE;
 
 			g  = app.m_gfx[ GFX_Player_OutRig ];
-			a  = app.m_jwin.Get_Swap_Chain().Get_Aspect();
+			a  = app.m_window.Get_Aspect();
 
 			if( m_type == ORT_Beam )
 				sz = new v2d(0.035f, -1.0f);
@@ -1147,7 +1147,7 @@ namespace Iridium
 			m_osp  = m_pos - app.m_pos;
 			m_osp *= (1.0f + app.m_level.m_bottom_offset);
 
-			m_osp.y /= app.m_jwin.Get_Swap_Chain().Get_Aspect();
+			m_osp.y /= app.m_window.Get_Aspect();
 			m_osp += new v2d(0.5f,0.5f);
 		}
 
@@ -1155,7 +1155,7 @@ namespace Iridium
 		public override void Tick( float tscale )
 		{
 			App         app = App.app;
-			Key_States kb  = app.m_jwin.Get_Input().Get_Keyboard();
+			Key_States kb  = app.m_window.Get_Input().Get_Keyboard();
 
 			// The DBG_Start / DBG_Log F3 timing logs from the original are debug only and are not ported
 
@@ -1405,7 +1405,7 @@ namespace Iridium
 
 			// Clamp player location
 			float ho = app.m_level.m_bottom_offset + m_size.x;
-			float vo = ho * app.m_jwin.Get_Swap_Chain().Get_Aspect();
+			float vo = ho * app.m_window.Get_Aspect();
 
 			ho *= 0.5f;
 			vo *= 0.5f;

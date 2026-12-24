@@ -160,7 +160,7 @@ namespace Iridium
 			m_systems = new Object[ m_num_systems ];
 
 			// Load m_num_attach object definitions
-			aspect = app.m_jwin.Get_Viewport(0xffffffff).Get_Aspect();
+			aspect = app.m_window.Get_Viewport_Aspect();
 
 			for( i=0; i<m_num_systems; )
 			{

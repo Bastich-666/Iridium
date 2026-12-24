@@ -3,7 +3,7 @@
 //
 // Real time (wall clock), independent of tscale. Built on Stopwatch ticks, which on Windows are the
 // QueryPerformanceCounter values the original used. As in the original the counter is cached and
-// only refreshed by Timer.Update() (called once per frame by JEng_Window.Update_Timer).
+// only refreshed by Timer.Update() (called once per frame by Game_Window.Update_Timer).
 //
 // Original: J-Eng-5 (c) J.S.Roberts 2002 - 2019
 // --------------------------------------------------------------------------------------------------------------

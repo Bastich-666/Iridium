@@ -77,7 +77,7 @@ namespace Iridium
 		// The output's height over its width (as App.Get_OSP divides by it)
 		static float Aspect()
 		{
-			return( App.app.m_jwin.Get_Swap_Chain().Get_Aspect() );
+			return( App.app.m_window.Get_Aspect() );
 		}
 
 		// An object's depth factor from its m_scale (as App.Get_OSP)

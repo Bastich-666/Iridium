@@ -599,7 +599,7 @@ namespace Iridium
 			Menu_Item itm;
 			uint      v;
 
-			i  = m_jwin.Get_Input();
+			i  = m_window.Get_Input();
 			if( m_menu.m_selected )
 				i.Refresh();
 
@@ -838,7 +838,7 @@ namespace Iridium
 
 			height = 0.055f;
 			scale  = 0.0375f;
-			i = m_jwin.Get_Input().Get_Num_Controllers();
+			i = m_window.Get_Input().Get_Num_Controllers();
 			j = (uint)m_controls.m_joypad_index;
 			g_joypad   .Add( (uint)MI_Joypad,        new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          j,                   i,                     0, null, 0          );
 			g_joypad   .Add( (uint)MI_Joypad_Left,   new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          0,                   0,                     0, null, 0          );
@@ -967,7 +967,7 @@ namespace Iridium
 		// ==========================================================================================================
 		public uint Key_Pressed()
 		{
-			Key_States kb = m_jwin.Get_Input().Get_Keyboard();
+			Key_States kb = m_window.Get_Input().Get_Keyboard();
 			uint        i,k;
 
 			if( kb != null )
@@ -1117,7 +1117,7 @@ namespace Iridium
 				return;
 
 			v2d   vec  = m_logo_pos - pos;
-			float spd  = 0.01f * m_jwin.Get_Time_Scale();
+			float spd  = 0.01f * m_window.Get_Time_Scale();
 			float spd2 = spd * spd;
 
 			if( vec.Magnitude2() < spd2 )
@@ -1254,7 +1254,7 @@ namespace Iridium
 			switch( m_mode )
 			{
 				case C_Main_Menu:
-					id = m_menu.Update( m_jwin, m_controls.m_simple );
+					id = m_menu.Update( m_window, m_controls.m_simple );
 
 					if( id != 0xffffffff )
 						m_timer.Set_Seconds( 30.0f );
@@ -1340,7 +1340,7 @@ namespace Iridium
 					break;
 
 				case MI_Exit:
-					JEng.Close();
+					Game_Window.Close();
 					break;
 
 				case MI_Proximity:

@@ -25,7 +25,7 @@ namespace Iridium
 			m_texture  = texture;
 		}
 
-		// Stands for one of JEng_Window's glow buffers (0 or 1) in the draw list. Render_Backend draws each glow
+		// Stands for one of Game_Window's glow buffers (0 or 1) in the draw list. Render_Backend draws each glow
 		// sequence into render textures of its own, so this has no texture of its own (refactor Phase 2).
 		public Texture( int glow_buffer )
 		{

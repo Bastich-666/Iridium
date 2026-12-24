@@ -20,7 +20,7 @@ namespace Iridium
 	{
 		static AudioClip Clip( string path )
 		{
-			return( JEng.Get_Asset( path ) as AudioClip );
+			return( Game_Files.Get_Asset( path ) as AudioClip );
 		}
 
 		// ==========================================================================================================

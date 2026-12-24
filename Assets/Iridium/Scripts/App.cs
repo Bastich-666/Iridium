@@ -5,7 +5,7 @@
 // Description: Main application setup and control
 //
 // App is the single MonoBehaviour driver. Unity's Update() stands in for jeng->Run(): it begins the JEng frame
-// then calls App::Update( jwin ) and App::Render( jwin ) exactly as the JEng window callbacks did.
+// then calls App::Update( window ) and App::Render( window ) exactly as the JEng window callbacks did.
 // --------------------------------------------------------------------------------------------------------------
 
 using System;
@@ -43,8 +43,7 @@ namespace Iridium
 		public const string version = "v1.2";
 
 		// Members (App.h order). D3D_Adapter, Resolutions and Mode are display setup handled by Unity.
-		public JEng_Window      m_jwin;
-		public JEng_Viewport    m_viewport;
+		public Game_Window      m_window;
 		public bool             m_full, m_vsync, m_borderless;
 		public int              m_device, m_display, m_hz;
 		public Resolutions      m_resolutions;
@@ -155,8 +154,8 @@ namespace Iridium
 		{
 			app = this;
 
-			JEng.Setup_Data_Path( "Nebula-Design", "Iridium" );
-			JEng.Initialize( "config.txt" );
+			Game_Files.Setup_Data_Path( "Nebula-Design", "Iridium" );
+			Game_Files.Initialize( "config.txt" );
 
 			Construct();
 			Init();
@@ -167,12 +166,12 @@ namespace Iridium
 		// Update does what comes before them, LateUpdate what comes after them and draws.
 		void Update()
 		{
-			if( m_jwin == null )
+			if( m_window == null )
 				return;
 
-			m_jwin.Begin_Frame();
+			m_window.Begin_Frame();
 
-			Update( m_jwin );
+			Update( m_window );
 		}
 
 		// --------------------------------------------------------------------------------------------------------------
@@ -182,7 +181,7 @@ namespace Iridium
 
 		void Check_Layout()
 		{
-			v2d size = m_jwin.Get_Swap_Chain().Get_Size();
+			v2d size = m_window.Get_Size();
 
 			if( (size.x == m_layout_size.x) && (size.y == m_layout_size.y) )
 				return;
@@ -206,16 +205,16 @@ namespace Iridium
 		// ==========================================================================================================
 		void LateUpdate()
 		{
-			if( m_jwin == null )
+			if( m_window == null )
 				return;
 
-			Late_Update( m_jwin );
+			Late_Update( m_window );
 
 			Check_Layout();
 
 			// Refactor Phase 6: the views shown while rendering are the ones on the UI
 			UI_Screen.Begin_Frame();
-			Render( m_jwin );
+			Render( m_window );
 			UI_Screen.End_Frame( Render_Backend.Viewport );
 
 			// Refactor Phase 5: the GameObjects follow this frame's objects
@@ -231,7 +230,7 @@ namespace Iridium
 			             (m_rumble != 0) && ((m_mode == IMode.C_Active) || (m_mode == IMode.C_Die)),
 			             ((m_mode == IMode.C_Active) && m_controls.m_overload_charging) ? m_controls.m_overload_value : 0.0f );
 
-			m_jwin.End_Frame();
+			m_window.End_Frame();
 		}
 
 		// --------------------------------------------------------------------------------------------------------------
@@ -249,7 +248,7 @@ namespace Iridium
 		float         m_after_tscale;
 
 		// --------------------------------------------------------------------------------------------------------------
-		public void Late_Update( JEng_Window jwin )
+		public void Late_Update( Game_Window window )
 		{
 			// Any object that has not stepped itself, then the removals
 			if( Game_Clock.s_running )
@@ -316,7 +315,7 @@ namespace Iridium
                 UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset;
 
             if( urp != null )
-                urp.msaaSampleCount = JEng.Get_MSAA() ? 4 : 1;
+                urp.msaaSampleCount = Game_Files.Get_MSAA() ? 4 : 1;
         #endif
         }
 
@@ -332,7 +331,7 @@ namespace Iridium
 			{
 				string fname;
 
-				JEng.Data_Path( out fname, "config.txt", false );
+				Game_Files.Data_Path( out fname, "config.txt", false );
 
 				try
 				{
@@ -348,7 +347,7 @@ namespace Iridium
 						f.Write( "vsync             " + (m_vsync           ? "true" : "false") + "\n" );
 						f.Write( "borderless        " + (m_borderless      ? "true" : "false") + "\n" );
 						f.Write( "hz                " + m_hz                                  + "\n" );
-						f.Write( "MSAA              " + (JEng.Get_MSAA()   ? "true" : "false") + "\n" );
+						f.Write( "MSAA              " + (Game_Files.Get_MSAA()   ? "true" : "false") + "\n" );
 
 						m_music.Save( f );
 
@@ -391,7 +390,7 @@ namespace Iridium
 		void OnDestroy()
 		{
 			Render_Backend.Shutdown();
-			m_jwin?.Get_Console().Close();
+			m_window?.Get_Console().Close();
 			Effect_Ripple.Screen_Copy( true );		// the renderer asset as it was
 			Rumble.Stop();
 
@@ -442,8 +441,7 @@ namespace Iridium
 			m_resolutions  = new Resolutions();
 
 			// Constructor body
-			m_jwin         = null;
-			m_viewport     = null;
+			m_window         = null;
 			m_full         = false;
 			m_vsync        = true;
 			m_borderless   = false;
@@ -570,7 +568,7 @@ namespace Iridium
 
 		public static Sprite Safe_GFX_Loader( string filename )
 		{
-			Sprite gfx = new Sprite( app.m_jwin );
+			Sprite gfx = new Sprite( app.m_window );
 
 			if( gfx.Load( filename ) )
 				return( gfx );
@@ -617,7 +615,7 @@ namespace Iridium
 			int   resx = 1280, resy = 720;		// C# needs them set on the fatal error path
 			Param param;
 
-			Config config = JEng.config;
+			Config config = Game_Files.config;
 
 			// Find which device and which display to use (usually 0 and 0 as most people only have 1 screen)
 			param = config.Find( "device" );
@@ -772,7 +770,7 @@ namespace Iridium
 
 			Open_Display( ref resx, ref resy );
 
-			m_jwin = new JEng_Window( resx, resy, m_hz );
+			m_window = new Game_Window( resx, resy, m_hz );
 			m_audio = new Game_Audio();
 
 			Log( "Screen opened\n" );
@@ -781,13 +779,12 @@ namespace Iridium
 			float vph = ((float)resx / 16.0f) * 9.0f;
 			vph /= (float)resy;
 
-			m_viewport = m_jwin.Get_Viewport( 0 );
-			m_viewport.Set_Size( new v2d(1,vph) );
+			m_window.Set_Viewport_Size( new v2d(1,vph) );
 
 			// The console window is created with the JEng window in the original. It needs the sprite loader, so
 			// it is initialised here, just before App hooks into it.
-			Console console = m_jwin.Get_Console();
-			console.Init( m_jwin );
+			Console console = m_window.Get_Console();
+			console.Init( m_window );
 			console.m_unknown = con_catch_all;
 			con_cheat.Add( console );
 
@@ -883,7 +880,7 @@ namespace Iridium
 		}
 
 		// ==========================================================================================================
-		public void Render( JEng_Window jwin )
+		public void Render( Game_Window window )
 		{
 			// Render according to mode
 			switch( m_mode )
@@ -941,17 +938,17 @@ namespace Iridium
 				case C_Active:
 				case C_Die:
 				case C_Delay:
-					Render_Game( jwin );
+					Render_Game( window );
 					Render_HUD();
 					break;
 
 				case C_Dead:
-					Render_Game( jwin );
+					Render_Game( window );
 					Render_Game_Over();
 					break;
 
 				case C_Quit:
-					Render_Game( jwin );
+					Render_Game( window );
 					Render_HUD();
 
 					m_menu.Render();
@@ -960,17 +957,17 @@ namespace Iridium
 					break;
 
 				case C_Shop:
-					Render_Shop( jwin );
+					Render_Shop( window );
 					break;
 
 				case C_Complete:
-					Render_Complete( jwin );
+					Render_Complete( window );
 					break;
 			}
 		}
 
 		// ==========================================================================================================
-		public void Update( JEng_Window jwin )
+		public void Update( Game_Window window )
 		{
 			Key_States kb;
 			uint        id;
@@ -1063,7 +1060,7 @@ namespace Iridium
 				case C_Delay:
 					if( m_mode == C_Active )
 					{
-						kb = m_jwin.Get_Input().Get_Keyboard();
+						kb = m_window.Get_Input().Get_Keyboard();
 
 						if( (m_controls.m_pause == 1) || ((kb != null) && (kb.m_key[ DIK.DIK_ESCAPE ].Released() != 0)) )
 						{
@@ -1090,7 +1087,7 @@ namespace Iridium
 					break;
 
 				case C_Quit:
-					id = m_menu.Update( m_jwin, m_controls.m_simple );
+					id = m_menu.Update( m_window, m_controls.m_simple );
 
 					switch( (MI)id )
 					{

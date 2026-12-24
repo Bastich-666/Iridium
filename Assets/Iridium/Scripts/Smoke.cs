@@ -70,7 +70,7 @@ namespace Iridium
 						spr    = app.m_gfx[ (scl > 1.06) ? GFX_Smoke : GFX_Smoke_Back ];
 						rot    = (D45 * pct) + m_bang;
 
-						m_osp.y /= app.m_jwin.Get_Swap_Chain().Get_Aspect();
+						m_osp.y /= app.m_window.Get_Aspect();
 						m_osp   += new v2d( 0.5f, 0.5f );
 
 						int   f;
@@ -108,7 +108,7 @@ namespace Iridium
 			float sz  = m_size + (pct * m_expansion);
 			RGBA  clr = new RGBA( 1,1,1, (float)Math.Sin( pct*D180 ) * 0.3f );
 
-			osp.y /= app.m_jwin.Get_Swap_Chain().Get_Aspect();
+			osp.y /= app.m_window.Get_Aspect();
 			osp   += new v2d( 0.5f, 0.5f );
 
 			Effect_Mesh mesh = Effect_Looks.Mesh( app.m_gfx[ air ? GFX_Smoke : GFX_Smoke_Back ], BATCH, air ? "Smoke" : "Smoke (ground)" );

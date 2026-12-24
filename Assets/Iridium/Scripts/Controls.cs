@@ -157,7 +157,7 @@ namespace Iridium
 			string fname;
 
 			// Global camera controls
-			JEng.Data_Path( out fname, "controls.txt", true );
+			Game_Files.Data_Path( out fname, "controls.txt", true );
 
 			if( config.Load( fname ) )
 			{
@@ -176,15 +176,15 @@ namespace Iridium
 				Assign_Key( ref m_map[ KY_Pause ], "key_pause" );
 
 				p = config.Find( "pad_index" );
-				if( (p != null) && (app.m_jwin != null) )
+				if( (p != null) && (app.m_window != null) )
 				{
 					m_joypad_index   = (int)p.m_dword;
-					m_joypad         = app.m_jwin.Get_Input().Get_Controller( m_joypad_index );
+					m_joypad         = app.m_window.Get_Input().Get_Controller( m_joypad_index );
 
 					if( m_joypad == null )
 					{
 						m_joypad_index = 0;
-						m_joypad       = app.m_jwin.Get_Input().Get_Controller( m_joypad_index );
+						m_joypad       = app.m_window.Get_Input().Get_Controller( m_joypad_index );
 					}
 				}
 
@@ -211,7 +211,7 @@ namespace Iridium
 		{
 			string fname;
 
-			JEng.Data_Path( out fname, "controls.txt", false );
+			Game_Files.Data_Path( out fname, "controls.txt", false );
 
 			try
 			{
@@ -247,7 +247,7 @@ namespace Iridium
 
 				f.Append( "\n" );
 
-				string path = JEng.Disk_Path( fname );
+				string path = Game_Files.Disk_Path( fname );
 
 				Directory.CreateDirectory( Path.GetDirectoryName( path ) );
 				File.WriteAllBytes( path, CFile.s_enc.GetBytes( f.ToString() ) );
@@ -281,7 +281,7 @@ namespace Iridium
 
 			if( app.m_mode != C_Active )
 			{
-				Console console = app.m_jwin.Get_Console();
+				Console console = app.m_window.Get_Console();
 
 				if( !console.Get_State() )
 					return;
@@ -383,7 +383,7 @@ namespace Iridium
 				}
 			}
 
-			if( m_input.Click_Pressed() && app.m_jwin.Get_Console().Get_State() )
+			if( m_input.Click_Pressed() && app.m_window.Get_Console().Get_State() )
 				m_simple |= MC_Select;
 
 			if( m_input.Back_Released() )

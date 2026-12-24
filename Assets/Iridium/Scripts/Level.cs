@@ -448,7 +448,7 @@ namespace Iridium
 			if( e.m_map == null )
 				App.Error( true, "Unable to load: " + e.m_name );
 
-			m_tiles = new Level_Tiles( e.m_map, e.m_grids, app.m_jwin );
+			m_tiles = new Level_Tiles( e.m_map, e.m_grids, app.m_window );
 
 			m_seed      = e.m_seed;
 			m_stars     = e.m_stars;
@@ -617,7 +617,7 @@ namespace Iridium
 			uint i;
 
 			// Tiles On Screen
-			m_tos_h = (uint)( (float)m_tos_v / app.m_jwin.Get_Swap_Chain().Get_Aspect() );
+			m_tos_h = (uint)( (float)m_tos_v / app.m_window.Get_Aspect() );
 			m_pos_h = m_tos_h * 64;
 
 			// Tiles size in screen percentages

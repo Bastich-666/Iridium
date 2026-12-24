@@ -55,7 +55,7 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public Level_Tiles( Level_Map map, Level_Grids grids, JEng_Window jwin ) : this()
+		public Level_Tiles( Level_Map map, Level_Grids grids, Game_Window window ) : this()
 		{
 			if( (grids == null) || (grids.m_width != map.m_width) || (grids.m_height != map.m_height) || (grids.m_num_layers != map.m_tile_layers.Length) )
 				App.Error( true, "Level grids missing or out of date for \"" + map.name + "\" (run Iridium > Bake Level Grids)" );
@@ -68,7 +68,7 @@ namespace Iridium
 
 			if( (map.m_tilesets != null) && (map.m_tilesets.Length > 0) && !string.IsNullOrEmpty( map.m_tilesets[ 0 ].m_gfx ) )
 			{
-				m_gfx = new Sprite( jwin );
+				m_gfx = new Sprite( window );
 
 				if( !m_gfx.Load( map.m_tilesets[ 0 ].m_gfx ) )
 					App.Error( false, "Unable to load texture \"" + map.m_tilesets[ 0 ].m_gfx + "\"\n" );

@@ -101,7 +101,7 @@ namespace Iridium
 	// ==============================================================================================================
 	public partial class Sprite
 	{
-		JEng_Window     m_jwin;
+		Game_Window     m_window;
 
 		string          m_sprite_name;
 
@@ -135,9 +135,9 @@ namespace Iridium
 		uint            m_flags;
 
 		// --------------------------------------------------------------------------------------------------------------
-		public Sprite( JEng_Window jwin )
+		public Sprite( Game_Window window )
 		{
-			m_jwin            = jwin;
+			m_window            = window;
 
 			m_sprite_name     = null;
 
@@ -361,24 +361,6 @@ namespace Iridium
 			return( new v2d(0,0) );
 		}
 
-		public v2d Get_Screen_Size( uint texture, uint cell )
-		{
-			D3D_SwapChain sc = m_jwin.Get_Swap_Chain();
-			Texture       t  = Get_Texture( (int)texture );
-			Sprite_Cell   c  = Get_Cell( (int)cell );
-
-			if( (t != null) && (c != null) )
-			{
-				v2d ssz = new v2d(1,1) / sc.Get_Size();
-				v2d tsz = t.Get_Size();
-				v2d psz = ssz * tsz * c.size;
-
-				return( psz );
-			}
-
-			return( new v2d(0,0) );
-		}
-
 		// --------------------------------------------------------------------------------------------------------------
 		// Disk
 		// --------------------------------------------------------------------------------------------------------------
@@ -388,7 +370,7 @@ namespace Iridium
 		// as a missing file did.
 		public bool Load( string filename )
 		{
-			string      path  = JEng.Get_Texture_Path() + filename + ".spr";
+			string      path  = Game_Files.Get_Texture_Path() + filename + ".spr";
 			SpriteSheet sheet = GameData.Get().Find_Sprite_Sheet( path );
 			SpriteSet   set   = (sheet == null) ? GameData.Get().Find_Sprite_Set( path ) : null;
 
@@ -435,29 +417,6 @@ namespace Iridium
 			return( -1 );
 		}
 
-		public float Calculate_Width( float height, uint texture = 0 )
-		{
-			Texture       tex    = Get_Texture( (int)texture );
-			JEng_Viewport vport  = m_jwin.Get_Viewport( 0xffffffff );
-			float         aspect = (vport != null) ? vport.Get_Aspect() : 1.0f;
-
-			float width = aspect * (height / (tex.Get_Height() / tex.Get_Width()) );
-
-			return( width );
-		}
-
-		// auto height generation
-		public float Calculate_Height( float width, uint texture = 0 )
-		{
-			Texture       tex    = Get_Texture( (int)texture );
-			JEng_Viewport vport  = m_jwin.Get_Viewport( 0xffffffff );
-			float         aspect = (vport != null) ? vport.Get_Aspect() : 1.0f;
-
-			float height = aspect * (width / (tex.Get_Width() / tex.Get_Height() ) );
-
-			return( height );
-		}
-
 		// --------------------------------------------------------------------------------------------------------------
 		// frame  - frame to write to
 		// cell   - cell to use
@@ -487,9 +446,7 @@ namespace Iridium
 		// shared by the batch and by an object's own renderer in the game world (Object_Look)
 		public void Quad( Sprite_Cell cell, v2d pos, v2d size, float angle, RGBA[] clr, uint flags, v3d[] rect, Sprite_VType[] dst, int index )
 		{
-			D3D_SwapChain swap   = m_jwin.Get_Swap_Chain();
-			JEng_Viewport vport  = m_jwin.Get_Viewport( 0xffffffff );
-			float         aspect = (vport != null) ? vport.Get_Aspect() : 1.0f;
+			float aspect = m_window.Get_Viewport_Aspect();
 
 			// auto height generation
 			if( size.y < 0.0f )
@@ -561,7 +518,7 @@ namespace Iridium
 			}
 			else
 			{
-				sz     = swap.Get_Size();
+				sz     = m_window.Get_Size();
 				offset = pos * sz;
 
 				rect[0].Mul( sz );
@@ -839,7 +796,7 @@ namespace Iridium
 			l   = (uint)str.Length;
 			i   = 0;
 			len = 0.0f;
-			sz  = m_jwin.Get_Swap_Chain().Get_Size();
+			sz  = m_window.Get_Size();
 
 			{
 				// Adjust scale so 1.0 give a full screen height letter
@@ -941,7 +898,7 @@ namespace Iridium
 			len = Length( str, scale, true, fixed_width );
 
 			// Adjust scale so 1.0 give a full screen height letter
-			sz     = m_jwin.Get_Swap_Chain().Get_Size();
+			sz     = m_window.Get_Size();
 			scale *= sz.y / ((m_bottom_line - m_top_line) * 1.25f);
 
 			// Convert % to pixels
@@ -974,7 +931,7 @@ namespace Iridium
 			// Tab size in % or pixels
 			float st = S_Tab;
 
-			st *= m_jwin.Get_Swap_Chain().Get_Size().x;
+			st *= m_window.Get_Size().x;
 
 			// Store start X
 			sx = pos.x;
@@ -1138,7 +1095,7 @@ namespace Iridium
 			// Render state and world matrix (shared with the Tilemap draws, refactor Phase 3)
 			Render_Backend.Draw_State( flags, out int blend, out int zmode, out bool filter, out int mode );
 
-			Matrix4x4 world = Render_Backend.World_Matrix( m_jwin, pos, size, angle, flags, depth );
+			Matrix4x4 world = Render_Backend.World_Matrix( m_window, pos, size, angle, flags, depth );
 
 			Texture   tex = (m_textures != null) && (texture < m_num_textures) ? m_textures[ texture ] : null;
 
@@ -1180,7 +1137,7 @@ namespace Iridium
 		// --------------------------------------------------------------------------------------------------------------
 		// Misc
 		// --------------------------------------------------------------------------------------------------------------
-		public JEng_Window Get_Window()       { return( m_jwin ); }
+		public Game_Window Get_Window()       { return( m_window ); }
 		public v3d[]       Get_Rectangle()    { return( m_rect ); }
 		public string      Get_Name()         { return( m_sprite_name ); }
 		public void        Set_Name( string name ) { m_sprite_name = name; }

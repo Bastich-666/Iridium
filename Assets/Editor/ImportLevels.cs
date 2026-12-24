@@ -33,7 +33,7 @@ namespace Iridium.EditorTools
 		public const string TABLE_PATH   = "Assets/Tables/Levels.asset";
 		public const string TILE_PREFIX  = "tile ";
 
-		public const uint MAX_TLAYERS = 64;		// Level_Data.Load: m_data.Load( jwin, tmx, 64, 8 )
+		public const uint MAX_TLAYERS = 64;		// Level_Data.Load: m_data.Load( window, tmx, 64, 8 )
 		public const uint MAX_OLAYERS = 8;
 
 		// ----------------------------------------------------------------------------------------------------------
@@ -57,7 +57,7 @@ namespace Iridium.EditorTools
 		{
 			uint flags = TMX.TMX_flags;
 
-			JEng.s_import_root = ImportDataTables.ORIGINAL_ROOT;
+			Game_Files.s_import_root = ImportDataTables.ORIGINAL_ROOT;
 			TMX.TMX_flags      = TMX.TMX_Textures;		// as App sets it
 
 			try
@@ -66,7 +66,7 @@ namespace Iridium.EditorTools
 			}
 			finally
 			{
-				JEng.s_import_root = null;
+				Game_Files.s_import_root = null;
 				TMX.TMX_flags      = flags;
 			}
 		}

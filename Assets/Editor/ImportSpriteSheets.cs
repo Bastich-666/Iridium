@@ -45,7 +45,7 @@ namespace Iridium.EditorTools
 		// Names of the original .spr files, relative to data/textures without the extension ("resource/shadow")
 		public static List<string> Original_Names()
 		{
-			string        root  = ImportDataTables.ORIGINAL_ROOT + JEng.Get_Texture_Path();
+			string        root  = ImportDataTables.ORIGINAL_ROOT + Game_Files.Get_Texture_Path();
 			List<string>  names = new List<string>();
 
 			foreach( string file in Directory.GetFiles( root, "*.spr", SearchOption.AllDirectories ) )
@@ -67,7 +67,7 @@ namespace Iridium.EditorTools
 		// Parses one original .spr into a fresh sprite. null if the file is missing.
 		public static Sprite Parse( string name, List<string> errors )
 		{
-			JEng.s_import_root = ImportDataTables.ORIGINAL_ROOT;
+			Game_Files.s_import_root = ImportDataTables.ORIGINAL_ROOT;
 
 			try
 			{
@@ -77,7 +77,7 @@ namespace Iridium.EditorTools
 			}
 			finally
 			{
-				JEng.s_import_root = null;
+				Game_Files.s_import_root = null;
 			}
 		}
 
@@ -121,7 +121,7 @@ namespace Iridium.EditorTools
 					}
 
 					SpriteSheet parsed = ScriptableObject.CreateInstance<SpriteSheet>();
-					spr.Store_Sheet( parsed, JEng.Get_Texture_Path() + name + ".spr", errors );
+					spr.Store_Sheet( parsed, Game_Files.Get_Texture_Path() + name + ".spr", errors );
 
 					if( errors.Count > 0 )
 						logged++;

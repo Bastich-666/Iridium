@@ -161,16 +161,16 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public virtual bool Update( Menu_Controller menu, bool selected, JEng_Window jwin, uint controls )
+		public virtual bool Update( Menu_Controller menu, bool selected, Game_Window window, uint controls )
 		{
 			App   app     = App.app;
 			bool  changed = false;
-			float tscale  = jwin.Get_Time_Scale();
+			float tscale  = window.Get_Time_Scale();
 
 			// Keyboard activated
 			if( m_dik > 1 )
 			{
-				Key_States kb = jwin.Get_Input().Get_Keyboard();
+				Key_States kb = window.Get_Input().Get_Keyboard();
 
 				if( (kb != null) && kb.m_key[ m_dik ].Pressed() )
 				{
@@ -182,7 +182,7 @@ namespace Iridium
 			}
 
 			// Mouse activated
-			Mouse_State dxm = jwin.Get_Input().Get_Mouse();
+			Mouse_State dxm = window.Get_Input().Get_Mouse();
 
 			if( dxm != null )
 			{
@@ -407,11 +407,11 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public uint Update( Menu_Controller menu, JEng_Window jwin, uint controls )
+		public uint Update( Menu_Controller menu, Game_Window window, uint controls )
 		{
 			App   app = App.app;
 			uint  i, id  = 0xffffffff;
-			float tscale = jwin.Get_Time_Scale();
+			float tscale = window.Get_Time_Scale();
 
 			for( i=0, id=0xffffffff; i<MenuDefs.MAX_MENU_ITEMS; i++ )
 			{
@@ -419,14 +419,14 @@ namespace Iridium
 				{
 					if( i == m_index )
 					{
-						if( m_items[i].Update( menu, true, jwin, controls ) )
+						if( m_items[i].Update( menu, true, window, controls ) )
 						{
 							id = m_items[i].m_id;
 						}
 					}
 					else
 					{
-						m_items[ i ].Update( menu, false, jwin, controls );
+						m_items[ i ].Update( menu, false, window, controls );
 					}
 				}
 			}
@@ -473,7 +473,7 @@ namespace Iridium
 				}
 
 			// Mouse support
-			Mouse_State dxm = app.m_jwin.Get_Input().Get_Mouse();
+			Mouse_State dxm = app.m_window.Get_Input().Get_Mouse();
 
 			if( dxm != null )
 			{
@@ -588,7 +588,7 @@ namespace Iridium
 		public void Render()
 		{
 			App         app   = App.app;
-			Input_Devices       input = app.m_jwin.Get_Input();
+			Input_Devices       input = app.m_window.Get_Input();
 			Key_States kb    = (input != null) ? input.Get_Keyboard() : null;
 			Menu_Group  mg    = (m_index < MenuDefs.MAX_MENU_GROUPS) ? m_groups[ m_index ] : null;
 
@@ -663,7 +663,7 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public uint Update( JEng_Window jwin, uint controls )
+		public uint Update( Game_Window window, uint controls )
 		{
 			if( m_moving )
 				return( 0xffffffff );
@@ -676,7 +676,7 @@ namespace Iridium
 			m_pop_menu     = false;
 
 			if( m_index < MenuDefs.MAX_MENU_GROUPS )
-				id = m_groups[ m_index ].Update( this, jwin, controls );
+				id = m_groups[ m_index ].Update( this, window, controls );
 
 			return( id );
 		}

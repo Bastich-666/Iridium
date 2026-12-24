@@ -62,7 +62,7 @@ namespace Iridium.EditorTools
 			Camera cam = Game_World.World_Camera();
 
 			string s = "GAMEWORLD: units per game unit " + Game_World.Units() + ", tiles across " + app.m_level.m_tos_h +
-			           ", output " + app.m_jwin.Get_Swap_Chain().Get_Size().x + "x" + app.m_jwin.Get_Swap_Chain().Get_Size().y +
+			           ", output " + app.m_window.Get_Size().x + "x" + app.m_window.Get_Size().y +
 			           ", game camera " + app.m_pos.x + "," + app.m_pos.y + "\n";
 
 			s += "world camera at " + cam.transform.position + " fov " + cam.fieldOfView + " aspect " + cam.aspect + "\n";

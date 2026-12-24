@@ -29,7 +29,7 @@ namespace Iridium
 		{
 			App app = App.app;
 
-			m_gfx = new Sprite( app.m_jwin );
+			m_gfx = new Sprite( app.m_window );
 
 			if( (m_gfx == null) || !m_gfx.Load( font ) )
 			{
@@ -132,7 +132,7 @@ namespace Iridium
 		public virtual bool Update()
 		{
 			App   app    = App.app;
-			float tscale = app.m_jwin.Get_Time_Scale();
+			float tscale = app.m_window.Get_Time_Scale();
 
 			m_spd += app.m_controls.m_vertical * 0.0002f * tscale;
 

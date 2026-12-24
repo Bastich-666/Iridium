@@ -33,7 +33,7 @@ namespace Iridium
 
 		public static void Con( string output )
 		{
-			Console c = app.m_jwin.Get_Console();
+			Console c = app.m_window.Get_Console();
 
 			c.Print( output );
 		}

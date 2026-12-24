@@ -53,8 +53,8 @@ namespace Iridium
 
 			m_texture = (texture != null) ? texture.Get_Texture() : null;
 
-			Matrix4x4 world = Render_Backend.World_Matrix( App.app.m_jwin, new v2d(0,0), new v2d(1,1), 0.0f, flags, 1.0f );
-			v2d       sw    = App.app.m_jwin.Get_Swap_Chain().Get_Size();
+			Matrix4x4 world = Render_Backend.World_Matrix( App.app.m_window, new v2d(0,0), new v2d(1,1), 0.0f, flags, 1.0f );
+			v2d       sw    = App.app.m_window.Get_Size();
 			float     w     = Mathf.Max( 1.0f, sw.x );
 			float     h     = Mathf.Max( 1.0f, sw.y );
 

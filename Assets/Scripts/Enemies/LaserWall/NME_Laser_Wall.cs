@@ -223,7 +223,7 @@ namespace Iridium
 					// they fall short: Set_Frame_Ex scales an explicit size.y by the screen height, while Get_OSP spaces
 					// the ends in screen widths and by the wall's depth (scale + bottom offset). The beam length gets the
 					// same projection as its ends. m_size.y stays |v|, so the texture scroll is unchanged.
-					float len = (m_scale + app.m_level.m_bottom_offset) / app.m_jwin.Get_Swap_Chain().Get_Aspect();
+					float len = (m_scale + app.m_level.m_bottom_offset) / app.m_window.Get_Aspect();
 
 					osp = m_osp;
 					sz1 = new v2d(m_size.x*0.8f, m_size.y*len);

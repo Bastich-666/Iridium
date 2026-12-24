@@ -149,10 +149,10 @@ namespace Iridium.EditorTools
 			buf = "data/assemblies/" + assembly + ".ass";
 
 			// From the original folder (the project has no copies since refactor Phase 4b)
-			string root = JEng.s_import_root;
+			string root = Game_Files.s_import_root;
 			bool   ok;
 
-			JEng.s_import_root = ImportDataTables.ORIGINAL_ROOT;
+			Game_Files.s_import_root = ImportDataTables.ORIGINAL_ROOT;
 
 			try
 			{
@@ -160,7 +160,7 @@ namespace Iridium.EditorTools
 			}
 			finally
 			{
-				JEng.s_import_root = root;
+				Game_Files.s_import_root = root;
 			}
 
 			if( !ok )
@@ -552,7 +552,7 @@ namespace Iridium.EditorTools
 			f.Get_Line( out line, 512 );
 
 			// Load m_num_attach object definitions
-			aspect = app.m_jwin.Get_Viewport(0xffffffff).Get_Aspect();
+			aspect = app.m_window.Get_Viewport_Aspect();
 			i      = 0;
 
 			while( i < o.m_num_systems )

@@ -40,7 +40,7 @@ namespace Iridium
 		{
 			foreach( string ext in new[] { ".dds", ".png", ".jpg", ".bmp" } )
 			{
-				UnityEngine.Texture2D t = JEng.Get_Asset( JEng.Get_Texture_Path() + filename + ext ) as UnityEngine.Texture2D;
+				UnityEngine.Texture2D t = Game_Files.Get_Asset( Game_Files.Get_Texture_Path() + filename + ext ) as UnityEngine.Texture2D;
 
 				if( t != null )
 					return( t );
@@ -82,7 +82,7 @@ namespace Iridium
 			CFile  f = new CFile();
 			string buf;
 
-			buf = JEng.Get_Texture_Path() + filename + ".spr";
+			buf = Game_Files.Get_Texture_Path() + filename + ".spr";
 
 			if( !f.Load( buf ) )
 			{

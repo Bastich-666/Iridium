@@ -73,16 +73,8 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **Steam**: not ported. C++: `Steam.cpp`
 - **In-game editor**: out of scope. C++: `Editor.cpp`
 
-## JEng layer (port, to be removed)
+## JEng layer (port, to be removed): the maths
 
-- **Engine globals, window, viewport**: `jeng/JEng.cs`: `JEng`, `JEng_Window`, `JEng_Viewport`. JEng5: `JEng.cpp`, `D3D Device.cpp`
-- **TMX loader (editor only since 3f)**: `Assets/Editor/TMX/TMX.cs`: `TMX`, `TMX_TLayer`, `TMX_OLayer`, `TMX_Object`. JEng5: `TMX.cpp`
-- **Raw keys, mouse and pads** (not game controls): `new/Input/Raw_Input.cs` (`Input_Devices`, `Key_States`, `Mouse_State`, `Pad`), key codes in `new/Input/DIK.cs`
-- **Key map**: `jeng/KeyCon.cs`: `Key_Con`. JEng5: `Edit.cpp`
-- **Sound player**: `new/Audio/Sound.cs` (one sound and its channels), `new/Audio/Game_Audio.cs` (host object, cache, volume curve, mixer levels, music files), `Assets/Audio/Iridium.mixer` (Master, Music, Effects, Voice; set in `GameData.m_mixer`). The sliders reach it through `App.Apply_Volumes` (`port/App.Audio.cs`). JEng5: `Sound System.cpp` (DirectSound rules)
-- **Video stream**: `jeng/VLCStream.cs`: `VLC_Stream`. JEng5: `VLC Stream.cpp`
-- **Asset lookup**: `GameData` holds what the game reads by name (`m_text_files`, the videos; `Iridium > Link Data Files`), sheets and sets hold their textures. The editor importers look original paths up with `JEng.Get_Asset` (editor only). JEng5: none (port only)
-- **Timer**: `jeng/Timer.cs`: `Timer`. JEng5: `Misc/Timer.cpp`
 - **Maths, CRT rand**: `jeng/MiscMath.cs`: `MiscMath`. JEng5: `Math/Misc Math.cpp`
 - **Vectors**: `jeng/Vector.cs`: `v2d`, `v3d`. JEng5: `Math/Vector.cpp`
 - **Bounds, planes**: `jeng/Bounds.cs`: `AABB`, `CPlane`. JEng5: `Math/Bounds.cpp`, `Math/Plane.cpp`
@@ -93,6 +85,17 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 
 - **What the game reads and writes**: `new/IO/File.cs` (`CFile`, `CRT`, `Latin1`), `Config.cs` (`Config`, `Param`: the config and control files), `Misc.cs` (`Misc`: encryption and checksums of saves and hiscores). JEng5: `Misc/File.cpp`, `Config.cpp`, `Misc.cpp`, `Encryption.cpp`
 - **Importer-only parsing (editor only)**: `new/IO/Import/File_Import.cs` (`CFile`: CSV, XML, typed reads), `Token.cs` (`IOToken`), `Level_Text_Import.cs` (`LevelUtil`, `NMEUtil`, level task and override lines). The spawn settings parsers (`Spawn_*.Parse`) are under `UNITY_EDITOR` in their classes. JEng5: `Misc/Token.cpp`
+
+## Window, files, input and audio (Phase 8d)
+
+- **Game window**: `new/Game/Game_Window.cs` (`Game_Window`: output size, viewport, frame time step, input, console, screenshot), glow buffers in `new/Render/Window_Glow.cs`, `Timer` in `new/Game/Timer.cs`. JEng5: `JEng.cpp`, `D3D Device.cpp`, `Misc/Timer.cpp`
+- **Game files and config**: `new/IO/Game_Files.cs` (`Game_Files`: data paths, the text files by name, `config`). JEng5: `JEng.cpp`
+- **Video stream**: `new/Render/Video_Stream.cs`: `Video_Stream`. JEng5: `VLC Stream.cpp`
+- **Key map**: `new/Input/KeyCon.cs`: `Key_Con`. JEng5: `Edit.cpp`
+- **Raw keys, mouse and pads** (not game controls): `new/Input/Raw_Input.cs` (`Input_Devices`, `Key_States`, `Mouse_State`, `Pad`), key codes in `new/Input/DIK.cs`
+- **Sound player**: `new/Audio/Sound.cs` (one sound and its channels), `new/Audio/Game_Audio.cs` (host object, cache, volume curve, mixer levels, music files), `Assets/Audio/Iridium.mixer` (Master, Music, Effects, Voice; set in `GameData.m_mixer`). The sliders reach it through `App.Apply_Volumes` (`port/App.Audio.cs`). JEng5: `Sound System.cpp` (DirectSound rules)
+- **Asset lookup**: `GameData` holds what the game reads by name (`m_text_files`, the videos; `Iridium > Link Data Files`), sheets and sets hold their textures. The editor importers look original paths up with `Game_Files.Get_Asset` (editor only). JEng5: none (port only)
+- **TMX loader (editor only since 3f)**: `Assets/Editor/TMX/TMX.cs`: `TMX`, `TMX_TLayer`, `TMX_OLayer`, `TMX_Object`. JEng5: `TMX.cpp`
 
 ## Refactor: data (Phase 1, new)
 

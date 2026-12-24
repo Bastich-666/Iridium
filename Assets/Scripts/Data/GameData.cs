@@ -104,7 +104,7 @@ namespace Iridium
 				}
 			}
 
-			m_sheet_lookup.TryGetValue( JEng.Normalise( path ), out SpriteSheet sheet );
+			m_sheet_lookup.TryGetValue( Game_Files.Normalise( path ), out SpriteSheet sheet );
 
 			return( sheet );
 		}
@@ -123,7 +123,7 @@ namespace Iridium
 				}
 			}
 
-			m_set_lookup.TryGetValue( JEng.Normalise( path ), out SpriteSet set );
+			m_set_lookup.TryGetValue( Game_Files.Normalise( path ), out SpriteSet set );
 
 			return( set );
 		}

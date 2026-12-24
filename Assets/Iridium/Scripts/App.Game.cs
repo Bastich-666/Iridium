@@ -133,7 +133,7 @@ namespace Iridium
 		public void Render_Get_Ready()
 		{
 			// Render game
-			Render_Game( m_jwin );
+			Render_Game( m_window );
 			Render_HUD();
 		}
 
@@ -141,7 +141,7 @@ namespace Iridium
 		public void Update_Get_Ready()
 		{
 			// Get time scale
-			float tscale = m_jwin.Get_Time_Scale();
+			float tscale = m_window.Get_Time_Scale();
 
 			m_explosions.Update( tscale );
 			m_smoke.Update( tscale );
@@ -534,7 +534,7 @@ namespace Iridium
 		}
 
 		// --------------------------------------------------------------------------------------------------------------
-		public void Render_Game( JEng_Window jwin )
+		public void Render_Game( Game_Window window )
 		{
 			// Refactor Phase 5 step 2: what this draws is the game's picture, shown in a level by the world camera
 			Render_Backend.Begin_Game_Picture();
@@ -548,7 +548,7 @@ namespace Iridium
 			m_shields.Render();
 			m_shockwaves.Render();
 
-			jwin.Get_Swap_Chain().Clear_Depth_Stencil(0.0f);
+			Render_Backend.Clear_Depth( 0.0f );
 
 			Render_Ground_Objs();
 			Render_Assembly_Objs();
@@ -568,7 +568,7 @@ namespace Iridium
 			con_cheat.Real_Time();
 
 			// Get time scale
-			float tscale = m_jwin.Get_Time_Scale();
+			float tscale = m_window.Get_Time_Scale();
 
 			m_explosions.Update( tscale );
 			m_smoke.Update( tscale );
@@ -755,7 +755,7 @@ namespace Iridium
 
 				m_level.Setup( level );
 
-				m_top_edge    = 0.5f * m_jwin.Get_Swap_Chain().Get_Aspect();
+				m_top_edge    = 0.5f * m_window.Get_Aspect();
 				m_bottom_edge = (m_level.m_tile_width * (float)(m_level.m_map_height)) - m_top_edge;
 				m_right_edge  = m_level.m_tile_width * (float)(m_level.m_map_width);
 
@@ -1043,7 +1043,7 @@ namespace Iridium
 		{
 			v2d osp = Rel( pos ) * (scale + m_level.m_bottom_offset);
 
-			osp.y /= m_jwin.Get_Swap_Chain().Get_Aspect();
+			osp.y /= m_window.Get_Aspect();
 
 			return( osp );
 		}

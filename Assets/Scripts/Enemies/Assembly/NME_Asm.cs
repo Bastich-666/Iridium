@@ -356,7 +356,7 @@ namespace Iridium
 				m_lpos = m_pos;
 
 				// Apply spin
-				m_rot += m_spin * app.m_jwin.Get_Time_Scale() * m_assembly.m_efficiency;
+				m_rot += m_spin * app.m_window.Get_Time_Scale() * m_assembly.m_efficiency;
 
 				// Drift to a halt / crash to the floor
 				if( m_assembly.m_mode != BLM_Active )

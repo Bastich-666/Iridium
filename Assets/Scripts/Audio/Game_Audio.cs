@@ -138,7 +138,7 @@ namespace Iridium
 		// A built in track named by its original path first, then a plain file on disk
 		static AudioClip Find_Clip( string filename )
 		{
-			if( JEng.Normalise( filename ).StartsWith( "data/" ) )
+			if( Game_Files.Normalise( filename ).StartsWith( "data/" ) )
 			{
 				string name = Path.GetFileNameWithoutExtension( filename );
 
@@ -149,7 +149,7 @@ namespace Iridium
 				}
 			}
 
-			string path = JEng.Disk_Path( filename );
+			string path = Game_Files.Disk_Path( filename );
 
 			if( !File.Exists( path ) )
 				path = filename;

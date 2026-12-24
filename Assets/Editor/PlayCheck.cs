@@ -115,7 +115,7 @@ namespace Iridium.EditorTools
 
 				Directory.CreateDirectory( tmp );
 
-				typeof( JEng ).GetField( "s_path_data", BindingFlags.Static | BindingFlags.NonPublic ).SetValue( null, tmp );
+				typeof( Game_Files ).GetField( "s_path_data", BindingFlags.Static | BindingFlags.NonPublic ).SetValue( null, tmp );
 
 				app.m_controls.m_map    = new Controls().m_map;
 				app.m_controls.m_joypad = null;
@@ -266,23 +266,23 @@ namespace Iridium.EditorTools
 		{
 			Timer.s_manual_clock += Timer.Ticks_Per_Second() / 60;
 
-			JEng_Window jwin = app.m_jwin;
+			Game_Window window = app.m_window;
 
-			jwin.Begin_Frame();
+			window.Begin_Frame();
 
-			Feed_Keys( jwin.Get_Input().Get_Keyboard(), frame );
+			Feed_Keys( window.Get_Input().Get_Keyboard(), frame );
 			Feed_Device( frame );
 
-			app.Update( jwin );
+			app.Update( window );
 			if( (s_shuffle != null) && Game_Clock.s_running )
 				Step_Shuffled( app );
 
-			app.Late_Update( jwin );
-			app.Render( jwin );
+			app.Late_Update( window );
+			app.Render( window );
 
 			Objects.Sync_Transforms();
 
-			jwin.End_Frame();
+			window.End_Frame();
 		}
 
 		// Fire (right shift in the default map) held, released for 10 frames every 120; up and down on a 4 second
@@ -439,7 +439,7 @@ namespace Iridium.EditorTools
 			}
 
 			// The tile layers drawn this frame: two points of each layer, seen through the world camera and as drawn
-			v2d swap = app.m_jwin.Get_Swap_Chain().Get_Size();
+			v2d swap = app.m_window.Get_Size();
 
 			foreach( Level_Tile_Layer l in app.m_level.m_tiles.m_layers )
 			{

@@ -372,7 +372,7 @@ namespace Iridium
 
 		// ----------------------------------------------------------------------------------------------------------
 		// Glow (Phase 5 step 2): a screen draw that samples its glow sequence's buffers and has no owner (the tile
-		// layer outline, JEng_Window.Glow_Outline) again in the world, under "Iridium Glow", at depth factor 1 and
+		// layer outline, Game_Window.Glow_Outline) again in the world, under "Iridium Glow", at depth factor 1 and
 		// at the screen place it covers, so it moves with the camera. It keeps its sequence's pair of glow buffers,
 		// drawn for the screen: the world camera sees the screen exactly, so a buffer pixel is the same pixel there.
 		static GameObject       s_glow_root;

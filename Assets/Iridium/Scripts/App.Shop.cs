@@ -23,7 +23,7 @@ namespace Iridium
 		// ==========================================================================================================
 		UI_View m_shop_view;
 
-		public void Render_Shop( JEng_Window jwin )
+		public void Render_Shop( Game_Window window )
 		{
 			float   yp, h;
 			uint    j, cost, i, lp, lu, ul;
@@ -277,7 +277,7 @@ namespace Iridium
 
 			g_shop.m_title = "Cash |c255255000" + (int)m_player.Get_Cash();
 
-			id = m_menu.Update( m_jwin, m_controls.m_simple );
+			id = m_menu.Update( m_window, m_controls.m_simple );
 
 			switch( (MI)id )
 			{
@@ -532,7 +532,7 @@ namespace Iridium
 		// ==========================================================================================================
 		// Game complete (Demo_Version is not defined)
 		// ==========================================================================================================
-		public void Render_Complete( JEng_Window jwin )
+		public void Render_Complete( Game_Window window )
 		{
 			m_video.Render();
 

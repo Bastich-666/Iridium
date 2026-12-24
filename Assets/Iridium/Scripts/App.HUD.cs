@@ -46,7 +46,7 @@ namespace Iridium
 		public void Init( Sprite gfx )
 		{
 			m_gfx = gfx;
-			m_set = GameData.Get().Find_Sprite_Set( JEng.Get_Texture_Path() + gfx.Name + ".spr" );
+			m_set = GameData.Get().Find_Sprite_Set( Game_Files.Get_Texture_Path() + gfx.Name + ".spr" );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -379,7 +379,7 @@ namespace Iridium
 
 			ang = 0.0f;
 
-			a = m_jwin.Get_Swap_Chain().Get_Aspect();
+			a = m_window.Get_Aspect();
 
 			// Flash colour
 			flash = ((timeGetTime() >> 9) & 1) != 0;
@@ -1027,7 +1027,7 @@ namespace Iridium
 				else
 					clr.w = alpha = m_fade_timer.Percent_Elapsed();
 
-				Render_Game( m_jwin );
+				Render_Game( m_window );
 				Render_HUD();
 
 				// Refactor Phase 6: the UI is over everything, so it fades as the background comes in over it
@@ -1093,7 +1093,7 @@ namespace Iridium
 			sz.y = 1.0f;
 			sz.x = sz.y * a;
 
-			a = app.m_jwin.Get_Swap_Chain().Get_Aspect();
+			a = app.m_window.Get_Aspect();
 			sz.x *= a;
 
 			x *= (sz.x-1.0f) * 0.5f;
@@ -1216,7 +1216,7 @@ namespace Iridium
 		public void Update_Game_Over()
 		{
 			// Get time scale
-			float tscale = m_jwin.Get_Time_Scale();
+			float tscale = m_window.Get_Time_Scale();
 
 			m_explosions.Update( tscale );
 			m_smoke.Update( tscale );

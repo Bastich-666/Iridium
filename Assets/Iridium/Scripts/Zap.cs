@@ -354,7 +354,7 @@ namespace Iridium
 
 			m_osp *= (1.0f + app.m_level.m_bottom_offset);
 
-			m_osp.y /= app.m_jwin.Get_Swap_Chain().Get_Aspect();
+			m_osp.y /= app.m_window.Get_Aspect();
 			m_osp += new v2d(0.5f,0.5f);
 		}
 

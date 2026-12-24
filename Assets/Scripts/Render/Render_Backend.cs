@@ -2,7 +2,7 @@
 // Render backend (refactor Phase 2): draws the frame's recorded commands (Render_Backend.Commands.cs) with ordinary
 // Unity renderers.
 //
-// Called once per frame at the end of the game update (JEng_Window.End_Frame), after everything has recorded
+// Called once per frame at the end of the game update (Game_Window.End_Frame), after everything has recorded
 // its draws, and before Unity's cameras render.
 //
 // Screen space
@@ -37,8 +37,8 @@
 //   not replayed: anything that breaks that assumption is counted in s_depth_warnings and logged once.
 //
 // Glow
-//   JEng_Window.Glow_Setup / Glow_Render switch the target to the eighth size glow buffers, draw a layer into
-//   them, blur it and add the result to the screen. Each such sequence in the frame gets its own pair of render
+//   Game_Window.Glow_Setup switches the target to the glow buffers, a layer is drawn into them and Glow_Outline
+//   adds its outline to the screen (the original blurred it). Each such sequence in the frame gets its own pair of render
 //   textures from a pool, is drawn there through a CommandBuffer straight away, and the screen draw that adds it
 //   back samples that pair. Draws into the glow buffers have Z off: the only one with Z is the layer itself
 //   (S_Reverse_Z after a clear to 1.0 with depth 1.0, which always passes).
@@ -594,7 +594,7 @@ namespace Iridium
 
 				if( pair[ i ] == null )
 				{
-					// As JEng_Window's glow buffers (DXGI_FORMAT_R8G8B8A8_UNORM)
+					// As Game_Window's glow buffers (DXGI_FORMAT_R8G8B8A8_UNORM)
 					RenderTexture rt = new RenderTexture( w, h, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear );
 					rt.name       = "Iridium Glow " + index + "_" + i;
 					rt.filterMode = FilterMode.Bilinear;

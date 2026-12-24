@@ -311,7 +311,7 @@ namespace Iridium
 
 			try
 			{
-				File.WriteAllBytes( JEng.Disk_Path( filename ), CFile.s_enc.GetBytes( sb.ToString() ) );
+				File.WriteAllBytes( Game_Files.Disk_Path( filename ), CFile.s_enc.GetBytes( sb.ToString() ) );
 			}
 			catch( Exception )
 			{

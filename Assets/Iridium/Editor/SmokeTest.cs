@@ -238,7 +238,7 @@ namespace Iridium.EditorTools
 
 			System.IO.Directory.CreateDirectory( tmp );
 
-			typeof( JEng ).GetField( "s_path_data", BindingFlags.Static | BindingFlags.NonPublic ).SetValue( null, tmp );
+			typeof( Game_Files ).GetField( "s_path_data", BindingFlags.Static | BindingFlags.NonPublic ).SetValue( null, tmp );
 
 			int copied = 0;
 
@@ -373,7 +373,7 @@ namespace Iridium.EditorTools
 
 			Menu_Settle( app );
 			// Headless the mouse is at (0,0), which is inside every item until the first render places them
-			app.Render_Shop( app.m_jwin );
+			app.Render_Shop( app.m_window );
 			app.g_shop.m_index = 0;
 			Shop_Press( app, 0 );
 			Debug.Log( "SMOKE: shop mode " + app.m_mode + " group '" + app.m_menu.Current().m_title + "' sel " + app.m_shop_sel + " cash " + app.m_player.Get_Cash() );
@@ -392,7 +392,7 @@ namespace Iridium.EditorTools
 			Shop_Press( app, Controls.MC_Down );
 			Shop_Press( app, Controls.MC_Select );
 			Menu_Settle( app );
-			app.Render_Shop( app.m_jwin );
+			app.Render_Shop( app.m_window );
 			app.g_saves.m_index = 0;
 			Debug.Log( "SMOKE: shop group '" + app.m_menu.Current().m_title + "'" );
 			Shop_Press( app, Controls.MC_Select );
@@ -446,7 +446,7 @@ namespace Iridium.EditorTools
 		// Console: commands go through the same path as Return
 		static void Console_Test( App app )
 		{
-			Console con = app.m_jwin.Get_Console();
+			Console con = app.m_window.Get_Console();
 
 			con.Run( "help" );
 			Debug.Log( "SMOKE: console help -> '" + con.Line( 0 ) + "' state hidden " + con.Get_State() );
@@ -492,7 +492,7 @@ namespace Iridium.EditorTools
 			app.m_controls.m_simple = controls;
 			app.Update_Shop();
 			app.m_controls.m_simple = 0;
-			app.Render_Shop( app.m_jwin );
+			app.Render_Shop( app.m_window );
 		}
 
 		static int Frame_Count( Sprite s )
@@ -599,7 +599,7 @@ namespace Iridium.EditorTools
 
 			for( uint i=0; i<m.m_count; i++ )
 				Debug.Log( "SMOKE: music " + i + " \"" + m.m_tracks[ i ].m_title + "\" " + m.m_tracks[ i ].m_path +
-				           " found " + (JEng.Get_Asset( m.m_tracks[ i ].m_path ) is AudioClip) );
+				           " found " + (Game_Files.Get_Asset( m.m_tracks[ i ].m_path ) is AudioClip) );
 
 			m.Play( MId.MId_Title );
 

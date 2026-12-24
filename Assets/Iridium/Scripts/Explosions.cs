@@ -159,7 +159,7 @@ namespace Iridium
 			float progress = (m_frame + m_timer.Percent_Elapsed()) / m_gfx.Get_Num_Cells();
 
 			// Enhancement: it lights what is round it
-			Effect_Looks.Flash( m_osp, m_size.x, progress, app.m_jwin.Get_Swap_Chain().Get_Size() );
+			Effect_Looks.Flash( m_osp, m_size.x, progress, app.m_window.Get_Size() );
 
 			if( m_burst != null )
 			{
@@ -224,7 +224,7 @@ namespace Iridium
 
 				// On screen position
 				m_osp = app.Rel( m_pos ) * (app.m_level.m_bottom_offset + m_scale);
-				m_osp.y /= app.m_jwin.Get_Swap_Chain().Get_Aspect();
+				m_osp.y /= app.m_window.Get_Aspect();
 				m_osp += new v2d(0.5f,0.5f);
 			}
 		}

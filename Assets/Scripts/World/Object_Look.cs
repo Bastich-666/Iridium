@@ -159,7 +159,7 @@ namespace Iridium
 
 			gfx.Quad( sc, pos, size, angle, s_clrs, flags, s_rect, s_quad, 0 );
 
-			Matrix4x4 world = Render_Backend.World_Matrix( app.m_jwin, new v2d(0,0), new v2d(1,1), 0.0f, batch_flags, 1.0f );
+			Matrix4x4 world = Render_Backend.World_Matrix( app.m_window, new v2d(0,0), new v2d(1,1), 0.0f, batch_flags, 1.0f );
 
 			Quad_To_World( s_quad, 0, world, k, space, verts, colours, uvs );
 
@@ -171,7 +171,7 @@ namespace Iridium
 		public static void Quad_To_World( Sprite_VType[] src, int index, Matrix4x4 world, float k, Transform space,
 		                                  Vector3[] verts, Color[] colours, Vector2[] uvs )
 		{
-			v2d   sw = App.app.m_jwin.Get_Swap_Chain().Get_Size();
+			v2d   sw = App.app.m_window.Get_Size();
 			float w  = Mathf.Max( 1.0f, sw.x );
 			float h  = Mathf.Max( 1.0f, sw.y );
 

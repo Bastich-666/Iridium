@@ -505,7 +505,7 @@ namespace Iridium
 			if( m_sub_type == null )
 				return;
 
-			float asp = app.m_jwin.Get_Swap_Chain().Get_Aspect();
+			float asp = app.m_window.Get_Aspect();
 			float sw  = app.m_level.m_tile_width;
 			float sh  = app.m_level.m_tile_width;
 			float sx  = app.m_player.m_pos.x -  0.5f        + (0.5f * sw);

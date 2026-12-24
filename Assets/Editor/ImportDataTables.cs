@@ -90,7 +90,7 @@ namespace Iridium.EditorTools
 			Parsed p = new Parsed();
 
 
-			JEng.s_import_root = ORIGINAL_ROOT;
+			Game_Files.s_import_root = ORIGINAL_ROOT;
 
 			try
 			{
@@ -141,7 +141,7 @@ namespace Iridium.EditorTools
 			}
 			finally
 			{
-				JEng.s_import_root = null;
+				Game_Files.s_import_root = null;
 			}
 
 			return( p );

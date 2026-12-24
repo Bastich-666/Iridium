@@ -47,7 +47,7 @@ namespace Iridium
 				p = new v2d( m_pos.x, m_pos.y );
 				p = app.Rel( p ) * m_pos.z;
 
-				p.y /= app.m_jwin.Get_Swap_Chain().Get_Aspect();
+				p.y /= app.m_window.Get_Aspect();
 				p += new v2d(0.5f,0.5f);
 
 				if( !App.Clip_Screen( p, m_size ) )
@@ -69,7 +69,7 @@ namespace Iridium
 				p = new v2d( m_pos.x, m_pos.y );
 				p = app.Rel( p ) * m_pos.z;
 
-				p.y /= app.m_jwin.Get_Swap_Chain().Get_Aspect();
+				p.y /= app.m_window.Get_Aspect();
 				p += new v2d(0.5f,0.5f);
 
 				if( !App.Clip_Screen( p, m_size ) )
@@ -118,7 +118,7 @@ namespace Iridium
 				p = new v2d( m_pos.x, m_pos.y );
 				p = app.Rel( p ) * m_pos.z;
 
-				p.y /= app.m_jwin.Get_Swap_Chain().Get_Aspect();
+				p.y /= app.m_window.Get_Aspect();
 				p += new v2d(0.5f,0.5f);
 
 				if( !App.Clip_Screen( p, m_size ) )
@@ -140,7 +140,7 @@ namespace Iridium
 				p = new v2d( m_pos.x, m_pos.y );
 				p = app.Rel( p ) * m_pos.z;
 
-				p.y /= app.m_jwin.Get_Swap_Chain().Get_Aspect();
+				p.y /= app.m_window.Get_Aspect();
 				p += new v2d(0.5f,0.5f);
 
 				if( !App.Clip_Screen( p, m_size ) )
@@ -183,7 +183,7 @@ namespace Iridium
 			ldepth = (1.0f - lmin) / (float)Max_SLayers;
 			sz     = 0.0166f;
 
-			spr = m_layer = new Sprite( App.app.m_jwin );
+			spr = m_layer = new Sprite( App.app.m_window );
 			spr.Load( "Background Stars" );
 
 			m_scale = lmin + ((float)(id+1) * ldepth);

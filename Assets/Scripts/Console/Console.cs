@@ -72,7 +72,7 @@ namespace Iridium
 			Pad           p;
 			string        tmp;
 
-			inp = parent.m_jwin.Get_Input();
+			inp = parent.m_window.Get_Input();
 
 			n = inp.Get_Num_Controllers();
 
@@ -184,10 +184,10 @@ namespace Iridium
 
 			if( fps > 0 )
 			{
-				parent.m_jwin.Set_Refresh_Hz( (float)fps );
+				parent.m_window.Set_Refresh_Hz( (float)fps );
 			}
 
-			parent.m_jwin.Set_Slowdown( lock_ );
+			parent.m_window.Set_Slowdown( lock_ );
 		}
 	}
 
@@ -258,24 +258,24 @@ namespace Iridium
 
 		public override void Process( string buffer, Console parent )
 		{
-			JEng.Close();
+			Game_Window.Close();
 		}
 	}
 
 	// ==============================================================================================================
 	public class Console
 	{
-		public JEng_Window m_jwin;
+		public Game_Window m_window;
 		public Con_Cmd     m_unknown;		// gets the lines that are no command
 
 		readonly DevConsole m_dev = new DevConsole();
 
-		public void Init( JEng_Window jwin )
+		public void Init( Game_Window window )
 		{
-			m_jwin = jwin;
+			m_window = window;
 
 			// Activation key, overridden from the config file
-			Param p = JEng.config.Find( "console" );
+			Param p = Game_Files.config.Find( "console" );
 
 			if( p != null )
 			{

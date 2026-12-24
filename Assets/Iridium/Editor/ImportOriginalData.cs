@@ -218,7 +218,7 @@ namespace Iridium.EditorTools
 		[MenuItem( "Iridium/Link Data Files" )]
 		public static void Link_Files()
 		{
-			JEng.Forget_Assets();
+			Game_Files.Forget_Assets();
 
 			GameData gd = AssetDatabase.LoadAssetAtPath<GameData>( "Assets/Resources/GameData.asset" );
 
@@ -236,8 +236,8 @@ namespace Iridium.EditorTools
 			texts.Sort( ( a, b ) => string.CompareOrdinal( a.name.ToLowerInvariant(), b.name.ToLowerInvariant() ) );
 
 			gd.m_text_files       = texts.ToArray();
-			gd.m_attract_video    = JEng.Get_Asset( "data/demo.mp4" ) as UnityEngine.Video.VideoClip;
-			gd.m_completion_video = JEng.Get_Asset( "data/end.mp4" )  as UnityEngine.Video.VideoClip;
+			gd.m_attract_video    = Game_Files.Get_Asset( "data/demo.mp4" ) as UnityEngine.Video.VideoClip;
+			gd.m_completion_video = Game_Files.Get_Asset( "data/end.mp4" )  as UnityEngine.Video.VideoClip;
 
 			EditorUtility.SetDirty( gd );
 			AssetDatabase.SaveAssets();

@@ -120,9 +120,9 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public virtual bool Load( JEng_Window jwin, string filename, uint max_tlayers, uint max_olayers )
+		public virtual bool Load( Game_Window window, string filename, uint max_tlayers, uint max_olayers )
 		{
-			if( base.Load( jwin, filename, max_tlayers, max_olayers, 0 ) )
+			if( base.Load( window, filename, max_tlayers, max_olayers, 0 ) )
 			{
 				Finish_Load();
 

@@ -1,5 +1,5 @@
 // --------------------------------------------------------------------------------------------------------------
-// Port of JEng5 VLC Stream.cpp / VLC Stream.h, on Unity's VideoPlayer
+// A video drawn as a sprite (from JEng5 VLC Stream.cpp), on Unity's VideoPlayer
 //
 // J-Eng-5 game libraries (c) J.S.Roberts 2002 - 2019
 //
@@ -18,9 +18,9 @@ using static Iridium.SpriteDefs;
 
 namespace Iridium
 {
-	public class VLC_Stream
+	public class Video_Stream
 	{
-		public JEng_Window   m_jwin;
+		public Game_Window   m_window;
 
 		VideoPlayer          m_mp;
 		VideoClip            m_clip;
@@ -39,19 +39,19 @@ namespace Iridium
 		bool                 m_wanted;					// Play() and no Stop() since
 		float                m_seek_percentage;
 
-		public VLC_Stream()
+		public Video_Stream()
 		{
-			m_jwin    = null;
+			m_window    = null;
 			m_mp      = null;
 			m_texture = null;
 			m_sprite  = null;
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Initialize( JEng_Window jwin, VideoClip clip, string filename, bool loop )
+		public void Initialize( Game_Window window, VideoClip clip, string filename, bool loop )
 		{
 			// Store base window pointer
-			m_jwin = jwin;
+			m_window = window;
 
 			m_filename = filename;
 
@@ -119,7 +119,7 @@ namespace Iridium
 			// Setup sprite
 			if( m_sprite == null )
 			{
-				m_sprite = new Sprite( m_jwin );
+				m_sprite = new Sprite( m_window );
 
 				m_sprite.Allocate_Textures( 1 );
 				m_sprite.Set_Texture( 0, m_texture );
@@ -159,7 +159,7 @@ namespace Iridium
 			{
 				sz.x  = 1.0f;
 				sz.y  = (float)m_height / (float)m_width;
-				sz.y /= m_jwin.Get_Swap_Chain().Get_Aspect();
+				sz.y /= m_window.Get_Aspect();
 
 				m_sprite.Add_Frame();
 				m_sprite.Set_Frame( 0, 0, pos, sz, angle, colour, flags );
@@ -173,7 +173,7 @@ namespace Iridium
 			if( m_sprite == null )
 				return;
 
-			v2d sz = new v2d( 1.0f, ((float)m_height / (float)m_width) / m_jwin.Get_Swap_Chain().Get_Aspect() );
+			v2d sz = new v2d( 1.0f, ((float)m_height / (float)m_width) / m_window.Get_Aspect() );
 
 			m_sprite.Set_Frame( 0, 0, new v2d(0.5f,0.5f), sz, 0.0f, RGBA.WHITE, S_Centre );
 		}

@@ -186,7 +186,7 @@ namespace Iridium
 		{
 			string fname;
 
-			JEng.Data_Path( out fname, filename, true );
+			Game_Files.Data_Path( out fname, filename, true );
 
 			Import_File( fname, table );
 		}
@@ -374,7 +374,7 @@ namespace Iridium
 
 			string fname;
 
-			JEng.Data_Path( out fname, filename, false );
+			Game_Files.Data_Path( out fname, filename, false );
 
 			try
 			{

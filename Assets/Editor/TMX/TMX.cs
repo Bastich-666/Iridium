@@ -1175,7 +1175,7 @@ namespace Iridium
 		}
 
 		// --------------------------------------------------------------------------------------------------------------
-		public virtual bool Load( JEng_Window jwin, string filename, uint max_tlayers, uint max_olayers, uint wrap_x )
+		public virtual bool Load( Game_Window window, string filename, uint max_tlayers, uint max_olayers, uint wrap_x )
 		{
 			CFile        f = new CFile();
 			string       buf, tag, param, data, fname, path;
@@ -1354,7 +1354,7 @@ namespace Iridium
 							{
 								fname = TMX.Split_Name( t_set.m_filename );
 
-								t_set.m_gfx = new Sprite( jwin );
+								t_set.m_gfx = new Sprite( window );
 								if( !t_set.m_gfx.Load( fname ) )
 									App.Error( false, "Unable to load texture \"" + fname + "\"\n" );
 							}

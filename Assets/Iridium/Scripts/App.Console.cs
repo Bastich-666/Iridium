@@ -305,7 +305,7 @@ namespace Iridium
 					}
 					else if( buf1 == "pads" )
 					{
-						Input_Devices inp = app.m_jwin.Get_Input();
+						Input_Devices inp = app.m_window.Get_Input();
 
 						inp.Refresh();
 					}
@@ -421,7 +421,7 @@ namespace Iridium
 
 			if( (app.m_cheats & Cheat_Unlocked) != 0 )
 			{
-				Key_States kb = app.m_jwin.Get_Input().Get_Keyboard();
+				Key_States kb = app.m_window.Get_Input().Get_Keyboard();
 
 				if( kb != null )
 				{

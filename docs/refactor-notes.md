@@ -250,7 +250,10 @@ Grouped by how much they matter in play. File references are to the C# port.
 
 **Phase 7: input, audio, saves** (plan agreed with James, 2026-12-24)
 - [ ] **1, saves and hiscores:** the file format stays. The original's files in `Saved Games\Nebula-Design\Iridium` are imported once (`Scripts/Saves/Original_Import.cs`), only read: hiscores keep the best of both, this game's save slots stay and the original's fill free ones, the games count takes the larger. A marker (`original import.txt` in the user data folder) stops a repeat. Limit: the two games counted games separately, so an original and a port game can share an id, and a continue may then update the other one's table entry. Tested with made up files; not yet with a real original install. Awaiting James's check.
-- [ ] **2, input:** Input System actions with rebinding, importing the current bindings. Menus behave as before.
+- [ ] **2, input** (plan agreed 2026-12-24; `controls.txt` keeps its format, pad choice stays in the menu, no new dead zones):
+  - [ ] 2a, game and menu controls read through `Assets/Input/Iridium.inputactions` (`Scripts/Input/Game_Input.cs`). Tested with a made up keyboard, pad and joystick. Awaiting James's check.
+  - [ ] 2b, key and pad rebinding screens on the Input System.
+  - [ ] 2c, everything else that reads keys (name entry, menu shortcuts, pause, console, screenshot), then delete `JEng/Input.cs`.
 - [ ] **3, audio:** an AudioMixer with music, effects and voice groups, the current volume levels kept.
 
 **Android (physical controls; James, 2026-12-23):** input works as it is.

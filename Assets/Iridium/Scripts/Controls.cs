@@ -73,6 +73,8 @@ namespace Iridium
 		public float         m_overload_active_t;
 		public float         m_overload_value;
 
+		readonly Game_Input m_input = new Game_Input();		// Refactor Phase 7: the Input System actions
+
 		public Controls()
 		{
 			m_joypad_index = 0;
@@ -255,45 +257,6 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public float Read( int command )
-		{
-			int   ax, iid;
-			float val;
-
-			iid = command;
-			val = 0.0f;
-
-			// Positive axis
-			if( iid >= 1000 )
-			{
-				ax  = iid - 1000;
-				val = m_joypad.Axis_Angle( (uint)ax );
-
-				if( val < 0.0f )
-					val = 0.0f;
-			}
-
-			// Negative axis
-			else if( iid <= -1000 )
-			{
-				ax = -iid - 1000;
-				val = -m_joypad.Axis_Angle( (uint)ax );
-
-				if( val < 0.0f )
-					val = 0.0f;
-			}
-
-			// Button
-			else
-			{
-				if( m_joypad.Button_Held( (uint)iid ) > 0 )
-					val = 1.0f;
-			}
-
-			return( val );
-		}
-
-		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		// #define but(a,b) if(a>0)(b<0)?b=1:b++;else(b>0)?b=-b:b=0;
 		static void but( int a, ref int b )
 		{
@@ -312,6 +275,9 @@ namespace Iridium
 		{
 			App app = App.app;
 
+			// Every frame, so the hold counts carry on while the game is not reading them
+			m_input.Sample( m_map, m_joypad?.Get_Device() );
+
 			if( app.m_mode != C_Active )
 			{
 				Console console = app.m_jwin.Get_Console();
@@ -320,10 +286,8 @@ namespace Iridium
 					return;
 			}
 
-			DX_Keyboard kb = app.m_jwin.Get_Input().Get_Keyboard();
-			DX_Mouse    ms = app.m_jwin.Get_Input().Get_Mouse();
-			int         a, b, c, d, e, f;
-			float       t;
+			int   a, b, c, d, e, f;
+			float t;
 
 			// ORIGINAL BUG: t is only set when m_fire1 != 1 (auto fire below), which is always the case when it
 			// is read by the overload release test. Initialised here only so C# compiles.
@@ -333,66 +297,57 @@ namespace Iridium
 			m_vertical   = 0.0f;
 
 			// Axis
-			if( kb != null )
+			if( app.m_mode != C_Name_Entry )
 			{
-				if( app.m_mode != C_Name_Entry )
-				{
-					if( kb.m_key[ m_map[ KY_Left  ] ].Held() != 0 ) m_horizontal = -1.0f;
-					if( kb.m_key[ m_map[ KY_Right ] ].Held() != 0 ) m_horizontal =  1.0f;
+				if( m_input.Key( KY_Left  ) ) m_horizontal = -1.0f;
+				if( m_input.Key( KY_Right ) ) m_horizontal =  1.0f;
 
-					if( kb.m_key[ m_map[ KY_Up    ] ].Held() != 0 ) m_vertical = -1.0f;
-					if( kb.m_key[ m_map[ KY_Down  ] ].Held() != 0 ) m_vertical =  1.0f;
-				}
-
-				if( kb.m_key[ DIK_LEFT  ].Held() != 0 ) m_horizontal = -1.0f;
-				if( kb.m_key[ DIK_RIGHT ].Held() != 0 ) m_horizontal =  1.0f;
-
-				if( kb.m_key[ DIK_UP   ].Held() != 0 ) m_vertical = -1.0f;
-				if( kb.m_key[ DIK_DOWN ].Held() != 0 ) m_vertical =  1.0f;
+				if( m_input.Key( KY_Up    ) ) m_vertical = -1.0f;
+				if( m_input.Key( KY_Down  ) ) m_vertical =  1.0f;
 			}
+
+			if( m_input.Arrow( KY_Left  ) ) m_horizontal = -1.0f;
+			if( m_input.Arrow( KY_Right ) ) m_horizontal =  1.0f;
+
+			if( m_input.Arrow( KY_Up   ) ) m_vertical = -1.0f;
+			if( m_input.Arrow( KY_Down ) ) m_vertical =  1.0f;
 
 			if( m_joypad != null )
 			{
-				uint pov = m_joypad.POV();
+				if( m_input.Dpad( KY_Left  ) ) m_horizontal -= 1.0f;
+				if( m_input.Dpad( KY_Right ) ) m_horizontal += 1.0f;
 
-				if( pov ==     0 ){  m_horizontal -= 0.0f;  m_vertical -= 1.0f;  }
-				if( pov ==  4500 ){  m_horizontal += 1.0f;  m_vertical -= 1.0f;  }
-				if( pov ==  9000 ){  m_horizontal += 1.0f;  m_vertical -= 0.0f;  }
-				if( pov == 13500 ){  m_horizontal += 1.0f;  m_vertical += 1.0f;  }
-				if( pov == 18000 ){  m_horizontal -= 0.0f;  m_vertical += 1.0f;  }
-				if( pov == 22500 ){  m_horizontal -= 1.0f;  m_vertical += 1.0f;  }
-				if( pov == 27000 ){  m_horizontal -= 1.0f;  m_vertical -= 0.0f;  }
-				if( pov == 31500 ){  m_horizontal -= 1.0f;  m_vertical -= 1.0f;  }
+				if( m_input.Dpad( KY_Up   ) ) m_vertical -= 1.0f;
+				if( m_input.Dpad( KY_Down ) ) m_vertical += 1.0f;
 
-				m_horizontal -= Read( m_map[ JP_Left  ] );
-				m_horizontal += Read( m_map[ JP_Right ] );
+				m_horizontal -= m_input.Pad( JP_Left  );
+				m_horizontal += m_input.Pad( JP_Right );
 
-				m_vertical -= Read( m_map[ JP_Up   ] );
-				m_vertical += Read( m_map[ JP_Down ] );
+				m_vertical -= m_input.Pad( JP_Up   );
+				m_vertical += m_input.Pad( JP_Down );
 			}
 
 			// Buttons
 			a = b = c = d = e = f = 0;
 
 			if( app.m_mode != C_Name_Entry )
-				if( kb != null )
-				{
-					if( kb.m_key[ m_map[ KY_Flip  ] ].Held() != 0 ) a++;
-					if( kb.m_key[ m_map[ KY_Buy   ] ].Held() != 0 ) b++;
-					if( kb.m_key[ m_map[ KY_Fire1 ] ].Held() != 0 ) c++;
-					if( kb.m_key[ m_map[ KY_Fire2 ] ].Held() != 0 ) d++;
-					if( kb.m_key[ m_map[ KY_Turbo ] ].Held() != 0 ) e++;
-					if( kb.m_key[ m_map[ KY_Pause ] ].Held() != 0 ) f++;
-				}
+			{
+				if( m_input.Key( KY_Flip  ) ) a++;
+				if( m_input.Key( KY_Buy   ) ) b++;
+				if( m_input.Key( KY_Fire1 ) ) c++;
+				if( m_input.Key( KY_Fire2 ) ) d++;
+				if( m_input.Key( KY_Turbo ) ) e++;
+				if( m_input.Key( KY_Pause ) ) f++;
+			}
 
 			if( m_joypad != null )
 			{
-				if( Read( m_map[ JP_Flip  ] ) > 0.1f ) a++;
-				if( Read( m_map[ JP_Buy   ] ) > 0.1f ) b++;
-				if( Read( m_map[ JP_Fire1 ] ) > 0.1f ) c++;
-				if( Read( m_map[ JP_Fire2 ] ) > 0.1f ) d++;
-				if( Read( m_map[ JP_Turbo ] ) > 0.1f ) e++;
-				if( Read( m_map[ JP_Pause ] ) > 0.1f ) f++;
+				if( m_input.Pad( JP_Flip  ) > 0.1f ) a++;
+				if( m_input.Pad( JP_Buy   ) > 0.1f ) b++;
+				if( m_input.Pad( JP_Fire1 ) > 0.1f ) c++;
+				if( m_input.Pad( JP_Fire2 ) > 0.1f ) d++;
+				if( m_input.Pad( JP_Turbo ) > 0.1f ) e++;
+				if( m_input.Pad( JP_Pause ) > 0.1f ) f++;
 			}
 
 			but( a, ref m_flip );
@@ -427,25 +382,20 @@ namespace Iridium
 				}
 			}
 
-			if( ms != null )
-				if( ms.m_button[ 0 ].Pressed() )
-					m_simple |= MC_Select;
+			if( m_input.Click_Pressed() )
+				m_simple |= MC_Select;
 
-			if( kb != null )
-				if( kb.m_key[ DIK_ESCAPE ].Released() != 0 )
-					m_simple |= MC_Back;
+			if( m_input.Back_Released() )
+				m_simple |= MC_Back;
 
 			if( m_joypad != null )
-				if( m_joypad.Button_Released( unchecked( (uint)m_map[ JP_Fire2 ] ) ) )
+				if( m_input.Pad_Released( JP_Fire2 ) )
 					m_simple |= MC_Back;
 
 			if( app.m_mode != C_Active )
 			{
-				if( kb != null )
-				{
-					if( kb.m_key[ DIK_RETURN ].Released() != 0 )    m_simple |= MC_Select;
-					if( kb.m_key[ DIK_SPACE  ].Released() != 0 )    m_simple |= MC_Buy;
-				}
+				if( m_input.Enter_Released() )    m_simple |= MC_Select;
+				if( m_input.Space_Released() )    m_simple |= MC_Buy;
 			}
 
 			// Turbo

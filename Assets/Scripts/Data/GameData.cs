@@ -43,6 +43,8 @@ namespace Iridium
 		public Material       m_smoke_puff;          // a 5 x 5 flipbook the smoke particles are drawn with
 		public Material       m_ripple;              // the screen ripple over each shockwave (Iridium/Shock Ripple)
 		public UnityEngine.Rendering.VolumeProfile m_bloom;   // the bloom over the game world
+		public UnityEngine.InputSystem.InputActionAsset m_input_actions;   // the game and menu controls (Game_Input)
+
 		public UnityEngine.UIElements.PanelSettings m_ui_panel;   // the front end and HUD (UI_Screen)
 
 		static GameData s_data;

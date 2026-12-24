@@ -36,6 +36,8 @@ using System.IO.Compression;
 using System.Reflection;
 using System.Text;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using static Iridium.IMode;
 
 namespace Iridium.EditorTools
@@ -146,6 +148,11 @@ namespace Iridium.EditorTools
 				{
 					try { app.m_sounds.Stop_All(); Invoke( app, "OnDestroy" ); } catch( Exception ) { }
 				}
+
+				if( (s_keyboard != null) && s_keyboard.added )
+					InputSystem.RemoveDevice( s_keyboard );
+
+				s_keyboard = null;
 
 				UnityEngine.Object.DestroyImmediate( go );
 				Timer.s_manual_clock = 0;
@@ -264,6 +271,7 @@ namespace Iridium.EditorTools
 			jwin.Begin_Frame();
 
 			Feed_Keys( jwin.Get_Input().Get_Keyboard(), frame );
+			Feed_Device( frame );
 
 			app.Update( jwin );
 			if( (s_shuffle != null) && Game_Clock.s_running )
@@ -308,6 +316,24 @@ namespace Iridium.EditorTools
 			Key( kb, (int)DIK.DIK_DOWN,   (v >= 120) && (v < 180) );
 			Key( kb, (int)DIK.DIK_RIGHT,  h < 50 );
 			Key( kb, (int)DIK.DIK_LEFT,   (h >= 200) && (h < 240) );
+		}
+
+		// The same keys on a made up keyboard, for what reads the Input System
+		static Keyboard s_keyboard;
+
+		static void Feed_Device( int frame )
+		{
+			if( (s_keyboard == null) || !s_keyboard.added )
+				s_keyboard = InputSystem.AddDevice<Keyboard>();
+
+			s_keyboard.MakeCurrent();
+
+			KeyboardState state = new KeyboardState();
+
+			foreach( uint dik in new[] { DIK.DIK_RSHIFT, DIK.DIK_UP, DIK.DIK_DOWN, DIK.DIK_RIGHT, DIK.DIK_LEFT } )
+				state.Set( DIK.s_to_key[ dik ], s_keys[ dik ].Held() != 0 );
+
+			InputState.Change( s_keyboard, state );
 		}
 
 		// The input sample clears the keyboard headless, so the held count is kept here

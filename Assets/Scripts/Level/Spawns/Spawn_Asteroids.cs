@@ -22,6 +22,7 @@ namespace Iridium
 		public bool    m_has_max_child;
 		public uint    m_max_child;
 
+#if UNITY_EDITOR
 		// ----------------------------------------------------------------------------------------------------------
 		public override bool Parse( string type, out string error )
 		{
@@ -85,6 +86,7 @@ namespace Iridium
 
 			return( true );
 		}
+#endif
 
 		// ----------------------------------------------------------------------------------------------------------
 		public override void Spawn( Enemy_Spawner spawner, v2d p, v2d sz, UnityEngine.GameObject on )

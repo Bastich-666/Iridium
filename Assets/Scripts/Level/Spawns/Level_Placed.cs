@@ -131,12 +131,14 @@ namespace Iridium
 			return( pos );
 		}
 
+#if UNITY_EDITOR
 		// ----------------------------------------------------------------------------------------------------------
 		// A token of a packed settings string (CFile::Get_String as the setup code called it); "" if there is none
 		public static uint Token( string s, int index, uint size, out string buf )
 		{
 			return( CFile.Get_String( s, (uint)s.Length, index, out buf, size, CF_Mode.CFM_Standard ) );
 		}
+#endif
 
 		// ----------------------------------------------------------------------------------------------------------
 		protected virtual Color Gizmo_Colour()

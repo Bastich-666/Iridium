@@ -4,6 +4,8 @@
 // Original: J-Eng-5 (c) J.S.Roberts 2002 - 2019
 // --------------------------------------------------------------------------------------------------------------
 
+#if UNITY_EDITOR
+
 using System;
 
 namespace Iridium
@@ -146,3 +148,5 @@ namespace Iridium
 		}
 	}
 }
+
+#endif

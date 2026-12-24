@@ -12,6 +12,7 @@ namespace Iridium
 	{
 		public uint m_dynamic_id = 0xffffffff;		// none
 
+#if UNITY_EDITOR
 		// Level_CP::Setup's reading of the type string
 		public void Parse( string type )
 		{
@@ -36,6 +37,7 @@ namespace Iridium
 				}
 			}
 		}
+#endif
 
 		protected override Color Gizmo_Colour()
 		{

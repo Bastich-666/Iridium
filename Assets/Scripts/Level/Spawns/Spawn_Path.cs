@@ -30,6 +30,7 @@ namespace Iridium
 		public bool   m_has_disabled_by;
 		public uint   m_disabled_by_id;
 
+#if UNITY_EDITOR
 		// ----------------------------------------------------------------------------------------------------------
 		public override bool Parse( string type, out string error )
 		{
@@ -102,6 +103,7 @@ namespace Iridium
 
 			return( true );
 		}
+#endif
 
 		// ----------------------------------------------------------------------------------------------------------
 		// The craft's type name: its variant's, else the settings'. The game looks it up in its copy of the type

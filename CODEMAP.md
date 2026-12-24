@@ -81,17 +81,18 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **Key map**: `jeng/KeyCon.cs`: `Key_Con`. JEng5: `Edit.cpp`
 - **Sound player**: `new/Audio/Sound.cs` (one sound and its channels), `new/Audio/Game_Audio.cs` (host object, cache, volume curve, mixer levels, music files), `Assets/Audio/Iridium.mixer` (Master, Music, Effects, Voice; set in `GameData.m_mixer`). The sliders reach it through `App.Apply_Volumes` (`port/App.Audio.cs`). JEng5: `Sound System.cpp` (DirectSound rules)
 - **Video stream**: `jeng/VLCStream.cs`: `VLC_Stream`. JEng5: `VLC Stream.cpp`
-- **Config files**: `jeng/Config.cs`: `Config`, `Param`. JEng5: `Misc/Config.cpp`
-- **File IO**: `jeng/File.cs`: `CFile`, `Latin1`. JEng5: `Misc/File.cpp`
 - **Asset lookup**: `GameData` holds what the game reads by name (`m_text_files`, the videos; `Iridium > Link Data Files`), sheets and sets hold their textures. The editor importers look original paths up with `JEng.Get_Asset` (editor only). JEng5: none (port only)
-- **Tokeniser**: `jeng/Token.cs`: `IOToken`. JEng5: `Misc/Token.cpp`
 - **Timer**: `jeng/Timer.cs`: `Timer`. JEng5: `Misc/Timer.cpp`
-- **Misc helpers, encryption**: `jeng/Misc.cs`: `Misc`. JEng5: `Misc/Misc.cpp`, `Misc/Encryption.cpp`
 - **Maths, CRT rand**: `jeng/MiscMath.cs`: `MiscMath`. JEng5: `Math/Misc Math.cpp`
 - **Vectors**: `jeng/Vector.cs`: `v2d`, `v3d`. JEng5: `Math/Vector.cpp`
 - **Bounds, planes**: `jeng/Bounds.cs`: `AABB`, `CPlane`. JEng5: `Math/Bounds.cpp`, `Math/Plane.cpp`
 - **Polygons**: `jeng/Poly.cs`: `Poly`. JEng5: `Math/Poly.cpp`
 - **Colours**: `jeng/Colour.cs`: `RGBA`. JEng5: `Misc/Colour.cpp`
+
+## Files and settings (Phase 8c)
+
+- **What the game reads and writes**: `new/IO/File.cs` (`CFile`, `CRT`, `Latin1`), `Config.cs` (`Config`, `Param`: the config and control files), `Misc.cs` (`Misc`: encryption and checksums of saves and hiscores). JEng5: `Misc/File.cpp`, `Config.cpp`, `Misc.cpp`, `Encryption.cpp`
+- **Importer-only parsing (editor only)**: `new/IO/Import/File_Import.cs` (`CFile`: CSV, XML, typed reads), `Token.cs` (`IOToken`), `Level_Text_Import.cs` (`LevelUtil`, `NMEUtil`, level task and override lines). The spawn settings parsers (`Spawn_*.Parse`) are under `UNITY_EDITOR` in their classes. JEng5: `Misc/Token.cpp`
 
 ## Refactor: data (Phase 1, new)
 

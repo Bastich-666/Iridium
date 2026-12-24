@@ -1,5 +1,6 @@
 // --------------------------------------------------------------------------------------------------------------
-// Port of JEng5 Misc/File.h/.cpp (CFile)
+// Port of JEng5 Misc/File.h/.cpp (CFile): what the game reads its text and binary files with. The parts only the
+// importers use are in Import/File_Import.cs (refactor Phase 8).
 //
 // Byte level port of the tokeniser. Data is kept as bytes and strings are built with a 1:1 byte to
 // char mapping (Latin-1) so every offset and length matches the original.
@@ -28,13 +29,12 @@ namespace Iridium
 		CFM_XML
 	}
 
-	public class CFile
+	public partial class CFile
 	{
 		string  m_name;
 		uint    m_offset;
 		uint    m_size;
 		byte[]  m_data;
-		bool    m_mem;
 
 		public CF_Mode m_mode;
 
@@ -48,7 +48,6 @@ namespace Iridium
 			m_offset = 0;
 			m_data   = null;
 			m_mode   = CF_Mode.CFM_Standard;
-			m_mem    = false;
 
 			Reset();
 
@@ -256,141 +255,6 @@ namespace Iridium
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
-		public static uint Get_CSV( byte[] data, uint bas, uint length, int index, out string buf, uint size )
-		{
-			uint offset, start, len;
-			byte l;
-			bool end;
-
-			buf    = "";
-			offset = 0;
-			start  = 0;
-			len    = 0;
-
-			while( index >= 0 )
-			{
-				start = offset;
-
-				while( offset <= length )
-				{
-					l = At( data, bas, offset );
-
-					if( offset == length )
-						end = true;
-					else
-						end = End_Char( l, CF_Mode.CFM_CSV );
-
-					// end of string if end char
-					if( end )
-					{
-						// Copy String
-						if( index == 0 )
-						{
-							len = offset - start;
-
-							// Crop to buffer size if too big
-							// ORIGINAL BUG: crops to size, not size-1 (writes one byte past the buffer in C++)
-							if( len > size-1 )
-								len = size;
-
-							buf = Copy( data, bas + start, len );
-						}
-
-						offset += 1;
-
-						// Set new offset and copy string to provided buffer
-						if( index == 0 )
-							return( offset );
-						else
-							buf = "";
-
-						index--;
-						break;
-					}
-
-					offset += 1;
-				}
-
-				if( offset >= length )
-					break;
-			}
-
-			return( 0 );
-		}
-
-		// ----------------------------------------------------------------------------------------------------------
-		public static uint Get_XML( byte[] data, uint bas, uint length, int index, out string buf, uint size )
-		{
-			uint offset, start, len;
-			byte l;
-			bool end;
-
-			buf    = "";
-			offset = 0;
-			start  = 0;
-			len    = 0;
-
-			while( index >= 0 )
-			{
-				// Look for start character '<'
-				l = At( data, bas, offset );
-
-				while( (offset < length) && (l != '<') )
-				{
-					offset += 1;
-					l = At( data, bas, offset );
-				}
-
-				offset += 1;
-				start   = offset;
-
-				// Find end character '>'
-				while( offset <= length )
-				{
-					l = At( data, bas, offset );
-
-					if( offset == length )
-						end = true;
-					else
-						end = End_Char( l, CF_Mode.CFM_XML );
-
-					// end of string if end char
-					if( end )
-					{
-						// Copy String
-						if( index == 0 )
-						{
-							len = offset - start;
-
-							// ORIGINAL BUG: crops to size, not size-1
-							if( len > size-1 )
-								len = size;
-
-							buf = Copy( data, bas + start, len );
-						}
-
-						offset += 1;
-
-						if( index == 0 )
-							return( offset );
-						else
-							buf = "";
-
-						index--;
-						break;
-					}
-
-					offset += 1;
-				}
-
-				if( offset >= length )
-					break;
-			}
-
-			return( 0 );
-		}
-
-		// ----------------------------------------------------------------------------------------------------------
 		public static uint Get_String( byte[] data, uint bas, uint length, int index, out string buf, uint size, CF_Mode mode = CF_Mode.CFM_Standard )
 		{
 			buf = "";
@@ -409,6 +273,8 @@ namespace Iridium
 					rs = Get_Str( data, bas, length, index, out buf, size );
 					break;
 
+		#if UNITY_EDITOR
+				// Only the importers read the tables and maps
 				case CF_Mode.CFM_CSV:
 					rs = Get_CSV( data, bas, length, index, out buf, size );
 					break;
@@ -416,6 +282,7 @@ namespace Iridium
 				case CF_Mode.CFM_XML:
 					rs = Get_XML( data, bas, length, index, out buf, size );
 					break;
+		#endif
 			}
 
 			return( rs );
@@ -464,12 +331,6 @@ namespace Iridium
 				m_offset = 0;
 				m_data   = null;
 			}
-		}
-
-		public void Clear( byte val )
-		{
-			for( int i=0; i<m_data.Length; i++ )
-				m_data[ i ] = val;
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
@@ -525,42 +386,6 @@ namespace Iridium
 			return( true );
 		}
 
-		public bool Create( byte[] ram, uint bytes, CF_Mode mode = CF_Mode.CFM_Standard )
-		{
-			m_mode   = mode;
-			m_mem    = true;
-			m_data   = ram;
-			m_size   = bytes;
-			m_offset = 0;
-
-			return( true );
-		}
-
-		public bool Save( string filename )
-		{
-			return( Save( filename, 0, m_size ) );
-		}
-
-		public bool Save( string filename, uint offset, uint bytes )
-		{
-			if( m_data == null )
-				return( false );
-
-			try
-			{
-				using( FileStream f = new FileStream( JEng.Disk_Path( filename ), FileMode.Create, FileAccess.Write ) )
-				{
-					f.Write( m_data, (int)offset, (int)bytes );
-				}
-			}
-			catch( Exception )
-			{
-				return( false );
-			}
-
-			return( true );
-		}
-
 		// ----------------------------------------------------------------------------------------------------------
 		// Buffer read functions
 		// ----------------------------------------------------------------------------------------------------------
@@ -569,17 +394,6 @@ namespace Iridium
 			m_offset = 0;
 
 			if( m_data == null )
-				return( false );
-
-			return( true );
-		}
-
-		public bool End_Of_File()
-		{
-			if( m_data == null )
-				return( true );
-
-			if( m_offset < m_size )
 				return( false );
 
 			return( true );
@@ -652,214 +466,10 @@ namespace Iridium
 			return( 0 );
 		}
 
-		public bool Get_Bool( out bool b )
-		{
-			b = false;
-
-			if( Get_String( out string tmp, 256 ) == 0 )
-				return( false );
-
-			b = string.Equals( tmp, "true", StringComparison.OrdinalIgnoreCase );
-
-			return( true );
-		}
-
-		public bool Get_Float( out float f )
-		{
-			f = 0.0f;
-
-			if( Get_String( out string tmp, 256 ) == 0 )
-				return( false );
-
-			f = (float)CRT.atof( tmp );
-
-			return( true );
-		}
-
-		public bool Get_v3d( ref v3d v )
-		{
-			string tmp;
-
-			if( Get_String( out tmp, 256 ) == 0 )
-				return( false );
-			v.x = (float)CRT.atof( tmp );
-
-			if( Get_String( out tmp, 256 ) == 0 )
-				return( false );
-			v.y = (float)CRT.atof( tmp );
-
-			if( Get_String( out tmp, 256 ) == 0 )
-				return( false );
-			v.z = (float)CRT.atof( tmp );
-
-			return( true );
-		}
-
-		public bool Get_v2d( ref v2d v )
-		{
-			string tmp;
-
-			if( Get_String( out tmp, 256 ) == 0 )
-				return( false );
-			v.x = (float)CRT.atof( tmp );
-
-			if( Get_String( out tmp, 256 ) == 0 )
-				return( false );
-			v.y = (float)CRT.atof( tmp );
-
-			return( true );
-		}
-
-		public bool Get_Int( out int v )
-		{
-			v = 0;
-
-			if( Get_String( out string tmp, 256 ) == 0 )
-				return( false );
-
-			v = CRT.atoi( tmp );
-
-			return( true );
-		}
-
-		public bool Get_DWORD( out uint v )
-		{
-			v = 0;
-
-			if( Get_String( out string tmp, 256 ) == 0 )
-				return( false );
-
-			v = (uint)CRT.atoi( tmp );
-
-			return( true );
-		}
-
-		public bool Get_Colour( ref RGBA c )
-		{
-			float r, g, b;
-
-			if( !Get_Float( out r ) )  return( false );
-			if( !Get_Float( out g ) )  return( false );
-			if( !Get_Float( out b ) )  return( false );
-
-			c.x = (r > 1.0f) ? (r / 255.0f) : r;
-			c.y = (g > 1.0f) ? (g / 255.0f) : g;
-			c.z = (b > 1.0f) ? (b / 255.0f) : b;
-
-			return( true );
-		}
-
-		public bool Get_ColourA( ref RGBA c )
-		{
-			float r, g, b, a;
-
-			if( !Get_Float( out r ) )  return( false );
-			if( !Get_Float( out g ) )  return( false );
-			if( !Get_Float( out b ) )  return( false );
-			if( !Get_Float( out a ) )  return( false );
-
-			c.x = (r > 1.0f) ? (r / 255.0f) : r;
-			c.y = (g > 1.0f) ? (g / 255.0f) : g;
-			c.z = (b > 1.0f) ? (b / 255.0f) : b;
-			c.w = (a > 1.0f) ? (a / 255.0f) : a;
-
-			return( true );
-		}
-
-		public bool Get_u8( out byte v )
-		{
-			v = 0;
-			if( Get_String( out string tmp, 256 ) == 0 )
-				return( false );
-			v = (byte)CRT.atoi( tmp );
-			return( true );
-		}
-
-		public bool Get_u16( out ushort v )
-		{
-			v = 0;
-			if( Get_String( out string tmp, 256 ) == 0 )
-				return( false );
-			v = (ushort)CRT.atoi( tmp );
-			return( true );
-		}
-
-		// strtoul is used instead of atoi as that messes up the sign bit *facepalm*
-		public bool Get_u32( out uint v )
-		{
-			v = 0;
-			if( Get_String( out string tmp, 256 ) == 0 )
-				return( false );
-			v = CRT.strtoul( tmp );
-			return( true );
-		}
-
-		public bool Get_s32( out int v )
-		{
-			v = 0;
-			if( Get_String( out string tmp, 256 ) == 0 )
-				return( false );
-			v = CRT.atoi( tmp );
-			return( true );
-		}
-
-		public byte Peek( uint pos = 0xffffffff )
-		{
-			byte l = 0;
-
-			if( pos == 0xffffffff )
-			{
-				l = At( m_data, 0, m_offset );
-				m_offset++;
-			}
-			else
-			{
-				// ORIGINAL BUG: checks pos but reads m_offset
-				if( pos < m_size )
-					l = At( m_data, 0, m_offset );
-			}
-
-			return( l );
-		}
-
-		public uint FRead( byte[] dest, uint sz )
-		{
-			if( (m_offset + sz) > m_size )
-				sz = m_size - m_offset;
-
-			if( sz > 0 )
-			{
-				Array.Copy( m_data, (int)m_offset, dest, 0, (int)sz );
-				m_offset += sz;
-			}
-
-			return( sz );
-		}
-
 		public byte[] Get_Pointer()     { return( m_data ); }
 		public uint   Get_Size()        { return( m_size ); }
-		public string Get_Filename()    { return( m_name ); }
 		public uint   Get_Position()    { return( m_offset ); }
 		public void   Set_Position( uint pos ) { m_offset = pos; }
-		public void   Keep_Memory( bool keep ) { m_mem = keep; }
-
-		// Skip any end chars
-		public void Skip_White_Space( bool all )
-		{
-			// The C++ uses a signed char, so bytes >= 128 count as < 32 in "all" mode
-			sbyte l = (sbyte)At( m_data, 0, m_offset );
-
-			if( all )
-			{
-				while( (m_offset < m_size) && (l < 32) )
-					l = (sbyte)At( m_data, 0, ++m_offset );
-			}
-			else
-			{
-				while( (m_offset < m_size) && ((l>=9) && (l<=13)) )
-					l = (sbyte)At( m_data, 0, ++m_offset );
-			}
-		}
 	}
 
 	// ==============================================================================================================

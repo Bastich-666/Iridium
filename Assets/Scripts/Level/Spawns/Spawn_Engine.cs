@@ -8,11 +8,13 @@ namespace Iridium
 {
 	public class Spawn_Engine : Level_Spawn
 	{
+#if UNITY_EDITOR
 		public override bool Parse( string type, out string error )
 		{
 			error = null;
 			return( true );
 		}
+#endif
 
 		// Previews (NME_Engine.Setup / Render): NME Engine cell 0, the box's size, its handle the frame's right edge
 		// (S_Right) at the end centring offset, turned by rot + 180 degrees, so it fills the box

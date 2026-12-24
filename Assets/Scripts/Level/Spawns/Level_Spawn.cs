@@ -20,10 +20,12 @@ namespace Iridium
 		public bool m_hard_only;		// 'h'
 		public bool m_not_hard;			// 'n'
 
+#if UNITY_EDITOR
 		// ----------------------------------------------------------------------------------------------------------
 		// The settings from a TMX object's type string; false (with the reason) if the setup would have refused it
 		// whatever the mode. Called by the importer.
 		public abstract bool Parse( string type, out string error );
+#endif
 
 		// Create and add the enemy (p, sz: the object's position and size in screen units, as Enemy_Spawner.Setup
 		// worked them out). on: this object's GameObject in the level copy, which the enemy lives on (Phase 5 step 5);
@@ -106,6 +108,7 @@ namespace Iridium
 			return( true );
 		}
 
+#if UNITY_EDITOR
 		// The parameter loop of most setups: 'h' / 'n' tokens from index first on (other tokens are ignored)
 		protected void Parse_Mode_Flags( string type, int first, uint size )
 		{
@@ -128,6 +131,7 @@ namespace Iridium
 				}
 			}
 		}
+#endif
 
 		protected override UnityEngine.Color Gizmo_Colour()
 		{

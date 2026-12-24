@@ -16,52 +16,6 @@ using static Iridium.Silo_Type;
 
 namespace Iridium
 {
-	// ==============================================================================================================
-	// Globals from NME.cpp
-	// ==============================================================================================================
-	public static class NMEUtil
-	{
-		// ----------------------------------------------------------------------------------------------------------
-		public static uint Get_Line( CFile f, out string buf, uint size )
-		{
-			uint l;
-
-			do
-			{
-				l = f.Get_Line( out buf, size );
-			}
-			while( (l > 0) && (buf.Length >= 2) && (buf[0] == '/') && (buf[1] == '/') );
-
-			return( l );
-		}
-
-		// ----------------------------------------------------------------------------------------------------------
-		public static uint Count_CSV_Records( CFile f )
-		{
-			string line;
-			uint   cnt = 0;
-
-			// Skip header line
-			f.Set_Position( 0 );
-			f.Get_Line( out line, 256 );
-
-			// Count number of elelemts
-			cnt = 0;
-
-			while( f.Get_Line( out line, 256 ) != 0 )
-			{
-				if( (line.Length >= 2) && (line[0]=='/') && (line[1]=='/') )
-					continue;
-
-				if( line.Length < 40 )
-					continue;
-
-				cnt++;
-			}
-
-			return( cnt );
-		}
-	}
 
 	// ==============================================================================================================
 	// NME Base class
@@ -431,12 +385,6 @@ namespace Iridium
 			Update_Looped_SFX( ref m_barrier_vol,     ref m_barrier_val,     ref m_barrier_last,     SFX_NME_Barrier     );
 			Update_Looped_SFX( ref m_engine_vol,      ref m_engine_val,      ref m_engine_last,      SFX_NME_Engine      );
 			Update_Looped_SFX( ref m_homing_mine_vol, ref m_homing_mine_val, ref m_homing_mine_last, SFX_NME_Homing_Mine );
-		}
-
-		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public bool Load( string filename )
-		{
-			return( false );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

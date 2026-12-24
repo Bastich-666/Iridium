@@ -15,6 +15,7 @@ namespace Iridium
 	{
 		public string m_structure;		// structure type name, if the object is not a variant instance
 
+#if UNITY_EDITOR
 		// The importer passes "Radar" / "Reactor" for those objects (NME_Handler::Setup ignored their type string)
 		public override bool Parse( string type, out string error )
 		{
@@ -30,6 +31,7 @@ namespace Iridium
 
 			return( true );
 		}
+#endif
 
 		// The type's name: the variant's, else the settings' (Level_Spawn.Variant_Name)
 		public string Type_Name()

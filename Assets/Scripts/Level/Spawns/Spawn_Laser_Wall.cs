@@ -21,6 +21,7 @@ namespace Iridium
 		public bool   m_permanent = true;	// no settings
 		public uint[] m_children;			// ids of the objects keeping it up
 
+#if UNITY_EDITOR
 		// ----------------------------------------------------------------------------------------------------------
 		public override bool Parse( string type, out string error )
 		{
@@ -55,6 +56,7 @@ namespace Iridium
 
 			return( true );
 		}
+#endif
 
 		// ----------------------------------------------------------------------------------------------------------
 		// The points: the handles (children with Level_Point, in sibling order), else m_points

@@ -10,6 +10,7 @@ namespace Iridium
 	{
 		public uint m_cell;				// greeble sprite cell
 
+#if UNITY_EDITOR
 		public override bool Parse( string type, out string error )
 		{
 			error = null;
@@ -24,6 +25,7 @@ namespace Iridium
 
 			return( true );
 		}
+#endif
 
 		// Previews (NME_Greeble.Init / Render): NME Greeble, the undamaged cell (m_cell * 2), the box's width, the
 		// sheet's aspect, centred in the box ("Tile centring"), drawn at m_rot + m_irot (both the object's rot)

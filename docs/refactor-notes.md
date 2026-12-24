@@ -261,6 +261,7 @@ Grouped by how much they matter in play. File references are to the C# port.
 **Phase 8: remove the rest of JEng** (plan given to James, 2026-12-24; the sprite and maths choices in 8b and 8e still to be confirmed)
 - [ ] **8a, asset lookup** (2026-12-24): `DataIndex` is gone. The text files and videos are linked in `GameData`; textures come from the sprite assets. A build no longer includes files nothing loads (72 sounds, 80 textures, 1 music track that is not on the track list).
 - [ ] **8b, sprites** (James, 2026-12-24: keep the drawing calls): `Sprite`, `Texture` and `Sprite_Shader` are in `Assets/Scripts/Render`. The game takes textures only from the sprite assets; the look-up by file name is in the editor's `.spr` parser (`SpriteParse.Find_Texture`). The bitmap font layout in `Sprite.String` stays.
+- [ ] **8c, files and settings** (2026-12-24): the game's file and config reader is in `Assets/Scripts/IO`; what only the importers parse is editor only (`IO/Import`, `Spawn_*.Parse`). File formats unchanged. Unused readers and writers removed.
 
 **Android (physical controls; James, 2026-12-23):** input works as it is.
 - [x] **Custom music is Windows only (James, 2026-12-24):** elsewhere (`Music_Handler.CUSTOM_MUSIC`) `user_music.txt` and the saved track choices are not read, the default tracks play, and the Music menu has only the volume and Back. Player scripts compile for Windows and Android; not yet tried on a device.

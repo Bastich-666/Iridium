@@ -35,6 +35,7 @@ namespace Iridium
 		public float  m_zoom = 1.0f;		// 'z' scale
 		public bool   m_normal_only;		// 'n'
 
+#if UNITY_EDITOR
 		// ----------------------------------------------------------------------------------------------------------
 		public override bool Parse( string type, out string error )
 		{
@@ -126,6 +127,7 @@ namespace Iridium
 
 			return( true );
 		}
+#endif
 
 		// ----------------------------------------------------------------------------------------------------------
 		// The assembly's own 'h' / 'n' checks

@@ -14,6 +14,7 @@ namespace Iridium
 	{
 		public string m_launcher;		// launcher type name, if the object is not a variant instance
 
+#if UNITY_EDITOR
 		public override bool Parse( string type, out string error )
 		{
 			error = null;
@@ -29,6 +30,7 @@ namespace Iridium
 
 			return( true );
 		}
+#endif
 
 		// The type's name: the variant's, else the settings' (Level_Spawn.Variant_Name)
 		public string Type_Name()

@@ -8,11 +8,13 @@ namespace Iridium
 {
 	public class Spawn_Pusher : Level_Spawn
 	{
+#if UNITY_EDITOR
 		public override bool Parse( string type, out string error )
 		{
 			error = null;
 			return( true );
 		}
+#endif
 
 		// Previews (NME_Pusher.Tick / Render): NME Pusher cell 0 (the first of its animation), the box's size,
 		// centred at half the box turned by rot (the screen position Tick works out), turned by rot

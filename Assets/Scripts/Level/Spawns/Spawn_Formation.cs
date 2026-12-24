@@ -22,6 +22,7 @@ namespace Iridium
 		public bool   m_has_disabled_by;
 		public uint   m_disabled_by_id;
 
+#if UNITY_EDITOR
 		// ----------------------------------------------------------------------------------------------------------
 		public override bool Parse( string type, out string error )
 		{
@@ -92,6 +93,7 @@ namespace Iridium
 
 			return( true );
 		}
+#endif
 
 		// ----------------------------------------------------------------------------------------------------------
 		public override void Spawn( Enemy_Spawner spawner, v2d p, v2d sz, UnityEngine.GameObject on )

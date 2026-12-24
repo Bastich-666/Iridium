@@ -29,6 +29,7 @@ namespace Iridium
 		public uint      m_shells;
 		public float     m_gap;
 
+#if UNITY_EDITOR
 		// ----------------------------------------------------------------------------------------------------------
 		public override bool Parse( string type, out string error )
 		{
@@ -95,6 +96,7 @@ namespace Iridium
 
 			return( true );
 		}
+#endif
 
 		// ----------------------------------------------------------------------------------------------------------
 		// The child's type name: its variant's, else the settings'. The game looks it up in its copy of the type

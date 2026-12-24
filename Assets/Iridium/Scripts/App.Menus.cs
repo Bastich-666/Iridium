@@ -201,6 +201,10 @@ namespace Iridium
 			const string level_6  = "Level 6 - |c255255000";
 			const string complete = "Complete - |c255255000";
 
+			// No track items in the menu
+			if( !Music_Handler.CUSTOM_MUSIC )
+				return;
+
 			if( menu_id == 0xffffffff )
 			{
 				Setup_Music_Track( (uint)MI_Music_Title, MId_Title,       title,    false );
@@ -768,7 +772,9 @@ namespace Iridium
 			g_continues  = m_menu.Add( new v2d(left, 0.35f), new v2d(width,0.10f), m_menu_font, "Continue From",   scale, "", 0.0f, bkg, 0 );
 			g_options    = m_menu.Add( new v2d(left, 0.12f), new v2d(width,0.10f), m_menu_font, "Options",         scale, "Screen mode and resolution changes will not take effect until Iridium is next loaded", 0.025f, bkg, 0 );
 			g_joypad     = m_menu.Add( new v2d(left, 0.11f), new v2d(width,0.10f), m_menu_font, "Joypad",          scale, "Select refresh list if your joypad has not been detected", 0.025f, bkg, 0 );
-			g_music      = m_menu.Add( new v2d(left, 0.12f), new v2d(width,0.10f), m_menu_font, "Music",           scale, "User music can be added to the \"user_tracks.txt\" file", 0.025f, bkg, 0 );
+			// Without custom music the menu is only the volume and Back, so it sits lower like the other short menus
+			g_music      = m_menu.Add( new v2d(left, Music_Handler.CUSTOM_MUSIC ? 0.12f : 0.40f), new v2d(width,0.10f), m_menu_font, "Music", scale,
+			                           Music_Handler.CUSTOM_MUSIC ? "User music can be added to the \"user_tracks.txt\" file" : "", 0.025f, bkg, 0 );
 			g_keyboard   = m_menu.Add( new v2d(left, 0.13f), new v2d(width,0.10f), m_menu_font, "Keyboard",        scale, "", 0.0f, bkg, 0 );
 
 			bkg    = m_gfx[ GFX_Menu_Buttons ];
@@ -851,16 +857,19 @@ namespace Iridium
 			height = 0.055f;
 			scale  = 0.0375f;
 			msx = g_music    .Add( (uint)MI_Music,         new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          m_music.m_volume,    11,                    0, bar,  0          );
-			      g_music    .Add( (uint)MI_Music_Title,   new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          m_music.m_links[0],  0,                     0, bar,  0          );
-			      g_music    .Add( (uint)MI_Music_Name,    new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          m_music.m_links[1],  0,                     0, bar,  0          );
-			      g_music    .Add( (uint)MI_Music_Dread,   new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          m_music.m_links[2],  0,                     0, bar,  0          );
-			      g_music    .Add( (uint)MI_Music_L1,      new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          m_music.m_links[3],  0,                     0, bar,  0          );
-			      g_music    .Add( (uint)MI_Music_L2,      new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          m_music.m_links[4],  0,                     0, bar,  0          );
-			      g_music    .Add( (uint)MI_Music_L3,      new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          m_music.m_links[5],  0,                     0, bar,  0          );
-			      g_music    .Add( (uint)MI_Music_L4,      new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          m_music.m_links[6],  0,                     0, bar,  0          );
-			      g_music    .Add( (uint)MI_Music_L5,      new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          m_music.m_links[7],  0,                     0, bar,  0          );
-			      g_music    .Add( (uint)MI_Music_L6,      new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          m_music.m_links[8],  0,                     0, bar,  0          );
-			      g_music    .Add( (uint)MI_Music_End,     new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          m_music.m_links[9],  0,                     0, bar,  0          );
+			if( Music_Handler.CUSTOM_MUSIC )
+			{
+				      g_music    .Add( (uint)MI_Music_Title,   new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          m_music.m_links[0],  0,                     0, bar,  0          );
+				      g_music    .Add( (uint)MI_Music_Name,    new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          m_music.m_links[1],  0,                     0, bar,  0          );
+				      g_music    .Add( (uint)MI_Music_Dread,   new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          m_music.m_links[2],  0,                     0, bar,  0          );
+				      g_music    .Add( (uint)MI_Music_L1,      new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          m_music.m_links[3],  0,                     0, bar,  0          );
+				      g_music    .Add( (uint)MI_Music_L2,      new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          m_music.m_links[4],  0,                     0, bar,  0          );
+				      g_music    .Add( (uint)MI_Music_L3,      new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          m_music.m_links[5],  0,                     0, bar,  0          );
+				      g_music    .Add( (uint)MI_Music_L4,      new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          m_music.m_links[6],  0,                     0, bar,  0          );
+				      g_music    .Add( (uint)MI_Music_L5,      new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          m_music.m_links[7],  0,                     0, bar,  0          );
+				      g_music    .Add( (uint)MI_Music_L6,      new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          m_music.m_links[8],  0,                     0, bar,  0          );
+				      g_music    .Add( (uint)MI_Music_End,     new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          m_music.m_links[9],  0,                     0, bar,  0          );
+			}
 			      g_music    .Add( (uint)MI_Na,            new v2d(width,height), m_menu_font, "Back",           scale, bkg, 1, GI_Back,          0,                   0,                     0, null, DIK.DIK_ESCAPE );
 
 			height = 0.055f;

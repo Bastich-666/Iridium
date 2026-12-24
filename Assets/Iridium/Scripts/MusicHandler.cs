@@ -6,6 +6,8 @@
 //
 // Enable_User_Music is defined in the original build, so the user track links and user_music.txt are ported.
 // user_music.txt is read from the user data folder (the original reads it next to the exe).
+// Custom music (user tracks and choosing which track plays where) is Windows only. Other platforms play the
+// default tracks.
 // --------------------------------------------------------------------------------------------------------------
 
 using System.IO;
@@ -65,6 +67,13 @@ namespace Iridium
 	{
 		public const uint MAX_Audio_Track = 32;
 
+		// User tracks and the track choices in the music menu
+	#if UNITY_STANDALONE_WIN
+		public static readonly bool CUSTOM_MUSIC = true;
+	#else
+		public static readonly bool CUSTOM_MUSIC = false;
+	#endif
+
 		// tracks names
 		// First #MId_User entries are the fixed default tracks
 		public uint          m_count;
@@ -120,6 +129,10 @@ namespace Iridium
 			param = config.Find( "music_volume" );
 			m_volume       = (param != null) ? param.m_dword : 8;
 			m_volume_scale = (float)m_volume / 10.0f;
+
+			// The links stay at the default tracks
+			if( !CUSTOM_MUSIC )
+				return;
 
 			// Enable_User_Music
 			param = config.Find( "music_title" );

@@ -262,6 +262,7 @@ Grouped by how much they matter in play. File references are to the C# port.
 - [ ] **8a, asset lookup** (2026-12-24): `DataIndex` is gone. The text files and videos are linked in `GameData`; textures come from the sprite assets. A build no longer includes files nothing loads (72 sounds, 80 textures, 1 music track that is not on the track list).
 
 **Android (physical controls; James, 2026-12-23):** input works as it is.
+- [x] **Custom music is Windows only (James, 2026-12-24):** elsewhere (`Music_Handler.CUSTOM_MUSIC`) `user_music.txt` and the saved track choices are not read, the default tracks play, and the Music menu has only the volume and Back. Player scripts compile for Windows and Android; not yet tried on a device.
 - [x] The original textures are ASTC 4x4 on Android only (`DataImporters.cs`); the Windows texture data is byte-identical. `space 64.png` had a failed import left in the Library and needed a forced re-import.
 - [ ] Test on hardware: load time, memory, frame rate in big explosions, softness of the art. Then, if wanted, render resolution, cheaper bloom, smaller videos, asset packs for Google Play.
 - [ ] Signing: the project points at a keystore path on the other machine (`C:/Dev/...`); set it, or untick Custom Keystore for test builds.

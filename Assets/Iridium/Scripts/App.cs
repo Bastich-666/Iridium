@@ -221,7 +221,7 @@ namespace Iridium
 			Objects.Sync_Transforms();
 
 			// Enhancement: pad vibration, while a level is being played
-			DX_Controller pad = (m_controls != null) ? m_controls.m_joypad : null;
+			Pad pad = (m_controls != null) ? m_controls.m_joypad : null;
 
 			Rumble.Tick( (pad != null) ? pad.Get_Device() as UnityEngine.InputSystem.Gamepad : null,
 			             (m_rumble != 0) && ((m_mode == IMode.C_Active) || (m_mode == IMode.C_Die)),
@@ -970,7 +970,7 @@ namespace Iridium
 		// ==========================================================================================================
 		public void Update( JEng_Window jwin )
 		{
-			DX_Keyboard kb;
+			Key_States kb;
 			uint        id;
 
 			Game_Clock.New_Frame();

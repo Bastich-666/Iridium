@@ -733,7 +733,7 @@ namespace Iridium
 			int         i, rnk;
 			int         l;
 			uint        m, ms;
-			DX_Keyboard kb;
+			Key_States kb;
 			bool        key, end, boom;
 			v2d         osp, v;
 			letter_def  let;

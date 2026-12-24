@@ -306,7 +306,7 @@ namespace Iridium.EditorTools
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
-		static void Feed_Keys( DX_Keyboard kb, int frame )
+		static void Feed_Keys( Key_States kb, int frame )
 		{
 			int v = frame % 240;
 			int h = frame % 400;
@@ -337,7 +337,7 @@ namespace Iridium.EditorTools
 		}
 
 		// The input sample clears the keyboard headless, so the held count is kept here
-		static void Key( DX_Keyboard kb, int key, bool down )
+		static void Key( Key_States kb, int key, bool down )
 		{
 			s_keys[ key ].Update( down );
 			kb.m_key[ key ].Set( s_keys[ key ].Held(), s_keys[ key ].Released() );

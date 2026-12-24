@@ -1155,7 +1155,7 @@ namespace Iridium
 		public override void Tick( float tscale )
 		{
 			App         app = App.app;
-			DX_Keyboard kb  = app.m_jwin.Get_Input().Get_Keyboard();
+			Key_States kb  = app.m_jwin.Get_Input().Get_Keyboard();
 
 			// The DBG_Start / DBG_Log F3 timing logs from the original are debug only and are not ported
 

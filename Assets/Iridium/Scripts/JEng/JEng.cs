@@ -344,7 +344,7 @@ namespace Iridium
 	{
 		D3D_SwapChain m_d3d_swap_chain;
 		JEng_Viewport m_viewport;
-		Input         m_input;
+		Input_Devices         m_input;
 		Console       m_console = new Console();
 		Sound_System  m_sound;
 
@@ -364,7 +364,7 @@ namespace Iridium
 
 			m_viewport = new JEng_Viewport( this );
 
-			m_input = new Input();
+			m_input = new Input_Devices();
 			m_input.Initialize();
 
 			m_sound = new Sound_System();
@@ -385,7 +385,7 @@ namespace Iridium
 
 		public D3D_SwapChain Get_Swap_Chain()    { return( m_d3d_swap_chain ); }
 		public JEng_Viewport Get_Viewport( uint index ) { return( m_viewport ); }
-		public Input         Get_Input()         { return( m_input ); }
+		public Input_Devices         Get_Input()         { return( m_input ); }
 		public Sound_System  Get_Sound_System()  { return( m_sound ); }
 		public uint          Get_FPS()           { return( m_fps ); }
 		public Console       Get_Console()       { return( m_console ); }
@@ -573,7 +573,7 @@ namespace Iridium
 			// Draw this frame's commands (refactor Phase 2: Unity renderers in place of the D3D present)
 			Render_Backend.Render_Frame( m_d3d_swap_chain.Get_Size() );
 
-			DX_Keyboard kb = Get_Input().Get_Keyboard();
+			Key_States kb = Get_Input().Get_Keyboard();
 
 			if( (kb != null) && kb.m_key[ DIK.DIK_SYSRQ ].Pressed() )
 			{

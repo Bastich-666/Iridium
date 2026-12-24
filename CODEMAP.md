@@ -79,7 +79,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **Sprite shader state**: `jeng/SpriteShader.cs`: `Sprite_Shader`. JEng5: `Shader/`
 - **Textures**: `jeng/Texture.cs`: `Texture`, `Texture_Manager`. JEng5: `Texture.cpp`, `Texture Manager.cpp`
 - **TMX loader (editor only since 3f)**: `Assets/Editor/TMX/TMX.cs`: `TMX`, `TMX_TLayer`, `TMX_OLayer`, `TMX_Object`. JEng5: `TMX.cpp`
-- **Input (DirectInput style)**: `jeng/Input.cs`: `Input`, `Controller`, `DIK`. JEng5: `Input.cpp`
+- **Raw keys, mouse and pads** (not game controls): `new/Input/Raw_Input.cs` (`Input_Devices`, `Key_States`, `Mouse_State`, `Pad`), key codes in `new/Input/DIK.cs`
 - **Key map**: `jeng/KeyCon.cs`: `Key_Con`. JEng5: `Edit.cpp`
 - **Sound system**: `jeng/SoundSystem.cs`: `Sound_System`, `Sound`, `Channel`. JEng5: `Sound System.cpp` (DirectSound rules)
 - **Console (F1)**: `jeng/Console.cs`: `Console`, `Con_Cmd`, `Con_Var`, `Input_Field`. JEng5: `Console.cpp`, `Edit.cpp`

@@ -170,7 +170,7 @@ namespace Iridium
 			// Keyboard activated
 			if( m_dik > 1 )
 			{
-				DX_Keyboard kb = jwin.Get_Input().Get_Keyboard();
+				Key_States kb = jwin.Get_Input().Get_Keyboard();
 
 				if( (kb != null) && kb.m_key[ m_dik ].Pressed() )
 				{
@@ -182,7 +182,7 @@ namespace Iridium
 			}
 
 			// Mouse activated
-			DX_Mouse dxm = jwin.Get_Input().Get_Mouse();
+			Mouse_State dxm = jwin.Get_Input().Get_Mouse();
 
 			if( dxm != null )
 			{
@@ -473,7 +473,7 @@ namespace Iridium
 				}
 
 			// Mouse support
-			DX_Mouse dxm = app.m_jwin.Get_Input().Get_Mouse();
+			Mouse_State dxm = app.m_jwin.Get_Input().Get_Mouse();
 
 			if( dxm != null )
 			{
@@ -588,8 +588,8 @@ namespace Iridium
 		public void Render()
 		{
 			App         app   = App.app;
-			Input       input = app.m_jwin.Get_Input();
-			DX_Keyboard kb    = (input != null) ? input.Get_Keyboard() : null;
+			Input_Devices       input = app.m_jwin.Get_Input();
+			Key_States kb    = (input != null) ? input.Get_Keyboard() : null;
 			Menu_Group  mg    = (m_index < MenuDefs.MAX_MENU_GROUPS) ? m_groups[ m_index ] : null;
 
 			if( (kb != null) && (kb.m_key[ DIK.DIK_LSHIFT ].Held() > 0) )

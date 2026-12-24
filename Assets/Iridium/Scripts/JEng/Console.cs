@@ -135,10 +135,10 @@ namespace Iridium
 
 		public override void Process( string buffer, Console parent )
 		{
-			uint       i, j, n;
-			Input      inp;
-			Controller p;
-			string     buf, tmp;
+			uint          i, n;
+			Input_Devices inp;
+			Pad           p;
+			string        tmp;
 
 			inp = parent.m_jwin.Get_Input();
 
@@ -147,40 +147,14 @@ namespace Iridium
 			// Overview
 			if( CFile.Get_String( buffer, (uint)buffer.Length, 1, out tmp, 256, CF_Mode.CFM_Standard ) == 0 )
 			{
+				if( n == 0 )
+					parent.Print( "No controllers detected" );
+
 				for( i=0; i<n; i++ )
 				{
 					p = inp.Get_Controller( (int)i );
 
-					if( (p == null) && (i == 0) )
-					{
-						parent.Print( "No controllers detected" );
-
-						continue;
-					}
-
-					if( p != null )
-					{
-						buf = "|tC " + i + "|t ";
-
-						tmp = "";
-						for( j=0; j<10; j++ )
-							tmp += (p.Button_Held(j) != 0) ? 'X' : 'O';
-
-						buf += tmp;
-
-						for( j=0; j<8; j++ )
-						{
-							if( j > 0 )
-								buf += ",";
-
-							buf += "|t" + p.Axis_Angle(j).ToString( "0.0" );
-						}
-
-						buf += "|t ";
-						buf += p.Name();
-
-						parent.Print( buf );
-					}
+					parent.Print( "|tC " + i + "|t " + Buttons( p, 10 ) + Axes( p ) + "|t " + p.Name() );
 				}
 			}
 
@@ -196,39 +170,41 @@ namespace Iridium
 				// List specific Pad
 				else
 				{
-					i = (uint)CRT.atoi( tmp );
-					p = inp.Get_Controller( (int)i );
+					p = inp.Get_Controller( CRT.atoi( tmp ) );
 
-					if( (p == null) && (i == 0) )
-						parent.Print( "No controllers detected" );
-
-					if( p != null )
+					if( p == null )
 					{
-						buf = "|t Device |t" + p.Name();
-						parent.Print( buf );
+						if( n == 0 )
+							parent.Print( "No controllers detected" );
 
-						tmp = "";
-						for( j=0; j<p.Button_Count(); j++ )
-							tmp += (p.Button_Held(j) != 0) ? 'X' : 'O';
-
-						buf = "|t Buttons |t" + tmp;
-
-						parent.Print( buf );
-
-						buf = "|t Axis ";
-
-						for( j=0; j<p.Axis_Count(); j++ )
-						{
-							if( j > 0 )
-								buf += ",";
-
-							buf += "|t" + p.Axis_Angle(j).ToString( "0.0" );
-						}
-
-						parent.Print( buf );
+						return;
 					}
+
+					parent.Print( "|t Device |t" + p.Name() );
+					parent.Print( "|t Buttons |t" + Buttons( p, 16 ) );
+					parent.Print( "|t Axis " + Axes( p ) );
 				}
 			}
+		}
+
+		static string Buttons( Pad p, int count )
+		{
+			string s = "";
+
+			for( int j=0; j<count; j++ )
+				s += Game_Input.Read_Button( p.Get_Device(), j ) ? 'X' : 'O';
+
+			return( s );
+		}
+
+		static string Axes( Pad p )
+		{
+			string s = "";
+
+			for( int j=0; j<8; j++ )
+				s += ((j > 0) ? "," : "") + "|t" + Game_Input.Read_Axis( p.Get_Device(), j ).ToString( "0.0" );
+
+			return( s );
 		}
 	}
 
@@ -644,7 +620,7 @@ namespace Iridium
 			int         i, j, length, c;
 			bool        changed, okay;
 			uint        hc;
-			DX_Keyboard keyboard;
+			Key_States keyboard;
 			bool        shift, caps;
 
 			length = Length();
@@ -1012,7 +988,7 @@ namespace Iridium
 			// Read activation key (overide) from config file
 			Param p = JEng.config.Find( "console" );
 			if( p != null )
-				m_akey = Input.DIK( p.m_data );
+				m_akey = DIK.From_Name( p.m_data );
 
 			// Init
 			m_pos  = new v2d( 0.0f, 0.0f );
@@ -1119,7 +1095,7 @@ namespace Iridium
 		{
 			string      buf, cmd, src;
 			Con_Cmd     here;
-			DX_Keyboard dx_kb;
+			Key_States dx_kb;
 			bool        found;
 			int         i;
 
@@ -1280,7 +1256,7 @@ namespace Iridium
 
 			if( m_hidden )
 			{
-				DX_Keyboard dx_kb = m_jwin.Get_Input().Get_Keyboard();
+				Key_States dx_kb = m_jwin.Get_Input().Get_Keyboard();
 
 				if( (dx_kb != null) && (dx_kb.m_key[ DIK_TAB ].Held() != 0) && (m_shadow != null) && (m_font != null) )
 				{

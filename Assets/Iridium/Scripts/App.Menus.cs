@@ -591,7 +591,7 @@ namespace Iridium
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public void Setup_Joypad()
 		{
-			Input     i;
+			Input_Devices     i;
 			Menu_Item itm;
 			uint      v;
 
@@ -616,7 +616,7 @@ namespace Iridium
 						v = nc - 1;
 
 					m_controls.m_joypad_index = (int)v;
-					m_controls.m_joypad       = i.Get_Controller( (int)v ) as DX_Controller;
+					m_controls.m_joypad       = i.Get_Controller( (int)v );
 				}
 
 				if( m_controls.m_joypad != null )
@@ -958,7 +958,7 @@ namespace Iridium
 		// ==========================================================================================================
 		public uint Key_Pressed()
 		{
-			DX_Keyboard kb = m_jwin.Get_Input().Get_Keyboard();
+			Key_States kb = m_jwin.Get_Input().Get_Keyboard();
 			uint        i,k;
 
 			if( kb != null )

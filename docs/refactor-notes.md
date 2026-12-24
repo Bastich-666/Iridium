@@ -253,7 +253,7 @@ Grouped by how much they matter in play. File references are to the C# port.
 - [ ] **2, input** (plan agreed 2026-12-24; `controls.txt` keeps its format, pad choice stays in the menu, no new dead zones):
   - [ ] 2a, game and menu controls read through `Assets/Input/Iridium.inputactions` (`Scripts/Input/Game_Input.cs`). Tested with a made up keyboard, pad and joystick. Awaiting James's check.
   - [ ] 2b, key and pad rebinding screens capture from the Input System (`Game_Input`), still bound on release and stored as before. Not `PerformInteractiveRebinding`, which binds on press. Tested with a made up keyboard and pad; play check unchanged. Smoke test, tutorial test and captures still to run (editor was open). Awaiting James's check.
-  - [ ] 2c, everything else that reads keys (name entry, menu shortcuts, pause, console, screenshot), then delete `JEng/Input.cs`.
+  - [ ] 2c, `JEng/Input.cs` deleted: what reads raw keys (name entry, menu shortcuts, pause, console, cheats, screenshot) uses `Scripts/Input/Raw_Input.cs`, key codes in `DIK.cs`. Awaiting James's check.
 - [ ] **3, audio:** an AudioMixer with music, effects and voice groups, the current volume levels kept.
 
 **Android (physical controls; James, 2026-12-23):** input works as it is.

@@ -53,7 +53,7 @@ namespace Iridium
 		public const int MAX_INPUT = 20;
 
 		public int           m_joypad_index;
-		public DX_Controller m_joypad;
+		public Pad m_joypad;
 		public float         m_horizontal, m_vertical;
 		public int           m_flip, m_buy, m_fire1, m_fire2, m_turbo_raw, m_pause;
 		public int           m_firing, m_overload;
@@ -161,7 +161,7 @@ namespace Iridium
 
 			if( config.Load( fname ) )
 			{
-				void Assign_Key( ref int a, string b ) { p = config.Find( b ); if( p != null ) a = (int)Input.DIK( p.m_data ); }
+				void Assign_Key( ref int a, string b ) { p = config.Find( b ); if( p != null ) a = (int)DIK.From_Name( p.m_data ); }
 				void Assign_Pad( ref int a, string b ) { p = config.Find( b ); if( p != null ) a = CRT.atoi( p.m_data ); }
 
 				Assign_Key( ref m_map[ KY_Left  ], "key_left"  );
@@ -179,12 +179,12 @@ namespace Iridium
 				if( (p != null) && (app.m_jwin != null) )
 				{
 					m_joypad_index   = (int)p.m_dword;
-					m_joypad         = app.m_jwin.Get_Input().Get_Controller( m_joypad_index ) as DX_Controller;
+					m_joypad         = app.m_jwin.Get_Input().Get_Controller( m_joypad_index );
 
 					if( m_joypad == null )
 					{
 						m_joypad_index = 0;
-						m_joypad       = app.m_jwin.Get_Input().Get_Controller( m_joypad_index ) as DX_Controller;
+						m_joypad       = app.m_jwin.Get_Input().Get_Controller( m_joypad_index );
 					}
 				}
 

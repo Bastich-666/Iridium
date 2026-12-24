@@ -935,7 +935,7 @@ namespace Iridium
 		}
 
 		// ==========================================================================================================
-		public void Add_Explosion( GFX_Types explosion_gfx, GFX_Types glow_gfx, v2d pos, v2d base_vec, uint count, v2d rate, float base_size, float size_range, v2d force, v2d sprite, float scale, float delay_seconds = 0.0f, bool relative = true )
+		public void Add_Explosion( GFX_Types explosion_gfx, GFX_Types glow_gfx, v2d pos, v2d base_vec, uint count, v2d rate, float base_size, float size_range, v2d force, v2d sprite, float scale, float delay_seconds = 0.0f, bool relative = true, bool debris = true )
 		{
 			uint  i;
 			v2d   v, p, o;
@@ -967,7 +967,7 @@ namespace Iridium
 				{
 					Effect_Scorch.Add( pos, scale, base_size );
 
-					if( base_size >= Effect_Debris.MIN_BLAST )		// chunks from the big things only
+					if( debris && (base_size >= Effect_Debris.MIN_BLAST) )		// chunks from the big things only
 						Effect_Debris.Burst( pos, base_vec, scale, base_size );
 				}
 			}

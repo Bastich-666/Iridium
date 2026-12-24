@@ -248,7 +248,7 @@ namespace Iridium
 						app.m_spawner.Add( ast );
 					}
 
-					app.Add_Explosion( GFX_Explosion, GFX_Glow, m_pos, new v2d(-m_vec.x, m_vec.y)*0.75f, 3, new v2d(0.9f, 1.1f), m_size.x, 0.01f, new v2d(0.00025f, 0.00125f), m_size, m_scale );
+					app.Add_Explosion( GFX_Explosion, GFX_Glow, m_pos, new v2d(-m_vec.x, m_vec.y)*0.75f, 3, new v2d(0.9f, 1.1f), m_size.x, 0.01f, new v2d(0.00025f, 0.00125f), m_size, m_scale, debris: false );
 				}
 
 				Kill();

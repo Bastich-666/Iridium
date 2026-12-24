@@ -966,7 +966,9 @@ namespace Iridium
 				if( relative )								// enhancement: a mark on any rock beside it
 				{
 					Effect_Scorch.Add( pos, scale, base_size );
-					Effect_Debris.Burst( pos, base_vec, scale, base_size );
+
+					if( base_size >= Effect_Debris.MIN_BLAST )		// chunks from the big things only
+						Effect_Debris.Burst( pos, base_vec, scale, base_size );
 				}
 			}
 		}

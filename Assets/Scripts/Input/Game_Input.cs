@@ -44,6 +44,7 @@ namespace Iridium
 		readonly bool[]   m_arrows   = new bool[ 4 ];
 		readonly bool[]   m_hat      = new bool[ 4 ];
 		readonly Button   m_esc = new Button(), m_return = new Button(), m_spacebar = new Button(), m_mouse = new Button();
+		readonly Button[] m_any_key = New( 256 );		// every key by DIK code, for the key screen
 
 		static Button[] New( int n )
 		{
@@ -60,11 +61,89 @@ namespace Iridium
 		public bool  Arrow( int dir )        { return( m_arrows[ dir ] ); }		// Controls.KY_Left to KY_Down
 		public bool  Dpad( int dir )         { return( m_hat[ dir ] ); }
 		public float Pad( int jp )           { return( m_pad[ jp - Controls.JP_Left ] ); }
+		public bool  Pad_Held( int jp )      { return( m_pad_held[ jp - Controls.JP_Left ].Held() > 0 ); }
 		public bool  Pad_Released( int jp )  { return( m_pad_held[ jp - Controls.JP_Left ].Released() > 0 ); }
 		public bool  Back_Released()         { return( m_esc.Released() != 0 ); }
 		public bool  Enter_Released()        { return( m_return.Released() != 0 ); }
 		public bool  Space_Released()        { return( m_spacebar.Released() != 0 ); }
 		public bool  Click_Pressed()         { return( m_mouse.Pressed() ); }
+
+		// The first of the listed DIK codes (ended by 0xffffffff) let go this frame, taken so that it reads once
+		public uint Released_Key( uint[] list )
+		{
+			for( int i=0; list[ i ] != 0xffffffff; i++ )
+			{
+				Button b = m_any_key[ list[ i ] ];
+
+				if( b.Released() > 0 )
+				{
+					b.Set( 0, 0 );
+
+					return( list[ i ] );
+				}
+			}
+
+			return( 0xffffffff );
+		}
+
+		// A pad's axis as the pad screen numbers them, -1 to 1 with the dead zone out
+		public static float Read_Axis( InputDevice pad, int n )
+		{
+			float v = 0.0f;
+
+			if( pad is Gamepad gp )
+			{
+				Vector2 ls = gp.leftStick.ReadUnprocessedValue();
+				Vector2 rs = gp.rightStick.ReadUnprocessedValue();
+
+				if( n == 0 )    v =  ls.x;
+				if( n == 1 )    v = -ls.y;
+				if( n == 2 )    v = gp.leftTrigger.ReadUnprocessedValue() - gp.rightTrigger.ReadUnprocessedValue();
+				if( n == 6 )    v =  rs.x;
+				if( n == 7 )    v = -rs.y;
+			}
+			else if( pad is Joystick js )
+			{
+				Vector2 st = js.stick.ReadUnprocessedValue();
+
+				if( n == 0 )                          v =  st.x;
+				if( n == 1 )                          v = -st.y;
+				if( (n == 3) && (js.twist != null) )  v = js.twist.ReadUnprocessedValue();
+			}
+
+			return( Dead_Zoned( Quantise( v ) ) );
+		}
+
+		public static bool Read_Button( InputDevice pad, int n )
+		{
+			ButtonControl b = Pad_Button( pad, n );
+
+			return( (b != null) && b.isPressed );
+		}
+
+		// The pad's button of that number, or null
+		static ButtonControl Pad_Button( InputDevice pad, int n )
+		{
+			if( pad is Gamepad )
+				return( ((n >= 0) && (n < PAD_BUTTONS.Length)) ? (ButtonControl)pad[ PAD_BUTTONS[ n ] ] : null );
+
+			if( pad is Joystick js )
+			{
+				// Buttons in the order the device lists them
+				foreach( InputControl c in js.allControls )
+				{
+					if( (c is ButtonControl b) && !c.synthetic && (c.parent == js) && (n-- == 0) )
+						return( b );
+				}
+			}
+
+			return( null );
+		}
+
+		static float Dead_Zoned( float v )
+		{
+			return( Math.Abs( v ) < DEAD_ZONE ? 0.0f : (v - Math.Sign( v ) * DEAD_ZONE) / (1.0f - DEAD_ZONE) );
+		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		// Once a frame. pad is the chosen controller, or null
@@ -79,15 +158,24 @@ namespace Iridium
 			bool focus = Application.isFocused || Application.isBatchMode;
 
 			for( int i=0; i<COUNT; i++ )
-				m_key[ i ].Update( focus && Down( m_game[ i ], 0 ) );
+				Held( m_key[ i ], focus, focus && Down( m_game[ i ], 0 ) );
 
 			for( int i=0; i<4; i++ )
 				m_arrows[ i ] = focus && Down( m_arrow[ i ] );
 
-			m_esc.Update( focus && Down( m_back  ) );
-			m_return.Update( focus && Down( m_enter ) );
-			m_spacebar.Update( focus && Down( m_space ) );
-			m_mouse.Update( focus && Down( m_click ) );
+			Held( m_esc,      focus, focus && Down( m_back  ) );
+			Held( m_return,   focus, focus && Down( m_enter ) );
+			Held( m_spacebar, focus, focus && Down( m_space ) );
+			Held( m_mouse,    focus, focus && Down( m_click ) );
+
+			Keyboard keys = Keyboard.current;
+
+			for( int i=0; i<256; i++ )
+			{
+				Key k = DIK.s_to_key[ i ];
+
+				Held( m_any_key[ i ], focus, focus && (keys != null) && (k != UnityEngine.InputSystem.Key.None) && keys[ k ].isPressed );
+			}
 
 			if( (pad == null) || !focus )
 				return;
@@ -102,6 +190,15 @@ namespace Iridium
 				// A release counts for buttons only, not for an axis
 				m_pad_held[ i ].Update( (Math.Abs( m_code[ i ] ) < 1000) && (m_pad[ i ] > 0.0f) );
 			}
+		}
+
+		// Losing focus lets go of everything, without counting as a release
+		static void Held( Button b, bool focus, bool down )
+		{
+			if( focus )
+				b.Update( down );
+			else
+				b.Set( 0, 0 );
 		}
 
 		// Any control of the action held; binding picks one of its bindings (-1: all of them)
@@ -137,9 +234,7 @@ namespace Iridium
 					continue;
 				}
 
-				float v = Axis_Value( c );
-
-				v = Math.Abs( v ) < DEAD_ZONE ? 0.0f : (v - Math.Sign( v ) * DEAD_ZONE) / (1.0f - DEAD_ZONE);
+				float v = Dead_Zoned( Axis_Value( c ) );
 
 				val = Math.Max( val, (code > 0) ? v : -v );
 			}
@@ -259,16 +354,7 @@ namespace Iridium
 			else if( pad is Joystick js )
 			{
 				if( !axis )
-				{
-					// Buttons in the order the device lists them
-					foreach( InputControl c in js.allControls )
-					{
-						if( (c is ButtonControl) && !c.synthetic && (c.parent == js) && (n-- == 0) )
-							return( c.path );
-					}
-
-					return( "" );
-				}
+					return( Pad_Button( pad, n )?.path ?? "" );
 
 				switch( n )
 				{

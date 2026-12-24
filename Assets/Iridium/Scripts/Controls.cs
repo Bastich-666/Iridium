@@ -6,6 +6,7 @@
 // --------------------------------------------------------------------------------------------------------------
 
 using System;
+using UnityEngine.InputSystem;
 using System.IO;
 using System.Text;
 using static Iridium.DIK;
@@ -563,58 +564,54 @@ namespace Iridium
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public void Snap_Shot()
 		{
-			uint i;
+			int i;
 
 			if( m_joypad != null )
 			{
+				InputDevice pad = m_joypad.Get_Device();
+
 				for( i=0; i<MAX_Ref_Axis; i++ )
-					m_ref_axis[ i ] = m_joypad.Axis_Angle( i );
+					m_ref_axis[ i ] = Game_Input.Read_Axis( pad, i );
 
 				for( i=0; i<MAX_Ref_Buttons; i++ )
-					m_ref_button[ i ] = (m_joypad.Button_Held(i) > 0) ? true : false;
+					m_ref_button[ i ] = Game_Input.Read_Button( pad, i );
 			}
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// The pad code of the first axis or button that differs from the snap shot, or 1000000
 		public int Change()
 		{
-			int   i, c;
-			float d, a;
-			uint  bh;
-			bool  held;
+			int   i;
+			float d;
 
 			if( m_joypad != null )
 			{
+				InputDevice pad = m_joypad.Get_Device();
+
 				for( i=0; i<MAX_Ref_Axis; i++ )
 				{
-					a = m_joypad.Axis_Angle( (uint)i );
-					d = m_ref_axis[ i ] - a;
+					d = m_ref_axis[ i ] - Game_Input.Read_Axis( pad, i );
 
 					if( Math.Abs( d ) > 0.1f )
-					{
-						if( d < 0.0f )
-							c = 1000 + i;
-						else
-							c = -1000 - i;
-
-						return( c );
-					}
+						return( (d < 0.0f) ? 1000 + i : -1000 - i );
 				}
 
 				for( i=0; i<MAX_Ref_Buttons; i++ )
 				{
-					bh   = m_joypad.Button_Held( (uint)i );
-					held = (bh > 0) ? true : false;
-
-					if( m_ref_button[ i ] != held )
-					{
+					if( m_ref_button[ i ] != Game_Input.Read_Button( pad, i ) )
 						return( i );
-					}
 				}
 			}
 
 			return( 1000000 );
 		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// For the rebinding screens. Buttons only: a command on an axis is never held
+		public uint Released_Key( uint[] list )  { return( m_input.Released_Key( list ) ); }
+		public bool Pad_Held( int jp )           { return( m_input.Pad_Held( jp ) ); }
+		public bool Pad_Released( int jp )       { return( m_input.Pad_Released( jp ) ); }
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public string Description( int command )

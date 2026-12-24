@@ -684,7 +684,7 @@ namespace Iridium
 				// The else belongs to the inner if (as the original)
 				if( m_controls.m_joypad != null )
 				{
-					if( m_controls.m_joypad.Button_Held( (uint)m_controls.m_map[Controls.JP_Fire1] ) != 0 )
+					if( m_controls.Pad_Held( Controls.JP_Fire1 ) )
 						m_controls.m_debounce = true;
 					else
 						m_controls.Snap_Shot();
@@ -705,7 +705,7 @@ namespace Iridium
 
 			if( (m_controls.m_joypad != null) && m_controls.m_debounce )
 			{
-				if( m_controls.m_joypad.Button_Released( (uint)m_controls.m_map[Controls.JP_Fire1] ) )
+				if( m_controls.Pad_Released( Controls.JP_Fire1 ) )
 				{
 					m_controls.m_debounce = false;
 					m_controls.Snap_Shot();
@@ -982,26 +982,12 @@ namespace Iridium
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public uint Key_Released()
 		{
-			DX_Keyboard kb = m_jwin.Get_Input().Get_Keyboard();
-			uint        i,k;
+			uint k = m_controls.Released_Key( keys );
 
-			if( kb != null )
-			{
-				i = 0;
+			if( k != 0xffffffff )
+				m_controls.Clear();
 
-				while( (k = keys[ i++ ]) != 0xffffffff )
-				{
-					if( kb.m_key[ k ].Released() > 0 )
-					{
-						kb.m_key[ k ].Set( 0,0 );
-						m_controls.Clear();
-
-						return( k );
-					}
-				}
-			}
-
-			return( 0xffffffff );
+			return( k );
 		}
 
 		// ==========================================================================================================

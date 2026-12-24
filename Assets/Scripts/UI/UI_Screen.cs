@@ -104,6 +104,7 @@ namespace Iridium
 
 			s_screen = new VisualElement() { pickingMode = PickingMode.Ignore };
 			s_screen.style.position = Position.Absolute;
+			s_screen.style.overflow = Overflow.Hidden;		// nothing into the bars round the game picture
 
 			s_document.rootVisualElement.Add( s_screen );
 		}

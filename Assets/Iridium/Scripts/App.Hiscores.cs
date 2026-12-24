@@ -19,6 +19,9 @@ namespace Iridium
 {
 	public partial class App
 	{
+		// Refactor Phase 6: the hiscore table and the name entry on the UI
+		UI_View m_table_view, m_entry_view;
+
 		// ==========================================================================================================
 		// Hiscore tables
 		// ==========================================================================================================
@@ -61,7 +64,11 @@ namespace Iridium
 			int    f   = gfx.Add_Frame();
 			RGBA   clr = new RGBA(1,1,1,0.75f);
 			gfx.Set_Frame( f, 0, new v2d(0.0f,0.0f), new v2d( 1.0f, 1.0f), 0.0f, clr, S_Left|S_Top );
-			m_gfx[ GFX_Black ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
+
+			// Refactor Phase 6: the dim and the table on the UI, over the video and logo
+			UI_View view = Show_View( ref m_table_view );
+
+			view.Next_Batch().Set( m_gfx[ GFX_Black ], S_Alpha|S_Filter|S_Clear );
 
 
 			// Foreground
@@ -173,9 +180,8 @@ namespace Iridium
 			txt = "Name";
 			m_font.String( new v2d(0.65f, y), new v2d(0.3f, 0.05f), scl, clr, S_Left|S_Centre, txt );
 
-			m_gfx[ GFX_High_Score_Top ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter );
-
-			m_font.Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
+			view.Next_Batch().Set( m_gfx[ GFX_High_Score_Top ], S_Alpha|S_Filter );
+			view.Next_Batch().Set( m_font,                       S_Alpha|S_Filter|S_Clear );
 
 
 			h   = 0.08f;
@@ -258,14 +264,9 @@ namespace Iridium
 				}
 			}
 
-			// Clip text to avoid overlapping the header
-			v2d sz = app.m_jwin.Get_Swap_Chain().Get_Size();
-
-			Sprite_Shader.Clip_Rectangle( 0.0f, sz.y * 0.17f, sz.x, sz.y );
-
-			m_font.Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-
-			Sprite_Shader.Clip_Disable();
+			// ORIGINAL BUG: the original sets a clip rectangle here to keep scrolled rows off the header, but its sprite
+			// shader has the clip commented out, so they are drawn over it
+			view.Next_Batch().Set( m_font, S_Alpha|S_Filter|S_Clear );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -607,12 +608,15 @@ namespace Iridium
 			scl = 0.125f;
 			clr = RGBA.WHITE;
 
-			m_gfx[ GFX_Name_Entry_L1 ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-			m_gfx[ GFX_Name_Entry_L3 ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
+			// Refactor Phase 6: the key highlight and the text on the UI
+			UI_View view = Show_View( ref m_entry_view );
+
+			view.Next_Batch().Set( m_gfx[ GFX_Name_Entry_L1 ], S_Alpha|S_Filter|S_Clear );
+			view.Next_Batch().Set( m_gfx[ GFX_Name_Entry_L3 ], S_Alpha|S_Filter|S_Clear );
 
 			m_font.String( new v2d(0.11f, 0.82f), new v2d(0.75f, 0.12f), scl, clr, S_Centre, m_hisc_name );
 
-			m_font.Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
+			view.Next_Batch().Set( m_font, S_Alpha|S_Filter|S_Clear );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

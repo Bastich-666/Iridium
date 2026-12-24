@@ -289,6 +289,34 @@ namespace Iridium.EditorTools
 			app.m_menu.Select( app.g_saves.m_id, true );
 			Step( app, 40 );
 			Capture( "saves" );
+
+			// Key and pad setup
+			app.Setup_Main_Menu();
+			app.m_menu.Select( app.g_keyboard.m_id, true );
+			Step( app, 40 );
+			Capture( "keys" );
+			app.m_menu.Select( app.g_joypad.m_id, true );
+			Step( app, 40 );
+			Capture( "pad" );
+
+			// Hiscores scrolled, so rows pass under the column titles
+			app.Setup_Frontend( C_Hiscores_Normal );
+			Step( app, 40 );
+			app.m_hisc_y = -1.03f;
+			Step( app, 1 );
+			Capture( "hiscores_scrolled" );
+
+			// Name entry, with a letter and then a wide key selected
+			app.m_gmode        = GMode.GM_Normal;
+			app.m_hisc_index   = 2;
+			app.m_continue_gid = 0;
+			app.Setup_Name_Entry();
+			app.m_hisc_name    = "ABC";
+			Step( app, 30 );
+			Capture( "name_entry" );
+			app.m_hisc_idx = 40;
+			Step( app, 2 );
+			Capture( "name_entry_wide" );
 		}
 
 		static void Step( App app, int frames )

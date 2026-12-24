@@ -67,7 +67,7 @@ namespace Iridium
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public bool Load( AudioClip clip, float base_volume )
 		{
-			m_sound       = App.app.m_audio.Load( clip );
+			m_sound       = App.app.m_audio.Load( clip, Audio_Group.Effects );
 			m_base_volume = base_volume;
 
 			return( m_sound != null );

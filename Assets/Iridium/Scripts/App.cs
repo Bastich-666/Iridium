@@ -221,6 +221,9 @@ namespace Iridium
 			// Refactor Phase 5: the GameObjects follow this frame's objects
 			Objects.Sync_Transforms();
 
+			// The option sliders, on the mixer
+			Apply_Volumes();
+
 			// Enhancement: pad vibration, while a level is being played
 			Pad pad = (m_controls != null) ? m_controls.m_joypad : null;
 

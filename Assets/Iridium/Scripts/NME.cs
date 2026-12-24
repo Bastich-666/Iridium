@@ -403,7 +403,7 @@ namespace Iridium
 					if( !snd.Playing( 0 ) )
 					{
 						snd.Loop( 0.0f, 0 );
-						snd.Set_Volume( volume, 0 );
+						snd.Set_Volume( vol, 0 );
 					}
 					else
 					{
@@ -411,7 +411,7 @@ namespace Iridium
 
 						if( Math.Abs( dif ) > 0.05f )
 						{
-							snd.Set_Volume( volume, 0 );
+							snd.Set_Volume( vol, 0 );
 							last = volume;
 						}
 					}

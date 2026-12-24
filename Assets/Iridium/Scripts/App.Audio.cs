@@ -21,7 +21,7 @@ namespace Iridium
 		{
 			if( snd < MAX_SFX_Types )
 			{
-				m_sounds.m_sfx[ (int)snd ].Play( volume * m_sfx_volume_scale, channel );
+				m_sounds.m_sfx[ (int)snd ].Play( volume, channel );
 			}
 		}
 
@@ -41,7 +41,7 @@ namespace Iridium
 		{
 			if( snd < MAX_SFX_Types )
 			{
-				m_sounds.m_sfx[ (int)snd ].Loop( volume * m_sfx_volume_scale, channel );
+				m_sounds.m_sfx[ (int)snd ].Loop( volume, channel );
 			}
 		}
 
@@ -61,6 +61,14 @@ namespace Iridium
 			{
 				m_sounds.m_sfx[ (int)snd ].m_sound.Set_Frequency( frequency, channel );
 			}
+		}
+
+		// --------------------------------------------------------------------------------------------------------------
+		public void Apply_Volumes()
+		{
+			m_audio.Set_Volume( Audio_Group.Music,   m_music.m_volume_scale );
+			m_audio.Set_Volume( Audio_Group.Effects, m_sfx_volume_scale );
+			m_audio.Set_Volume( Audio_Group.Voice,   m_vfx_volume_scale );
 		}
 
 		// --------------------------------------------------------------------------------------------------------------

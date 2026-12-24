@@ -82,7 +82,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **TMX loader (editor only since 3f)**: `Assets/Editor/TMX/TMX.cs`: `TMX`, `TMX_TLayer`, `TMX_OLayer`, `TMX_Object`. JEng5: `TMX.cpp`
 - **Raw keys, mouse and pads** (not game controls): `new/Input/Raw_Input.cs` (`Input_Devices`, `Key_States`, `Mouse_State`, `Pad`), key codes in `new/Input/DIK.cs`
 - **Key map**: `jeng/KeyCon.cs`: `Key_Con`. JEng5: `Edit.cpp`
-- **Sound player**: `new/Audio/Sound.cs` (one sound and its channels), `new/Audio/Game_Audio.cs` (host object, cache, volume curve, music files). JEng5: `Sound System.cpp` (DirectSound rules)
+- **Sound player**: `new/Audio/Sound.cs` (one sound and its channels), `new/Audio/Game_Audio.cs` (host object, cache, volume curve, mixer levels, music files), `Assets/Audio/Iridium.mixer` (Master, Music, Effects, Voice; set in `GameData.m_mixer`). The sliders reach it through `App.Apply_Volumes` (`port/App.Audio.cs`). JEng5: `Sound System.cpp` (DirectSound rules)
 - **Video stream**: `jeng/VLCStream.cs`: `VLC_Stream`. JEng5: `VLC Stream.cpp`
 - **Config files**: `jeng/Config.cs`: `Config`, `Param`. JEng5: `Misc/Config.cpp`
 - **File IO**: `jeng/File.cs`: `CFile`, `Latin1`. JEng5: `Misc/File.cpp`

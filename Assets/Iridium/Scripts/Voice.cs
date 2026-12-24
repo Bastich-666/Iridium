@@ -126,7 +126,7 @@ namespace Iridium
 				if( (bank.m_clips == null) || (i >= bank.m_clips.Length) || (bank.m_clips[ i ] == null) )
 					continue;
 
-				m_speach[ i ] = App.app.m_audio.Load( bank.m_clips[ i ] );
+				m_speach[ i ] = App.app.m_audio.Load( bank.m_clips[ i ], Audio_Group.Voice );
 
 				if( m_speach[ i ] == null )
 					App.Error( true, "Voice bank failed to load sample: " + bank.m_clips[ i ].name + " \n" );
@@ -196,7 +196,7 @@ namespace Iridium
 
 				// SHIPPED: the source calls Play( volume, 0 ) where 0 is the FMOD loop flag. In the DirectSound
 				// build that argument was the channel, so voices always play on channel 0.
-				vfx.Play( App.app.m_vfx_volume_scale, false, 0 );
+				vfx.Play( 1.0f, false, 0 );
 			}
 		}
 

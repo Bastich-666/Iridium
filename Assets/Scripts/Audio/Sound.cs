@@ -5,7 +5,7 @@
 //   - an effect or voice has 32 channels, music has one
 //   - channel ANY (the default) plays on the next channel that isn't playing and stops all of them, while
 //     Set_Volume / Set_Frequency / Playing act on the last channel played
-//   - gain = volume ^ 2.5 (Game_Audio.Gain)
+//   - gain = volume ^ 2.5 (Game_Audio.Gain); the option sliders are on the mixer groups
 //   - a channel keeps the frequency it was last given; frequency in Hz becomes AudioSource.pitch
 // A channel's AudioSource is made the first time it is used.
 // --------------------------------------------------------------------------------------------------------------
@@ -24,14 +24,16 @@ namespace Iridium
 		public int                    m_last = -1;		// the last channel played
 
 		readonly Game_Audio m_audio;
-		readonly bool       m_music;					// one channel, restarted by every Play
+		readonly Audio_Group m_group;
+		readonly bool        m_music;					// one channel, restarted by every Play
 
-		public Sound( Game_Audio audio, AudioClip clip, bool music )
+		public Sound( Game_Audio audio, AudioClip clip, Audio_Group group )
 		{
 			m_audio   = audio;
 			m_clip    = clip;
-			m_music   = music;
-			m_sources = new AudioSource[ music ? 1 : MAX_CHANNELS ];
+			m_group   = group;
+			m_music   = group == Audio_Group.Music;
+			m_sources = new AudioSource[ m_music ? 1 : MAX_CHANNELS ];
 		}
 
 		public string Name => m_clip.name;
@@ -41,7 +43,7 @@ namespace Iridium
 		{
 			if( m_sources[ channel ] == null )
 			{
-				m_sources[ channel ]      = m_audio.Create_Source();
+				m_sources[ channel ]      = m_audio.Create_Source( m_group );
 				m_sources[ channel ].clip = m_clip;
 			}
 

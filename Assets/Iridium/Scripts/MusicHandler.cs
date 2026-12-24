@@ -217,7 +217,7 @@ namespace Iridium
 						// SHIPPED: the FMOD-era source plays at 1.0f, so the music volume option only applies after
 						// it is changed. The shipped build called music->Play( m_last, m_volume_scale ) (still in the
 						// source, commented out).
-						m_stream.Play( m_volume_scale, true );
+						m_stream.Play( 1.0f, true );
 					}
 				}
 			}
@@ -228,9 +228,6 @@ namespace Iridium
 		{
 			m_volume       = (uint)volume;
 			m_volume_scale = (float)m_volume / 10.0f;
-
-			if( m_stream != null )
-				m_stream.Set_Volume( m_volume_scale );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

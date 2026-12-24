@@ -44,6 +44,7 @@ namespace Iridium
 		public Material       m_ripple;              // the screen ripple over each shockwave (Iridium/Shock Ripple)
 		public UnityEngine.Rendering.VolumeProfile m_bloom;   // the bloom over the game world
 		public UnityEngine.InputSystem.InputActionAsset m_input_actions;   // the game and menu controls (Game_Input)
+		public UnityEngine.Audio.AudioMixer m_mixer;  // Music, Effects and Voice groups under Master (Game_Audio)
 
 		public UnityEngine.UIElements.PanelSettings m_ui_panel;   // the front end and HUD (UI_Screen)
 

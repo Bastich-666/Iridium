@@ -1,18 +1,28 @@
 // --------------------------------------------------------------------------------------------------------------
-// The game's sound output: the GameObject that carries the AudioSources, and the loaded sounds.
+// The game's sound output: the GameObject that carries the AudioSources, the loaded sounds and the mixer.
+// Each source plays at its own level (Gain of the call's volume times the sample's), and its mixer group at
+// the option slider's (the same curve), so the two multiply to what the shipped game played.
 // --------------------------------------------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
+using UnityEngine.Audio;
 using UnityEngine.Networking;
 
 namespace Iridium
 {
+	// The mixer's groups, by name
+	public enum Audio_Group { Master, Music, Effects, Voice }
+
 	public class Game_Audio
 	{
 		GameObject m_host;
+
+		readonly AudioMixer        m_mixer;
+		readonly AudioMixerGroup[] m_groups = new AudioMixerGroup[ 4 ];
+		readonly string[]          m_params = new string[ 4 ];		// the groups' exposed volumes
 
 		// Effects and voices: one Sound per clip, so samples using the same clip share its channels
 		readonly Dictionary<AudioClip,Sound> m_sounds = new Dictionary<AudioClip,Sound>();
@@ -26,6 +36,31 @@ namespace Iridium
 
 			if( UnityEngine.Object.FindAnyObjectByType<AudioListener>() == null )
 				m_host.AddComponent<AudioListener>();
+
+			m_mixer = GameData.Get().m_mixer;
+
+			for( int i=0; i<m_groups.Length; i++ )
+			{
+				string name = ((Audio_Group)i).ToString();
+
+				m_params[ i ] = name + " Volume";
+				m_groups[ i ] = Array.Find( m_mixer.FindMatchingGroups( name ), g => g.name == name );
+			}
+
+			Set_Volume( Audio_Group.Master, 1.0f );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// A group's level as a linear gain. The mixer works in dB; -80 is its silence.
+		public void Set_Gain( Audio_Group group, float gain )
+		{
+			m_mixer.SetFloat( m_params[ (int)group ], (gain > 0.0001f) ? 20.0f * Mathf.Log10( gain ) : -80.0f );
+		}
+
+		// A group's level as an option slider value 0..1, on the shipped volume curve
+		public void Set_Volume( Audio_Group group, float volume )
+		{
+			Set_Gain( group, Gain( volume ) );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -48,10 +83,11 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public AudioSource Create_Source()
+		public AudioSource Create_Source( Audio_Group group )
 		{
 			AudioSource src = m_host.AddComponent<AudioSource>();
 
+			src.outputAudioMixerGroup = m_groups[ (int)group ];
 			src.playOnAwake  = false;
 			src.spatialBlend = 0.0f;
 
@@ -68,7 +104,7 @@ namespace Iridium
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		// An effect or voice
-		public Sound Load( AudioClip clip )
+		public Sound Load( AudioClip clip, Audio_Group group )
 		{
 			if( clip == null )
 			{
@@ -77,7 +113,7 @@ namespace Iridium
 			}
 
 			if( !m_sounds.TryGetValue( clip, out Sound s ) )
-				m_sounds.Add( clip, s = new Sound( this, clip, false ) );
+				m_sounds.Add( clip, s = new Sound( this, clip, group ) );
 
 			return( s );
 		}
@@ -85,7 +121,7 @@ namespace Iridium
 		// A music track. The caller Frees it when the track changes.
 		public Sound Load_Music( AudioClip clip )
 		{
-			return( (clip != null) ? new Sound( this, clip, true ) : null );
+			return( (clip != null) ? new Sound( this, clip, Audio_Group.Music ) : null );
 		}
 
 		// A music track from a file on disk (user_music.txt)

@@ -28,7 +28,7 @@ namespace Iridium
 
 	// ==============================================================================================================
 	// The original sets the Windows master volume through the Core Audio endpoint API. Unity can only set its own
-	// output level, so this sets AudioListener.volume instead.
+	// output level, so this sets the mixer's Master group instead.
 	public class Con_Master_Volume : Con_Cmd
 	{
 		public Con_Master_Volume()
@@ -53,7 +53,7 @@ namespace Iridium
 
 			vol = CRT.atof( buf );
 
-			UnityEngine.AudioListener.volume = (float)vol;
+			App.app.m_audio.Set_Gain( Audio_Group.Master, UnityEngine.Mathf.Clamp01( (float)vol ) );
 		}
 	}
 

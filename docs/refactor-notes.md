@@ -254,6 +254,7 @@ Grouped by how much they matter in play. File references are to the C# port.
   - [ ] 2a, game and menu controls read through `Assets/Input/Iridium.inputactions` (`Scripts/Input/Game_Input.cs`). Tested with a made up keyboard, pad and joystick. Awaiting James's check.
   - [ ] 2b, key and pad rebinding screens capture from the Input System (`Game_Input`), still bound on release and stored as before. Not `PerformInteractiveRebinding`, which binds on press. Tested with a made up keyboard and pad; play check unchanged. Smoke test, tutorial test and captures still to run (editor was open). Awaiting James's check.
   - [ ] 2c, `JEng/Input.cs` deleted: what reads raw keys (name entry, menu shortcuts, pause, console, cheats, screenshot) uses `Scripts/Input/Raw_Input.cs`, key codes in `DIK.cs`. Awaiting James's check.
+- [ ] **Developer console upgrade** (James, 2026-12-24): rebuilt as `Assets/DevConsole`, reusable in other projects (UI Toolkit, Audiowide, namespace `DevTools`, its own asmdef). Drag by the title bar, system info on first open, Amiga style menu on the held right button. `JEng/Console.cs` is gone. The Audiowide licence (OFL) text should ship with builds. Awaiting James's check.
 - [ ] **3, audio:** an AudioMixer with music, effects and voice groups, the current volume levels kept.
 
 **Android (physical controls; James, 2026-12-23):** input works as it is.

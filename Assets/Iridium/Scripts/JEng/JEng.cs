@@ -603,6 +603,10 @@ namespace Iridium
 			// Update input
 			m_input.Sample();
 
+			// While the console is open the mouse buttons are its own (Get_State is true when it is closed)
+			if( !m_console.Get_State() )
+				m_input.Get_Mouse()?.Clear();
+
 			// Update Intuition (the console is the only Intuition window Iridium uses)
 			m_console.Update();
 		}

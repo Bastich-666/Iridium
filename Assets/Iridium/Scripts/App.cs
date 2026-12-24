@@ -227,9 +227,6 @@ namespace Iridium
 			             (m_rumble != 0) && ((m_mode == IMode.C_Active) || (m_mode == IMode.C_Die)),
 			             ((m_mode == IMode.C_Active) && m_controls.m_overload_charging) ? m_controls.m_overload_value : 0.0f );
 
-			// m_intuition->Render() runs after the viewports
-			m_jwin.Get_Console().Render();
-
 			m_jwin.End_Frame();
 		}
 
@@ -390,6 +387,7 @@ namespace Iridium
 		void OnDestroy()
 		{
 			Render_Backend.Shutdown();
+			m_jwin?.Get_Console().Close();
 			Effect_Ripple.Screen_Copy( true );		// the renderer asset as it was
 			Rumble.Stop();
 

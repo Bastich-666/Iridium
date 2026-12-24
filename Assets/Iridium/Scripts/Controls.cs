@@ -383,7 +383,7 @@ namespace Iridium
 				}
 			}
 
-			if( m_input.Click_Pressed() )
+			if( m_input.Click_Pressed() && app.m_jwin.Get_Console().Get_State() )
 				m_simple |= MC_Select;
 
 			if( m_input.Back_Released() )

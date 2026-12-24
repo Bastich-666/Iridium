@@ -282,7 +282,6 @@ namespace Iridium.EditorTools
 
 			Objects.Sync_Transforms();
 
-			jwin.Get_Console().Render();
 			jwin.End_Frame();
 		}
 

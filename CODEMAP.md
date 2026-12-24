@@ -67,6 +67,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **Music**: `port/MusicHandler.cs`: `Music_Handler`, `Audio_Track`, `MId`. C++: `Music Handler.cpp`
 - **Save slots**: `port/State.cs`: `Save_Manager`, `Save_State`, `SData`. C++: `State.cpp`
 - **Input** (Phase 7): `Assets/Input/Iridium.inputactions`, read by `new/Input/Game_Input.cs` for `port/Controls.cs` (bindings overridden from `Controls.m_map`)
+- **Developer console** (reusable, no game code): `Assets/DevConsole` (`DevConsole.cs` commands and editing, `DevConsoleView.cs` window, drag and menu, `DevConsoleBuiltins.cs`, README). Iridium's commands and `|c` codes: `new/Console/Console.cs`, hooks in `port/App.Console.cs`
 - **Original game import** (Phase 7, saves and hiscores, once): `new/Saves/Original_Import.cs`; the merges are `Hiscore.Merge` and `Save_Manager.Merge`
 - **Hiscore IO**: `port/Hiscore.cs`: `Hiscore`, `HTable`, `HSdata`. C++: `Hiscore.cpp`
 - **Steam**: not ported. C++: `Steam.cpp`
@@ -82,7 +83,6 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **Raw keys, mouse and pads** (not game controls): `new/Input/Raw_Input.cs` (`Input_Devices`, `Key_States`, `Mouse_State`, `Pad`), key codes in `new/Input/DIK.cs`
 - **Key map**: `jeng/KeyCon.cs`: `Key_Con`. JEng5: `Edit.cpp`
 - **Sound system**: `jeng/SoundSystem.cs`: `Sound_System`, `Sound`, `Channel`. JEng5: `Sound System.cpp` (DirectSound rules)
-- **Console (F1)**: `jeng/Console.cs`: `Console`, `Con_Cmd`, `Con_Var`, `Input_Field`. JEng5: `Console.cpp`, `Edit.cpp`
 - **Video stream**: `jeng/VLCStream.cs`: `VLC_Stream`. JEng5: `VLC Stream.cpp`
 - **Config files**: `jeng/Config.cs`: `Config`, `Param`. JEng5: `Misc/Config.cpp`
 - **File IO**: `jeng/File.cs`: `CFile`, `Latin1`. JEng5: `Misc/File.cpp`

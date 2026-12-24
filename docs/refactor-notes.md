@@ -248,6 +248,11 @@ Grouped by how much they matter in play. File references are to the C# port.
 
 ---
 
+**Phase 7: input, audio, saves** (plan agreed with James, 2026-12-24)
+- [ ] **1, saves and hiscores:** the file format stays. The original's files in `Saved Games\Nebula-Design\Iridium` are imported once (`Scripts/Saves/Original_Import.cs`), only read: hiscores keep the best of both, this game's save slots stay and the original's fill free ones, the games count takes the larger. A marker (`original import.txt` in the user data folder) stops a repeat. Limit: the two games counted games separately, so an original and a port game can share an id, and a continue may then update the other one's table entry. Tested with made up files; not yet with a real original install. Awaiting James's check.
+- [ ] **2, input:** Input System actions with rebinding, importing the current bindings. Menus behave as before.
+- [ ] **3, audio:** an AudioMixer with music, effects and voice groups, the current volume levels kept.
+
 **Android (physical controls; James, 2026-12-23):** input works as it is.
 - [x] The original textures are ASTC 4x4 on Android only (`DataImporters.cs`); the Windows texture data is byte-identical. `space 64.png` had a failed import left in the Library and needed a forced re-import.
 - [ ] Test on hardware: load time, memory, frame rate in big explosions, softness of the art. Then, if wanted, render resolution, cheaper bloom, smaller videos, asset packs for Google Play.

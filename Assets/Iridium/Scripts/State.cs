@@ -8,6 +8,7 @@
 // --------------------------------------------------------------------------------------------------------------
 
 using System;
+using System.Linq;
 using System.IO;
 using static Iridium.AppDefs;
 
@@ -269,6 +270,13 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// The check sum for the data as the full format writes it
+		public void Reseal()
+		{
+			m_data.crc = Misc.CRC32C( 4375, m_data.To_Bytes(), SData.FLAGS_OFFSET, SData.SIZE-8 );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public void Decode()
 		{
 			App      app = App.app;
@@ -405,6 +413,62 @@ namespace Iridium
 					}
 				}
 			}
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Refactor Phase 7: the original game's saves in folder, added to these. Each goes in its own slot if that
+		// is free, else in the next free one; a save already held is not added again. Returns how many were added.
+		// Only reads; the caller saves.
+		public int Merge( string folder )
+		{
+			Save_State[] other = new Save_State[ MAX_Save_States ];
+			int          n     = 0;
+
+			for( int i=0; i<MAX_Save_States; i++ )
+			{
+				string fname = folder + "slot " + i + ".dat";
+
+				if( !CFile.Exists( fname ) )
+					continue;
+
+				Save_State s = new Save_State();
+
+				if( !s.Load( fname ) )
+					continue;
+
+				// The older, shorter format carries a check sum of its own layout, which the full one would fail
+				if( new System.IO.FileInfo( fname ).Length == SData.SIZE_V1 )
+					s.Reseal();
+
+				bool held = false;
+
+				foreach( Save_State m in m_state )
+					held = held || ((m != null) && m.m_data.To_Bytes().SequenceEqual( s.m_data.To_Bytes() ));
+
+				if( !held )
+					other[ i ] = s;
+			}
+
+			// Their own slots first, then what is left into the free ones
+			for( int pass=0; pass<2; pass++ )
+			{
+				for( int i=0; i<MAX_Save_States; i++ )
+				{
+					if( other[ i ] == null )
+						continue;
+
+					int to = (pass == 0) ? i : System.Array.IndexOf( m_state, null );
+
+					if( (to >= 0) && (m_state[ to ] == null) )
+					{
+						m_state[ to ] = other[ i ];
+						other[ i ]    = null;
+						n++;
+					}
+				}
+			}
+
+			return( n );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

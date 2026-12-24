@@ -750,6 +750,11 @@ namespace Iridium
 			if( param != null )
 				m_game_count = param.m_dword & 0xffffff;
 
+			// Refactor Phase 7: an owner's saves and hiscores from the original game, once. Not in batch runs, whose
+			// checks must not depend on what the machine holds
+			if( !Application.isBatchMode )
+				Original_Import.Run( this );
+
 			param = config.Find( "tutorials" );
 			if( param != null )
 				m_tutorials_finished = param.m_bool;

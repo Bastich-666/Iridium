@@ -66,6 +66,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **Voices**: `port/Voice.cs`: `Voice_Bank`, `Voice`, `VFX_Types`. C++: `Voice.cpp`
 - **Music**: `port/MusicHandler.cs`: `Music_Handler`, `Audio_Track`, `MId`. C++: `Music Handler.cpp`
 - **Save slots**: `port/State.cs`: `Save_Manager`, `Save_State`, `SData`. C++: `State.cpp`
+- **Original game import** (Phase 7, saves and hiscores, once): `new/Saves/Original_Import.cs`; the merges are `Hiscore.Merge` and `Save_Manager.Merge`
 - **Hiscore IO**: `port/Hiscore.cs`: `Hiscore`, `HTable`, `HSdata`. C++: `Hiscore.cpp`
 - **Steam**: not ported. C++: `Steam.cpp`
 - **In-game editor**: out of scope. C++: `Editor.cpp`

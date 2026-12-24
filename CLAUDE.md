@@ -98,7 +98,7 @@ Batch mode can't open the project while the Unity editor GUI has it open. Ask Ja
 7. **Input, audio, saves:**
    - Input System actions with runtime rebinding.
    - Audio through an AudioMixer.
-   - Versioned save and hiscore format that also imports the old files.
+   - Saves and hiscores keep the original file format (James, 2026-12-24: no new format until something needs one); the original game's files are imported once, read only.
 8. **Remove the rest of JEng** and tidy what is left of `App`. Then build, and play-test against the exe.
 
 Later: Steam (Steamworks), then the sequel.

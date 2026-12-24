@@ -10,6 +10,8 @@
 // --------------------------------------------------------------------------------------------------------------
 
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.IO;
 using static Iridium.MiscMath;
 
@@ -182,13 +184,21 @@ namespace Iridium
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public void Import( string filename, HSdata[] table )
 		{
+			string fname;
+
+			JEng.Data_Path( out fname, filename, true );
+
+			Import_File( fname, table );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// The same from a full path (only reads)
+		void Import_File( string fname, HSdata[] table )
+		{
 			CFile  f = new CFile();
 			uint   s, sz, fsz, crc;
 			int    p;
 			byte[] d;
-			string fname;
-
-			JEng.Data_Path( out fname, filename, true );
 
 			if( f.Load( fname ) )
 			{
@@ -259,6 +269,69 @@ namespace Iridium
 
 			for( i=0; i<AppDefs.MAX_SPEED_TABLES; i++ )
 				Import( "hiscores - speed " + (i+1) + ".dat", m_speed[i] );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Refactor Phase 7: the original game's tables in folder, merged into these (the best of both). Returns how
+		// many files were read. Only reads; the caller saves.
+		public int Merge( string folder )
+		{
+			int i, n = 0;
+
+			for( i=0; i<HiscoreDefs.MAX_SCORE_TABLES; i++ )
+				n += Merge_File( folder + "hiscores - score " + (i+1) + ".dat", m_score[ i ], false );
+
+			for( i=0; i<AppDefs.MAX_SPEED_TABLES; i++ )
+				n += Merge_File( folder + "hiscores - speed " + (i+1) + ".dat", m_speed[ i ], true );
+
+			return( n );
+		}
+
+		// times: the speed run tables, where less is better and 0 is an empty place
+		int Merge_File( string fname, HSdata[] table, bool times )
+		{
+			if( !CFile.Exists( fname ) )
+				return( 0 );
+
+			HSdata[] other = New_Table();
+
+			Defaults( other );
+			Import_File( fname, other );
+
+			// Every entry of this table, and those of the other that it does not already hold (entry for entry, so
+			// the default names are not doubled)
+			List<HSdata> all  = new List<HSdata>( table );
+			bool[]       used = new bool[ table.Length ];
+
+			foreach( HSdata o in other )
+			{
+				int found = -1;
+
+				for( int i=0; (i<table.Length) && (found < 0); i++ )
+				{
+					if( !used[ i ] && (table[ i ].value == o.value) && (table[ i ].info == o.info) && (table[ i ].name == o.name) )
+						found = i;
+				}
+
+				if( found >= 0 )
+					used[ found ] = true;
+				else
+					all.Add( o );
+			}
+
+			// Best first; equal ones keep their order, this table's before the other's
+			uint Rank( HSdata d ) => times ? ((d.value == 0) ? uint.MaxValue : d.value) : uint.MaxValue - d.value;
+
+			HSdata[] best = all.OrderBy( Rank ).Take( table.Length ).ToArray();
+			HSdata[] copy = New_Table();
+
+			for( int i=0; i<table.Length; i++ )
+				copy[ i ].Copy( best[ i ] );
+
+			for( int i=0; i<table.Length; i++ )
+				table[ i ].Copy( copy[ i ] );
+
+			return( 1 );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

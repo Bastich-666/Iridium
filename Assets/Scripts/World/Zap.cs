@@ -582,8 +582,9 @@ namespace Iridium
 			// glow added over them
 			if( m_hot && (m_mode == Z_Player) && ((m_type == Z_Blaster) || (m_type == Z_Plasma) || (m_type == Z_Laser) || (m_type == Z_Beam)) )
 			{
-				m_look.Frame( m_gfx, m_frame, m_osp, sz, rot, new RGBA(0.45f,0.85f,1,0.9f), S_Centre, Batch_Flags(), true );
-				m_look.Frame( s, 0, m_osp, new v2d( sz.x * 1.6f, sz.x * 0.9f ), -m_rot, new RGBA(0.3f,0.75f,1,0.55f), S_Centre, GLOW );
+				m_look.Frame( m_gfx, m_frame, m_osp, sz, rot, new RGBA(0.55f,0.9f,1,1.0f), S_Centre, Batch_Flags(), true );
+				m_look.Frame( s, 0, m_osp, new v2d( sz.x * 2.1f, sz.x * 1.2f ), -m_rot, new RGBA(0.3f,0.75f,1,0.7f), S_Centre, GLOW );
+				m_look.Frame( s, 0, m_osp, new v2d( sz.x * 0.9f, sz.x * 0.45f ), -m_rot, new RGBA(0.85f,0.95f,1,0.6f), S_Centre, GLOW );
 			}
 
 			m_look.End();

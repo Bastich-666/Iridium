@@ -17,6 +17,21 @@ namespace Iridium
 
 		static Object_Look s_look;
 
+		// Where the nose is across the ship: 1 at the right tip, -1 at the left. A flip turns the ship round in its
+		// first half (the Y360 frames), so the nose swings through the middle to the other side. The second half
+		// (the X360 frames) is a roll, which leaves the nose where it is. m_facing_left changes as the flip starts.
+		static float Nose_Reach( Player player )
+		{
+			float facing = player.m_facing_left ? -1.0f : 1.0f;
+
+			if( !player.m_flipping )
+				return( facing );
+
+			float turn = Mathf.Clamp01( player.m_flip.Percent_Elapsed() * 2.0f );
+
+			return( -facing * Mathf.Cos( turn * Mathf.PI ) );
+		}
+
 		public static void Update( bool shown )
 		{
 			App   app    = App.app;
@@ -44,7 +59,7 @@ namespace Iridium
 			float  flick  = 0.85f + (0.3f * Mathf.PerlinNoise( time * 18.0f, 0.5f ));
 
 			v2d nose = player.m_osp;
-			nose.x  += player.m_size.x * (player.m_facing_left ? -0.5f : 0.5f);
+			nose.x  += player.m_size.x * 0.5f * Nose_Reach( player );
 
 			float size = (0.012f + (0.045f * charge) + (0.008f * full)) * flick;
 

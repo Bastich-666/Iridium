@@ -150,6 +150,12 @@ namespace Iridium
 			m_look = null;
 		}
 
+		// A screen ripple is showing over this one
+		public bool Rippling()
+		{
+			return( m_ripple != null );
+		}
+
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public void Update( float tscale )
 		{
@@ -216,6 +222,18 @@ namespace Iridium
 			{
 				m_shockwaves[ i ].Update_Look( shown );
 			}
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		public bool Rippling()
+		{
+			for( uint i=0; i<MAX_Shockwaves; i++ )
+			{
+				if( m_shockwaves[ i ].Rippling() )
+					return( true );
+			}
+
+			return( false );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

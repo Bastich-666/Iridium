@@ -54,7 +54,6 @@ namespace Iridium
 					m.Begin();
 			}
 
-			Effect_Ripple.Screen_Copy( app.m_distortion != 0 );
 
 			s_blast_count = 0;
 			// (the scorch marks do not age on the respawn screen, where the player can wait as long as they like)
@@ -66,6 +65,8 @@ namespace Iridium
 			app.m_background.Update_Look( shown );
 			app.m_shields.Update_Look( shown );
 			app.m_shockwaves.Update_Look( shown );
+			// The copy of the picture the ripples read, only on a frame that has one
+			Effect_Ripple.Screen_Copy( app.m_shockwaves.Rippling() );
 			app.m_explosions.Update_Look( shown );
 			app.m_awards.Update_Look( shown );
 			app.m_smoke.Update_Look( shown );

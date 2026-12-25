@@ -2,8 +2,8 @@
 // Effects upgrade: the screen ripple one shockwave shows in the game world (Iridium/Shock Ripple), from
 // Thrusters 2. A quad on the Ripple sorting layer, so it bends the picture of everything on Default (the level,
 // ships, effects) and not the HUD. The shockwave is still the game's (Shockwave: where, how big, how long); this
-// only draws over its ring. Off with the Distortion option, which also turns off the screen copy it reads (the
-// 2D renderer's Camera Sorting Layer Texture), so it costs nothing then.
+// only draws over its ring. Off with the Distortion option. The screen copy it reads (the 2D renderer's Camera
+// Sorting Layer Texture) is only taken on a frame with a ripple showing, so it costs nothing the rest of the time.
 //
 // Made and pooled by Effect_Looks, under "Iridium Effects" (World layer).
 // --------------------------------------------------------------------------------------------------------------
@@ -90,8 +90,8 @@ namespace Iridium
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
-		// The 2D renderer takes its copy of the picture only while the option is on (the asset has it on). URP has
-		// no public setting for it.
+		// The 2D renderer takes its copy of the picture only while on (the asset has it on). URP has no public
+		// setting for it.
 		public static void Screen_Copy( bool on )
 		{
 			if( s_data == null )

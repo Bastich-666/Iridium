@@ -254,7 +254,7 @@ namespace Iridium
 
 			m_health = 0.0f;
 
-			app.Add_Explosion( ex, gl, m_pos, new v2d(0,0), 6, new v2d(0.9f, 1.1f), m_size.x*1.2f, 0.01f, new v2d(0.00025f, 0.00125f), new v2d(0.085f,-1), m_scale );
+			app.Add_Explosion( ex, gl, m_pos, new v2d(0,0), 6, new v2d(0.9f, 1.1f), m_size.x*1.2f, 0.01f, new v2d(0.00025f, 0.00125f), new v2d(0.085f,-1), m_scale, debris: m_size.x >= Effect_Debris.MIN_OBJECT );
 
 			app.Play_Explosion( 1.0f );
 

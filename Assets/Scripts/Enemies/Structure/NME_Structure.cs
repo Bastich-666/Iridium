@@ -504,13 +504,13 @@ namespace Iridium
 			{
 				app.Play( SFX_Boom_Reactor, 1.0f );
 				app.Shake_Camera( 1.0f, new v2d(0.0125f, 0.025f) );
-				app.Add_Explosion( ex, gl, m_pos, -m_vec,  3, new v2d(2.2f, 3.2f), m_size.x*2.2f,  0.0f,  new v2d(0.00025f, 0.0003125f), new v2d(0.125f,-1), m_scale );
+				app.Add_Explosion( ex, gl, m_pos, -m_vec,  3, new v2d(2.2f, 3.2f), m_size.x*2.2f,  0.0f,  new v2d(0.00025f, 0.0003125f), new v2d(0.125f,-1), m_scale, debris: m_size.x >= Effect_Debris.MIN_OBJECT );
 				app.Add_Explosion( ex, gl, m_pos, -m_vec, 10, new v2d(1.2f, 1.8f), 0.0f,           0.06f, new v2d(0.001f,   0.0025f),    new v2d(0.08f,-1), m_scale );
 			}
 			else
 			{
 				app.Play_Explosion( 1.0f );
-				app.Add_Explosion( ex, gl, m_pos, -m_vec, 2, new v2d(2.2f, 3.2f), m_size.x*1.1f,  0.0f,  new v2d(0.00025f, 0.0003125f), new v2d(0.125f,-1), m_scale );
+				app.Add_Explosion( ex, gl, m_pos, -m_vec, 2, new v2d(2.2f, 3.2f), m_size.x*1.1f,  0.0f,  new v2d(0.00025f, 0.0003125f), new v2d(0.125f,-1), m_scale, debris: m_size.x >= Effect_Debris.MIN_OBJECT );
 				app.Add_Explosion( ex, gl, m_pos, -m_vec, 6, new v2d(1.2f, 1.8f), 0.0f,           0.03f, new v2d(0.001f,   0.0025f),    new v2d(0.08f,-1), m_scale );
 			}
 

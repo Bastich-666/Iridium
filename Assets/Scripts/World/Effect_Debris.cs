@@ -18,6 +18,10 @@ namespace Iridium
 		// that size. Rocket and missile hits (0.05, homing 0.08, enemy rockets up to 0.1) and small craft are under it
 		public const float MIN_BLAST = 0.149f;
 
+		// The narrowest object that throws them (James, 2026-12-25: medium or larger), in screen widths. Small
+		// structures and assembly parts have explosions big enough to pass MIN_BLAST
+		public const float MIN_OBJECT = 0.099f;
+
 		const int   MAX_CHUNKS = 160;		// full: the oldest goes
 		const int   CORNERS    = 5;
 		const float DRAG       = 1.1f;		// speed lost, per second

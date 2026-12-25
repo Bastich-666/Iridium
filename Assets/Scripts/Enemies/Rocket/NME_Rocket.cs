@@ -477,7 +477,7 @@ namespace Iridium
 				Inform_All();
 			}
 
-			app.Add_Explosion( GFX_Explosion, GFX_Glow, m_pos, m_vec*new v2d(-0.75f, 0.75f), 6, new v2d(0.9f, 1.1f), m_size.x*2.0f, 0.01f, new v2d(0.00025f, 0.00125f), new v2d(0.085f,-1), m_scale );
+			app.Add_Explosion( GFX_Explosion, GFX_Glow, m_pos, m_vec*new v2d(-0.75f, 0.75f), 6, new v2d(0.9f, 1.1f), m_size.x*2.0f, 0.01f, new v2d(0.00025f, 0.00125f), new v2d(0.085f,-1), m_scale, debris: false );
 			app.Play_Explosion( 1.0f );
 
 			app.m_spawner.Remove( this );

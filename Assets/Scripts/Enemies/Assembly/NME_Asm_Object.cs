@@ -944,7 +944,7 @@ namespace Iridium
 			ex  = front ? GFX_Explosion : GFX_Explosion_Back;
 			gl  = front ? GFX_Glow      : GFX_Glow_Back;
 
-			app.Add_Explosion( ex, gl, m_pos, new v2d(0,0), 6, new v2d(0.9f, 1.1f), m_size.x*1.6f, 0.04f, new v2d(0.00025f, 0.00125f), new v2d(0.085f,-1), m_scale, frand() );
+			app.Add_Explosion( ex, gl, m_pos, new v2d(0,0), 6, new v2d(0.9f, 1.1f), m_size.x*1.6f, 0.04f, new v2d(0.00025f, 0.00125f), new v2d(0.085f,-1), m_scale, frand(), debris: m_size.x >= Effect_Debris.MIN_OBJECT );
 
 			for( i=0; i<m_num_systems; i++ )
 				app.Add_Explosion( ex, gl, m_systems[i].m_pos, new v2d(0,0), 3, new v2d(1.0f, 1.6f), 0.0f, 0.01f*m_scale, new v2d(0.0001f, 0.0001f)*m_scale, new v2d(0.025f,-1), 2.0f*m_scale, frand() );

@@ -18,6 +18,10 @@ namespace Iridium
 	// ==============================================================================================================
 	public class Explosion
 	{
+		// The size of its picture (fireball, sparks, glow and the light round it) against the original's
+		// (James, 2026-12-25)
+		const float LOOK_SIZE = 0.85f;
+
 		public Sprite m_gfx;
 		public Sprite m_glow;
 		public int    m_frame;
@@ -159,17 +163,17 @@ namespace Iridium
 			float progress = (m_frame + m_timer.Percent_Elapsed()) / m_gfx.Get_Num_Cells();
 
 			// Enhancement: it lights what is round it
-			Effect_Looks.Flash( m_osp, m_size.x, progress, app.m_window.Get_Size() );
+			Effect_Looks.Flash( m_osp, m_size.x * LOOK_SIZE, progress, app.m_window.Get_Size() );
 
 			if( m_burst != null )
 			{
-				m_burst.Show( progress, m_osp, Game_World.Depth_K( m_scale ), m_size.x, m_rot,
+				m_burst.Show( progress, m_osp, Game_World.Depth_K( m_scale ), m_size.x * LOOK_SIZE, m_rot,
 				              Render_Backend.Look_Order( m_gfx, m_glow ),
 				              Render_Backend.Look_Order( m_gfx, app.m_gfx[ GFX_Explosion ] ) + 1 );		// over the smoke
 			}
 
 			Effect_Looks.Mesh( m_glow, BATCH, ground ? "Explosion Glows (ground)" : "Explosion Glows" )
-			            .Frame( 0, m_osp, new v2d(m_glow_r,m_glow_r), 0.0f, new RGBA(1.0f,0.2f,0.1f,0.2f), S_Centre, m_scale );
+			            .Frame( 0, m_osp, new v2d(m_glow_r,m_glow_r) * LOOK_SIZE, 0.0f, new RGBA(1.0f,0.2f,0.1f,0.2f), S_Centre, m_scale );
 		}
 
 		void Release_Look()

@@ -22,6 +22,9 @@ namespace Iridium
 		// Refactor Phase 6: the hiscore table and the name entry on the UI
 		UI_View m_table_view, m_entry_view;
 
+		// The foot of the header art (HiScore_Top, 180 of 1080 lines), 0..1 down the screen
+		const float HISCORE_HEADER_FOOT = 180.0f / 1080.0f;
+
 		// ==========================================================================================================
 		// Hiscore tables
 		// ==========================================================================================================
@@ -264,9 +267,10 @@ namespace Iridium
 				}
 			}
 
-			// ORIGINAL BUG: the original sets a clip rectangle here to keep scrolled rows off the header, but its sprite
-			// shader has the clip commented out, so they are drawn over it
-			view.Next_Batch().Set( m_font, S_Alpha|S_Filter|S_Clear );
+			// ORIGINAL BUG (fixed, James, 2026-12-25): the original sets a clip rectangle here to keep scrolled rows off
+			// the header, but its sprite shader has the clip commented out, so they were drawn over it. The rows are cut
+			// off at the foot of the header art
+			view.Next_Batch().Set( m_font, S_Alpha|S_Filter|S_Clear, 0, RGBA.WHITE, HISCORE_HEADER_FOOT );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

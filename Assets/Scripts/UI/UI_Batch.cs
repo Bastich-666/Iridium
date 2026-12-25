@@ -42,7 +42,8 @@ namespace Iridium
 		}
 
 		// As gfx.Render( (0,0), (1,1), 0, index, flags, tint ) would draw it now
-		public void Set( Sprite gfx, uint flags, uint index, RGBA tint )
+		// top: nothing is drawn above this height (0..1 down the screen)
+		public void Set( Sprite gfx, uint flags, uint index, RGBA tint, float top = 0.0f )
 		{
 			m_points.Clear();
 			m_uvs.Clear();
@@ -68,10 +69,43 @@ namespace Iridium
 				m_colours.Add( new Color( v.r * tint.x, v.g * tint.y, v.b * tint.z, v.a * tint.w ) );
 			}
 
+			if( top > 0.0f )
+				Clip_Top( top );
+
 			if( (flags & S_Clear) != 0 )
 				gfx.Clear_Frames();
 
 			MarkDirtyRepaint();
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Cut the quads off at height top: a corner above it slides down its side of the quad to it, taking its
+		// place in the texture with it. The quads are upright (text), and one wholly above ends up with no height.
+		void Clip_Top( float top )
+		{
+			for( int q=0; q<m_points.Count; q+=4 )
+			{
+				for( int i=q; i<q+4; i++ )
+				{
+					if( m_points[ i ].y >= top )
+						continue;
+
+					// The other end of this corner's side: the corner furthest down among those with its x
+					int low = i;
+
+					for( int j=q; j<q+4; j++ )
+					{
+						if( (Mathf.Abs( m_points[ j ].x - m_points[ i ].x ) < 0.00001f) && (m_points[ j ].y > m_points[ low ].y) )
+							low = j;
+					}
+
+					float span = m_points[ low ].y - m_points[ i ].y;
+					float t    = (span > 0.0f) ? Mathf.Clamp01( (top - m_points[ i ].y) / span ) : 0.0f;
+
+					m_uvs   [ i ] = Vector2.Lerp( m_uvs[ i ], m_uvs[ low ], t );
+					m_points[ i ] = new Vector2( m_points[ i ].x, top );
+				}
+			}
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

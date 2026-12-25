@@ -46,7 +46,8 @@ namespace Iridium
 			public bool             shown;			// in s_world_shown
 		}
 
-		static readonly int ID_World = Shader.PropertyToID( "_World" );
+		static readonly int ID_World       = Shader.PropertyToID( "_World" );
+		static readonly int ID_ShadowDepth = Shader.PropertyToID( "_ShadowDepth" );
 
 		static Object[]                        s_quad_owners = new Object[ 16384 ];
 		static Dictionary<Object, World_Owner> s_world_owners = new Dictionary<Object, World_Owner>();
@@ -283,6 +284,10 @@ namespace Iridium
 
 			Set_Props( s.props, c, glow );
 			s.props.SetFloat( ID_World, 1.0f );
+
+			// The only draws that test with JEng Less are the shadows (S_Use_Z); m23 is their JEng depth
+			s.props.SetFloat( ID_ShadowDepth, ((c.pass % 3) == Z_On) ? c.world.m23 : 0.0f );
+
 			s.renderer.SetPropertyBlock( s.props );
 
 			if( !s.renderer.enabled )
@@ -381,6 +386,13 @@ namespace Iridium
 
 		public static int s_world_glows;		// glow draws in the world this frame
 
+		// The shadows (S_Use_Z, the only draws that test with JEng Less) go into the world the same way, whole,
+		// whether or not their quads have owners: those of shots that draw themselves (Object_Look) have none
+		static bool Shadow_Draw( Command c )
+		{
+			return( (c.tilemap == null) && ((c.pass % 3) == Z_On) );
+		}
+
 		static bool Glow_Draw( Command c, RenderTexture[] glow )
 		{
 			return( (glow != null) && ((c.glow == 0) || (c.glow == 1)) );
@@ -412,7 +424,8 @@ namespace Iridium
 
 			Show_World( s_glow_slots[ s_glow_used++ ], c, glow, order, c.quads, indices );
 
-			s_world_glows++;
+			if( !Shadow_Draw( c ) )
+				s_world_glows++;
 		}
 
 		static void End_Glow_World()

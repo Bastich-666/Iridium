@@ -289,7 +289,13 @@ namespace Iridium
 								if( hide )
 									Count_Screen_Only( c, glow );
 
-								if( c.owned )
+								if( Shadow_Draw( c ) )
+								{
+									// A shadow at depth 1 never passes JEng Less (the mine shadows of the assemblies)
+									if( c.world.m23 < 1.0f )
+										Draw_Glow_World( c, glow, order, w, h );
+								}
+								else if( c.owned )
 									Draw_World( c, glow, order, w, h );
 								else if( Glow_Draw( c, glow ) )
 									Draw_Glow_World( c, glow, order, w, h );
@@ -855,7 +861,7 @@ namespace Iridium
 		{
 			int n = 0;
 
-			if( (c.tilemap != null) || Glow_Draw( c, glow ) || ((c.sprite != null) && s_look_sprites.Contains( c.sprite )) )
+			if( (c.tilemap != null) || Glow_Draw( c, glow ) || Shadow_Draw( c ) || ((c.sprite != null) && s_look_sprites.Contains( c.sprite )) )
 			{
 				n = 0;
 			}

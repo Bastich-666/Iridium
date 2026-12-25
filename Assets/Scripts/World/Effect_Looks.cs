@@ -57,7 +57,10 @@ namespace Iridium
 			Effect_Ripple.Screen_Copy( app.m_distortion != 0 );
 
 			s_blast_count = 0;
-			Effect_Scorch.Tick( (app.m_mode == IMode.C_Quit) ? 0.0f : Time.deltaTime );
+			// (the scorch marks do not age on the respawn screen, where the player can wait as long as they like)
+			bool held = (app.m_mode == IMode.C_Quit) || (app.m_mode == IMode.C_Level_Intro);
+
+			Effect_Scorch.Tick( held ? 0.0f : Time.deltaTime );
 			Shader.SetGlobalInt( ID_BlastCount, 0 );
 
 			app.m_background.Update_Look( shown );

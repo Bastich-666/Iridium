@@ -100,8 +100,7 @@ namespace Iridium
 						// Force correct on scrrne positions
 						m_weapons.Clear();
 						m_explosions.Init();
-						Effect_Scorch.Clear();
-						Effect_Debris.Clear();
+						Effect_Debris.Clear();		// (the scorch marks stay between lives: Setup_Level clears them)
 						m_objects.Tick( 0.0f );
 
 						// Play sample

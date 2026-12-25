@@ -243,6 +243,16 @@ namespace Iridium
 		{
 		}
 
+		// Nothing this object draws itself can reach the screen: its frames are centred on m_osp, none much wider
+		// than its size (the margin allows for tall cells, the silo's scale and the launcher's glow)
+		public bool Off_Screen()
+		{
+			float reach = 0.35f + (2.0f * UnityEngine.Mathf.Max( UnityEngine.Mathf.Abs( m_size.x ), UnityEngine.Mathf.Abs( m_size.y ) )
+			                            * UnityEngine.Mathf.Max( 1.0f, UnityEngine.Mathf.Abs( m_scale ) ));
+
+			return( (UnityEngine.Mathf.Abs( m_osp.x - 0.5f ) > (0.5f + reach)) || (UnityEngine.Mathf.Abs( m_osp.y - 0.5f ) > (0.5f + reach)) );
+		}
+
 		public virtual void Sync_Transform()
 		{
 			UnityEngine.Transform t = transform;

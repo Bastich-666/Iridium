@@ -2,7 +2,8 @@
 // Effect mesh (refactor Phase 5 step 2): one renderer in the game world for every frame an effect system adds to one
 // sprite batch (the explosions, the smoke, the background), rebuilt every frame. Each quad is built as an
 // Object_Look part's (Object_Look.World_Quad, Quad_To_World), at its own depth; material, shader state and sorting
-// order are the batch's (Render_Backend.Look_State).
+// order are the batch's (Render_Backend.Look_State). The one exception is a batch whose frames never change and are
+// only scrolled (Batch_K, the stars): its mesh is built once and its GameObject moved.
 //
 // Made and kept by Effect_Looks (one per sprite batch, under "Iridium Effects", World layer), which begins every
 // mesh before the systems add their quads and ends them after: a mesh with no quads that frame is hidden.
@@ -32,6 +33,13 @@ namespace Iridium
 		readonly Vector2[] m_qu = new Vector2[ 4 ];
 
 		public int m_quads;			// quads this frame
+
+		// Batch_K: the mesh stands built round m_anchor_k's screen centre until something it was built from changes
+		bool    m_still;				// this frame's mesh is the standing one
+		bool    m_built;
+		int     m_built_count;
+		float   m_built_k, m_built_units, m_built_aspect;
+		v2d     m_built_size;
 
 		// Effects upgrade: drawn with this material in place of the batch's, its texture a PUFF_TILES x PUFF_TILES
 		// flipbook (Puff); null: the batch's own look
@@ -87,6 +95,7 @@ namespace Iridium
 			m_tris.Clear();
 
 			m_quads = 0;
+			m_still = false;
 		}
 
 		// One frame as m_gfx.Set_Frame( f, cell, pos, size, angle, colour, flags ) adds it, at the depth of game
@@ -137,14 +146,56 @@ namespace Iridium
 			if( (m_gfx == null) || (m_gfx.m_vbuffer == null) || !Game_World.Active() )
 				return;
 
-			Matrix4x4 world = Render_Backend.World_Matrix( App.app.m_window, pos, new v2d(1,1), 0.0f, m_batch_flags, 1.0f );
-			int       n     = System.Math.Min( m_gfx.Get_Count(), m_gfx.m_vbuffer.Length / 4 );
+			Game_Window window = App.app.m_window;
+			int         n      = System.Math.Min( m_gfx.Get_Count(), m_gfx.m_vbuffer.Length / 4 );
+			v2d         size   = window.Get_Size();
+			float       units  = Game_World.Units();
+			float       aspect = window.Get_Aspect();
 
-			for( int f=0; f<n; f++ )
+			// The batch's two places: unscrolled, and at pos (the matrix only moves it)
+			Matrix4x4 world = Render_Backend.World_Matrix( window, new v2d(0,0), new v2d(1,1), 0.0f, m_batch_flags, 1.0f );
+			Matrix4x4 moved = Render_Backend.World_Matrix( window, pos, new v2d(1,1), 0.0f, m_batch_flags, 1.0f );
+
+			v2d scroll = new v2d( (moved.m03 - world.m03) / Mathf.Max( 1.0f, size.x ), -(moved.m13 - world.m13) / Mathf.Max( 1.0f, size.y ) );
+
+			Vector3 centre = Game_World.From_Screen( new v2d(0.5f,0.5f), k );
+
+			if( !m_built || (n != m_built_count) || (k != m_built_k) || (units != m_built_units) || (aspect != m_built_aspect) ||
+			    (size.x != m_built_size.x) || (size.y != m_built_size.y) )
 			{
-				Object_Look.Quad_To_World( m_gfx.m_vbuffer, 4 * f, world, k, transform, m_qv, m_qc, m_qu );
-				Add_Quad();
+				transform.position = centre;
+
+				for( int f=0; f<n; f++ )
+				{
+					Object_Look.Quad_To_World( m_gfx.m_vbuffer, 4 * f, world, k, transform, m_qv, m_qc, m_qu );
+					Add_Quad();
+				}
+
+				Upload();
+
+				m_built        = true;
+				m_built_count  = n;
+				m_built_k      = k;
+				m_built_units  = units;
+				m_built_aspect = aspect;
+				m_built_size   = size;
 			}
+
+			// The camera's move and the scroll
+			transform.position = Game_World.From_Screen( new v2d(0.5f,0.5f) + scroll, k );
+
+			m_quads = n;
+			m_still = true;
+		}
+
+		void Upload()
+		{
+			m_mesh.Clear();
+			m_mesh.SetVertices( m_verts );
+			m_mesh.SetColors( m_colours );
+			m_mesh.SetUVs( 0, m_uvs );
+			m_mesh.SetTriangles( m_tris, 0 );
+			m_mesh.RecalculateBounds();
 		}
 
 		void Add_Quad()
@@ -176,12 +227,8 @@ namespace Iridium
 				return;
 			}
 
-			m_mesh.Clear();
-			m_mesh.SetVertices( m_verts );
-			m_mesh.SetColors( m_colours );
-			m_mesh.SetUVs( 0, m_uvs );
-			m_mesh.SetTriangles( m_tris, 0 );
-			m_mesh.RecalculateBounds();
+			if( !m_still )
+				Upload();
 
 			if( m_puff != null )
 			{

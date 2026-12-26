@@ -13,6 +13,25 @@ Each phase adds to this file. Sections:
 
 ## 0. Open work (2026-12-26)
 
+### Replacing the old drawing (James, 2026-12-26)
+
+A proper Unity refactor: no old rendering left. This replaces the 2026-12-24 choice to keep the `Sprite` drawing calls.
+The look and the bitmap font stay; gameplay stays identical (the replacements are called in the same order).
+
+- [x] **Stage 1, foundation** (2026-12-26): `Object_Picture` (an object's own `SpriteRenderer`s on its prefab, a body
+  and a shadow per copy), `Shaders/Object.shader`, materials in `Materials/Objects`, `Iridium > Add Object Pictures`.
+  Rockets use it and add nothing to the sprite batches. Play check 0 differences; rocket pictures pixel-identical
+  but for the blinking edge markers. Not yet tried in a device build.
+- [ ] **Stage 2, objects:** engines, pushers, structures, laser walls, player, assemblies, then turrets, silos,
+  mines, launchers, greebles, walkers and asteroids (which have `Object_Look` now).
+- [ ] **Stage 3, shadows** of the rest (rockets have theirs).
+- [ ] **Stage 4, effects:** shots, shields, shockwaves, awards, explosions, smoke, background and stars.
+- [ ] **Stage 5, tiles:** `TilemapRenderer` drawing normally, the glow outline and heat as shaders.
+- [ ] **Stage 6, screens and text:** HUD, menus, console text, title and story screens, video, all in UI Toolkit.
+- [ ] **Stage 7, delete** `Sprite`, `Texture`, `Sprite_Shader`, `Render_Backend`, `Window_Glow`, `UI_Batch`,
+  `Object_Look`, `Effect_Mesh`; ordinary URP cameras. Draw order becomes sorting layers here: until then the new
+  renderers take their place from `Render_Backend.Mark`, among the batches still drawn.
+
 ### Objects still drawn the old way
 
 Phase 5 meant to move every object to its own renderers "family by family". It stopped part way, and Phase 8 kept
@@ -25,7 +44,6 @@ from 2026-12-26), and the effects (`Effect_Looks`).
 
 Still on the copy route:
 
-- [ ] **Rockets** (`NME_Rocket`).
 - [ ] **Engines** (`NME_Engine`). `Render` calls `frand`: a look must reuse those values and never call the random
   generator itself, or gameplay drifts.
 - [ ] **Pushers** (`NME_Pusher`). `Render` changes game fields (the animation cell).

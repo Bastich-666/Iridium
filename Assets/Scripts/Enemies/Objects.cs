@@ -146,6 +146,9 @@ namespace Iridium
 						o.m_look.Hide();
 					else
 						o.Update_Look();
+
+					if( !ReferenceEquals( o.m_picture, null ) )
+						o.m_picture.Apply();
 				}
 			}
 

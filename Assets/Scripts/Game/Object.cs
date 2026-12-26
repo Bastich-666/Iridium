@@ -239,6 +239,9 @@ namespace Iridium
 		// or not (after Sync_Transform, from Objects.Sync_Transforms)
 		[System.NonSerialized] public Object_Look m_look;
 
+		// The renderers on the object's prefab, for the families that draw with them
+		[System.NonSerialized] public Object_Picture m_picture;
+
 		public virtual void Update_Look()
 		{
 		}

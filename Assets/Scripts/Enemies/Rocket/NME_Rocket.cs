@@ -135,6 +135,9 @@ namespace Iridium
 		{
 			base.On_Make();
 
+			m_picture = GetComponent<Object_Picture>();
+			m_picture.Clear();
+
 			m_type       = O_NME_Rocket;
 			m_vec        = new v2d(0,0);
 			m_size.x     = 1.0f / (float)(App.app.m_level.m_tos_h >> 1);
@@ -489,8 +492,8 @@ namespace Iridium
 			if( m_clipped )
 				return;
 
-			if( m_anims != null )
-				m_anims.Render( m_osp, m_rot, m_size, m_colour );
+			if( (m_anims != null) && (m_anims.m_gfx != null) )
+				m_picture.Show( m_anims.m_gfx, m_anims.m_frame, m_osp, m_rot, m_size.x, m_colour, m_scale );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

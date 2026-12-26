@@ -46,6 +46,7 @@ namespace Iridium
 			Clear_Depth,
 			Clear_Colour,
 			Set_Target,
+			Mark,		// a place in the draw order kept for the renderers of a sheet (Object_Picture)
 		}
 
 		public struct Command
@@ -119,6 +120,25 @@ namespace Iridium
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
+		// The place in this frame's draw order where gfx's frames (or their shadows) would be drawn
+		public static void Mark( Sprite gfx, bool shadow )
+		{
+			Command c = new Command();
+
+			c.type   = Cmd_Type.Mark;
+			c.sprite = gfx;
+			c.flags  = shadow ? 1 : 0;
+
+			s_commands.Add( c );
+		}
+
+		static readonly System.Collections.Generic.Dictionary<(Sprite, bool), int> s_marks = new System.Collections.Generic.Dictionary<(Sprite, bool), int>();
+
+		public static int Marked_Order( Sprite gfx, bool shadow )
+		{
+			return( s_marks.TryGetValue( (gfx, shadow), out int order ) ? System.Math.Min( order, short.MaxValue ) : 0 );
+		}
+
 		public static void Begin_Frame()
 		{
 			s_commands.Clear();

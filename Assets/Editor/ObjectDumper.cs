@@ -200,7 +200,7 @@ namespace Iridium.EditorTools
 						continue;
 
 					// Nor how the object is driven (Phase 5 step 5)
-					if( (b == typeof( Object )) && ((f.Name == "m_listed") || (f.Name == "m_ticked")) )
+					if( (b == typeof( Object )) && ((f.Name == "m_listed") || (f.Name == "m_ticked") || (f.Name == "m_picture")) )
 						continue;
 
 					Inline( path + "." + f.Name, f.GetValue( v ) );

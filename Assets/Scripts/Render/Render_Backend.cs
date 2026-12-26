@@ -264,6 +264,10 @@ namespace Iridium
 						}
 						break;
 
+					case Cmd_Type.Mark:
+						s_marks[ (c.sprite, c.flags != 0) ] = order++;
+						break;
+
 					case Cmd_Type.Draw:
 						if( target != T_Buffer )
 						{

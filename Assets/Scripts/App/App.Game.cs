@@ -481,7 +481,10 @@ namespace Iridium
 			off = new v2d(0.05f,0.06f);
 
 			foreach( GFX_Types g in s_air_shadows )
+			{
+				Render_Backend.Mark( m_gfx[ g ], true );
 				m_gfx[ g ].Render( off, new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Use_Z, clr, 0.8f );
+			}
 
 			Sprite_Shader.Clip_Alpha( 0.0f );
 
@@ -494,7 +497,10 @@ namespace Iridium
 			m_gfx[ GFX_Player_Orb          ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Addition|S_Filter|S_Clear );
 
 			foreach( GFX_Types g in s_air_nme )
+			{
+				Render_Backend.Mark( m_gfx[ g ], false );
 				m_gfx[ g ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
+			}
 
 			m_gfx[ GFX_Player_OutRig       ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
 			m_gfx[ GFX_Player_Jets         ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );

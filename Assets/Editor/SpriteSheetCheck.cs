@@ -175,7 +175,11 @@ namespace Iridium.EditorTools
 			}
 
 			foreach( FieldInfo f in type.GetFields( BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic ) )
-				Compare( sheet, path + "." + f.Name, f.GetValue( a ), f.GetValue( b ), f.FieldType );
+			{
+				// Only the game's load keeps the Unity sprites; the parse has none
+				if( f.Name != "m_unity_sprites" )
+					Compare( sheet, path + "." + f.Name, f.GetValue( a ), f.GetValue( b ), f.FieldType );
+			}
 		}
 
 		static void Report( string sheet, string what )

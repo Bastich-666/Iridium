@@ -9,8 +9,31 @@ namespace Iridium
 {
 	public partial class Sprite
 	{
+		// The Unity sprites the cells came from (null where a cell has none)
+		UnityEngine.Sprite[] m_unity_sprites;
+
+		// The Unity sprite of a cell (clamped as Set_Frame clamps it) and how the cell mirrors it
+		public UnityEngine.Sprite Unity_Sprite( int cell, out bool flip_x, out bool flip_y )
+		{
+			flip_x = flip_y = false;
+
+			Sprite_Cell c = Clamped_Cell( cell );
+
+			if( (c == null) || (m_unity_sprites == null) )
+				return( null );
+
+			flip_x = c.mirror_u;
+			flip_y = c.mirror_v;
+
+			int i = Mathf.Clamp( cell, 0, m_num_cells - 1 );
+
+			return( (i < m_unity_sprites.Length) ? m_unity_sprites[ i ] : null );
+		}
+
 		void Load_Sheet( SpriteSheet sheet )
 		{
+			m_unity_sprites = sheet.m_sprites;
+
 			// The parse's own messages (block comments are logged as unrecognised tokens by the original)
 			if( sheet.m_errors != null )
 			{
@@ -80,6 +103,8 @@ namespace Iridium
 		// none (bottom and base line at the first cell's pixel height, centre line half way)
 		void Load_Set( SpriteSet set )
 		{
+			m_unity_sprites = set.m_sprites;
+
 			if( set.m_frames >= 0 )
 				Allocate_Frames( set.m_frames );
 

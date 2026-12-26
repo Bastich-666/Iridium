@@ -32,6 +32,20 @@ The look and the bitmap font stay; gameplay stays identical (the replacements ar
   `Object_Look`, `Effect_Mesh`; ordinary URP cameras. Draw order becomes sorting layers here: until then the new
   renderers take their place from `Render_Backend.Mark`, among the batches still drawn.
 
+Rough time for the work, not counting play-testing or waits for the Unity editor to be closed (estimated
+2026-12-26 from stage 1; James: do stage 2, then see how much time there is):
+
+| Stage | Rough time |
+|---|---|
+| 2. Objects, shadows included | 1.5 to 2.5 hours |
+| 3. Any shadows left over | under half an hour |
+| 4. Effects | about 1 hour |
+| 5. Tiles | about 1 hour |
+| 6. Screens and text | 1.5 to 2.5 hours |
+| 7. Delete the old code, sorting layers | about 1 hour |
+
+In all roughly 5 to 8 hours. Riskiest: assemblies, laser walls, the tile glow, the bitmap font in UI Toolkit.
+
 ### Objects still drawn the old way
 
 Phase 5 meant to move every object to its own renderers "family by family". It stopped part way, and Phase 8 kept

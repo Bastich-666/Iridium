@@ -22,7 +22,7 @@ The look and the bitmap font stay; gameplay stays identical (the replacements ar
   and a shadow per copy), `Shaders/Object.shader`, materials in `Materials/Objects`, `Iridium > Add Object Pictures`.
   Rockets use it and add nothing to the sprite batches. Play check 0 differences; rocket pictures pixel-identical
   but for the blinking edge markers. Not yet tried in a device build.
-- [ ] **Stage 2, objects:**
+- [x] **Stage 2, objects** (2026-12-26; not yet tried in a device build or play-tested by James):
   - [x] Engines, pushers, structures, turrets, silos, mines, launchers, greebles, path walkers, asteroids
     (2026-12-26): own `SpriteRenderer`s with their shadows; `Object_Look` is left to the effects. Play check 0
     differences; before and after pictures differ only in the blinking markers. Not yet tried in a device build.
@@ -34,7 +34,9 @@ The look and the bitmap font stay; gameplay stays identical (the replacements ar
     writing depth, with its shadow (`Object Assembly` materials). Play check 0 differences; flying, crashing and
     crashed pictures match. (A `SortingGroup` was tried first: its order was not honoured against the other
     renderers, so each part takes its own sorting order.)
-- [ ] **Stage 3, shadows** of the rest (rockets have theirs).
+  - [x] The copy route is removed (2026-12-26): `Sprite.s_owner`, `App.Render_Owned` and the "World Draw n" copies,
+    which nothing used any more.
+- [ ] **Stage 3, shadows** of the rest (the objects have theirs).
 - [ ] **Stage 4, effects:** shots, shields, shockwaves, awards, explosions, smoke, background and stars.
 - [ ] **Stage 5, tiles:** `TilemapRenderer` drawing normally, the glow outline and heat as shaders.
 - [ ] **Stage 6, screens and text:** HUD, menus, console text, title and story screens, video, all in UI Toolkit.
@@ -56,11 +58,7 @@ Rough time for the work, not counting play-testing or waits for the Unity editor
 
 In all roughly 5 to 8 hours. Riskiest: assemblies, laser walls, the tile glow, the bitmap font in UI Toolkit.
 
-### Objects still drawn the old way
-
-These add frames to a sprite batch; `App.Render_Owned` marks them as their own (`Sprite.s_owner`) and
-`Render_Backend.World.cs` copies those quads into "World Draw n" renderers every frame.
-
+### Object pictures in the draw order
 
 How an object's picture takes its place in the draw order (keep this while batches and renderers are mixed):
 
@@ -72,7 +70,9 @@ How an object's picture takes its place in the draw order (keep this while batch
   earlier frame: smoke from a blast behind a front rock layer sometimes showed over the rock; now it is behind it,
   as the fireball is.
 - A sheet's mark keeps `Render_Backend.SHEET_SPAN` sorting orders, so what one object shows of a sheet draws in
-  the order shown (the orbs overlap; with one order for all they sorted by distance from the camera).
+  the order shown (the orbs overlap; with one order for all they sorted by distance from the camera). An assembly's
+  mark keeps one for each part.
+- A sheet not drawn in a frame shows nothing, as its batch did not.
 - Some cells have no Unity sprite (the importer leaves a cell its UVs when its rectangle runs off the texture, even
   by a rounding step: among them the ship facing left). `Object_Picture` shows those as that part of the whole
   texture.
@@ -87,7 +87,7 @@ How an object's picture takes its place in the draw order (keep this while batch
 - [ ] **Readout** (`Scripts/Frame_Readout.cs`, development builds only): frame rate, worst frame, main, render and
   GPU ms, walkers on screen. Note these on each device, with the walkers on screen and without.
 - [ ] If the GPU is the limit: 720p height cap, render scale, less bloom and explosion layering, ASTC 6x6 (all
-  change the look: James's decision). If the CPU is: convert the families above, cut per-frame allocations.
+  change the look: James's decision). If the CPU is: cut per-frame allocations (the object families are converted).
 - [ ] No build script: Android builds are made by hand from the editor. Release signing and the application id
   need setting before anything is published.
 

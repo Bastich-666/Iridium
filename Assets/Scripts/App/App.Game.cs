@@ -198,10 +198,10 @@ namespace Iridium
 				if( o.m_parent == null )
 				{
 					if( o.m_type == O_NME_Engine )
-						Render_Owned( o );
+						o.Render();
 
 					if( o.m_type == O_NME_Pusher )
-						Render_Owned( o );
+						o.Render();
 				}
 
 				o = o.m_next;
@@ -256,7 +256,7 @@ namespace Iridium
 
 				if( pass )
 				{
-					Render_Owned( o );
+					o.Render();
 				}
 
 				o = o.m_next;
@@ -335,7 +335,7 @@ namespace Iridium
 				if( a.m_gfx != null )
 				{
 					// The parts' bodies show in the assembly's picture (NME_Asm.Render)
-					Render_Owned( a );
+					a.Render();
 
 					// Its shadow
 					if( a.m_crash > 0.0f )
@@ -455,7 +455,7 @@ namespace Iridium
 
 				if( pass )
 				{
-					Render_Owned( o );
+					o.Render();
 				}
 
 				o = o.m_next;
@@ -503,17 +503,6 @@ namespace Iridium
 			Draw_Sheet( GFX_Shockwave, S_Addition|S_Filter|S_Clear );
 
 			m_level.Render_Foreground();
-		}
-
-		// Refactor Phase 5: an object's Render, with the sprite frames it adds marked as its own (Sprite.s_owner),
-		// so the backend draws them again as the object's renderers in the game world
-		static void Render_Owned( Object o )
-		{
-			Sprite.s_owner = o;
-
-			o.Render();
-
-			Sprite.s_owner = null;
 		}
 
 		// ==========================================================================================================

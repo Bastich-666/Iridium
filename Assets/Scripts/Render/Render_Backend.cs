@@ -116,7 +116,6 @@ namespace Iridium
 		static Camera       s_camera;
 		static Camera       s_letterbox;
 		static Material[]   s_materials;
-		static Material[]   s_over;			// by blend: an object's reverse Z draw in the world
 		static List<Slot>   s_slots  = new List<Slot>();
 		static Dictionary<Sprite, Sprite_Meshes> s_meshes = new Dictionary<Sprite, Sprite_Meshes>();
 		static List<Sprite> s_prune  = new List<Sprite>();
@@ -299,12 +298,10 @@ namespace Iridium
 
 								if( Shadow_Draw( c ) )
 								{
-									// A shadow at depth 1 never passes JEng Less (the mine shadows of the assemblies)
+									// A shadow at depth 1 never passes JEng Less
 									if( c.world.m23 < 1.0f )
 										Draw_Glow_World( c, glow, order, w, h );
 								}
-								else if( c.owned )
-									Draw_World( c, glow, order, w, h );
 								else if( Glow_Draw( c, glow ) )
 									Draw_Glow_World( c, glow, order, w, h );
 
@@ -666,7 +663,6 @@ namespace Iridium
 				}
 
 				s_materials = new Material[ 12 ];
-				s_over      = new Material[ 4 ];
 
 				for( int blend=0; blend<4; blend++ )
 				{
@@ -681,16 +677,6 @@ namespace Iridium
 
 						s_materials[ (blend * 3) + z ] = m;
 					}
-
-					// Refactor Phase 5: Z_Reverse without the test (Draw_Owned)
-					Material over = new Material( s_materials[ (blend * 3) + Z_Reverse ] );
-
-					over.name      = "Iridium Sprite " + blend + "_over";
-					over.hideFlags = HideFlags.DontSave;
-
-					over.SetFloat( "_ZTest", (float)CompareFunction.Always );
-
-					s_over[ blend ] = over;
 				}
 			}
 
@@ -900,16 +886,6 @@ namespace Iridium
 			if( (c.tilemap != null) || Glow_Draw( c, glow ) || Shadow_Draw( c ) || ((c.sprite != null) && s_look_sprites.Contains( c.sprite )) )
 			{
 				n = 0;
-			}
-			else if( c.owned )
-			{
-				int first = c.base_vertex / 4;
-
-				for( int q=0; q<c.quads; q++ )
-				{
-					if( (object)s_quad_owners[ first + q ] == null )
-						n++;
-				}
 			}
 			else
 			{

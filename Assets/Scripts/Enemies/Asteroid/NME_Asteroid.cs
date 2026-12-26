@@ -10,6 +10,7 @@
 
 using static Iridium.MiscMath;
 using static Iridium.CRT;
+using static Iridium.SpriteDefs;
 using static Iridium.OType;
 using static Iridium.BType;
 using static Iridium.GFX_Types;
@@ -183,7 +184,30 @@ namespace Iridium
 			// Local clip
 			if( !m_clipped )
 				if( m_anims != null )
+				{
+					// Drawn in the game world by its own look (Update_Look), so its batch frame is not copied
+					// there. The batch still takes it, for the asteroids' shadows and their place in the order
+					Object owner = Sprite.s_owner;
+					Sprite.s_owner = null;
+
+					Render_Backend.Has_Look( m_anims.m_gfx );
 					m_anims.Render( m_osp, 0.0f, m_size, m_colour );
+
+					Sprite.s_owner = owner;
+				}
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// What Render adds, as a shared shape moved into place
+		public override void Update_Look()
+		{
+			Object_Look l = Object_Look.Begin( this );
+
+			if( !m_clipped && ((m_parent == null) || !m_parent.m_clipped) && (m_anims != null) )
+				l.Frame_Shared( m_anims.m_gfx, m_anims.m_frame, m_osp, new v2d( m_size.x, -1.0f ), 0.0f, m_colour, S_Centre,
+				                S_Alpha|S_Filter|S_Clear, (m_parent != null) ? 2 : 1 );
+
+			l.End();
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

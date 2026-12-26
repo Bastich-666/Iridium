@@ -481,6 +481,13 @@ namespace Iridium
 			return( ((with != null) && s_sprite_draws.TryGetValue( with, out Sprite_Draw d )) ? Math.Min( d.order, short.MaxValue ) : 0 );
 		}
 
+		// A batch whose frames looks draw in the game world: said before the batch is first drawn, for a look that
+		// does not set its state every frame (Count_Screen_Only)
+		public static void Has_Look( Sprite spr )
+		{
+			s_look_sprites.Add( spr );
+		}
+
 		// Enhancement: a look already set by Look_State, drawn by colour addition instead, over its batch
 		public static void Make_Additive( MeshRenderer r )
 		{

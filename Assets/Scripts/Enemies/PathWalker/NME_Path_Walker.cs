@@ -386,8 +386,31 @@ namespace Iridium
 
 				// Render
 				if( m_anims != null )
+				{
+					// Drawn in the game world by its own look (Update_Look), so its batch frame is not copied
+					// there. The batch still takes it, for the walkers' shadows and their place in the order
+					Object owner = Sprite.s_owner;
+					Sprite.s_owner = null;
+
+					Render_Backend.Has_Look( m_anims.m_gfx );
 					m_anims.Render( m_osp, m_rot, m_size, m_colour );
+
+					Sprite.s_owner = owner;
+				}
 			}
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// What Render adds, as a shared shape moved into place (there are many walkers, and building each one's
+		// quad every frame was slow on a handheld)
+		public override void Update_Look()
+		{
+			Object_Look l = Object_Look.Begin( this );
+
+			if( (m_parent != null) && !m_clipped && (m_health > 0.0f) && (m_anims != null) )
+				l.Frame_Shared( m_anims.m_gfx, m_anims.m_frame, m_osp, new v2d( m_size.x, -1.0f ), m_rot, m_colour, S_Centre, S_Alpha|S_Filter|S_Clear, 2 );
+
+			l.End();
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

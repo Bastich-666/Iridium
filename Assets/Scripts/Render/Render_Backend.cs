@@ -339,13 +339,14 @@ namespace Iridium
 			float det  = (c.world.m00 * c.world.m11) - (c.world.m01 * c.world.m10);
 			int   cull = (det > 0.0f) ? 1 : (det < 0.0f) ? -1 : 0;
 
+			// The game's picture in a level: nothing shows its screen mesh, so none is built
+			if( hide )
+				return( Draws_Something( c, cull ) );
+
 			Cached_Mesh cm = Get_Mesh( c, cull );
 
 			if( (cm == null) || cm.empty )
 				return( false );
-
-			if( hide )
-				return( true );
 
 			// Slots are used in order (Tilemap draws take a place in the order but no slot)
 			if( s_slots_used >= s_slots.Count )
@@ -553,6 +554,33 @@ namespace Iridium
 			s_itemp[ indices++ ] = a;
 			s_itemp[ indices++ ] = b;
 			s_itemp[ indices++ ] = c;
+		}
+
+		// What Get_Mesh's cm.empty tells, without building the mesh: has the draw a triangle that is not culled?
+		static bool Draws_Something( Command c, int cull )
+		{
+			if( (c.sprite == null) || (cull == 0) )
+				return( false );
+
+			for( int q=0; q<c.quads; q++ )
+			{
+				int b = c.base_vertex + (q * 4);
+
+				if( Front( b, b+1, b+2, cull ) || Front( b, b+2, b+3, cull ) )
+					return( true );
+			}
+
+			return( false );
+		}
+
+		// Add_Triangle's test, on the frame's vertices
+		static bool Front( int a, int b, int c, int cull )
+		{
+			Sprite_VType[] v = s_vertices;
+
+			float area = ((v[ b ].px - v[ a ].px) * (v[ c ].py - v[ a ].py)) - ((v[ b ].py - v[ a ].py) * (v[ c ].px - v[ a ].px));
+
+			return( (area * cull) < 0.0f );
 		}
 
 		// Free the meshes of sprites not drawn for a few seconds (levels and front end pages come and go)

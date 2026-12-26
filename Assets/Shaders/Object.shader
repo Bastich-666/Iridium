@@ -19,6 +19,7 @@ Shader "Iridium/Object"
 		_ZTest       ( "Z Test", Float ) = 8
 		_ZWrite      ( "Z Write", Float ) = 0
 		_MinAlpha    ( "Discard at or below alpha", Float ) = 0
+		_Clamp       ( "Clamp the texture (else it repeats)", Float ) = 0
 		_ShadowDepth ( "Shadow depth (0 = not a shadow)", Float ) = 0
 	}
 
@@ -46,10 +47,12 @@ Shader "Iridium/Object"
 				float _DstBlend;
 				float _MinAlpha;
 				float _ShadowDepth;
+				float _Clamp;
 			CBUFFER_END
 
 			Texture2D    _MainTex;
 			SamplerState sampler_trilinear_repeat;
+			SamplerState sampler_trilinear_clamp;
 
 			// Set for every sprite draw (Render_Backend, Effect_Looks)
 			float4 _JSpace;				// z, w = output size in pixels
@@ -111,7 +114,9 @@ Shader "Iridium/Object"
 
 			float4 Fragment( Varyings input ) : SV_TARGET
 			{
-				float4 colour = _MainTex.Sample( sampler_trilinear_repeat, input.uv ) * input.colour;
+				float4 texel  = (_Clamp > 0.5f) ? _MainTex.Sample( sampler_trilinear_clamp,  input.uv )
+				                                : _MainTex.Sample( sampler_trilinear_repeat, input.uv );
+				float4 colour = texel * input.colour;
 
 				clip( colour.a <= _MinAlpha ? -1 : 1 );
 

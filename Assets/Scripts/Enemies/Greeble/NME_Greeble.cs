@@ -22,6 +22,9 @@ namespace Iridium
 		{
 			base.On_Make();
 
+			m_picture = GetComponent<Object_Picture>();
+			m_picture.Clear();
+
 			m_type       = O_NME_Greeble;
 			m_max_health =
 			m_health     = 0.5f;
@@ -90,42 +93,19 @@ namespace Iridium
 			}
 
 			if( m_gfx != null )
-			{
-				int f, c;
-
-				// Refactor Phase 5: drawn in the game world by its own look (Update_Look), not from the batch
-				Object owner = Sprite.s_owner;
-				Sprite.s_owner = null;
-
-				f = m_gfx.Add_Frame();
-
-				Sprite.s_owner = owner;
-				c = (m_cell * 2);
-				if( m_health <= 0.0f )
-				{
-					c++;
-				}
 				m_size.y = -1.0f;
-
-				m_gfx.Set_Frame( f, c, m_osp, m_size, m_rot+m_irot, m_colour, S_Centre);
-			}
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		// Refactor Phase 5 step 2: the frame Render adds, every frame, on the screen or not (Unity culls). The batch
-		// it would join: GFX_NME_Greeble (App.Render_Game, ground objects) or GFX_NME_Greeble2 (on an assembly)
+		// Shown every frame, on the screen or not, after the frame is drawn (Objects.Sync_Transforms)
 		public override void Update_Look()
 		{
-			Object_Look l = Object_Look.Begin( this );
-
 			if( m_gfx != null )
 			{
 				int c = (m_cell * 2) + ((m_health <= 0.0f) ? 1 : 0);
 
-				l.Frame( m_gfx, c, m_osp, new v2d( m_size.x, -1.0f ), m_rot+m_irot, m_colour, S_Centre, S_Alpha|S_Filter|S_Clear );
+				m_picture.Show( m_gfx, c, m_osp, new v2d( m_size.x, -1.0f ), m_rot+m_irot, m_colour, S_Centre, S_Alpha|S_Filter|S_Clear, m_scale );
 			}
-
-			l.End();
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

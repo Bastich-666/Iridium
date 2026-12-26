@@ -108,6 +108,9 @@ namespace Iridium
 		{
 			base.On_Make();
 
+			m_picture = GetComponent<Object_Picture>();
+			m_picture.Clear();
+
 			m_type             = O_NME_Mine;
 			m_vec              = new v2d(0,0);
 			m_speed            = 0.0001f;
@@ -340,39 +343,20 @@ namespace Iridium
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public override void Render()
 		{
-			// Refactor Phase 5 step 2: drawn in the game world by its own look (Update_Look), so its batch frames
-			// are not copied there
-			Object owner = Sprite.s_owner;
-			Sprite.s_owner = null;
-
-			Render_Frames();
-
-			Sprite.s_owner = owner;
-		}
-
-		void Render_Frames()
-		{
 			// Clipped
 			if( m_clipped )
 				return;
 
 			if( m_anims != null )
-			{
 				m_size.y = -1.0F;
-				m_anims.Render( m_osp, 0.0f, m_size, m_colour );
-			}
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		// Refactor Phase 5 step 2: the frame Render adds, every frame, on the screen or not
+		// Shown every frame, on the screen or not, after the frame is drawn (Objects.Sync_Transforms)
 		public override void Update_Look()
 		{
-			Object_Look l = Object_Look.Begin( this );
-
 			if( m_anims != null )
-				l.Frame( m_anims.m_gfx, m_anims.m_frame, m_osp, new v2d( m_size.x, -1.0f ), 0.0f, m_colour, S_Centre, S_Alpha|S_Filter|S_Clear );
-
-			l.End();
+				m_picture.Show( m_anims.m_gfx, m_anims.m_frame, m_osp, new v2d( m_size.x, -1.0f ), 0.0f, m_colour, S_Centre, S_Alpha|S_Filter|S_Clear, m_scale );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

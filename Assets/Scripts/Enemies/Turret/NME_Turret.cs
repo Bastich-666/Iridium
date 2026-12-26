@@ -197,6 +197,9 @@ namespace Iridium
 		{
 			base.On_Make();
 
+			m_picture = GetComponent<Object_Picture>();
+			m_picture.Clear();
+
 			App app = App.app;
 
 			m_type            = O_NME_Turret;
@@ -666,19 +669,8 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// The cell and sheet the turret is at (Update_Look shows them)
 		public override void Render()
-		{
-			// Refactor Phase 5 step 2: drawn in the game world by its own look (Update_Look), so its batch frames
-			// are not copied there
-			Object owner = Sprite.s_owner;
-			Sprite.s_owner = null;
-
-			Render_Frames();
-
-			Sprite.s_owner = owner;
-		}
-
-		void Render_Frames()
 		{
 			App app = App.app;
 
@@ -695,11 +687,8 @@ namespace Iridium
 
 			if( m_gfx != null )
 			{
-				int   f, n;
-				v2d   p;
+				int   n;
 				float r, br;
-
-				p  = m_osp;
 
 				switch( m_sub_type.m_type )
 				{
@@ -731,9 +720,6 @@ namespace Iridium
 								m_gfx = app.m_gfx[ n ];
 							}
 						}
-
-						f = m_gfx.Add_Frame();
-						m_gfx.Set_Frame( f, m_cell, p, m_size, br + m_irot, m_colour, S_Centre );
 						break;
 
 					case TT_Up:
@@ -741,25 +727,16 @@ namespace Iridium
 					case TT_Left:
 					case TT_Right:
 						if( m_anims != null )
-						{
 							m_size.y = -1.0F;
-							br = (m_parent != null) ? D180+m_rot : 0.0f;
-							m_anims.Render( p, br, m_size, m_colour );
-						}
 						break;
 				}
 			}
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		// Refactor Phase 5 step 2: the frame Render adds, every frame, on the screen or not, without changing anything:
-		// Render works out m_cell (and on its first draw after death picks the wreck with rand() and switches m_gfx),
-		// so the aim frame is worked out here, and a turret that died off the screen shows the first wreck frame until
-		// Render picks one.
+		// Shown every frame, on the screen or not, after the frame is drawn (Objects.Sync_Transforms)
 		public override void Update_Look()
 		{
-			Object_Look l = Object_Look.Begin( this );
-
 			if( (m_gfx != null) && (m_sub_type != null) && !((m_parent != null) && m_parent.m_disable) )
 			{
 				float br;
@@ -781,7 +758,7 @@ namespace Iridium
 						else
 							c = (m_cell <= n) ? n + 1 : m_cell;
 
-						l.Frame( m_gfx, c, m_osp, m_size, br + m_irot, m_colour, S_Centre, S_Alpha|S_Filter|S_Clear );
+						m_picture.Show( m_gfx, c, m_osp, m_size, br + m_irot, m_colour, S_Centre, S_Alpha|S_Filter|S_Clear, m_scale );
 						break;
 
 					case TT_Up:
@@ -791,13 +768,11 @@ namespace Iridium
 						if( m_anims != null )
 						{
 							br = (m_parent != null) ? D180+m_rot : 0.0f;
-							l.Frame( m_anims.m_gfx, m_anims.m_frame, m_osp, new v2d( m_size.x, -1.0f ), br, m_colour, S_Centre, S_Alpha|S_Filter|S_Clear );
+							m_picture.Show( m_anims.m_gfx, m_anims.m_frame, m_osp, new v2d( m_size.x, -1.0f ), br, m_colour, S_Centre, S_Alpha|S_Filter|S_Clear, m_scale );
 						}
 						break;
 				}
 			}
-
-			l.End();
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

@@ -119,6 +119,9 @@ namespace Iridium
 		{
 			base.On_Make();
 
+			m_picture = GetComponent<Object_Picture>();
+			m_picture.Clear();
+
 			m_type       = O_NME_Structure;
 			m_max_health =
 			m_health     = 10.0f;
@@ -177,6 +180,7 @@ namespace Iridium
 				obj = structure_types[ i ];
 				spr = obj.m_gfx[ idx ];
 
+				Render_Backend.Mark( spr, false );
 				spr.Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clamp|S_Clear );
 			}
 		}
@@ -401,15 +405,14 @@ namespace Iridium
 			if( (m_parent != null) && m_parent.m_disable )
 				return;
 
-			int   f, e, nf;
+			int   e, nf;
 			float t;
 			RGBA  clr;
 
 			if( m_gfx != null )
 			{
 				// Destroyed frame
-				f = m_gfx.Add_Frame();
-				m_gfx.Set_Frame( f, m_cell, m_osp, m_size, m_rot, m_colour, S_Centre );
+				m_picture.Show( m_gfx, m_cell, m_osp, m_size, m_rot, m_colour, S_Centre, S_Alpha|S_Filter|S_Clamp, m_scale );
 
 				// Fade out glow
 				nf = (int)m_sub_type.m_glow_frames;
@@ -424,9 +427,8 @@ namespace Iridium
 						else
 							e -= (rand() % nf);
 
-						f   = m_gfx.Add_Frame();
 						clr = new RGBA(1,1,1,t);
-						m_gfx.Set_Frame( f, e, m_osp, m_size, m_rot, clr, S_Centre );
+						m_picture.Show( m_gfx, e, m_osp, m_size, m_rot, clr, S_Centre, S_Alpha|S_Filter|S_Clamp, m_scale );
 					}
 				}
 			}

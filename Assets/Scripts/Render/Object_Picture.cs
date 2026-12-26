@@ -1,12 +1,14 @@
 // --------------------------------------------------------------------------------------------------------------
-// An object's own SpriteRenderers, on its prefab: a body and a shadow for each copy the object shows in a frame.
+// An object's own SpriteRenderers, on its prefab: a body and a shadow for each thing the object shows in a frame.
 //
-// The object's Render calls Show where it used to add a sprite batch frame. An object that both the ground and the
-// air pass render shows two copies, as the original drew it twice. Objects.Sync_Transforms calls Apply after the
-// frame's draws are ordered and the camera is in place; what was not shown that frame is switched off.
+// The object calls Show where it used to add a sprite batch frame, with the same arguments. An object that both
+// the ground and the air pass render shows two copies, as the original drew it twice. Objects.Sync_Transforms
+// calls Apply after the frame's draws are ordered and the camera is in place; what was not shown that frame is
+// switched off.
 //
-// The prefabs get their renderers from Iridium > Add Object Pictures. Which sheets draw before which is the
-// order App renders them in (Render_Backend.Mark), until the sprite batches are gone.
+// The prefabs get their renderers from Iridium > Add Object Pictures (more are made if an object shows more).
+// Which sheets draw before which is the order App renders them in (Render_Backend.Mark), until the sprite
+// batches are gone.
 // --------------------------------------------------------------------------------------------------------------
 
 using System.Collections.Generic;
@@ -14,91 +16,195 @@ using UnityEngine;
 
 namespace Iridium
 {
+	using static SpriteDefs;
+
 	public class Object_Picture : MonoBehaviour
 	{
 		// Shadows fall this far right and down, in screens, at this strength
 		static readonly v2d SHADOW_OFFSET = new v2d( 0.05f, 0.06f );
 		const float         SHADOW_ALPHA  = 0.1f;
 
-		[SerializeField] SpriteRenderer[] m_bodies;
-		[SerializeField] SpriteRenderer[] m_shadows;
+		// Things at the same place in the sheet order draw in the order they were shown, later ones nearer
+		const float DEPTH_STEP = 0.00001f;
+		const int   DEPTH_WRAP = 50000;
+
+		// The body materials: alpha, alpha clamped, additive, additive clamped
+		[SerializeField] Material[]           m_materials;
+		[SerializeField] List<SpriteRenderer> m_bodies  = new List<SpriteRenderer>();
+		[SerializeField] List<SpriteRenderer> m_shadows = new List<SpriteRenderer>();
 
 		struct Shown
 		{
 			public Sprite gfx;
 			public int    cell;
-			public v2d    osp;
-			public float  angle, width, scale;
+			public v2d    pos, size;
+			public float  angle, scale;
 			public RGBA   colour;
+			public uint   flags, batch_flags;
+			public int    marks;		// the marks the sheet had had when this was shown
 		}
 
 		readonly List<Shown> m_shown = new List<Shown>( 2 );
+		int                  m_frame;
 
-		public void Set_Renderers( SpriteRenderer[] bodies, SpriteRenderer[] shadows )
+		static int s_sequence;
+		static int s_sequence_frame;
+
+		public void Set_Up( Material[] materials, List<SpriteRenderer> bodies, List<SpriteRenderer> shadows )
 		{
-			m_bodies  = bodies;
-			m_shadows = shadows;
+			m_materials = materials;
+			m_bodies    = bodies;
+			m_shadows   = shadows;
 		}
 
+		// Nothing shown (a new or reused object)
 		public void Clear()
 		{
 			m_shown.Clear();
-			Apply();
+
+			foreach( SpriteRenderer r in m_bodies )
+				r.enabled = false;
+
+			foreach( SpriteRenderer r in m_shadows )
+				r.enabled = false;
 		}
 
-		// A copy of the picture this frame: cell of gfx, width screens wide (the height from the cell), centred on
-		// the screen position osp and turned by angle, at the depth of scale
-		public void Show( Sprite gfx, int cell, v2d osp, float angle, float width, RGBA colour, float scale )
+		// One frame of gfx as gfx.Set_Frame( f, cell, pos, size, angle, colour, flags ) would add it, to a batch
+		// rendered with batch_flags, at the depth of game scale scale
+		public void Show( Sprite gfx, int cell, v2d pos, v2d size, float angle, RGBA colour, uint flags, uint batch_flags, float scale )
 		{
-			if( m_shown.Count < m_bodies.Length )
-				m_shown.Add( new Shown { gfx = gfx, cell = cell, osp = osp, angle = angle, width = width, colour = colour, scale = scale } );
-		}
-
-		public void Apply()
-		{
-			for( int i=0; i<m_bodies.Length; i++ )
+			// What an earlier frame showed and nothing applied
+			if( m_frame != Game_World.s_frame )
 			{
-				bool on = (i < m_shown.Count);
-
-				if( on )
-				{
-					Shown s = m_shown[ i ];
-
-					Color colour = new Color( s.colour.x, s.colour.y, s.colour.z, s.colour.w );
-
-					Place( m_bodies[ i ], s, s.osp, colour, Render_Backend.Marked_Order( s.gfx, false ) );
-					Place( m_shadows[ i ], s, s.osp + SHADOW_OFFSET, new Color( 0.0f, 0.0f, 0.0f, colour.a * SHADOW_ALPHA ),
-					       Render_Backend.Marked_Order( s.gfx, true ) );
-				}
-
-				if( m_bodies[ i ].enabled != on )    m_bodies[ i ].enabled  = on;
-				if( m_shadows[ i ].enabled != on )   m_shadows[ i ].enabled = on;
+				m_shown.Clear();
+				m_frame = Game_World.s_frame;
 			}
+
+			if( gfx != null )
+				m_shown.Add( new Shown { gfx = gfx, cell = cell, pos = pos, size = size, angle = angle, scale = scale,
+				                         colour = colour, flags = flags, batch_flags = batch_flags, marks = Render_Backend.Mark_Count( gfx ) } );
+		}
+
+		// owner: the object the picture is of
+		public void Apply( Object owner )
+		{
+			if( s_sequence_frame != Game_World.s_frame )
+			{
+				s_sequence       = 0;
+				s_sequence_frame = Game_World.s_frame;
+			}
+
+			// What sits on an assembly has no dropped shadow (the original's assembly pass drew and cleared their
+			// frames before the shadow pass)
+			bool on_assembly = (owner.m_parent is NME_Asm_Object);
+			int  bodies      = 0;
+			int  shadows     = 0;
+
+			foreach( Shown s in m_shown )
+			{
+				UnityEngine.Sprite picture = s.gfx.Unity_Sprite( s.cell, out bool flip_x, out bool flip_y );
+				Sprite_Cell        cell    = s.gfx.Clamped_Cell( s.cell );
+
+				if( (picture == null) || (cell == null) )
+					continue;
+
+				bool  additive = ((s.batch_flags & S_Alpha) == 0) && ((s.batch_flags & S_Addition) != 0);
+				bool  clamped  = ((s.batch_flags & S_Clamp) != 0);
+				float depth    = -DEPTH_STEP * (s_sequence++ % DEPTH_WRAP);
+				Color colour   = new Color( s.colour.x, s.colour.y, s.colour.z, s.colour.w );
+
+				flip_x ^= ((s.flags & S_Mirror_X) != 0);
+				flip_y ^= ((s.flags & S_Mirror_Y) != 0);
+
+				SpriteRenderer body = Renderer_At( m_bodies, bodies++ );
+
+				Render_Backend.Marked_Order( s.gfx, s.marks, out int body_order, out int shadow_order );
+
+				body.sharedMaterial = m_materials[ (additive ? 2 : 0) + (clamped ? 1 : 0) ];
+				body.sortingOrder   = body_order;
+
+				Place( body, picture, cell, s, new v2d( 0, 0 ), flip_x, flip_y, colour, depth );
+
+				if( (shadow_order >= 0) && !on_assembly )
+				{
+					SpriteRenderer shadow = Renderer_At( m_shadows, shadows++ );
+
+					shadow.sortingOrder = shadow_order;
+
+					Place( shadow, picture, cell, s, SHADOW_OFFSET, flip_x, flip_y,
+					       new Color( 0.0f, 0.0f, 0.0f, colour.a * SHADOW_ALPHA ), depth );
+				}
+			}
+
+			Hide_From( m_bodies,  bodies );
+			Hide_From( m_shadows, shadows );
 
 			m_shown.Clear();
 		}
 
-		static void Place( SpriteRenderer r, Shown s, v2d osp, Color colour, int order )
+		static void Hide_From( List<SpriteRenderer> list, int used )
 		{
-			UnityEngine.Sprite picture = s.gfx.Unity_Sprite( s.cell, out bool flip_x, out bool flip_y );
+			for( int i=used; i<list.Count; i++ )
+			{
+				if( list[ i ].enabled )
+					list[ i ].enabled = false;
+			}
+		}
 
-			r.sprite = picture;
+		// The i'th renderer of list, made from the first if the object shows more than its prefab holds
+		static SpriteRenderer Renderer_At( List<SpriteRenderer> list, int i )
+		{
+			while( list.Count <= i )
+			{
+				SpriteRenderer copy = Instantiate( list[ 0 ], list[ 0 ].transform.parent );
 
-			if( picture == null )
-				return;
+				copy.name      = list[ 0 ].name.TrimEnd( ' ', '0' ) + " " + list.Count;
+				copy.hideFlags = HideFlags.DontSave;
 
+				list.Add( copy );
+			}
+
+			SpriteRenderer r = list[ i ];
+
+			if( !r.enabled )
+				r.enabled = true;
+
+			return( r );
+		}
+
+		// Where the batch quad would be (Sprite.Quad), as a sprite's transform in the game world
+		static void Place( SpriteRenderer r, UnityEngine.Sprite picture, Sprite_Cell cell, in Shown s, v2d offset,
+		                   bool flip_x, bool flip_y, Color colour, float depth )
+		{
 			Game_Window window = App.app.m_window;
+			v2d         screen = window.Get_Size();
+			v2d         size   = s.size;
 
-			float k = Game_World.Depth_K( s.scale );
-			float g = Game_World.Units() / k;
+			// Height from the cell
+			if( size.y < 0.0f )
+				size.y = size.x / cell.paspect * window.Get_Viewport_Aspect();
 
-			// Width in screens, height from the cell's pixels, both into world units at this depth
-			Rect  rect   = picture.rect;
-			float ppu    = picture.pixelsPerUnit;
-			float width  = s.width * g;
-			float height = s.width / (rect.width / rect.height) * window.Get_Viewport_Aspect() * window.Get_Aspect() * g;
+			// The handle the flags put at the position, turned with the picture (in pixels, y up)
+			v2d handle = new v2d( 0.0f, 0.0f );
 
-			Vector3 size = new Vector3( width / (rect.width / ppu), height / (rect.height / ppu), 1.0f );
+			if( (s.flags & S_Left)   != 0 )  handle.x += size.x * screen.x * 0.5f;
+			if( (s.flags & S_Right)  != 0 )  handle.x -= size.x * screen.x * 0.5f;
+			if( (s.flags & S_Top)    != 0 )  handle.y -= size.y * screen.y * 0.5f;
+			if( (s.flags & S_Bottom) != 0 )  handle.y += size.y * screen.y * 0.5f;
+
+			handle.Rotate( s.angle );
+
+			v2d osp = new v2d( s.pos.x + offset.x + (handle.x / screen.x), s.pos.y + offset.y - (handle.y / screen.y) );
+
+			// World units: a screen's width is Units() / k of them at this depth
+			float k      = Game_World.Depth_K( s.scale );
+			float g      = Game_World.Units() / k;
+			float width  = size.x * g;
+			float height = size.y * window.Get_Aspect() * g;
+
+			Rect    rect  = picture.rect;
+			float   ppu   = picture.pixelsPerUnit;
+			Vector3 scale = new Vector3( width / (rect.width / ppu), height / (rect.height / ppu), 1.0f );
 
 			// The middle of the cell goes on the position, wherever the sprite's pivot is
 			Quaternion turn   = Quaternion.Euler( 0.0f, 0.0f, s.angle * Mathf.Rad2Deg );
@@ -107,15 +213,19 @@ namespace Iridium
 			if( flip_x )  middle.x = -middle.x;
 			if( flip_y )  middle.y = -middle.y;
 
+			Vector3 at = Game_World.From_Screen( osp, k ) - (turn * Vector3.Scale( middle, scale ));
+
+			at.z += depth;
+
 			Transform t = r.transform;
 
-			t.SetPositionAndRotation( Game_World.From_Screen( osp, k ) - (turn * Vector3.Scale( middle, size )), turn );
-			t.localScale = size;
+			t.SetPositionAndRotation( at, turn );
+			t.localScale = scale;
 
-			r.flipX        = flip_x;
-			r.flipY        = flip_y;
-			r.color        = colour;
-			r.sortingOrder = order;
+			r.sprite = picture;
+			r.flipX  = flip_x;
+			r.flipY  = flip_y;
+			r.color  = colour;
 		}
 	}
 }

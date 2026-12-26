@@ -478,14 +478,9 @@ namespace Iridium
 		{
 			s_look_sprites.Add( drawn );
 
-			return( ((with != null) && s_sprite_draws.TryGetValue( with, out Sprite_Draw d )) ? Math.Min( d.order, short.MaxValue ) : 0 );
-		}
+			int order = ((with != null) && s_sprite_draws.TryGetValue( with, out Sprite_Draw d )) ? d.order : 0;
 
-		// A batch whose frames looks draw in the game world: said before the batch is first drawn, for a look that
-		// does not set its state every frame (Count_Screen_Only)
-		public static void Has_Look( Sprite spr )
-		{
-			s_look_sprites.Add( spr );
+			return( Math.Min( Sheet_Order( with, order ), short.MaxValue ) );
 		}
 
 		// Enhancement: a look already set by Look_State, drawn by colour addition instead, over its batch
@@ -530,7 +525,7 @@ namespace Iridium
 			}
 
 			r.sharedMaterial = s_materials[ c.pass ];
-			r.sortingOrder   = Math.Min( order, short.MaxValue );
+			r.sortingOrder   = Math.Min( Sheet_Order( spr, order ), short.MaxValue );
 
 			s_look_sprites.Add( spr );
 

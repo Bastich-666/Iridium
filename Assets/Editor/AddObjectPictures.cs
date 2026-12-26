@@ -3,6 +3,7 @@
 // their materials in Assets/Materials/Objects. Safe to run again: renderers are made once.
 // --------------------------------------------------------------------------------------------------------------
 
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -13,44 +14,79 @@ namespace Iridium.EditorTools
 	{
 		const string FOLDER = "Assets/Materials/Objects";
 
-		// Prefab, and the most copies it shows in a frame
-		static readonly (string prefab, int copies)[] s_prefabs =
+		// Prefab, and how many things it usually shows at once (bodies), with whether they drop shadows
+		static readonly (string prefab, int bodies, int shadows)[] s_prefabs =
 		{
-			( "Assets/Prefabs/Enemies/Rocket.prefab", 2 ),
+			( "Assets/Prefabs/Enemies/Engine.prefab",     2, 0 ),
+			( "Assets/Prefabs/Enemies/Pusher.prefab",     2, 0 ),
+			( "Assets/Prefabs/Enemies/Structure.prefab",  2, 0 ),
+			( "Assets/Prefabs/Enemies/Turret.prefab",     1, 0 ),
+			( "Assets/Prefabs/Enemies/Silo.prefab",       1, 0 ),
+			( "Assets/Prefabs/Enemies/Mine.prefab",       1, 1 ),
+			( "Assets/Prefabs/Enemies/Launcher.prefab",   3, 0 ),
+			( "Assets/Prefabs/Enemies/Greeble.prefab",    2, 0 ),
+			( "Assets/Prefabs/Enemies/PathWalker.prefab", 2, 2 ),
+			( "Assets/Prefabs/Enemies/Asteroid.prefab",   2, 2 ),
+			( "Assets/Prefabs/Enemies/Rocket.prefab",     2, 2 ),
 		};
 
 		[MenuItem( "Iridium/Add Object Pictures" )]
 		public static void Run()
 		{
-			Material body   = Get_Material( "Object Alpha",  CompareFunction.Always,  false, 0.0f,  0.0f );
-			Material shadow = Get_Material( "Object Shadow", CompareFunction.Greater, true,  0.05f, 0.8f );
+			// Body materials in the order Object_Picture picks them: alpha, alpha clamped, additive, additive clamped
+			Material[] bodies_materials =
+			{
+				Get_Material( "Object Alpha",          false, false, CompareFunction.Always, false, 0.0f, 0.0f ),
+				Get_Material( "Object Alpha Clamp",    false, true,  CompareFunction.Always, false, 0.0f, 0.0f ),
+				Get_Material( "Object Additive",       true,  false, CompareFunction.Always, false, 0.0f, 0.0f ),
+				Get_Material( "Object Additive Clamp", true,  true,  CompareFunction.Always, false, 0.0f, 0.0f ),
+			};
 
-			foreach( (string path, int copies) in s_prefabs )
+			Material shadow = Get_Material( "Object Shadow", false, false, CompareFunction.Greater, true, 0.05f, 0.8f );
+
+			foreach( (string path, int body_count, int shadow_count) in s_prefabs )
 			{
 				GameObject root = PrefabUtility.LoadPrefabContents( path );
 
 				if( !root.TryGetComponent( out Object_Picture picture ) )
-				{
-					SpriteRenderer[] bodies  = new SpriteRenderer[ copies ];
-					SpriteRenderer[] shadows = new SpriteRenderer[ copies ];
-
-					for( int i=0; i<copies; i++ )
-					{
-						bodies[ i ]  = Make_Renderer( root, "Body " + i, body );
-						shadows[ i ] = Make_Renderer( root, "Shadow " + i, shadow );
-					}
-
 					picture = root.AddComponent<Object_Picture>();
-					picture.Set_Renderers( bodies, shadows );
 
-					PrefabUtility.SaveAsPrefabAsset( root, path );
-					Debug.Log( "PICTURES: added to " + path );
-				}
+				List<SpriteRenderer> bodies  = Make_Renderers( root, "Body",   body_count,   bodies_materials[0] );
+				List<SpriteRenderer> shadows = Make_Renderers( root, "Shadow", shadow_count, shadow );
 
+				// A shadow to copy from, should one of these ever need it
+				if( shadows.Count == 0 )
+					shadows = Make_Renderers( root, "Shadow", 1, shadow );
+
+				picture.Set_Up( bodies_materials, bodies, shadows );
+
+				PrefabUtility.SaveAsPrefabAsset( root, path );
 				PrefabUtility.UnloadPrefabContents( root );
+
+				Debug.Log( "PICTURES: " + path );
 			}
 
 			AssetDatabase.SaveAssets();
+		}
+
+		// The renderers called "name 0", "name 1"..., made if they are not there
+		static List<SpriteRenderer> Make_Renderers( GameObject root, string name, int count, Material material )
+		{
+			List<SpriteRenderer> list = new List<SpriteRenderer>();
+
+			for( int i=0; ; i++ )
+			{
+				Transform child = root.transform.Find( name + " " + i );
+
+				if( child != null )
+					list.Add( child.GetComponent<SpriteRenderer>() );
+				else if( i < count )
+					list.Add( Make_Renderer( root, name + " " + i, material ) );
+				else
+					break;
+			}
+
+			return( list );
 		}
 
 		static SpriteRenderer Make_Renderer( GameObject root, string name, Material material )
@@ -68,31 +104,35 @@ namespace Iridium.EditorTools
 			return( r );
 		}
 
-		// Alpha blending, as the sprite backend's
-		static Material Get_Material( string name, CompareFunction test, bool write, float min_alpha, float shadow_depth )
+		// The blending of the sprite backend's alpha or additive draws
+		static Material Get_Material( string name, bool additive, bool clamp, CompareFunction test, bool write,
+		                              float min_alpha, float shadow_depth )
 		{
 			string   path = FOLDER + "/" + name + ".mat";
 			Material m    = AssetDatabase.LoadAssetAtPath<Material>( path );
 
-			if( m != null )
-				return( m );
+			if( m == null )
+			{
+				if( !AssetDatabase.IsValidFolder( FOLDER ) )
+					AssetDatabase.CreateFolder( "Assets/Materials", "Objects" );
 
-			if( !AssetDatabase.IsValidFolder( FOLDER ) )
-				AssetDatabase.CreateFolder( "Assets/Materials", "Objects" );
+				m = new Material( Shader.Find( "Iridium/Object" ) );
 
-			m = new Material( Shader.Find( "Iridium/Object" ) );
+				AssetDatabase.CreateAsset( m, path );
+			}
 
 			m.SetFloat( "_SrcBlend",    (float)BlendMode.SrcAlpha );
-			m.SetFloat( "_DstBlend",    (float)BlendMode.OneMinusSrcAlpha );
-			m.SetFloat( "_SrcBlendA",   (float)BlendMode.SrcAlpha );
-			m.SetFloat( "_DstBlendA",   (float)BlendMode.OneMinusSrcAlpha );
+			m.SetFloat( "_DstBlend",    (float)(additive ? BlendMode.One : BlendMode.OneMinusSrcAlpha) );
+			m.SetFloat( "_SrcBlendA",   (float)(additive ? BlendMode.One : BlendMode.SrcAlpha) );
+			m.SetFloat( "_DstBlendA",   (float)(additive ? BlendMode.One : BlendMode.OneMinusSrcAlpha) );
 			m.SetFloat( "_ZTest",       (float)test );
 			m.SetFloat( "_ZWrite",      write ? 1.0f : 0.0f );
 			m.SetFloat( "_MinAlpha",    min_alpha );
 			m.SetFloat( "_ShadowDepth", shadow_depth );
+			m.SetFloat( "_Clamp",       clamp ? 1.0f : 0.0f );
 			m.enableInstancing = false;
 
-			AssetDatabase.CreateAsset( m, path );
+			EditorUtility.SetDirty( m );
 
 			return( m );
 		}

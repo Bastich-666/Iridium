@@ -141,14 +141,12 @@ namespace Iridium
 
 					o.Sync_Transform();
 
-					// Far off the screen the picture is hidden, not rebuilt (an object without one yet makes it once)
-					if( (o.m_look != null) && o.Off_Screen() )
-						o.m_look.Hide();
-					else
+					// Far off the screen nothing is shown
+					if( !o.Off_Screen() )
 						o.Update_Look();
 
 					if( !ReferenceEquals( o.m_picture, null ) )
-						o.m_picture.Apply();
+						o.m_picture.Apply( o );
 				}
 			}
 

@@ -233,6 +233,9 @@ namespace Iridium
 		{
 			base.On_Make();
 
+			m_picture = GetComponent<Object_Picture>();
+			m_picture.Clear();
+
 			m_type       = O_NME_Path_Walker;
 
 			m_craft_type = null;
@@ -377,40 +380,21 @@ namespace Iridium
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public override void Render()
 		{
-			if( m_clipped )
-				return;
-
-			if( m_health > 0.0f )
-			{
+			if( !m_clipped && (m_health > 0.0f) )
 				m_size.y = -1;
-
-				// Render
-				if( m_anims != null )
-				{
-					// Drawn in the game world by its own look (Update_Look), so its batch frame is not copied
-					// there. The batch still takes it, for the walkers' shadows and their place in the order
-					Object owner = Sprite.s_owner;
-					Sprite.s_owner = null;
-
-					Render_Backend.Has_Look( m_anims.m_gfx );
-					m_anims.Render( m_osp, m_rot, m_size, m_colour );
-
-					Sprite.s_owner = owner;
-				}
-			}
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		// What Render adds, as a shared shape moved into place (there are many walkers, and building each one's
-		// quad every frame was slow on a handheld)
+		// Shown every frame, on the screen or not, after the frame is drawn (Objects.Sync_Transforms)
 		public override void Update_Look()
 		{
-			Object_Look l = Object_Look.Begin( this );
-
 			if( (m_parent != null) && !m_clipped && (m_health > 0.0f) && (m_anims != null) )
-				l.Frame_Shared( m_anims.m_gfx, m_anims.m_frame, m_osp, new v2d( m_size.x, -1.0f ), m_rot, m_colour, S_Centre, S_Alpha|S_Filter|S_Clear, 2 );
-
-			l.End();
+			{
+				// Twice, as both of the original's passes drew a walker (its soft edges are the stronger for it)
+				for( int i=0; i<2; i++ )
+					m_picture.Show( m_anims.m_gfx, m_anims.m_frame, m_osp, new v2d( m_size.x, -1.0f ), m_rot, m_colour, S_Centre,
+					                S_Alpha|S_Filter|S_Clear, m_scale );
+			}
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

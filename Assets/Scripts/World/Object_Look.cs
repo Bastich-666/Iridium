@@ -1,24 +1,15 @@
 // --------------------------------------------------------------------------------------------------------------
-// An object's own renderers in the game world (refactor Phase 5 step 2): the sprite frames its Render adds, one
-// part (child renderer) per frame.
+// The quads of an effect App draws (a shield, a shockwave, a shot and so on) as renderers in the game world: a
+// pooled GameObject of its own (Effect_Looks) with one part (child renderer) per frame, until the effects have
+// their own SpriteRenderers.
 //
-// The object sets them every frame from Update_Look (called by Objects.Sync_Transforms after the object's transform
-// is synced), whether or not it is on the screen: Unity culls what the camera cannot see.
-//
-//   Object_Look l = Object_Look.Begin( this );
+//   l.Begin_Effect( scale, osp );											// at the depth of game scale scale
 //   l.Frame( gfx, cell, pos, size, angle, colour, flags, batch_flags );		// as gfx.Set_Frame( f, cell, ... )
 //   l.End();																// hides the parts not used
 //
 // Each quad is built by the same code as the sprite batch (Sprite.Quad), taken through the batch's world matrix to
-// its screen position and into the world at the object's depth (Game_World.From_Screen), so the world camera sees
-// it exactly where the game draws it. Material, shader state and sorting order are the batch's
-// (Render_Backend.Look_State).
-//
-// Lives on a child "Look" of the object's GameObject (World layer), made on first use, with its parts as children
-// "Part n"; a pooled object that is released is deactivated, and the look with it.
-//
-// An effect App draws (a shield, a shockwave and so on) has no object: its look is a pooled GameObject of its own
-// (Effect_Looks), begun with Begin_Effect at the depth of the game scale it is drawn at.
+// its screen position and into the world at that depth (Game_World.From_Screen). Material, shader state and
+// sorting order are the batch's (Render_Backend.Look_State).
 // --------------------------------------------------------------------------------------------------------------
 
 using System.Collections.Generic;
@@ -47,60 +38,12 @@ namespace Iridium
 		readonly Color[]   m_colours = new Color[ 4 ];
 		readonly Vector2[] m_uvs     = new Vector2[ 4 ];
 
-		const int MAX_SHARED = 4096;
-
-		static readonly Dictionary<(Sprite_Cell, float, float, RGBA, uint, uint, float, float, float, float, int), Mesh> s_shared =
-			new Dictionary<(Sprite_Cell, float, float, RGBA, uint, uint, float, float, float, float, int), Mesh>();
-
 		static readonly int[]          s_tris = { 0, 1, 2, 0, 2, 3 };
 		static readonly Sprite_VType[] s_quad = new Sprite_VType[ 4 ];
 		static readonly v3d[]          s_rect = new v3d[ 4 ];
 		static readonly RGBA[]         s_clrs = new RGBA[ 4 ];
 
 		// ----------------------------------------------------------------------------------------------------------
-		// The object's look for this frame, with no parts used yet (made the first time)
-		public static Object_Look Begin( Object o )
-		{
-			Object_Look l = Of( o );
-
-			l.m_begun = true;
-			l.m_k     = Game_World.Depth_K( o.m_scale );
-			l.m_used  = 0;
-
-			return( l );
-		}
-
-		static Object_Look Of( Object o )
-		{
-			Object_Look l = o.m_look;
-
-			if( l != null )
-				return( l );
-
-			// A pooled instance keeps its look when it gets a fresh component
-			Transform old = o.transform.Find( "Look" );
-
-			if( (old != null) && old.TryGetComponent( out l ) )
-			{
-				o.m_look = l;
-				return( l );
-			}
-
-			GameObject go = new GameObject( "Look" );
-
-			go.hideFlags = HideFlags.DontSave;
-			go.transform.SetParent( o.transform, false );
-
-			if( Game_World.World_Layer() >= 0 )
-				go.layer = Game_World.World_Layer();
-
-			l = go.AddComponent<Object_Look>();
-
-			o.m_look = l;
-
-			return( l );
-		}
-
 		// An effect's look (from Effect_Looks) for this frame, at the depth of game scale scale, its GameObject moved
 		// to the effect's screen position osp in the world (so it can be picked in the Scene view)
 		public void Begin_Effect( float scale, v2d osp )
@@ -147,105 +90,6 @@ namespace Iridium
 
 			if( !p.renderer.enabled )
 				p.renderer.enabled = true;
-		}
-
-		// As Frame, for a quad many objects share: its shape is built once, centred and unturned, and the part is
-		// only moved and turned (no mesh is uploaded frame by frame). For objects there are many of (path walkers,
-		// asteroids). copies: the quad that many times over, one draw (App renders a child object in two passes, so
-		// its batch holds it twice, which makes its soft edges stronger)
-		public void Frame_Shared( Sprite gfx, int cell, v2d pos, v2d size, float angle, RGBA colour, uint flags, uint batch_flags, int copies )
-		{
-			Sprite_Cell sc = (gfx != null) ? gfx.Clamped_Cell( cell ) : null;
-
-			if( (sc == null) || !m_begun || !Game_World.Active() )
-				return;
-
-			Part p = Next_Part();
-
-			p.filter.sharedMesh = Shared_Quad( gfx, sc, cell, size, colour, flags, batch_flags, m_k, copies );
-
-			p.transform.SetPositionAndRotation( Game_World.From_Screen( pos, m_k ),
-			                                    Quaternion.Euler( 0.0f, 0.0f, angle * Mathf.Rad2Deg ) );
-
-			if( !Render_Backend.Look_State( gfx, batch_flags, p.renderer, p.props ) )
-			{
-				m_used--;
-				return;
-			}
-
-			if( !p.renderer.enabled )
-				p.renderer.enabled = true;
-		}
-
-		static Mesh Shared_Quad( Sprite gfx, Sprite_Cell sc, int cell, v2d size, RGBA colour, uint flags, uint batch_flags, float k, int copies )
-		{
-			v2d sw = App.app.m_window.Get_Size();
-
-			// Everything the shape depends on
-			var key = (sc, size.x, size.y, colour, flags, batch_flags, k, sw.x, sw.y, Game_World.Units(), copies);
-
-			if( s_shared.TryGetValue( key, out Mesh mesh ) && (mesh != null) )
-				return( mesh );
-
-			// Levels and window sizes come and go (the parts in use are given a mesh again every frame)
-			if( s_shared.Count >= MAX_SHARED )
-			{
-				foreach( Mesh old in s_shared.Values )
-				{
-					if( Application.isPlaying )
-						Destroy( old );
-					else
-						DestroyImmediate( old );
-				}
-
-				s_shared.Clear();
-			}
-
-			s_clrs[0] = s_clrs[1] = s_clrs[2] = s_clrs[3] = colour;
-
-			v2d centre = new v2d( 0.5f, 0.5f );
-
-			gfx.Quad( sc, centre, size, 0.0f, s_clrs, flags, s_rect, s_quad, 0 );
-
-			Matrix4x4 world  = Render_Backend.World_Matrix( App.app.m_window, new v2d(0,0), new v2d(1,1), 0.0f, batch_flags, 1.0f );
-			Vector3   origin = Game_World.From_Screen( centre, k );
-
-			float w = Mathf.Max( 1.0f, sw.x );
-			float h = Mathf.Max( 1.0f, sw.y );
-
-			Vector3[] verts   = new Vector3[ 4 * copies ];
-			Color[]   colours = new Color[ 4 * copies ];
-			Vector2[] uvs     = new Vector2[ 4 * copies ];
-			int[]     tris    = new int[ 6 * copies ];
-
-			for( int i=0; i<4*copies; i++ )
-			{
-				Sprite_VType v = s_quad[ i % 4 ];
-
-				Vector3 j   = world.MultiplyPoint3x4( new Vector3( v.px, v.py, v.pz ) );
-				v2d     osp = new v2d( (j.x / w) + 0.5f, 0.5f - (j.y / h) );
-
-				verts[ i ]   = Game_World.From_Screen( osp, k ) - origin;
-				colours[ i ] = new Color( v.r, v.g, v.b, v.a );
-				uvs[ i ]     = new Vector2( v.u, v.v );
-			}
-
-			for( int i=0; i<tris.Length; i++ )
-				tris[ i ] = ((i / 6) * 4) + s_tris[ i % 6 ];
-
-			mesh           = new Mesh();
-			mesh.name      = "Iridium Look " + gfx.Get_Name() + " " + cell;
-			mesh.hideFlags = HideFlags.DontSave;
-			mesh.vertices  = verts;
-			mesh.colors    = colours;
-			mesh.uv        = uvs;
-			mesh.triangles = tris;
-
-			mesh.RecalculateBounds();
-
-			s_shared[ key ] = mesh;
-
-			return( mesh );
 		}
 
 		// The quad of one frame of gfx (as gfx.Set_Frame( f, cell, pos, size, angle, colour, flags ) adds it to a batch

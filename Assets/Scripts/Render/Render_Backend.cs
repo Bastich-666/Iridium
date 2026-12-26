@@ -212,6 +212,8 @@ namespace Iridium
 			RenderTexture[] glow       = null;		// pair for the current (or last) glow sequence
 			bool           depth_zero  = false;		// depth cleared to 0 (App.Render_Game)
 			bool           depth_used  = false;		// a Z draw since that clear
+			s_flush++;
+
 			int            order       = 0;
 
 			s_cmd.Clear();
@@ -265,7 +267,7 @@ namespace Iridium
 						break;
 
 					case Cmd_Type.Mark:
-						s_marks[ (c.sprite, c.flags != 0) ] = order++;
+						Place_Mark( c.sprite, c.flags != 0, order++ );
 						break;
 
 					case Cmd_Type.Draw:

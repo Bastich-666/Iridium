@@ -235,13 +235,11 @@ namespace Iridium
 		// depth does what the scale did, so the transform's scale is 1. Only the Transform is written, never a game
 		// field. Objects.Sync_Transforms calls it once a frame, after the frame is drawn, while a level is in the
 		// world. A family whose drawing differs can override it.
-		// Refactor Phase 5 step 2: an object that draws itself sets its own renderers here, every frame, on the screen
-		// or not (after Sync_Transform, from Objects.Sync_Transforms)
-		[System.NonSerialized] public Object_Look m_look;
-
 		// The renderers on the object's prefab, for the families that draw with them
 		[System.NonSerialized] public Object_Picture m_picture;
 
+		// An object whose picture does not depend on the draw passes shows it here, every frame it is near the screen
+		// (after Sync_Transform, from Objects.Sync_Transforms)
 		public virtual void Update_Look()
 		{
 		}

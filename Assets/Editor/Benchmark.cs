@@ -676,10 +676,11 @@ namespace Iridium.EditorTools
 
 					long t0 = Stopwatch.GetTimestamp();
 
-					if( (o.m_look != null) && o.Off_Screen() )
-						o.m_look.Hide();
-					else
+					if( !o.Off_Screen() )
 						o.Update_Look();
+
+					if( !ReferenceEquals( o.m_picture, null ) )
+						o.m_picture.Apply( o );
 
 					Type kind = o.GetType();
 

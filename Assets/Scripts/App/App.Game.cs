@@ -179,6 +179,14 @@ namespace Iridium
 			}
 		}
 
+		// A sheet's place in the draw order: the objects' own renderers (Object_Picture) sort there, and what is left in
+		// the sheet's batch is drawn
+		void Draw_Sheet( GFX_Types g, uint flags )
+		{
+			Render_Backend.Mark( m_gfx[ g ], false );
+			m_gfx[ g ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, flags );
+		}
+
 		// ==========================================================================================================
 		// All ground targets
 		public void Render_Ground_Objs()
@@ -204,8 +212,8 @@ namespace Iridium
 				o = o.m_next;
 			}
 
-			m_gfx[ GFX_NME_Engine ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Addition|S_Filter|S_Clamp|S_Clear );
-			m_gfx[ GFX_NME_Pusher ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Addition|S_Filter|S_Clamp|S_Clear );
+			Draw_Sheet( GFX_NME_Engine, S_Addition|S_Filter|S_Clamp|S_Clear );
+			Draw_Sheet( GFX_NME_Pusher, S_Addition|S_Filter|S_Clamp|S_Clear );
 
 			// Render the middle layers
 			m_level.Render_Middle_Remaining();
@@ -260,25 +268,25 @@ namespace Iridium
 			}
 
 			// Render bufferd objects
-			m_gfx[ GFX_NME_Greeble         ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-			m_gfx[ GFX_NME_Silo            ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-			m_gfx[ GFX_NME_Pilon           ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-			m_gfx[ GFX_Glow_Back           ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Addition|S_Filter|S_Clear );
-			m_gfx[ GFX_NME_Homer_Back      ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-			m_gfx[ GFX_NME_Turret_Single   ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-			m_gfx[ GFX_NME_Turret_Double   ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-			m_gfx[ GFX_NME_Turret_Triple   ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-			m_gfx[ GFX_NME_Turret_Gatling  ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-			m_gfx[ GFX_NME_Turret_Up       ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-			m_gfx[ GFX_NME_Turret_Down     ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-			m_gfx[ GFX_NME_Turret_Left     ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-			m_gfx[ GFX_NME_Turret_Right    ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-			m_gfx[ GFX_NME_Silo_b          ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
+			Draw_Sheet( GFX_NME_Greeble, S_Alpha|S_Filter|S_Clear );
+			Draw_Sheet( GFX_NME_Silo, S_Alpha|S_Filter|S_Clear );
+			Draw_Sheet( GFX_NME_Pilon, S_Alpha|S_Filter|S_Clear );
+			Draw_Sheet( GFX_Glow_Back, S_Addition|S_Filter|S_Clear );
+			Draw_Sheet( GFX_NME_Homer_Back, S_Alpha|S_Filter|S_Clear );
+			Draw_Sheet( GFX_NME_Turret_Single, S_Alpha|S_Filter|S_Clear );
+			Draw_Sheet( GFX_NME_Turret_Double, S_Alpha|S_Filter|S_Clear );
+			Draw_Sheet( GFX_NME_Turret_Triple, S_Alpha|S_Filter|S_Clear );
+			Draw_Sheet( GFX_NME_Turret_Gatling, S_Alpha|S_Filter|S_Clear );
+			Draw_Sheet( GFX_NME_Turret_Up, S_Alpha|S_Filter|S_Clear );
+			Draw_Sheet( GFX_NME_Turret_Down, S_Alpha|S_Filter|S_Clear );
+			Draw_Sheet( GFX_NME_Turret_Left, S_Alpha|S_Filter|S_Clear );
+			Draw_Sheet( GFX_NME_Turret_Right, S_Alpha|S_Filter|S_Clear );
+			Draw_Sheet( GFX_NME_Silo_b, S_Alpha|S_Filter|S_Clear );
 
 			NME_Structure.Render_All( true );
 
-			m_gfx[ GFX_Shield_Back         ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Addition|S_Filter|S_Clear );
-			m_gfx[ GFX_Explosion_Back      ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Addition|S_Filter|S_Clear );
+			Draw_Sheet( GFX_Shield_Back, S_Addition|S_Filter|S_Clear );
+			Draw_Sheet( GFX_Explosion_Back, S_Addition|S_Filter|S_Clear );
 		}
 
 		// --------------------------------------------------------------------------------------------------------------
@@ -350,13 +358,13 @@ namespace Iridium
 						// Render engine effect
 						if( a.m_gravity_crash )
 						{
-							m_gfx[ GFX_NME_Engine2 ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Addition|S_Filter|S_Clamp|S_Clear );
+							Draw_Sheet( GFX_NME_Engine2, S_Addition|S_Filter|S_Clamp|S_Clear );
 						}
 						else
 						{
 							if( a.m_efficiency > 0.0f )
 							{
-								m_gfx[ GFX_NME_Engine2 ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Addition|S_Filter|S_Clamp|S_Clear );
+								Draw_Sheet( GFX_NME_Engine2, S_Addition|S_Filter|S_Clamp|S_Clear );
 							}
 						}
 					}
@@ -373,22 +381,22 @@ namespace Iridium
 					m_gfx[ GFX_NME_Mines_Metal_Sphere ].Render( off, new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Use_Z, clr );
 
 					// Remaining assembly items
-					m_gfx[ GFX_NME_Greeble2           ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-					m_gfx[ GFX_NME_Pilon2             ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-					m_gfx[ GFX_NME_Homer_Back2        ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-					m_gfx[ GFX_NME_Silo2              ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-					m_gfx[ GFX_NME_Mines              ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-					m_gfx[ GFX_NME_Mines_Homing       ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-					m_gfx[ GFX_NME_Mines_Metal_Sphere ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-					m_gfx[ GFX_NME_Turret_Single_b    ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-					m_gfx[ GFX_NME_Turret_Double_b    ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-					m_gfx[ GFX_NME_Turret_Triple_b    ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-					m_gfx[ GFX_NME_Turret_Gatling_b   ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-					m_gfx[ GFX_NME_Turret_Up_b        ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-					m_gfx[ GFX_NME_Turret_Down_b      ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-					m_gfx[ GFX_NME_Turret_Left_b      ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-					m_gfx[ GFX_NME_Turret_Right_b     ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-					m_gfx[ GFX_NME_Silo2_b            ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
+					Draw_Sheet( GFX_NME_Greeble2, S_Alpha|S_Filter|S_Clear );
+					Draw_Sheet( GFX_NME_Pilon2, S_Alpha|S_Filter|S_Clear );
+					Draw_Sheet( GFX_NME_Homer_Back2, S_Alpha|S_Filter|S_Clear );
+					Draw_Sheet( GFX_NME_Silo2, S_Alpha|S_Filter|S_Clear );
+					Draw_Sheet( GFX_NME_Mines, S_Alpha|S_Filter|S_Clear );
+					Draw_Sheet( GFX_NME_Mines_Homing, S_Alpha|S_Filter|S_Clear );
+					Draw_Sheet( GFX_NME_Mines_Metal_Sphere, S_Alpha|S_Filter|S_Clear );
+					Draw_Sheet( GFX_NME_Turret_Single_b, S_Alpha|S_Filter|S_Clear );
+					Draw_Sheet( GFX_NME_Turret_Double_b, S_Alpha|S_Filter|S_Clear );
+					Draw_Sheet( GFX_NME_Turret_Triple_b, S_Alpha|S_Filter|S_Clear );
+					Draw_Sheet( GFX_NME_Turret_Gatling_b, S_Alpha|S_Filter|S_Clear );
+					Draw_Sheet( GFX_NME_Turret_Up_b, S_Alpha|S_Filter|S_Clear );
+					Draw_Sheet( GFX_NME_Turret_Down_b, S_Alpha|S_Filter|S_Clear );
+					Draw_Sheet( GFX_NME_Turret_Left_b, S_Alpha|S_Filter|S_Clear );
+					Draw_Sheet( GFX_NME_Turret_Right_b, S_Alpha|S_Filter|S_Clear );
+					Draw_Sheet( GFX_NME_Silo2_b, S_Alpha|S_Filter|S_Clear );
 
 					NME_Structure.Render_All( false );
 				}
@@ -435,7 +443,7 @@ namespace Iridium
 		public void Render_Air_Objs()
 		{
 			// Smoke should be before the assemblies but looks rubish if it does
-			m_gfx[ GFX_Smoke_Back ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
+			Draw_Sheet( GFX_Smoke_Back, S_Alpha|S_Filter|S_Clear );
 
 			Object o;
 			bool   pass;
@@ -489,34 +497,31 @@ namespace Iridium
 			Sprite_Shader.Clip_Alpha( 0.0f );
 
 			// Remaining active items
-			m_gfx[ GFX_Player_Blaster      ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-			m_gfx[ GFX_Player_Plasama      ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-			m_gfx[ GFX_Player_Laser        ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-			m_gfx[ GFX_Player_Beam         ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Addition|S_Filter|S_Clear );
-			m_gfx[ GFX_Player_Rocket       ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-			m_gfx[ GFX_Player_Orb          ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Addition|S_Filter|S_Clear );
+			Draw_Sheet( GFX_Player_Blaster, S_Alpha|S_Filter|S_Clear );
+			Draw_Sheet( GFX_Player_Plasama, S_Alpha|S_Filter|S_Clear );
+			Draw_Sheet( GFX_Player_Laser, S_Alpha|S_Filter|S_Clear );
+			Draw_Sheet( GFX_Player_Beam, S_Addition|S_Filter|S_Clear );
+			Draw_Sheet( GFX_Player_Rocket, S_Alpha|S_Filter|S_Clear );
+			Draw_Sheet( GFX_Player_Orb, S_Alpha|S_Addition|S_Filter|S_Clear );
 
 			foreach( GFX_Types g in s_air_nme )
-			{
-				Render_Backend.Mark( m_gfx[ g ], false );
-				m_gfx[ g ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-			}
+				Draw_Sheet( g, S_Alpha|S_Filter|S_Clear );
 
-			m_gfx[ GFX_Player_OutRig       ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-			m_gfx[ GFX_Player_Jets         ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-			m_gfx[ GFX_Player_X360         ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-			m_gfx[ GFX_Player_Y360         ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-			m_gfx[ GFX_Player_Enterance    ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-			m_gfx[ GFX_NME_Shot            ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Addition|S_Filter|S_Clear );
-			m_gfx[ GFX_NME_OrbOrange       ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-			m_gfx[ GFX_NME_OrbSilver       ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-			m_gfx[ GFX_NME_Laser_Wall      ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Addition|S_Filter|S_Clear );
-			m_gfx[ GFX_Shield              ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Addition|S_Filter|S_Clear );
-			m_gfx[ GFX_Glow                ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Addition|S_Filter|S_Clear );
-			m_gfx[ GFX_Explosion           ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Addition|S_Filter|S_Clear );
-			m_gfx[ GFX_Bonus               ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-			m_gfx[ GFX_Smoke               ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-			m_gfx[ GFX_Shockwave           ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Addition|S_Filter|S_Clear );
+			Draw_Sheet( GFX_Player_OutRig, S_Alpha|S_Filter|S_Clear );
+			Draw_Sheet( GFX_Player_Jets, S_Alpha|S_Filter|S_Clear );
+			Draw_Sheet( GFX_Player_X360, S_Alpha|S_Filter|S_Clear );
+			Draw_Sheet( GFX_Player_Y360, S_Alpha|S_Filter|S_Clear );
+			Draw_Sheet( GFX_Player_Enterance, S_Alpha|S_Filter|S_Clear );
+			Draw_Sheet( GFX_NME_Shot, S_Addition|S_Filter|S_Clear );
+			Draw_Sheet( GFX_NME_OrbOrange, S_Alpha|S_Filter|S_Clear );
+			Draw_Sheet( GFX_NME_OrbSilver, S_Alpha|S_Filter|S_Clear );
+			Draw_Sheet( GFX_NME_Laser_Wall, S_Addition|S_Filter|S_Clear );
+			Draw_Sheet( GFX_Shield, S_Addition|S_Filter|S_Clear );
+			Draw_Sheet( GFX_Glow, S_Addition|S_Filter|S_Clear );
+			Draw_Sheet( GFX_Explosion, S_Addition|S_Filter|S_Clear );
+			Draw_Sheet( GFX_Bonus, S_Alpha|S_Filter|S_Clear );
+			Draw_Sheet( GFX_Smoke, S_Alpha|S_Filter|S_Clear );
+			Draw_Sheet( GFX_Shockwave, S_Addition|S_Filter|S_Clear );
 
 			m_level.Render_Foreground();
 		}

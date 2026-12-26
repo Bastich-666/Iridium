@@ -30,6 +30,9 @@ namespace Iridium
 		{
 			base.On_Make();
 
+			m_picture = GetComponent<Object_Picture>();
+			m_picture.Clear();
+
 			m_type             = O_NME_Asteroid;
 			m_vec              = new v2d(0,0);
 			m_size.x           = 0.125f;
@@ -175,39 +178,22 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Nothing goes into the sprite batches (Update_Look shows the asteroid)
 		public override void Render()
 		{
-			// Parent clip
-			if( (m_parent != null) && m_parent.m_clipped )
-				return;
-
-			// Local clip
-			if( !m_clipped )
-				if( m_anims != null )
-				{
-					// Drawn in the game world by its own look (Update_Look), so its batch frame is not copied
-					// there. The batch still takes it, for the asteroids' shadows and their place in the order
-					Object owner = Sprite.s_owner;
-					Sprite.s_owner = null;
-
-					Render_Backend.Has_Look( m_anims.m_gfx );
-					m_anims.Render( m_osp, 0.0f, m_size, m_colour );
-
-					Sprite.s_owner = owner;
-				}
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		// What Render adds, as a shared shape moved into place
+		// Shown every frame, on the screen or not, after the frame is drawn (Objects.Sync_Transforms)
 		public override void Update_Look()
 		{
-			Object_Look l = Object_Look.Begin( this );
-
 			if( !m_clipped && ((m_parent == null) || !m_parent.m_clipped) && (m_anims != null) )
-				l.Frame_Shared( m_anims.m_gfx, m_anims.m_frame, m_osp, new v2d( m_size.x, -1.0f ), 0.0f, m_colour, S_Centre,
-				                S_Alpha|S_Filter|S_Clear, (m_parent != null) ? 2 : 1 );
-
-			l.End();
+			{
+				// A child twice, as both of the original's passes drew it (its soft edges are the stronger for it)
+				for( int i=0; i<((m_parent != null) ? 2 : 1); i++ )
+					m_picture.Show( m_anims.m_gfx, m_anims.m_frame, m_osp, new v2d( m_size.x, -1.0f ), 0.0f, m_colour, S_Centre,
+					                S_Alpha|S_Filter|S_Clear, m_scale );
+			}
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

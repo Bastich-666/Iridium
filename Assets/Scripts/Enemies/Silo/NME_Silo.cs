@@ -79,6 +79,9 @@ namespace Iridium
 		{
 			base.On_Make();
 
+			m_picture = GetComponent<Object_Picture>();
+			m_picture.Clear();
+
 			m_type            = O_NME_Silo;
 
 			m_open            = false;
@@ -604,39 +607,21 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// The cell the silo is at (Update_Look shows it)
 		public override void Render()
 		{
-			// Refactor Phase 5 step 2: drawn in the game world by its own look (Update_Look), so its batch frames
-			// are not copied there
-			Object owner = Sprite.s_owner;
-			Sprite.s_owner = null;
-
-			Render_Frames();
-
-			Sprite.s_owner = owner;
-		}
-
-		void Render_Frames()
-		{
-			App app = App.app;
-
 			// Clipped
 			if( m_clipped )
 				return;
 
-			float  p, s;
-			int    f;
 			uint   nc;
-			Sprite spr;
 
 			nc  = (uint)(m_gfx.Get_Num_Cells() - 5);
 
 			switch( m_silo_mode )
 			{
 				case SM_Open:
-					p      = m_timer.Percent_Elapsed();
-					s      = 0.75f;
-					m_cell = (int)(uint)(p * (float)nc);
+					m_cell = (int)(uint)(m_timer.Percent_Elapsed() * (float)nc);
 					break;
 
 				case SM_Wait:
@@ -644,8 +629,7 @@ namespace Iridium
 					break;
 
 				case SM_Close:
-					p      = m_timer.Percent_Remaining();
-					m_cell = (int)(uint)(p * (float)nc);
+					m_cell = (int)(uint)(m_timer.Percent_Remaining() * (float)nc);
 					break;
 
 				case SM_Regenerate:
@@ -654,20 +638,7 @@ namespace Iridium
 					break;
 			}
 
-			// Open so draw the gfx behind
 			m_size.y = -1;
-			s = app.m_level.m_bottom_offset + m_scale;
-
-			if( m_silo_mode == SM_Wait )
-				spr = m_gfx;
-			else
-				spr = m_pre;
-
-			if( spr != null )
-			{
-				f = spr.Add_Frame();
-				spr.Set_Frame( f, m_cell, m_osp, m_size * s, m_rot+m_irot, m_colour, S_Centre );
-			}
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -679,12 +650,9 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		// Refactor Phase 5 step 2: the frame Render adds, every frame, on the screen or not (the cell worked out here:
-		// Render keeps it in m_cell)
+		// Shown every frame, on the screen or not, after the frame is drawn (Objects.Sync_Transforms)
 		public override void Update_Look()
 		{
-			Object_Look l = Object_Look.Begin( this );
-
 			if( m_gfx != null )
 			{
 				uint nc = (uint)(m_gfx.Get_Num_Cells() - 5);
@@ -703,10 +671,8 @@ namespace Iridium
 				Sprite spr = (m_silo_mode == SM_Wait) ? m_gfx : m_pre;
 
 				if( spr != null )
-					l.Frame( spr, c, m_osp, new v2d( m_size.x, -1.0f ) * s, m_rot+m_irot, m_colour, S_Centre, S_Alpha|S_Filter|S_Clear );
+					m_picture.Show( spr, c, m_osp, new v2d( m_size.x, -1.0f ) * s, m_rot+m_irot, m_colour, S_Centre, S_Alpha|S_Filter|S_Clear, m_scale );
 			}
-
-			l.End();
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

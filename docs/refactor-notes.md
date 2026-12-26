@@ -22,8 +22,11 @@ The look and the bitmap font stay; gameplay stays identical (the replacements ar
   and a shadow per copy), `Shaders/Object.shader`, materials in `Materials/Objects`, `Iridium > Add Object Pictures`.
   Rockets use it and add nothing to the sprite batches. Play check 0 differences; rocket pictures pixel-identical
   but for the blinking edge markers. Not yet tried in a device build.
-- [ ] **Stage 2, objects:** engines, pushers, structures, laser walls, player, assemblies, then turrets, silos,
-  mines, launchers, greebles, walkers and asteroids (which have `Object_Look` now).
+- [ ] **Stage 2, objects:**
+  - [x] Engines, pushers, structures, turrets, silos, mines, launchers, greebles, path walkers, asteroids
+    (2026-12-26): own `SpriteRenderer`s with their shadows; `Object_Look` is left to the effects. Play check 0
+    differences; before and after pictures differ only in the blinking markers. Not yet tried in a device build.
+  - [ ] Laser walls, player, assemblies.
 - [ ] **Stage 3, shadows** of the rest (rockets have theirs).
 - [ ] **Stage 4, effects:** shots, shields, shockwaves, awards, explosions, smoke, background and stars.
 - [ ] **Stage 5, tiles:** `TilemapRenderer` drawing normally, the glow outline and heat as shaders.
@@ -48,38 +51,26 @@ In all roughly 5 to 8 hours. Riskiest: assemblies, laser walls, the tile glow, t
 
 ### Objects still drawn the old way
 
-Phase 5 meant to move every object to its own renderers "family by family". It stopped part way, and Phase 8 kept
-the `Sprite` drawing calls (James, 2026-12-24). An object without a look adds frames to a sprite batch;
-`App.Render_Owned` marks them as its own (`Sprite.s_owner`) and `Render_Backend.World.cs` copies those quads into
-"World Draw n" renderers every frame.
+These add frames to a sprite batch; `App.Render_Owned` marks them as their own (`Sprite.s_owner`) and
+`Render_Backend.World.cs` copies those quads into "World Draw n" renderers every frame.
 
-Own renderers (`Update_Look`): greebles, turrets, silos, mines, launchers, path walkers and asteroids (the last two
-from 2026-12-26), and the effects (`Effect_Looks`).
-
-Still on the copy route:
-
-- [ ] **Engines** (`NME_Engine`). `Render` calls `frand`: a look must reuse those values and never call the random
-  generator itself, or gameplay drifts.
-- [ ] **Pushers** (`NME_Pusher`). `Render` changes game fields (the animation cell).
-- [ ] **Structures** (`NME_Structure`). `Render` calls `rand`, as for engines.
 - [ ] **Laser walls** (`NME_Laser_Wall`). UVs are set per frame (`Set_Cell`), and `Render` changes `m_pos`, `m_rot`
   and `m_size`.
 - [ ] **Player** (ship, jets, orbs, outriggers, level entrance). `Render` changes game fields (`m_frame`).
-- [ ] **Assemblies and their parts** (`NME_Asm`, `NME_Asm_Object`). The hardest: layering within an assembly,
-  shadows, the depth test override for reverse Z draws (`Render_Backend.s_over`), and several draws per sprite
-  per frame.
+- [ ] **Assemblies and their parts** (`NME_Asm`, `NME_Asm_Object`). The hardest: layering within an assembly, and
+  the depth test override for reverse Z draws (`Render_Backend.s_over`).
 
-What to expect from converting them:
+How an object's picture takes its place in the draw order (keep this while batches and renderers are mixed):
 
-- A look alone gains little: `Object_Look.Frame` rebuilds its mesh every frame. The gain comes from shared shapes
-  (`Object_Look.Frame_Shared`) and from not building the unseen screen mesh (`Render_Backend.Has_Look`).
-- An object with a parent passes both the ground and the air pass, so the old route draws it twice (stronger soft
-  edges). A look has to draw two copies to match.
-- Shadows stay on the batch route (one world mesh per craft type), and the draw order is taken from the batch's
-  last draw, so converted objects still add their frames with no owner.
-- PC figures for the walker change alone (stress scene, before the asteroids): total 5.12 to 4.97 ms mean, 7.85 to
-  7.41 ms at the 95th percentile; world draws 36.8 to 17.1; meshes built 16.6 to 0 a frame. Not measured on a
-  handheld.
+- Each sheet's draw records a mark (`Render_Backend.Mark`). A frame shown during the draw passes sorts at the
+  sheet's next mark, as it would have waited in the batch: the ground pass also renders the assemblies' parts, and
+  their engines must still go under the hull. It has a shadow only if the shadow pass is that next mark.
+- One shown from `Update_Look` (after the passes) sorts at the sheet's last mark.
+- Effects take their sheet's current mark too (`Sheet_Order`). Before, they could keep a place left over from an
+  earlier frame: smoke from a blast behind a front rock layer sometimes showed over the rock; now it is behind it,
+  as the fireball is.
+- An object with a parent passes both the ground and the air pass, so it shows twice (stronger soft edges, as
+  before).
 
 ### Android and handhelds
 

@@ -120,7 +120,26 @@ namespace Iridium
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
-		// The place in this frame's draw order where gfx's frames (or their shadows) would be drawn
+		// A sheet's marks: the places in the frame's draw order where its batch draws it, and where it draws its
+		// shadows. An object's renderers (Object_Picture) stand in for the frames it used to add to the batch, so they
+		// sort where those frames would have been drawn: at the sheet's next mark after the object showed them
+		struct Sheet_Mark
+		{
+			public int  order;
+			public bool shadow;
+		}
+
+		class Sheet_Marks
+		{
+			public int                                      flush;		// the last Flush that refilled it
+			public System.Collections.Generic.List<Sheet_Mark> marks = new System.Collections.Generic.List<Sheet_Mark>( 2 );
+		}
+
+		static readonly System.Collections.Generic.Dictionary<Sprite, Sheet_Marks> s_marks       = new System.Collections.Generic.Dictionary<Sprite, Sheet_Marks>();
+		static readonly System.Collections.Generic.Dictionary<Sprite, int>         s_mark_counts = new System.Collections.Generic.Dictionary<Sprite, int>();
+
+		static int s_flush;
+
 		public static void Mark( Sprite gfx, bool shadow )
 		{
 			Command c = new Command();
@@ -130,18 +149,88 @@ namespace Iridium
 			c.flags  = shadow ? 1 : 0;
 
 			s_commands.Add( c );
+
+			s_mark_counts[ gfx ] = Mark_Count( gfx ) + 1;
 		}
 
-		static readonly System.Collections.Generic.Dictionary<(Sprite, bool), int> s_marks = new System.Collections.Generic.Dictionary<(Sprite, bool), int>();
-
-		public static int Marked_Order( Sprite gfx, bool shadow )
+		// The marks gfx has had so far this frame
+		public static int Mark_Count( Sprite gfx )
 		{
-			return( s_marks.TryGetValue( (gfx, shadow), out int order ) ? System.Math.Min( order, short.MaxValue ) : 0 );
+			return( s_mark_counts.TryGetValue( gfx, out int n ) ? n : 0 );
+		}
+
+		// Flush: the mark's place in this frame's order. A sheet not marked this frame keeps its last places
+		static void Place_Mark( Sprite gfx, bool shadow, int order )
+		{
+			if( !s_marks.TryGetValue( gfx, out Sheet_Marks m ) )
+				s_marks.Add( gfx, m = new Sheet_Marks() );
+
+			if( m.flush != s_flush )
+			{
+				m.marks.Clear();
+				m.flush = s_flush;
+			}
+
+			m.marks.Add( new Sheet_Mark { order = System.Math.Min( order, short.MaxValue ), shadow = shadow } );
+		}
+
+		// Where a frame of gfx shown when the sheet had had 'count' marks would be drawn (body), and its shadow
+		// (-1: none). A frame shown before a mark goes by the next one: it has a shadow only if the shadow pass is
+		// what comes next, before the batch is drawn and cleared. One shown after them all (a picture that does not
+		// come from the draw passes) goes by the sheet's last places.
+		public static void Marked_Order( Sprite gfx, int count, out int body, out int shadow )
+		{
+			body   = 0;
+			shadow = -1;
+
+			if( !s_marks.TryGetValue( gfx, out Sheet_Marks m ) )
+				return;
+
+			int n = m.marks.Count;
+
+			if( count < n )
+			{
+				if( m.marks[ count ].shadow )
+					shadow = m.marks[ count ].order;
+
+				for( int i=count; i<n; i++ )
+				{
+					if( !m.marks[ i ].shadow )
+					{
+						body = m.marks[ i ].order;
+						return;
+					}
+				}
+			}
+
+			foreach( Sheet_Mark mark in m.marks )
+			{
+				if( !mark.shadow )
+					body = mark.order;
+				else if( count >= n )
+					shadow = mark.order;
+			}
+		}
+
+		// The place gfx's batch is drawn at (the last, if more than once), for what stands in for it as a whole
+		static int Sheet_Order( Sprite gfx, int fallback )
+		{
+			if( (gfx == null) || !s_marks.TryGetValue( gfx, out Sheet_Marks m ) )
+				return( fallback );
+
+			for( int i=m.marks.Count-1; i>=0; i-- )
+			{
+				if( !m.marks[ i ].shadow )
+					return( m.marks[ i ].order );
+			}
+
+			return( fallback );
 		}
 
 		public static void Begin_Frame()
 		{
 			s_commands.Clear();
+			s_mark_counts.Clear();
 			s_vertex_count = 0;
 
 			s_game_first = -1;

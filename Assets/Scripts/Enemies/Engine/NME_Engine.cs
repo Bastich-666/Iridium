@@ -26,6 +26,9 @@ namespace Iridium
 		{
 			base.On_Make();
 
+			m_picture = GetComponent<Object_Picture>();
+			m_picture.Clear();
+
 			m_type       = O_NME_Engine;
 			m_max_health =
 			m_health     = 1.0f;
@@ -227,7 +230,6 @@ namespace Iridium
 					return;
 
 				// Render
-				int   f;
 				float v, s;
 				v2d   p, o;
 
@@ -238,10 +240,8 @@ namespace Iridium
 				o = new v2d( v, 0.0f );
 				o.Rotate( -m_rot );
 
-				f = m_gfx.Add_Frame();
-
-				o=new v2d(0,0);
-				m_gfx.Set_Frame( f, 0, p, new v2d(s*m_size.x, m_size.y), m_rot, m_colour, S_Centre|S_Right);
+				m_picture.Show( m_gfx, 0, p, new v2d(s*m_size.x, m_size.y), m_rot, m_colour, S_Centre|S_Right,
+				                S_Addition|S_Filter|S_Clamp, m_scale );
 			}
 		}
 

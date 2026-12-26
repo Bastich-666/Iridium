@@ -17,6 +17,7 @@ using static Iridium.BType;
 using static Iridium.GFX_Types;
 using static Iridium.SFX_Types;
 using static Iridium.GMode;
+using static Iridium.SpriteDefs;
 
 namespace Iridium
 {
@@ -493,7 +494,8 @@ namespace Iridium
 				return;
 
 			if( (m_anims != null) && (m_anims.m_gfx != null) )
-				m_picture.Show( m_anims.m_gfx, m_anims.m_frame, m_osp, m_rot, m_size.x, m_colour, m_scale );
+				m_picture.Show( m_anims.m_gfx, m_anims.m_frame, m_osp, new v2d( m_size.x, -1.0f ), m_rot, m_colour, S_Centre,
+				                S_Alpha|S_Filter|S_Clear, m_scale );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

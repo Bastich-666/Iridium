@@ -22,6 +22,9 @@ namespace Iridium
 		{
 			base.On_Make();
 
+			m_picture = GetComponent<Object_Picture>();
+			m_picture.Clear();
+
 			m_type       = O_NME_Pusher;
 			m_max_health =
 			m_health     = 1.0f;
@@ -124,10 +127,9 @@ namespace Iridium
 
 			if( m_gfx != null )
 			{
-				int   f = m_gfx.Add_Frame();
 				float s = app.m_level.m_bottom_offset + m_scale;
 
-				m_gfx.Set_Frame( f, m_cell, m_osp, m_size * s, m_rot, m_colour, S_Centre );
+				m_picture.Show( m_gfx, m_cell, m_osp, m_size * s, m_rot, m_colour, S_Centre, S_Addition|S_Filter|S_Clamp, m_scale );
 
 				uint c = (uint)(app.m_game_timer.Elapsed_Seconds() * 20.0f);
 				m_cell = (int)(c & 7);

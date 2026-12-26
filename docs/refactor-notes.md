@@ -30,7 +30,10 @@ The look and the bitmap font stay; gameplay stays identical (the replacements ar
     (`Object_Picture.Show_Scrolled`). Play check 0 differences; pictures match.
   - [x] Player: ship, jets, orbs, outriggers, level entrance, with shadows (2026-12-26). Play check 0 differences;
     entrance, orbs, outriggers and flip pictures match.
-  - [ ] Assemblies and their parts.
+  - [x] Assemblies and their parts (2026-12-26): the parts' bodies are the assembly's picture, one over another and
+    writing depth, with its shadow (`Object Assembly` materials). Play check 0 differences; flying, crashing and
+    crashed pictures match. (A `SortingGroup` was tried first: its order was not honoured against the other
+    renderers, so each part takes its own sorting order.)
 - [ ] **Stage 3, shadows** of the rest (rockets have theirs).
 - [ ] **Stage 4, effects:** shots, shields, shockwaves, awards, explosions, smoke, background and stars.
 - [ ] **Stage 5, tiles:** `TilemapRenderer` drawing normally, the glow outline and heat as shaders.
@@ -58,8 +61,6 @@ In all roughly 5 to 8 hours. Riskiest: assemblies, laser walls, the tile glow, t
 These add frames to a sprite batch; `App.Render_Owned` marks them as their own (`Sprite.s_owner`) and
 `Render_Backend.World.cs` copies those quads into "World Draw n" renderers every frame.
 
-- [ ] **Assemblies and their parts** (`NME_Asm`, `NME_Asm_Object`). The hardest: layering within an assembly, and
-  the depth test override for reverse Z draws (`Render_Backend.s_over`).
 
 How an object's picture takes its place in the draw order (keep this while batches and renderers are mixed):
 

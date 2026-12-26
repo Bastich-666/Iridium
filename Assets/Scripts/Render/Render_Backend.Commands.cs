@@ -143,13 +143,15 @@ namespace Iridium
 		// The sorting orders a sheet's mark keeps for what one object shows of that sheet, later ones over earlier
 		public const int SHEET_SPAN = 16;
 
-		public static void Mark( Sprite gfx, bool shadow )
+		// span: the sorting orders kept from here for one object's pictures of this draw
+		public static void Mark( Sprite gfx, bool shadow, int span = SHEET_SPAN )
 		{
 			Command c = new Command();
 
 			c.type   = Cmd_Type.Mark;
 			c.sprite = gfx;
 			c.flags  = shadow ? 1 : 0;
+			c.quads  = shadow ? 1 : Math.Max( span, 1 );
 
 			s_commands.Add( c );
 
@@ -181,13 +183,14 @@ namespace Iridium
 		// (-1: none). A frame shown before a mark goes by the next one: it has a shadow only if the shadow pass is
 		// what comes next, before the batch is drawn and cleared. One shown after them all (a picture that does not
 		// come from the draw passes) goes by the sheet's last places.
-		public static void Marked_Order( Sprite gfx, int count, out int body, out int shadow )
+		// False: the sheet's batch is not drawn this frame, so neither is the frame
+		public static bool Marked_Order( Sprite gfx, int count, out int body, out int shadow )
 		{
 			body   = 0;
 			shadow = -1;
 
-			if( !s_marks.TryGetValue( gfx, out Sheet_Marks m ) )
-				return;
+			if( !s_marks.TryGetValue( gfx, out Sheet_Marks m ) || (m.flush != s_flush) )
+				return( false );
 
 			int n = m.marks.Count;
 
@@ -201,7 +204,7 @@ namespace Iridium
 					if( !m.marks[ i ].shadow )
 					{
 						body = m.marks[ i ].order;
-						return;
+						return( true );
 					}
 				}
 			}
@@ -213,6 +216,8 @@ namespace Iridium
 				else if( count >= n )
 					shadow = mark.order;
 			}
+
+			return( true );
 		}
 
 		// The place gfx's batch is drawn at (the last, if more than once), for what stands in for it as a whole

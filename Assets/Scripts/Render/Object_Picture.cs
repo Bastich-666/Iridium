@@ -33,6 +33,13 @@ namespace Iridium
 		[SerializeField] List<SpriteRenderer> m_bodies  = new List<SpriteRenderer>();
 		[SerializeField] List<SpriteRenderer> m_shadows = new List<SpriteRenderer>();
 
+		// An object made of many parts of one sheet drawn one over another (an assembly): each body sorts over the one
+		// shown before it, however many there are (the sheet's mark keeps room for them all)
+		[SerializeField] bool m_layered;
+
+		// How far the shadows fall, as a part of the usual (a crashing assembly nears the ground)
+		[System.NonSerialized] public float m_shadow_reach = 1.0f;
+
 		struct Shown
 		{
 			public Sprite gfx;
@@ -57,8 +64,10 @@ namespace Iridium
 
 		static readonly Dictionary<Texture2D, UnityEngine.Sprite> s_whole = new Dictionary<Texture2D, UnityEngine.Sprite>();
 
-		public void Set_Up( Material[] materials, List<SpriteRenderer> bodies, List<SpriteRenderer> shadows )
+		public void Set_Up( Material[] materials, List<SpriteRenderer> bodies, List<SpriteRenderer> shadows,
+		                    bool layered = false )
 		{
+			m_layered   = layered;
 			m_materials = materials;
 			m_bodies    = bodies;
 			m_shadows   = shadows;
@@ -68,6 +77,8 @@ namespace Iridium
 		public void Clear()
 		{
 			m_shown.Clear();
+
+			m_shadow_reach = 1.0f;
 
 			foreach( SpriteRenderer r in m_bodies )
 				r.enabled = false;
@@ -152,13 +163,25 @@ namespace Iridium
 					}
 				}
 
+				if( !Render_Backend.Marked_Order( s.gfx, s.marks, out int body_order, out int shadow_order ) )
+					continue;
+
 				// How many of this object's pictures of the same sheet draw go under this one
 				int under = 0;
 
-				for( int k=0; k<i; k++ )
+				if( m_layered )
 				{
-					if( (m_shown[ k ].gfx == s.gfx) && (m_shown[ k ].marks == s.marks) )
-						under++;
+					under = bodies;
+				}
+				else
+				{
+					for( int k=0; k<i; k++ )
+					{
+						if( (m_shown[ k ].gfx == s.gfx) && (m_shown[ k ].marks == s.marks) )
+							under++;
+					}
+
+					under = Mathf.Min( under, Render_Backend.SHEET_SPAN - 1 );
 				}
 
 				bool  additive = ((s.batch_flags & S_Alpha) == 0) && ((s.batch_flags & S_Addition) != 0);
@@ -171,10 +194,8 @@ namespace Iridium
 
 				SpriteRenderer body = Renderer_At( m_bodies, bodies++ );
 
-				Render_Backend.Marked_Order( s.gfx, s.marks, out int body_order, out int shadow_order );
-
 				body.sharedMaterial = m_materials[ (additive ? 2 : 0) + (clamped ? 1 : 0) ];
-				body.sortingOrder   = body_order + Mathf.Min( under, Render_Backend.SHEET_SPAN - 1 );
+				body.sortingOrder   = body_order + under;
 
 				Place( body, picture, cell, s, new v2d( 0, 0 ), flip_x, flip_y, colour, depth );
 
@@ -186,7 +207,7 @@ namespace Iridium
 
 					shadow.sortingOrder = shadow_order;
 
-					Place( shadow, picture, cell, s, SHADOW_OFFSET, flip_x, flip_y,
+					Place( shadow, picture, cell, s, SHADOW_OFFSET * m_shadow_reach, flip_x, flip_y,
 					       new Color( 0.0f, 0.0f, 0.0f, colour.a * SHADOW_ALPHA ), depth );
 					Scroll( shadow, picture, s );
 				}

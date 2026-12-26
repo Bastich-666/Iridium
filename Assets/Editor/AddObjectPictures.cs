@@ -68,7 +68,35 @@ namespace Iridium.EditorTools
 				Debug.Log( "PICTURES: " + path );
 			}
 
+			Add_Assembly_Picture( bodies_materials );
+
 			AssetDatabase.SaveAssets();
+		}
+
+		// An assembly's parts: one body for each, one over another, writing depth (object shadows fall on them), and
+		// their own shadow, which lies under the other objects' shadows
+		static void Add_Assembly_Picture( Material[] object_materials )
+		{
+			const string PATH = "Assets/Prefabs/Enemies/Assembly.prefab";
+
+			Material[] materials = (Material[])object_materials.Clone();
+
+			materials[ 1 ] = Get_Material( "Object Assembly", false, true, CompareFunction.Always, true, 0.0f, 0.0f );
+
+			Material shadow = Get_Material( "Object Shadow Assembly", false, false, CompareFunction.Greater, true, 0.0f, 0.9f );
+
+			GameObject root = PrefabUtility.LoadPrefabContents( PATH );
+
+			if( !root.TryGetComponent( out Object_Picture picture ) )
+				picture = root.AddComponent<Object_Picture>();
+
+			picture.Set_Up( materials, Make_Renderers( root, "Body", 1, materials[ 1 ] ),
+			                Make_Renderers( root, "Shadow", 1, shadow ), true );
+
+			PrefabUtility.SaveAsPrefabAsset( root, PATH );
+			PrefabUtility.UnloadPrefabContents( root );
+
+			Debug.Log( "PICTURES: " + PATH );
 		}
 
 		// The renderers called "name 0", "name 1"..., made if they are not there

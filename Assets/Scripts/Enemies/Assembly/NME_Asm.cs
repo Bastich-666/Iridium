@@ -772,6 +772,10 @@ namespace Iridium
 	[UnityEngine.DefaultExecutionOrder( -30 )]
 	public class NME_Asm : NME
 	{
+		// An assembly is rendering its parts (App's assembly pass): their bodies show. The ground pass renders some
+		// parts too, for their systems; their bodies were cleared again before being drawn
+		public static bool s_drawing;
+
 		public const uint MAX_DLevel = 16;
 
 		// Used for export
@@ -814,6 +818,9 @@ namespace Iridium
 		public override void On_Make()
 		{
 			base.On_Make();
+
+			m_picture = GetComponent<Object_Picture>();
+			m_picture.Clear();
 
 			m_type               = O_NME_Asm;
 
@@ -1629,6 +1636,10 @@ namespace Iridium
 			uint           i;
 			NME_Asm_Object ao;
 
+			// The parts' bodies are the assembly's picture, one over another in this order
+			m_picture.m_shadow_reach = m_crash;
+			s_drawing                = true;
+
 			for( i=0; i<m_size; i++ )
 			{
 				ao = m_flat_list[ i ];
@@ -1638,6 +1649,8 @@ namespace Iridium
 					ao.Render();
 				}
 			}
+
+			s_drawing = false;
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

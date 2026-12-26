@@ -303,8 +303,6 @@ namespace Iridium
 		{
 			Object    o;
 			NME_Asm   a;
-			RGBA      clr;
-			v2d       off;
 			NME_Asm[] buf = new NME_Asm[ MAX_ASSEMBLY ];
 			int       i, c;
 
@@ -336,19 +334,13 @@ namespace Iridium
 
 				if( a.m_gfx != null )
 				{
-					// Clear
-					a.m_gfx.Clear_Frames();
-
-					// Buffer
+					// The parts' bodies show in the assembly's picture (NME_Asm.Render)
 					Render_Owned( a );
 
-					// Render shadow
+					// Its shadow
 					if( a.m_crash > 0.0f )
 					{
-						clr = new RGBA(0,0,0,0.1f);
-						off = new v2d(0.05f,0.06f) * a.m_crash;
-
-						a.m_gfx.Render( off, new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clamp|S_Use_Z, clr, 0.9f );
+						Render_Backend.Mark( a.m_gfx, true );
 
 						// Render engine effect
 						if( a.m_gravity_crash )
@@ -364,16 +356,8 @@ namespace Iridium
 						}
 					}
 
-					// Render base
-					a.m_gfx.Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Reverse_Z|S_Clamp|S_Clear );
-
-					// Render object shadows from an Assembly (mines)
-					clr = new RGBA(0,0,0,0.1f);
-					off = new v2d(0.05f,0.06f);
-
-					m_gfx[ GFX_NME_Mines              ].Render( off, new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Use_Z, clr );
-					m_gfx[ GFX_NME_Mines_Homing       ].Render( off, new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Use_Z, clr );
-					m_gfx[ GFX_NME_Mines_Metal_Sphere ].Render( off, new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Use_Z, clr );
+					// The bodies' place in the order, one for each part
+					Render_Backend.Mark( a.m_gfx, false, (int)a.m_size );
 
 					// Remaining assembly items
 					Draw_Sheet( GFX_NME_Greeble2, S_Alpha|S_Filter|S_Clear );

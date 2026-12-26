@@ -269,7 +269,7 @@ namespace Iridium
 					case Cmd_Type.Mark:
 						Place_Mark( c.sprite, c.flags != 0, order );
 						// Room after a sheet's mark for the pictures to draw one over another
-						order += (c.flags != 0) ? 1 : SHEET_SPAN;
+						order += c.quads;
 						break;
 
 					case Cmd_Type.Draw:

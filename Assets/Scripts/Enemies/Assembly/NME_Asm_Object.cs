@@ -610,8 +610,6 @@ namespace Iridium
 				if( m_clipped )
 					return;
 
-				f = m_gfx.Add_Frame();
-
 				m_cell = m_icell;
 
 				// s32 vs u32 compare in the C++ (a cell of -1 counts as huge)
@@ -627,7 +625,9 @@ namespace Iridium
 						m_cell += (int)(m_dlvl * m_assembly.m_dlvl_sz);
 				}
 
-				m_gfx.Set_Frame( f, m_cell, m_osp, m_size * m_scale, m_rot, m_colour, S_Centre );
+				if( NME_Asm.s_drawing )
+					m_assembly.m_picture.Show( m_gfx, m_cell, m_osp, m_size * m_scale, m_rot, m_colour, S_Centre,
+					                           S_Alpha|S_Filter|S_Clamp, m_assembly.m_scale );
 			}
 
 			for( f=0; f<m_num_systems; f++ )

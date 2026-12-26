@@ -55,6 +55,8 @@ namespace Iridium
 		static readonly int      UV_TRANSFORM = Shader.PropertyToID( "_UVTransform" );
 		static MaterialPropertyBlock s_block;
 
+		static readonly Dictionary<Texture2D, UnityEngine.Sprite> s_whole = new Dictionary<Texture2D, UnityEngine.Sprite>();
+
 		public void Set_Up( Material[] materials, List<SpriteRenderer> bodies, List<SpriteRenderer> shadows )
 		{
 			m_materials = materials;
@@ -125,13 +127,39 @@ namespace Iridium
 			int  bodies      = 0;
 			int  shadows     = 0;
 
-			foreach( Shown s in m_shown )
+			for( int i=0; i<m_shown.Count; i++ )
 			{
+				Shown              s       = m_shown[ i ];
 				UnityEngine.Sprite picture = s.gfx.Unity_Sprite( s.cell, out bool flip_x, out bool flip_y );
 				Sprite_Cell        cell    = s.gfx.Clamped_Cell( s.cell );
 
-				if( (picture == null) || (cell == null) )
+				if( cell == null )
 					continue;
+
+				// A cell with no sprite of its own (it runs off the texture): that part of the whole texture
+				if( picture == null )
+				{
+					picture = Whole( s.gfx );
+
+					if( picture == null )
+						continue;
+
+					if( !s.scrolled )
+					{
+						s.scrolled = true;
+						s.uv_pos   = cell.pos;
+						s.uv_size  = cell.size;
+					}
+				}
+
+				// How many of this object's pictures of the same sheet draw go under this one
+				int under = 0;
+
+				for( int k=0; k<i; k++ )
+				{
+					if( (m_shown[ k ].gfx == s.gfx) && (m_shown[ k ].marks == s.marks) )
+						under++;
+				}
 
 				bool  additive = ((s.batch_flags & S_Alpha) == 0) && ((s.batch_flags & S_Addition) != 0);
 				bool  clamped  = ((s.batch_flags & S_Clamp) != 0);
@@ -146,12 +174,11 @@ namespace Iridium
 				Render_Backend.Marked_Order( s.gfx, s.marks, out int body_order, out int shadow_order );
 
 				body.sharedMaterial = m_materials[ (additive ? 2 : 0) + (clamped ? 1 : 0) ];
-				body.sortingOrder   = body_order;
+				body.sortingOrder   = body_order + Mathf.Min( under, Render_Backend.SHEET_SPAN - 1 );
 
 				Place( body, picture, cell, s, new v2d( 0, 0 ), flip_x, flip_y, colour, depth );
 
-				if( s.scrolled )
-					Scroll( body, picture, s.uv_pos, s.uv_size );
+				Scroll( body, picture, s );
 
 				if( (shadow_order >= 0) && !on_assembly )
 				{
@@ -161,6 +188,7 @@ namespace Iridium
 
 					Place( shadow, picture, cell, s, SHADOW_OFFSET, flip_x, flip_y,
 					       new Color( 0.0f, 0.0f, 0.0f, colour.a * SHADOW_ALPHA ), depth );
+					Scroll( shadow, picture, s );
 				}
 			}
 
@@ -200,9 +228,41 @@ namespace Iridium
 			return( r );
 		}
 
-		// Moves the renderer's texture coordinates from the sprite's own rectangle to pos, size (v down)
-		static void Scroll( SpriteRenderer r, UnityEngine.Sprite picture, v2d pos, v2d size )
+		// A sprite of all of gfx's texture
+		static UnityEngine.Sprite Whole( Sprite gfx )
 		{
+			Texture2D texture = (gfx.Get_Texture( 0 )?.Get_Texture()) as Texture2D;
+
+			if( texture == null )
+				return( null );
+
+			if( !s_whole.TryGetValue( texture, out UnityEngine.Sprite whole ) || (whole == null) )
+			{
+				whole = UnityEngine.Sprite.Create( texture, new Rect( 0, 0, texture.width, texture.height ),
+				                                   new Vector2( 0.5f, 0.5f ), 100.0f, 0, SpriteMeshType.FullRect );
+				whole.name      = texture.name;
+				whole.hideFlags = HideFlags.DontSave;
+
+				s_whole[ texture ] = whole;
+			}
+
+			return( whole );
+		}
+
+		// For a scrolled picture, moves the renderer's texture coordinates from the sprite's own rectangle to the
+		// picture's (v down); otherwise leaves them as the sprite has them
+		static void Scroll( SpriteRenderer r, UnityEngine.Sprite picture, in Shown s )
+		{
+			if( !s.scrolled )
+			{
+				if( r.HasPropertyBlock() )
+					r.SetPropertyBlock( null );
+
+				return;
+			}
+
+			v2d     pos    = s.uv_pos;
+			v2d     size   = s.uv_size;
 			Vector4 own    = UnityEngine.Sprites.DataUtility.GetOuterUV( picture );		// min x, y, max x, y
 			Vector2 scale  = new Vector2( size.x / (own.z - own.x), size.y / (own.w - own.y) );
 			Vector2 offset = new Vector2( pos.x - (own.x * scale.x), (1.0f - pos.y - size.y) - (own.y * scale.y) );

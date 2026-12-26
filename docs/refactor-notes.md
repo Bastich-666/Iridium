@@ -28,7 +28,9 @@ The look and the bitmap font stay; gameplay stays identical (the replacements ar
     differences; before and after pictures differ only in the blinking markers. Not yet tried in a device build.
   - [x] Laser walls (2026-12-26): six renderers a section, the scrolled texture set per renderer
     (`Object_Picture.Show_Scrolled`). Play check 0 differences; pictures match.
-  - [ ] Player, assemblies.
+  - [x] Player: ship, jets, orbs, outriggers, level entrance, with shadows (2026-12-26). Play check 0 differences;
+    entrance, orbs, outriggers and flip pictures match.
+  - [ ] Assemblies and their parts.
 - [ ] **Stage 3, shadows** of the rest (rockets have theirs).
 - [ ] **Stage 4, effects:** shots, shields, shockwaves, awards, explosions, smoke, background and stars.
 - [ ] **Stage 5, tiles:** `TilemapRenderer` drawing normally, the glow outline and heat as shaders.
@@ -56,7 +58,6 @@ In all roughly 5 to 8 hours. Riskiest: assemblies, laser walls, the tile glow, t
 These add frames to a sprite batch; `App.Render_Owned` marks them as their own (`Sprite.s_owner`) and
 `Render_Backend.World.cs` copies those quads into "World Draw n" renderers every frame.
 
-- [ ] **Player** (ship, jets, orbs, outriggers, level entrance). `Render` changes game fields (`m_frame`).
 - [ ] **Assemblies and their parts** (`NME_Asm`, `NME_Asm_Object`). The hardest: layering within an assembly, and
   the depth test override for reverse Z draws (`Render_Backend.s_over`).
 
@@ -69,6 +70,11 @@ How an object's picture takes its place in the draw order (keep this while batch
 - Effects take their sheet's current mark too (`Sheet_Order`). Before, they could keep a place left over from an
   earlier frame: smoke from a blast behind a front rock layer sometimes showed over the rock; now it is behind it,
   as the fireball is.
+- A sheet's mark keeps `Render_Backend.SHEET_SPAN` sorting orders, so what one object shows of a sheet draws in
+  the order shown (the orbs overlap; with one order for all they sorted by distance from the camera).
+- Some cells have no Unity sprite (the importer leaves a cell its UVs when its rectangle runs off the texture, even
+  by a rounding step: among them the ship facing left). `Object_Picture` shows those as that part of the whole
+  texture.
 - An object with a parent passes both the ground and the air pass, so it shows twice (stronger soft edges, as
   before).
 

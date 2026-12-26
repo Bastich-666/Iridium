@@ -119,7 +119,6 @@ namespace Iridium
 			{
 				uint   i, nc, c;
 				Sprite g;
-				int    f;
 				v2d    sz, p;
 				float  a;
 
@@ -141,7 +140,6 @@ namespace Iridium
 
 				for( i=0; i<lvl; i++ )
 				{
-					f    = g.Add_Frame();
 					p    = app.Rel( m_pos[ i ] );
 					p   *= (1.0f + app.m_level.m_bottom_offset);
 					p.y /= a;
@@ -152,7 +150,7 @@ namespace Iridium
 					if( c >= nc )
 						c -= nc;
 
-					g.Set_Frame( f, (int)c, p, sz, 0.0f, clr, S_Centre );
+					player.m_picture.Show( g, (int)c, p, sz, 0.0f, clr, S_Centre, S_Alpha|S_Addition|S_Filter|S_Clear, player.m_scale );
 				}
 			}
 		}
@@ -331,7 +329,7 @@ namespace Iridium
 		{
 			App    app = App.app;
 			Sprite g;
-			int    f, nc, c;
+			int    nc, c;
 			v2d    sz, p;
 			float  a, t;
 
@@ -354,7 +352,6 @@ namespace Iridium
 			else
 				sz = new v2d(0.025f, -1.0f);
 
-			f    = g.Add_Frame();
 			p    = app.Rel( m_pos );
 			p   *= (1.0f + app.m_level.m_bottom_offset);
 			p.y /= a;
@@ -375,7 +372,7 @@ namespace Iridium
 				}
 				c = nc + (int)(uint)(15.0f * t);
 
-				g.Set_Frame( f, c, p, sz, 0.0f, clr, S_Centre );
+				player.m_picture.Show( g, c, p, sz, 0.0f, clr, S_Centre, S_Alpha|S_Filter|S_Clear, player.m_scale );
 			}
 			else
 			{
@@ -386,7 +383,7 @@ namespace Iridium
 					c += nc;
 				}
 
-				g.Set_Frame( f, c, p, sz, 0.0f, clr, S_Centre );
+				player.m_picture.Show( g, c, p, sz, 0.0f, clr, S_Centre, S_Alpha|S_Filter|S_Clear, player.m_scale );
 
 				if( m_anim.Elapsed_Seconds() > m_anim_rate )
 				{
@@ -679,6 +676,9 @@ namespace Iridium
 
 			m_type         = O_Player;
 			m_focus        = true;
+
+			m_picture = GetComponent<Object_Picture>();
+			m_picture.Clear();
 
 			Clear();
 		}
@@ -1572,9 +1572,12 @@ namespace Iridium
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public override void Render()
 		{
+			// The flags App draws the player's sheets with
+			const uint BATCH = S_Alpha|S_Filter|S_Clear;
+
 			App     app = App.app;
 			Sprite  g;
-			int     f, c;
+			int     f, c;		// f: the flicker step
 			float   p, v, l;
 			v2d     sz;
 			RGBA    clr;
@@ -1595,11 +1598,10 @@ namespace Iridium
 							v /= 0.5f;
 
 							g = app.m_gfx[ GFX_Player_X360 ];
-							f = g.Add_Frame();
 
 							clr.w = v;
 
-							g.Set_Frame( f, 0, m_osp, m_size, 0.0f, clr, S_Centre );
+							m_picture.Show( g, 0, m_osp, m_size, 0.0f, clr, S_Centre, BATCH, m_scale );
 						}
 						break;
 
@@ -1630,7 +1632,6 @@ namespace Iridium
 								p *= 2.0f;
 
 								g = app.m_gfx[ GFX_Player_Y360 ];
-								f = g.Add_Frame();
 
 								c = (int)(17.0f * p);
 
@@ -1643,7 +1644,6 @@ namespace Iridium
 								p *= 2.0f;
 
 								g = app.m_gfx[ GFX_Player_X360 ];
-								f = g.Add_Frame();
 
 								c = (int)(18.0f + (17.0f * p));
 
@@ -1655,7 +1655,6 @@ namespace Iridium
 						{
 							// Setup player engine effect
 							g  = app.m_gfx[ GFX_Player_Jets ];
-							f  = g.Add_Frame();
 							sz = new v2d(0.08f, 0.04f);
 							l  = m_limit.x + Math.Abs( Max_Turbo );
 							p  = (float)Math.Abs(m_vec.x);
@@ -1677,13 +1676,12 @@ namespace Iridium
 							v = (v*0.5f) * (sz.x*0.1f);
 
 							if( app.m_player.m_facing_left )
-								g.Set_Frame( f, c, m_osp-new v2d(v,0.0f), sz, 0.0f, clr, S_Left|S_Mirror_X );
+								m_picture.Show( g, c, m_osp-new v2d(v,0.0f), sz, 0.0f, clr, S_Left|S_Mirror_X, BATCH, m_scale );
 							else
-								g.Set_Frame( f, c, m_osp+new v2d(v,0.0f), sz, 0.0f, clr, S_Right );
+								m_picture.Show( g, c, m_osp+new v2d(v,0.0f), sz, 0.0f, clr, S_Right, BATCH, m_scale );
 
 							// Setup player frame
 							g = app.m_gfx[ GFX_Player_X360 ];
-							f = g.Add_Frame();
 							v = m_vec.y;
 
 							if( v < -m_limit.y )    v = -m_limit.y;
@@ -1699,7 +1697,7 @@ namespace Iridium
 
 						m_size.y = -1;
 
-						g.Set_Frame( f, c, m_osp, m_size, 0.0f, clr, S_Centre );
+						m_picture.Show( g, c, m_osp, m_size, 0.0f, clr, S_Centre, BATCH, m_scale );
 						break;
 				}
 

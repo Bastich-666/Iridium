@@ -147,18 +147,12 @@ namespace Iridium
 
 			Sprite spr;
 			uint   nf, c;
-			int    f;
 			float  v;
 			v2d    p, s;
 
 			spr = m_gfx[ GFX_Player_Enterance ];
 			nf  = (uint)spr.Get_Num_Cells();
 
-			// Refactor Phase 5 step 2: the entrance frame is the player's, so the backend draws it (and its shadow)
-			// again with the player's renderers in the game world
-			Sprite.s_owner = m_player;
-			f   = spr.Add_Frame();
-			Sprite.s_owner = null;
 			v   = (float)(nf - 1) * m_timer.Percent_Elapsed();
 			c   = (uint)v;
 			p   = m_player.m_osp;
@@ -166,7 +160,8 @@ namespace Iridium
 
 			p.x -= 0.06f;
 
-			spr.Set_Frame( f, (int)c, p, s, 0.0f, RGBA.WHITE, S_Centre|S_Alpha );
+			// The entrance is the player's picture (and casts its shadow)
+			m_player.m_picture.Show( spr, (int)c, p, s, 0.0f, RGBA.WHITE, S_Centre|S_Alpha, S_Alpha|S_Filter|S_Clear, m_player.m_scale );
 
 			m_player.m_invulnerable_t.Set_Seconds( 2.0f );
 

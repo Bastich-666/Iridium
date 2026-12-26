@@ -29,6 +29,7 @@ namespace Iridium.EditorTools
 			( "Assets/Prefabs/Enemies/Asteroid.prefab",   2, 2 ),
 			( "Assets/Prefabs/Enemies/Rocket.prefab",     2, 2 ),
 			( "Assets/Prefabs/Enemies/LaserWall.prefab",  6, 0 ),
+			( "Assets/Prefabs/Player.prefab",             2, 2 ),
 		};
 
 		[MenuItem( "Iridium/Add Object Pictures" )]

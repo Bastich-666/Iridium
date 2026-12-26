@@ -140,6 +140,9 @@ namespace Iridium
 
 		static int s_flush;
 
+		// The sorting orders a sheet's mark keeps for what one object shows of that sheet, later ones over earlier
+		public const int SHEET_SPAN = 16;
+
 		public static void Mark( Sprite gfx, bool shadow )
 		{
 			Command c = new Command();

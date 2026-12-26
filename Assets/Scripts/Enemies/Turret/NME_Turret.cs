@@ -375,9 +375,10 @@ namespace Iridium
 			// Gun Glow Effect
 			// ORIGINAL BUG: ( 0.075f, 0.1f ) is a comma expression, so this is m_size.x + 0.1f
 			Sprite s = app.m_gfx[ GFX_Glow ];
-			int    f = s.Add_Frame();
 			float  r = m_size.x + ( 0.1f );
-			s.Set_Frame( f, 0, m_osp, new v2d(r,r), 0.0f, RGBA.RED, S_Centre );
+
+			if( m_picture != null )
+				m_picture.Show( s, 0, m_osp, new v2d(r,r), 0.0f, RGBA.RED, S_Centre, S_Addition|S_Filter|S_Clear, m_scale );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

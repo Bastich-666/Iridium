@@ -104,10 +104,15 @@ Shader "Iridium/Object"
 				{
 					float far = _ShadowDepth * 0.0001f;
 
+					// The same depth, to the last bit, for every shadow: with z = far * w, sprites a hair apart in
+					// depth round differently, and one shadow passes the test against another and darkens it
+					o.position.xy /= o.position.w;
+					o.position.w   = 1.0f;
+
 					#if UNITY_REVERSED_Z
-						o.position.z = far * o.position.w;
+						o.position.z = far;
 					#else
-						o.position.z = (1.0f - far) * o.position.w;
+						o.position.z = 1.0f - far;
 					#endif
 				}
 

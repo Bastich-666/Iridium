@@ -34,6 +34,9 @@ The look and the bitmap font stay; gameplay stays identical (the replacements ar
     writing depth, with its shadow (`Object Assembly` materials). Play check 0 differences; flying, crashing and
     crashed pictures match. (A `SortingGroup` was tried first: its order was not honoured against the other
     renderers, so each part takes its own sorting order.)
+  - [x] Shadow overlaps darkened twice (James, 2026-12-26): sprites a hair apart in depth rounded differently, so one
+    part's shadow passed the depth test over another's. `Object.shader` now gives every shadow exactly the same depth
+    (2,820 pixels darkened twice in the test pictures before, none after).
   - [x] The copy route is removed (2026-12-26): `Sprite.s_owner`, `App.Render_Owned` and the "World Draw n" copies,
     which nothing used any more.
 - [ ] **Stage 3, shadows** of the rest (the objects have theirs).

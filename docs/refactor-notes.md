@@ -26,7 +26,9 @@ The look and the bitmap font stay; gameplay stays identical (the replacements ar
   - [x] Engines, pushers, structures, turrets, silos, mines, launchers, greebles, path walkers, asteroids
     (2026-12-26): own `SpriteRenderer`s with their shadows; `Object_Look` is left to the effects. Play check 0
     differences; before and after pictures differ only in the blinking markers. Not yet tried in a device build.
-  - [ ] Laser walls, player, assemblies.
+  - [x] Laser walls (2026-12-26): six renderers a section, the scrolled texture set per renderer
+    (`Object_Picture.Show_Scrolled`). Play check 0 differences; pictures match.
+  - [ ] Player, assemblies.
 - [ ] **Stage 3, shadows** of the rest (rockets have theirs).
 - [ ] **Stage 4, effects:** shots, shields, shockwaves, awards, explosions, smoke, background and stars.
 - [ ] **Stage 5, tiles:** `TilemapRenderer` drawing normally, the glow outline and heat as shaders.
@@ -54,8 +56,6 @@ In all roughly 5 to 8 hours. Riskiest: assemblies, laser walls, the tile glow, t
 These add frames to a sprite batch; `App.Render_Owned` marks them as their own (`Sprite.s_owner`) and
 `Render_Backend.World.cs` copies those quads into "World Draw n" renderers every frame.
 
-- [ ] **Laser walls** (`NME_Laser_Wall`). UVs are set per frame (`Set_Cell`), and `Render` changes `m_pos`, `m_rot`
-  and `m_size`.
 - [ ] **Player** (ship, jets, orbs, outriggers, level entrance). `Render` changes game fields (`m_frame`).
 - [ ] **Assemblies and their parts** (`NME_Asm`, `NME_Asm_Object`). The hardest: layering within an assembly, and
   the depth test override for reverse Z draws (`Render_Backend.s_over`).

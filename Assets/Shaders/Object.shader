@@ -21,6 +21,7 @@ Shader "Iridium/Object"
 		_MinAlpha    ( "Discard at or below alpha", Float ) = 0
 		_Clamp       ( "Clamp the texture (else it repeats)", Float ) = 0
 		_ShadowDepth ( "Shadow depth (0 = not a shadow)", Float ) = 0
+		_UVTransform ( "Texture coordinate scale (xy) and offset (zw)", Vector ) = (1, 1, 0, 0)
 	}
 
 	SubShader
@@ -48,6 +49,7 @@ Shader "Iridium/Object"
 				float _MinAlpha;
 				float _ShadowDepth;
 				float _Clamp;
+				float4 _UVTransform;		// set per renderer for a scrolled texture (Object_Picture)
 			CBUFFER_END
 
 			Texture2D    _MainTex;
@@ -88,7 +90,7 @@ Shader "Iridium/Object"
 
 				o.position = TransformObjectToHClip( position );
 				o.colour   = input.colour * unity_SpriteColor;
-				o.uv       = input.uv;
+				o.uv       = (input.uv * _UVTransform.xy) + _UVTransform.zw;
 
 				float2 ndc = o.position.xy / o.position.w;
 

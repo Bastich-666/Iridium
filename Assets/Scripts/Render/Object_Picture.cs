@@ -42,6 +42,8 @@ namespace Iridium
 			public RGBA   colour;
 			public uint   flags, batch_flags;
 			public int    marks;		// the marks the sheet had had when this was shown
+			public bool   scrolled;		// the part of the texture shown is uv_pos, uv_size (the cell's, when shown)
+			public v2d    uv_pos, uv_size;
 		}
 
 		readonly List<Shown> m_shown = new List<Shown>( 2 );
@@ -49,6 +51,9 @@ namespace Iridium
 
 		static int s_sequence;
 		static int s_sequence_frame;
+
+		static readonly int      UV_TRANSFORM = Shader.PropertyToID( "_UVTransform" );
+		static MaterialPropertyBlock s_block;
 
 		public void Set_Up( Material[] materials, List<SpriteRenderer> bodies, List<SpriteRenderer> shadows )
 		{
@@ -83,6 +88,26 @@ namespace Iridium
 			if( gfx != null )
 				m_shown.Add( new Shown { gfx = gfx, cell = cell, pos = pos, size = size, angle = angle, scale = scale,
 				                         colour = colour, flags = flags, batch_flags = batch_flags, marks = Render_Backend.Mark_Count( gfx ) } );
+		}
+
+		// Show for a cell the object has moved over its texture (Sprite.Set_Cell, v down, repeating): what the cell
+		// covers now is kept with the frame. Not to be mixed with Show on the same object
+		public void Show_Scrolled( Sprite gfx, int cell, v2d pos, v2d size, float angle, RGBA colour, uint flags, uint batch_flags, float scale )
+		{
+			Show( gfx, cell, pos, size, angle, colour, flags, batch_flags, scale );
+
+			Sprite_Cell c = (gfx != null) ? gfx.Clamped_Cell( cell ) : null;
+
+			if( c == null )
+				return;
+
+			Shown s = m_shown[ m_shown.Count - 1 ];
+
+			s.scrolled = true;
+			s.uv_pos   = c.pos;
+			s.uv_size  = c.size;
+
+			m_shown[ m_shown.Count - 1 ] = s;
 		}
 
 		// owner: the object the picture is of
@@ -124,6 +149,9 @@ namespace Iridium
 				body.sortingOrder   = body_order;
 
 				Place( body, picture, cell, s, new v2d( 0, 0 ), flip_x, flip_y, colour, depth );
+
+				if( s.scrolled )
+					Scroll( body, picture, s.uv_pos, s.uv_size );
 
 				if( (shadow_order >= 0) && !on_assembly )
 				{
@@ -170,6 +198,21 @@ namespace Iridium
 				r.enabled = true;
 
 			return( r );
+		}
+
+		// Moves the renderer's texture coordinates from the sprite's own rectangle to pos, size (v down)
+		static void Scroll( SpriteRenderer r, UnityEngine.Sprite picture, v2d pos, v2d size )
+		{
+			Vector4 own    = UnityEngine.Sprites.DataUtility.GetOuterUV( picture );		// min x, y, max x, y
+			Vector2 scale  = new Vector2( size.x / (own.z - own.x), size.y / (own.w - own.y) );
+			Vector2 offset = new Vector2( pos.x - (own.x * scale.x), (1.0f - pos.y - size.y) - (own.y * scale.y) );
+
+			if( s_block == null )
+				s_block = new MaterialPropertyBlock();
+
+			r.GetPropertyBlock( s_block );
+			s_block.SetVector( UV_TRANSFORM, new Vector4( scale.x, scale.y, offset.x, offset.y ) );
+			r.SetPropertyBlock( s_block );
 		}
 
 		// Where the batch quad would be (Sprite.Quad), as a sprite's transform in the game world

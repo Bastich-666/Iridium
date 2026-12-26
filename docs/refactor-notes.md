@@ -11,6 +11,66 @@ Each phase adds to this file. Sections:
 
 ---
 
+## 0. Open work (2026-12-26)
+
+### Objects still drawn the old way
+
+Phase 5 meant to move every object to its own renderers "family by family". It stopped part way, and Phase 8 kept
+the `Sprite` drawing calls (James, 2026-12-24). An object without a look adds frames to a sprite batch;
+`App.Render_Owned` marks them as its own (`Sprite.s_owner`) and `Render_Backend.World.cs` copies those quads into
+"World Draw n" renderers every frame.
+
+Own renderers (`Update_Look`): greebles, turrets, silos, mines, launchers, path walkers and asteroids (the last two
+from 2026-12-26), and the effects (`Effect_Looks`).
+
+Still on the copy route:
+
+- [ ] **Rockets** (`NME_Rocket`).
+- [ ] **Engines** (`NME_Engine`). `Render` calls `frand`: a look must reuse those values and never call the random
+  generator itself, or gameplay drifts.
+- [ ] **Pushers** (`NME_Pusher`). `Render` changes game fields (the animation cell).
+- [ ] **Structures** (`NME_Structure`). `Render` calls `rand`, as for engines.
+- [ ] **Laser walls** (`NME_Laser_Wall`). UVs are set per frame (`Set_Cell`), and `Render` changes `m_pos`, `m_rot`
+  and `m_size`.
+- [ ] **Player** (ship, jets, orbs, outriggers, level entrance). `Render` changes game fields (`m_frame`).
+- [ ] **Assemblies and their parts** (`NME_Asm`, `NME_Asm_Object`). The hardest: layering within an assembly,
+  shadows, the depth test override for reverse Z draws (`Render_Backend.s_over`), and several draws per sprite
+  per frame.
+
+What to expect from converting them:
+
+- A look alone gains little: `Object_Look.Frame` rebuilds its mesh every frame. The gain comes from shared shapes
+  (`Object_Look.Frame_Shared`) and from not building the unseen screen mesh (`Render_Backend.Has_Look`).
+- An object with a parent passes both the ground and the air pass, so the old route draws it twice (stronger soft
+  edges). A look has to draw two copies to match.
+- Shadows stay on the batch route (one world mesh per craft type), and the draw order is taken from the batch's
+  last draw, so converted objects still add their frames with no owner.
+- PC figures for the walker change alone (stress scene, before the asteroids): total 5.12 to 4.97 ms mean, 7.85 to
+  7.41 ms at the 95th percentile; world draws 36.8 to 17.1; meshes built 16.6 to 0 a frame. Not measured on a
+  handheld.
+
+### Android and handhelds
+
+- [ ] **Devices (James):** AYN Odin 1 Lite, Odin 2 base and Odin 3. The Odin 1 Lite sets the bar.
+- Odin 3 result (James, 2026-12-25, before the walker change): a boss with many explosions, shots, smoke,
+  asteroids and the space background ran smoothly. It slowed only with path walkers on or near the screen.
+- [ ] **Readout** (`Scripts/Frame_Readout.cs`, development builds only): frame rate, worst frame, main, render and
+  GPU ms, walkers on screen. Note these on each device, with the walkers on screen and without.
+- [ ] If the GPU is the limit: 720p height cap, render scale, less bloom and explosion layering, ASTC 6x6 (all
+  change the look: James's decision). If the CPU is: convert the families above, cut per-frame allocations.
+- [ ] No build script: Android builds are made by hand from the editor. Release signing and the application id
+  need setting before anything is published.
+
+### Other open items
+
+- [ ] Name entry after continuing a saved game (James's decision; section 1).
+- [ ] Overload shots and charge light: James's verdict on the stronger look.
+- [ ] Original save and hiscore import: not yet tried with a real original install.
+- [ ] Previews in the editor: assemblies, and a variant opened on its own.
+- [ ] Steam (later, when James asks).
+
+---
+
 ## 1. Real bugs in the original
 
 Grouped by how much they matter in play. File references are to the C# port.

@@ -4,9 +4,9 @@
 // Original: Iridium (c) J.S.Roberts 2016 - 2019
 // Description: Expolision effects
 //
-// Refactor Phase 5 step 2: the live explosions and their glows are also drawn in the game world (Effect_Looks),
-// set every frame from Update_Look: the glow as Render adds it (one Effect_Mesh per sprite batch), and since the
-// effects upgrade the explosion itself as a particle burst (Effect_Burst) in place of the sprite's animation.
+// In a level Render shows the glow through the explosion glows' renderers (Effect_Looks.Frame), and Update_Look
+// sets the explosion itself, a particle burst (Effect_Burst, the effects upgrade) in place of the sprite's
+// animation. Out of a level both are the sprites, in their batches.
 // --------------------------------------------------------------------------------------------------------------
 
 using static Iridium.MiscMath;
@@ -35,7 +35,6 @@ namespace Iridium
 		public Timer  m_timer = new Timer();
 		public bool   m_delayed;
 		public bool   m_relative;
-		public float  m_glow_r;			// refactor Phase 5: the glow size Render last drew (it picks one with frand each frame)
 
 		Effect_Burst  m_burst;			// effects upgrade: what it shows in the world
 
@@ -74,7 +73,6 @@ namespace Iridium
 			m_timer    = new Timer();
 			m_delayed  = false;
 			m_relative = false;
-			m_glow_r   = 0.0f;
 
 			Release_Look();
 		}
@@ -122,23 +120,30 @@ namespace Iridium
 
 			if( m_gfx != null )
 			{
-				int f = m_gfx.Add_Frame();
+				bool world = Game_World.Active();
 
-				m_gfx.Set_Frame( f, m_frame, m_osp, m_size, m_rot, RGBA.WHITE, S_Addition|S_Centre );
+				// (in a level the explosion itself is its burst, Update_Look)
+				if( !world )
+				{
+					int f = m_gfx.Add_Frame();
+
+					m_gfx.Set_Frame( f, m_frame, m_osp, m_size, m_rot, RGBA.WHITE, S_Addition|S_Centre );
+				}
 
 				// Glow Effect
 				float r = m_size.x + frand( m_size.x * 2.0f, m_size.x * 6.0f );
-				m_glow_r = r;
-				f = m_glow.Add_Frame();
-				m_glow.Set_Frame( f, 0, m_osp, new v2d(r,r), 0.0f, new RGBA(1.0f,0.2f,0.1f,0.2f), S_Centre );
+
+				if( world )
+					r *= LOOK_SIZE;
+
+				Effect_Looks.Frame( Effect_Set.Explosion_Glows, m_glow, 0, m_osp, new v2d(r,r), 0.0f,
+				                    new RGBA(1.0f,0.2f,0.1f,0.2f), S_Centre, S_Addition|S_Filter|S_Clear, m_scale );
 			}
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		// Refactor Phase 5 step 2: at the depth of its game scale (Update places m_osp with m_scale +
-		// m_bottom_offset): the burst at the explosion's progress, and the glow Render adds at the size it drew. The
-		// glow's batch is GFX_Glow (App.Render_Game, air) or GFX_Glow_Back (ground), drawn S_Addition|S_Filter|S_Clear;
-		// the burst takes the glow's place in the order
+		// The burst, at the explosion's progress and at the depth of its game scale (Update places m_osp with m_scale +
+		// m_bottom_offset). It takes the glow's place in the draw order
 		public void Update_Look( bool shown )
 		{
 			if( !shown || m_delayed || (m_gfx == null) )
@@ -147,10 +152,7 @@ namespace Iridium
 				return;
 			}
 
-			const uint BATCH = S_Addition|S_Filter|S_Clear;
-
-			App  app    = App.app;
-			bool ground = (m_gfx == app.m_gfx[ GFX_Explosion_Back ]);
+			App app = App.app;
 
 			if( m_burst == null )
 			{
@@ -168,12 +170,9 @@ namespace Iridium
 			if( m_burst != null )
 			{
 				m_burst.Show( progress, m_osp, Game_World.Depth_K( m_scale ), m_size.x * LOOK_SIZE, m_rot,
-				              Render_Backend.Look_Order( m_gfx, m_glow ),
-				              Render_Backend.Look_Order( m_gfx, app.m_gfx[ GFX_Explosion ] ) + 1 );		// over the smoke
+				              Render_Backend.Sheet_Order( m_glow ),
+				              Render_Backend.Sheet_Order( app.m_gfx[ GFX_Explosion ] ) + 1 );		// over the smoke
 			}
-
-			Effect_Looks.Mesh( m_glow, BATCH, ground ? "Explosion Glows (ground)" : "Explosion Glows" )
-			            .Frame( 0, m_osp, new v2d(m_glow_r,m_glow_r) * LOOK_SIZE, 0.0f, new RGBA(1.0f,0.2f,0.1f,0.2f), S_Centre, m_scale );
 		}
 
 		void Release_Look()
@@ -286,8 +285,7 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		// Refactor Phase 5 step 2: every live explosion's frames in the effect meshes (Effect_Looks.Update); none out
-		// of a level
+		// Every live explosion's burst (Effect_Looks.Update); none out of a level
 		public void Update_Look( bool shown )
 		{
 			for( uint i=0; i<MAX_EXPLOSIONS; i++ )

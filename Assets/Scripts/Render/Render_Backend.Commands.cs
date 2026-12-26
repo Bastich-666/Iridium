@@ -218,11 +218,12 @@ namespace Iridium
 			return( true );
 		}
 
-		// The place gfx's batch is drawn at (the last, if more than once), for what stands in for it as a whole
-		static int Sheet_Order( Sprite gfx, int fallback )
+		// The place gfx's batch is drawn at (the last, if more than once), for what stands in for it as a whole; 0 for
+		// a sheet with no place
+		public static int Sheet_Order( Sprite gfx )
 		{
 			if( (gfx == null) || !s_marks.TryGetValue( gfx, out Sheet_Marks m ) )
-				return( fallback );
+				return( 0 );
 
 			for( int i=m.marks.Count-1; i>=0; i-- )
 			{
@@ -230,7 +231,7 @@ namespace Iridium
 					return( m.marks[ i ].order );
 			}
 
-			return( fallback );
+			return( 0 );
 		}
 
 		public static void Begin_Frame()

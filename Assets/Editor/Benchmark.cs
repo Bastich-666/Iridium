@@ -52,7 +52,6 @@ namespace Iridium.EditorTools
 		{
 			public double update, draw, sync, cameras, gpu;
 			public double transforms, looks, effects;		// parts of sync
-			public double background;						// the background's share of effects, run again to time it
 			public int    allocs, draws, world_draws, world_quads, meshes_built, objects, shots, collections;
 
 			public double Total() { return( update + draw + sync + cameras + gpu ); }
@@ -695,11 +694,6 @@ namespace Iridium.EditorTools
 			Effect_Looks.Update( active );
 			s.effects = w.Elapsed.TotalMilliseconds;
 
-			// (into meshes already uploaded: the next frame clears them)
-			w.Restart();
-			App.app.m_background.Update_Look( active );
-			s.background = w.Elapsed.TotalMilliseconds;
-
 			Game_World.s_frame++;
 
 			s.sync = s.transforms + s.looks + s.effects;
@@ -743,7 +737,7 @@ namespace Iridium.EditorTools
 			           " | update " + Stats( samples, s => s.update ) +
 			           " | draw " + Stats( samples, s => s.draw ) +
 			           " | sync " + Stats( samples, s => s.sync ) +
-			           " (transforms " + Stats( samples, s => s.transforms ) + ", looks " + Stats( samples, s => s.looks ) + ", effects " + Stats( samples, s => s.effects ) + ", of which background about " + Stats( samples, s => s.background ) + ")" +
+			           " (transforms " + Stats( samples, s => s.transforms ) + ", looks " + Stats( samples, s => s.looks ) + ", effects " + Stats( samples, s => s.effects ) + ")" +
 			           " | cameras " + Stats( samples, s => s.cameras ) +
 			           " | gpu " + Stats( samples, s => s.gpu ) +
 			           " | screen draws " + Stats( samples, s => s.draws ) +

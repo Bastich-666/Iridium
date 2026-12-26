@@ -108,8 +108,11 @@ namespace Iridium.EditorTools
 					Frame( app );
 				app.m_controls.m_overload_charging = true;
 				app.m_controls.m_overload_value    = 1.0f;
-				Effect_Looks.Update( true );
+				Effect_Charge.Render();		// shown here: the frame's controls let the charge go
+				app.m_pause = true;			// drawn without moving on
+				Frame( app );
 				Capture( "charge_full" );
+				app.m_pause = false;
 				app.m_controls.m_overload_charging = false;
 				app.m_controls.m_overload          = 1;
 				for( int i=0; i<8; i++ )
@@ -119,10 +122,6 @@ namespace Iridium.EditorTools
 					app.m_controls.m_overload = 1;
 				}
 				Capture( "hot_shots" );
-				foreach( Zap z in app.m_weapons.m_zap )
-					z.m_hot = false;
-				Effect_Looks.Update( true );
-				Capture( "cold_shots" );
 				Play_Level( app, 0, new int[] { 200 } );
 				app.m_mode       = IMode.C_Level_Intro;
 				app.m_fade_state = FState.Fade_Finished;

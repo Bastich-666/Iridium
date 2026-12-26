@@ -35,7 +35,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **Collision (polys vs tiles)**: `new/Game/Coll.cs`: `Coll_Handler`. C++: `Coll.cpp`
 - **Level, tasks, checkpoints**: `new/Level/Level.cs`: `Level`, `Level_Data`, `Level_Tasks`, `Level_CP`. C++: `Level.cpp`
 - **TMX game helpers (editor only since 3f)**: `Assets/Editor/TMX/TMXControl.cs`: `TMX_Map`, `TMX_Object_Ex`, `TMX_TLayer_Ex`. C++: `TMX Control.cpp`
-- **Background, stars, blobs**: `new/World/Background.cs`: `Background`, `Star_Layer`, `Blob` (`Update_Look`: the background in effect meshes at the back of the world, Phase 5 step 2). C++: `Background.cpp`
+- **Background, stars, blobs**: `new/World/Background.cs`: `Background`, `Star_Layer`, `Blob` (at the back of the world: `Game_World.BACKGROUND_K`); the star layers' meshes are `new/World/Star_Field.cs` (`Assets/Shaders/Stars.shader`, `GameData.m_stars`). C++: `Background.cpp`
 - **Bonuses and awards**: `new/World/Bonus.cs`: `Bonus`, `Awards`. C++: `Bonus.cpp`
 - **Explosions**: `new/World/Explosions.cs`: `Explosions`, `Explosion`. C++: `Explosions.cpp`
 - **Shields**: `new/World/Shields.cs`: `Shields`, `Shield`. C++: `Shields.cpp`
@@ -109,12 +109,11 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 
 - **Render backend**: `new/Render/Render_Backend.cs`, `Render_Backend.Commands.cs`: `Render_Backend`, `Command`, `Slot`; in a level the world camera shows the game's picture (`Begin_Game_Picture` / `End_Game_Picture`, `Setup_Cameras`: the screen camera an overlay in its URP stack for the HUD). JEng5: `Sprite.cpp`, `GFX Buffer.cpp`
 - **Object pictures (rendering stages 1 and 2)**: `new/Render/Object_Picture.cs`: `Object_Picture`, `SpriteRenderer`s on the object's prefab (`Show` with `Set_Frame`'s arguments from `Render` or `Object.Update_Look`, `Apply` from `Objects.Sync_Transforms`); draw order from the sheets' marks (`Render_Backend.Mark`, `Marked_Order`); `Assets/Shaders/Object.shader`, `Assets/Materials/Objects`, `Editor/AddObjectPictures.cs`. Rockets, engines, pushers, structures, turrets, silos, mines, launchers, greebles, path walkers, asteroids, laser walls (`Show_Scrolled`), the player, assemblies (their parts' bodies, layered) (`docs/refactor-notes.md` section 0)
-- **Effect looks**: `new/World/Object_Look.cs`: `Object_Look`, an effect's renderer (`Effect_Looks`; `Begin_Effect` / `Frame` / `End`); quad from `Sprite.Quad` (shared with the batch), state from `Render_Backend.Look_State`
 - **Explosion bursts (effects upgrade 1)**: `new/World/Effect_Burst.cs`: the Thrusters 2 particle fireball with sparks as its child (`Prefabs/Effects/Explosion.prefab`, `GameData.m_explosion_burst`) each live explosion shows, simulated to its progress; pooled by `Effect_Looks.Take_Burst`
 - **Blast ripple (effects upgrade 4)**: `new/World/Effect_Ripple.cs`, `Assets/Shaders/Shock Ripple.shader`: the screen distortion over each shockwave; pooled by `Effect_Looks.Take_Ripple`; the Distortion menu option
 - **Effects upgrade 5 to 7**: `new/Rumble.cs` (gamepad vibration), `Effect_Looks.Flash` (the light of a blast, `Blast_Lit` in `Sprite.shader`), `new/World/Effect_Scorch.cs` (marks on the rock, `Scorched` in `Sprite.shader`)
 - **Flying debris**: `new/World/Effect_Debris.cs`, chunks from `Add_Explosion` and `Player.Die`, ticked by `Effect_Looks.Update`
-- **Effect looks (Phase 5 step 2)**: `new/World/Effect_Looks.cs`: `Effect_Looks`, pooled GameObjects ("Iridium Effects" root, World layer) holding an `Object_Look` per live effect App draws itself (`Object_Look.Begin_Effect`), set from each system's `Update_Look` via `Effect_Looks.Update` in `Objects.Sync_Transforms`. Effects with looks: shields, shockwaves, awards, shots. `new/World/Effect_Mesh.cs`: `Effect_Mesh`, one renderer per sprite batch rebuilt every frame with every live effect's quads (`Effect_Looks.Mesh`), quads from `Object_Look.World_Quad` (or a batch's own frames, `Batch_K`, through `Object_Look.Quad_To_World`). Effects in meshes: explosions, smoke, the background (`Game_World.BACKGROUND_K`)
+- **Effect renderers (rendering stage 4)**: `new/World/Effect_Looks.cs`: `Effect_Looks`, one `Object_Picture` per kind of effect (`Effect_Set`; prefab `Prefabs/Effects/Effect Picture.prefab`, `GameData.m_effect_picture`, made by `Iridium > Add Effect Picture`) under "Iridium Effects". Each system's `Render` calls `Effect_Looks.Frame` where it added a batch frame (out of a level it still does); smoke puffs `Effect_Looks.Puff`; applied from `Objects.Sync_Transforms`. Shots, shields, shockwaves, awards, explosion glows, smoke, charge, background
 - **Draws in the game world (Phase 5)**: `new/Render/Render_Backend.World.cs`: the tile layer glow outlines again under "Iridium Glow" (`Draw_Glow_World`); the level's world copy tile layers get the same state (`Pair_World_Tilemap`); the shader's `_World` mode
 - **Tilemap draws**: `new/Render/Render_Backend.Tilemaps.cs`: `Render_Backend` (`Draw_Tilemap_World`: the layer in the level's world copy gets the draw's state; the level has no screen copy). C++: `TMX Control.cpp` (section drawing)
 - **Sprite drawing API** (Phase 8b): `new/Render/Sprite.cs` (`Sprite`, `Sprite_Cell`), `Texture.cs` (`Texture`, `Texture_Manager`), `SpriteShader.cs` (`Sprite_Shader`). JEng5: `Sprite.cpp`, `Texture.cpp`, `Texture Manager.cpp`, `Shader/`
@@ -122,7 +121,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **.spr parser (editor only)**: `new/Render/Import/SpriteParse.cs`, `SpriteSheetStore.cs`: `Sprite` partial. JEng5: `Sprite.cpp`
 - **Shader**: `Assets/Shaders/Sprite.shader` (`Iridium/Sprite`). JEng5: `Shader/`
 
-- **Overload looks**: `new/World/Effect_Charge.cs` (the light at the nose while the main weapon charges); hot shots in `Zap.Update_Look` (`Zap.m_hot`, `Render_Backend.Make_Additive`).
+- **Overload looks**: `new/World/Effect_Charge.cs` (the light at the nose while the main weapon charges, `Render` from `App.Render_Game`); hot shots at the end of `Zap.Render` (`Zap.m_hot`).
 
 ## Refactor: levels (Phase 3, new)
 

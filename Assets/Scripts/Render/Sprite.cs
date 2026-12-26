@@ -434,8 +434,7 @@ namespace Iridium
 			Quad( cell, pos, size, angle, clr, flags, m_rect, m_vbuffer, 4 * frame );
 		}
 
-		// Refactor Phase 5: a frame's four corners (JEng space, before the batch's world matrix) into dst[ index ],
-		// shared by the batch and by an object's own renderer in the game world (Object_Look)
+		// A frame's four corners (JEng space, before the batch's world matrix) into dst[ index ]
 		public void Quad( Sprite_Cell cell, v2d pos, v2d size, float angle, RGBA[] clr, uint flags, v3d[] rect, Sprite_VType[] dst, int index )
 		{
 			float aspect = m_window.Get_Viewport_Aspect();

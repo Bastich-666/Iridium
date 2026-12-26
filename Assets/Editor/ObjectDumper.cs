@@ -195,10 +195,6 @@ namespace Iridium.EditorTools
 			{
 				foreach( FieldInfo f in b.GetFields( BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly ) )
 				{
-					// An object's own renderer (Phase 5) is presentation, not game state
-					if( f.FieldType == typeof( Object_Look ) )
-						continue;
-
 					// Nor how the object is driven (Phase 5 step 5)
 					if( (b == typeof( Object )) && ((f.Name == "m_listed") || (f.Name == "m_ticked") || (f.Name == "m_picture")) )
 						continue;

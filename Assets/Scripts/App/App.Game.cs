@@ -426,8 +426,6 @@ namespace Iridium
 
 			Object o;
 			bool   pass;
-			RGBA   clr;
-			v2d    off;
 
 			o = m_objects.m_first;
 
@@ -461,19 +459,10 @@ namespace Iridium
 				o = o.m_next;
 			}
 
-			// Render shadows (same order as the C++ list)
-			Sprite_Shader.Clip_Alpha( 0.05f );
-
-			clr = new RGBA(0,0,0,0.1f);
-			off = new v2d(0.05f,0.06f);
-
+			// Where these sheets' shadows go in the draw order (same order as the C++ list); what shows them draws its
+			// own (Object_Picture)
 			foreach( GFX_Types g in s_air_shadows )
-			{
 				Render_Backend.Mark( m_gfx[ g ], true );
-				m_gfx[ g ].Render( off, new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Use_Z, clr, 0.8f );
-			}
-
-			Sprite_Shader.Clip_Alpha( 0.0f );
 
 			// Remaining active items
 			Draw_Sheet( GFX_Player_Blaster, S_Alpha|S_Filter|S_Clear );
@@ -525,6 +514,7 @@ namespace Iridium
 			m_smoke.Render();
 			m_shields.Render();
 			m_shockwaves.Render();
+			Effect_Charge.Render();
 
 			Render_Backend.Clear_Depth( 0.0f );
 

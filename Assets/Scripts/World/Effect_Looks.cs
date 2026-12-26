@@ -1,23 +1,20 @@
 // --------------------------------------------------------------------------------------------------------------
-// Effect looks (refactor Phase 5 step 2): the renderers in the game world of the effects App draws itself, kept
-// under one root, "Iridium Effects" (World layer). James chose (2026-12-19):
+// Effect looks: the renderers of the effects App draws itself, kept under one root, "Iridium Effects" (World layer):
 //
-//   - one pooled GameObject per live effect, holding an Object_Look begun with Begin_Effect (shields, shockwaves,
-//     awards, shots): Take / Give_Back
+//   - one picture per kind of effect (Effect_Set), a pooled copy of the Effect Picture prefab (Object_Picture): the
+//     shots, shields, shockwaves, awards, explosion glows, smoke, charge and level background show their frames with
+//     it, a SpriteRenderer each. An effect calls Frame where it used to add a sprite batch frame, in its Render;
+//     out of a level (the name entry fireworks) Frame still adds it to the batch
+//   - the background's star layers, a still mesh each that only moves (Star_Field): Stars
 //   - explosions (the Thrusters 2 upgrade): one pooled particle burst per live explosion (Effect_Burst):
 //     Take_Burst / Give_Back_Burst
-//   - one renderer per sprite batch for the smoke, which the upgrade replaces later: an Effect_Mesh rebuilt every
-//     frame with every live effect's quads: Mesh
-//   - the level background (nebula, blobs, background objects, star layers) the same way, at the back of the
-//     world (Game_World.BACKGROUND_K)
+//   - the screen ripple over each shockwave (Effect_Ripple): Take_Ripple / Give_Back_Ripple
 //
-// Update runs once a frame from Objects.Sync_Transforms, after the frame is drawn, so the looks read the same
-// fields the draws used. Each effect system sets its looks there (Update_Look): a live effect takes a look and
-// sets it, an effect that has ended gives its look back. Out of a level (the front end) every look is given back
-// and every mesh is empty.
+// Update runs once a frame from Objects.Sync_Transforms, after the frame is drawn and ordered and the camera is in
+// place: the pictures put their renderers there, the bursts and ripples are set from their effects' fields. Out of a
+// level everything is hidden.
 //
-// The looks never call the game's rand(): they show what the effect's fields hold. The effects' Render still draws
-// the flat screen, unchanged, until the Game view switches to the world camera.
+// Nothing here calls the game's rand(): the effects' Render picks what it needs.
 //
 // Outside play mode (the editor checks) the root is not saved with the scene.
 // --------------------------------------------------------------------------------------------------------------
@@ -27,33 +24,31 @@ using UnityEngine;
 
 namespace Iridium
 {
+	// The kinds of effect that have a picture
+	public enum Effect_Set
+	{
+		Background, Shots, Shields, Shockwaves, Awards, Explosion_Glows, Smoke, Charge,
+		Count
+	}
+
 	public static class Effect_Looks
 	{
-		static GameObject                      s_root;
-		static Stack<Object_Look>              s_free   = new Stack<Object_Look>();
-		static Dictionary<Sprite, Effect_Mesh> s_meshes = new Dictionary<Sprite, Effect_Mesh>();
-		static Stack<Effect_Burst>             s_bursts = new Stack<Effect_Burst>();
-		static Stack<Effect_Ripple>            s_ripples = new Stack<Effect_Ripple>();
+		static GameObject           s_root;
+		static Object_Picture[]     s_pictures = new Object_Picture[ (int)Effect_Set.Count ];
+		static Star_Field[]         s_stars    = new Star_Field[ Star_Layer.Max_SLayers ];
+		static Stack<Effect_Burst>  s_bursts   = new Stack<Effect_Burst>();
+		static Stack<Effect_Ripple> s_ripples  = new Stack<Effect_Ripple>();
 
-		public static int s_made;			// GameObjects created
-		public static int s_in_use;			// looks held by an effect
-		public static int s_mesh_quads;		// quads in the effect meshes this frame
+		public static int s_quads;		// frames the pictures show this frame
 
 		// ----------------------------------------------------------------------------------------------------------
-		// Every effect system's looks for this frame; shown is false out of a level (all are given back)
+		// Every effect's renderers for this frame; shown is false out of a level (all are hidden)
 		public static void Update( bool shown )
 		{
 			App app = App.app;
 
 			if( app == null )
 				return;
-
-			foreach( Effect_Mesh m in s_meshes.Values )
-			{
-				if( m != null )
-					m.Begin();
-			}
-
 
 			s_blast_count = 0;
 			// (the scorch marks do not age on the respawn screen, where the player can wait as long as they like)
@@ -62,74 +57,155 @@ namespace Iridium
 			Effect_Scorch.Tick( held ? 0.0f : Time.deltaTime );
 			Shader.SetGlobalInt( ID_BlastCount, 0 );
 
-			app.m_background.Update_Look( shown );
-			app.m_shields.Update_Look( shown );
 			app.m_shockwaves.Update_Look( shown );
 			// The copy of the picture the ripples read, only on a frame that has one
 			Effect_Ripple.Screen_Copy( app.m_shockwaves.Rippling() );
 			app.m_explosions.Update_Look( shown );
-			app.m_awards.Update_Look( shown );
-			app.m_smoke.Update_Look( shown );
-			app.m_weapons.Update_Look( shown );
-			Effect_Charge.Update( shown );
 
-			s_mesh_quads = 0;
+			s_quads = 0;
 
-			foreach( Effect_Mesh m in s_meshes.Values )
+			foreach( Object_Picture p in s_pictures )
 			{
-				if( m != null )
+				if( p == null )
+					continue;
+
+				if( shown )
 				{
-					m.End();
-					s_mesh_quads += m.m_quads;
+					p.Apply( true );
+					s_quads += p.m_count;
 				}
+				else
+					p.Clear();
+			}
+
+			foreach( Star_Field f in s_stars )
+			{
+				if( f != null )
+					f.Apply( shown );
 			}
 
 			// Debris goes over the fireballs, as their sparks do
 			Effect_Debris.Tick( (app.m_mode == IMode.C_Quit) ? 0.0f : Time.deltaTime, shown, Root(),
-			                    Render_Backend.Look_Order( app.m_gfx[ GFX_Types.GFX_Explosion ], app.m_gfx[ GFX_Types.GFX_Explosion ] ) + 1 );
+			                    Render_Backend.Sheet_Order( app.m_gfx[ GFX_Types.GFX_Explosion ] ) + 1 );
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
-		// A look for an effect, named name in the Hierarchy
-		public static Object_Look Take( string name )
+		// One frame of gfx for an effect of kind set, as gfx.Set_Frame( f, cell, pos, size, angle, colour, flags )
+		// adds it to a batch rendered with batch_flags, at the depth of game scale scale. raise: places over the
+		// sheet's own in the draw order. Out of a level it goes into the batch
+		public static void Frame( Effect_Set set, Sprite gfx, int cell, v2d pos, v2d size, float angle, RGBA colour, uint flags,
+		                          uint batch_flags, float scale, int raise = 0 )
 		{
-			Object_Look l = null;
-
-			while( (s_free.Count > 0) && (l == null) )
-				l = s_free.Pop();
-
-			if( l == null )
+			if( !Game_World.Active() )
 			{
-				GameObject go = new GameObject();
+				int f = gfx.Add_Frame();
 
-				go.hideFlags = HideFlags.DontSave;
-				go.transform.SetParent( Root(), false );
-
-				if( Game_World.World_Layer() >= 0 )
-					go.layer = Game_World.World_Layer();
-
-				l = go.AddComponent<Object_Look>();
-				s_made++;
+				gfx.Set_Frame( f, cell, pos, size, angle, colour, flags );
+				return;
 			}
 
-			l.gameObject.name = name;
-			l.gameObject.SetActive( true );
-			s_in_use++;
+			Object_Picture p = Picture( set );
 
-			return( l );
+			if( p != null )
+				p.Show( gfx, cell, pos, size, angle, colour, flags, batch_flags, scale, raise );
 		}
 
-		// Give a look back (null, or one gone with its scene, is ignored)
-		public static void Give_Back( Object_Look l )
+		// Frame for a cell the effect has moved over its texture (Sprite.Set_Cell); in a level only
+		public static void Scrolled( Effect_Set set, Sprite gfx, int cell, v2d pos, v2d size, float angle, RGBA colour, uint flags,
+		                             uint batch_flags, float scale )
 		{
-			if( l == null )
-				return;
+			Object_Picture p = Picture( set );
 
-			l.Hide();
-			l.gameObject.name = "Free";
-			l.gameObject.SetActive( false );
-			s_free.Push( l );
-			s_in_use--;
+			if( p != null )
+				p.Show_Scrolled( gfx, cell, pos, size, angle, colour, flags, batch_flags, scale );
+		}
+
+		// ----------------------------------------------------------------------------------------------------------
+		// The smoke puffs' flipbook (James's texture, PUFF_TILES x PUFF_TILES)
+		const int   PUFF_TILES = 5;
+		const int   PUFF_FIRST = 5;		// the flipbook's thick, billowing frames (the first are dots, the last all
+		const int   PUFF_LAST  = 16;	// but gone: the particle has its own fade)
+		const float PUFF_SIZE  = 1.1f;	// a puff fills about this much less of its cell than the sprite it replaces
+
+		static readonly Dictionary<Texture2D, UnityEngine.Sprite[]> s_puffs = new Dictionary<Texture2D, UnityEngine.Sprite[]>();
+
+		// One smoke particle of sheet gfx as a puff, at progress 0..1 of its life, over the fireballs (James,
+		// 2026-12-23), ground smoke too; their sparks go over the smoke. False: no flipbook (it is not in git)
+		public static bool Puff( float progress, Sprite gfx, v2d pos, float size, float angle, RGBA colour, uint flags, float scale )
+		{
+			Material material = GameData.Get().m_smoke_puff;
+
+			if( (material == null) || !(material.mainTexture is Texture2D texture) )
+				return( false );
+
+			Object_Picture p = Picture( Effect_Set.Smoke );
+
+			if( p == null )
+				return( false );
+
+			int frame = PUFF_FIRST + (int)(Mathf.Clamp01( progress ) * (PUFF_LAST - PUFF_FIRST) + 0.5f);
+
+			p.Show_Picture( Puff_Frames( texture )[ frame ], material, gfx, App.app.m_gfx[ GFX_Types.GFX_Explosion ], pos,
+			                new v2d( size * PUFF_SIZE, -1 ), angle, colour, flags, Game_World.OVER, scale );
+			return( true );
+		}
+
+		// The flipbook's frames as sprites, left to right from the top row
+		static UnityEngine.Sprite[] Puff_Frames( Texture2D texture )
+		{
+			if( s_puffs.TryGetValue( texture, out UnityEngine.Sprite[] frames ) && (frames[ 0 ] != null) )
+				return( frames );
+
+			float w = texture.width  / (float)PUFF_TILES;
+			float h = texture.height / (float)PUFF_TILES;
+
+			frames = new UnityEngine.Sprite[ PUFF_TILES * PUFF_TILES ];
+
+			for( int i=0; i<frames.Length; i++ )
+			{
+				Rect rect = new Rect( (i % PUFF_TILES) * w, (PUFF_TILES - 1 - (i / PUFF_TILES)) * h, w, h );
+
+				frames[ i ]           = UnityEngine.Sprite.Create( texture, rect, new Vector2( 0.5f, 0.5f ), 100.0f, 0, SpriteMeshType.FullRect );
+				frames[ i ].name      = texture.name + " " + i;
+				frames[ i ].hideFlags = HideFlags.DontSave;
+			}
+
+			s_puffs[ texture ] = frames;
+
+			return( frames );
+		}
+
+		// ----------------------------------------------------------------------------------------------------------
+		// Star layer id of the background this frame: its stars (screen positions, the sheet's cell cell, size wide),
+		// scrolled by offset
+		public static void Stars( int id, Sprite gfx, v2d[] stars, int cell, float size, v2d offset )
+		{
+			if( s_stars[ id ] == null )
+				s_stars[ id ] = Star_Field.Make( "Background Stars " + id, Root() );
+
+			s_stars[ id ].Show( gfx, stars, cell, size, offset );
+		}
+
+		// ----------------------------------------------------------------------------------------------------------
+		// The picture of effects of kind set (null if GameData has no prefab: run Iridium > Add Effect Picture)
+		static Object_Picture Picture( Effect_Set set )
+		{
+			Transform root = Root();		// (a new root forgets the old pictures)
+			int       i    = (int)set;
+
+			if( s_pictures[ i ] == null )
+			{
+				Object_Picture prefab = GameData.Get().m_effect_picture;
+
+				if( prefab == null )
+					return( null );
+
+				s_pictures[ i ]           = UnityEngine.Object.Instantiate( prefab, root );
+				s_pictures[ i ].name      = set.ToString().Replace( '_', ' ' );
+				s_pictures[ i ].hideFlags = HideFlags.DontSave;
+			}
+
+			return( s_pictures[ i ] );
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
@@ -231,23 +307,6 @@ namespace Iridium
 			s_ripples.Push( r );
 		}
 
-		// ----------------------------------------------------------------------------------------------------------
-		// The mesh for sprite batch gfx this frame (made the first time, named name, drawn with batch_flags); add
-		// quads with its Frame. Only between the Begin and End of Update
-		public static Effect_Mesh Mesh( Sprite gfx, uint batch_flags, string name )
-		{
-			if( s_meshes.TryGetValue( gfx, out Effect_Mesh m ) && (m != null) )
-				return( m );
-
-			m = Effect_Mesh.Make( gfx, batch_flags, name, Root() );
-			m.Begin();
-
-			s_meshes[ gfx ] = m;
-
-			return( m );
-		}
-
-		// ----------------------------------------------------------------------------------------------------------
 		static Transform Root()
 		{
 			if( s_root == null )
@@ -260,8 +319,8 @@ namespace Iridium
 				if( Game_World.World_Layer() >= 0 )
 					s_root.layer = Game_World.World_Layer();
 
-				s_free.Clear();
-				s_meshes.Clear();
+				System.Array.Clear( s_pictures, 0, s_pictures.Length );
+				System.Array.Clear( s_stars, 0, s_stars.Length );
 				s_bursts.Clear();
 				s_ripples.Clear();
 			}

@@ -1,12 +1,13 @@
 // --------------------------------------------------------------------------------------------------------------
-// An object's own SpriteRenderers, on its prefab: a body and a shadow for each thing the object shows in a frame.
+// A thing's own SpriteRenderers: a body and a shadow for each picture it shows in a frame. Every game object has one
+// on its prefab, and each kind of effect has one (Effect_Looks, a pooled copy of the Effect Picture prefab).
 //
 // The object calls Show where it used to add a sprite batch frame, with the same arguments. An object that both
 // the ground and the air pass render shows two copies, as the original drew it twice. Objects.Sync_Transforms
 // calls Apply after the frame's draws are ordered and the camera is in place; what was not shown that frame is
 // switched off.
 //
-// The prefabs get their renderers from Iridium > Add Object Pictures (more are made if an object shows more).
+// The prefabs get their renderers from Iridium > Add Object Pictures (more are made if something shows more).
 // Which sheets draw before which is the order App renders them in (Render_Backend.Mark), until the sprite
 // batches are gone.
 // --------------------------------------------------------------------------------------------------------------
@@ -37,6 +38,9 @@ namespace Iridium
 		// shown before it, however many there are (the sheet's mark keeps room for them all)
 		[SerializeField] bool m_layered;
 
+		// Many separate things (an effect picture): what is shown does not stack over what was shown before it
+		[SerializeField] bool m_flat;
+
 		// How far the shadows fall, as a part of the usual (a crashing assembly nears the ground)
 		[System.NonSerialized] public float m_shadow_reach = 1.0f;
 
@@ -51,10 +55,19 @@ namespace Iridium
 			public int    marks;		// the marks the sheet had had when this was shown
 			public bool   scrolled;		// the part of the texture shown is uv_pos, uv_size (the cell's, when shown)
 			public v2d    uv_pos, uv_size;
+			public int    raise;		// places over the sheet's own in the draw order
+
+			// A picture of its own in place of the cell's (Show_Picture)
+			public UnityEngine.Sprite own;
+			public Material           material;
+			public Sprite             over;		// draws no earlier than this sheet
+			public float              near;		// placed this many times nearer, and as much smaller
 		}
 
 		readonly List<Shown> m_shown = new List<Shown>( 2 );
 		int                  m_frame;
+
+		[System.NonSerialized] public int m_count;		// pictures the last Apply put out
 
 		static int s_sequence;
 		static int s_sequence_frame;
@@ -65,9 +78,10 @@ namespace Iridium
 		static readonly Dictionary<Texture2D, UnityEngine.Sprite> s_whole = new Dictionary<Texture2D, UnityEngine.Sprite>();
 
 		public void Set_Up( Material[] materials, List<SpriteRenderer> bodies, List<SpriteRenderer> shadows,
-		                    bool layered = false )
+		                    bool layered = false, bool flat = false )
 		{
 			m_layered   = layered;
+			m_flat      = flat;
 			m_materials = materials;
 			m_bodies    = bodies;
 			m_shadows   = shadows;
@@ -77,6 +91,8 @@ namespace Iridium
 		public void Clear()
 		{
 			m_shown.Clear();
+
+			m_count = 0;
 
 			m_shadow_reach = 1.0f;
 
@@ -89,7 +105,8 @@ namespace Iridium
 
 		// One frame of gfx as gfx.Set_Frame( f, cell, pos, size, angle, colour, flags ) would add it, to a batch
 		// rendered with batch_flags, at the depth of game scale scale
-		public void Show( Sprite gfx, int cell, v2d pos, v2d size, float angle, RGBA colour, uint flags, uint batch_flags, float scale )
+		public void Show( Sprite gfx, int cell, v2d pos, v2d size, float angle, RGBA colour, uint flags, uint batch_flags, float scale,
+		                  int raise = 0 )
 		{
 			// What an earlier frame showed and nothing applied
 			if( m_frame != Game_World.s_frame )
@@ -100,7 +117,29 @@ namespace Iridium
 
 			if( gfx != null )
 				m_shown.Add( new Shown { gfx = gfx, cell = cell, pos = pos, size = size, angle = angle, scale = scale,
-				                         colour = colour, flags = flags, batch_flags = batch_flags, marks = Render_Backend.Mark_Count( gfx ) } );
+				                         colour = colour, flags = flags, batch_flags = batch_flags, marks = Render_Backend.Mark_Count( gfx ),
+				                         raise = raise, near = 1.0f } );
+		}
+
+		// Show with another picture and material in the cell's place: gfx's cell 0 gives the shape and the place in
+		// the draw order, over (not null) a sheet it also draws no earlier than. Placed near times nearer (and as much
+		// smaller), so that it looks the same but wins depth tests
+		public void Show_Picture( UnityEngine.Sprite picture, Material material, Sprite gfx, Sprite over, v2d pos, v2d size,
+		                          float angle, RGBA colour, uint flags, float near, float scale )
+		{
+			Show( gfx, 0, pos, size, angle, colour, flags, S_Alpha, scale );
+
+			if( gfx == null )
+				return;
+
+			Shown s = m_shown[ m_shown.Count - 1 ];
+
+			s.own      = picture;
+			s.material = material;
+			s.over     = over;
+			s.near     = near;
+
+			m_shown[ m_shown.Count - 1 ] = s;
 		}
 
 		// Show for a cell the object has moved over its texture (Sprite.Set_Cell, v down, repeating): what the cell
@@ -126,23 +165,31 @@ namespace Iridium
 		// owner: the object the picture is of
 		public void Apply( Object owner )
 		{
+			// What sits on an assembly has no dropped shadow (the original's assembly pass drew and cleared their
+			// frames before the shadow pass)
+			Apply( !(owner.m_parent is NME_Asm_Object) );
+		}
+
+		public void Apply( bool drop_shadows )
+		{
 			if( s_sequence_frame != Game_World.s_frame )
 			{
 				s_sequence       = 0;
 				s_sequence_frame = Game_World.s_frame;
 			}
 
-			// What sits on an assembly has no dropped shadow (the original's assembly pass drew and cleared their
-			// frames before the shadow pass)
-			bool on_assembly = (owner.m_parent is NME_Asm_Object);
 			int  bodies      = 0;
 			int  shadows     = 0;
 
 			for( int i=0; i<m_shown.Count; i++ )
 			{
 				Shown              s       = m_shown[ i ];
-				UnityEngine.Sprite picture = s.gfx.Unity_Sprite( s.cell, out bool flip_x, out bool flip_y );
+				UnityEngine.Sprite picture = s.own;
 				Sprite_Cell        cell    = s.gfx.Clamped_Cell( s.cell );
+				bool               flip_x  = false, flip_y = false;
+
+				if( picture == null )
+					picture = s.gfx.Unity_Sprite( s.cell, out flip_x, out flip_y );
 
 				if( cell == null )
 					continue;
@@ -173,7 +220,7 @@ namespace Iridium
 				{
 					under = bodies;
 				}
-				else
+				else if( !m_flat )
 				{
 					for( int k=0; k<i; k++ )
 					{
@@ -183,6 +230,11 @@ namespace Iridium
 
 					under = Mathf.Min( under, Render_Backend.SHEET_SPAN - 1 );
 				}
+
+				under += s.raise;
+
+				if( s.over != null )
+					body_order = Mathf.Max( body_order, Render_Backend.Sheet_Order( s.over ) );
 
 				bool  additive = ((s.batch_flags & S_Alpha) == 0) && ((s.batch_flags & S_Addition) != 0);
 				bool  clamped  = ((s.batch_flags & S_Clamp) != 0);
@@ -194,14 +246,14 @@ namespace Iridium
 
 				SpriteRenderer body = Renderer_At( m_bodies, bodies++ );
 
-				body.sharedMaterial = m_materials[ (additive ? 2 : 0) + (clamped ? 1 : 0) ];
-				body.sortingOrder   = body_order + under;
+				body.sharedMaterial = (s.material != null) ? s.material : m_materials[ (additive ? 2 : 0) + (clamped ? 1 : 0) ];
+				body.sortingOrder   = Mathf.Min( body_order + under, short.MaxValue );
 
 				Place( body, picture, cell, s, new v2d( 0, 0 ), flip_x, flip_y, colour, depth );
 
 				Scroll( body, picture, s );
 
-				if( (shadow_order >= 0) && !on_assembly )
+				if( (shadow_order >= 0) && drop_shadows )
 				{
 					SpriteRenderer shadow = Renderer_At( m_shadows, shadows++ );
 
@@ -215,6 +267,8 @@ namespace Iridium
 
 			Hide_From( m_bodies,  bodies );
 			Hide_From( m_shadows, shadows );
+
+			m_count = bodies;
 
 			m_shown.Clear();
 		}
@@ -321,7 +375,7 @@ namespace Iridium
 			v2d osp = new v2d( s.pos.x + offset.x + (handle.x / screen.x), s.pos.y + offset.y - (handle.y / screen.y) );
 
 			// World units: a screen's width is Units() / k of them at this depth
-			float k      = Game_World.Depth_K( s.scale );
+			float k      = Game_World.Depth_K( s.scale ) * s.near;
 			float g      = Game_World.Units() / k;
 			float width  = size.x * g;
 			float height = size.y * window.Get_Aspect() * g;

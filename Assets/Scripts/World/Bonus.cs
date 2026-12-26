@@ -4,8 +4,7 @@
 // Original: Iridium (c) J.S.Roberts 2016 - 2019
 // Description: Player bonus pickups
 //
-// Refactor Phase 5 step 2: each live award also has a look in the game world (Effect_Looks), set every frame
-// from Update_Look with the frame Render adds.
+// Render shows the pickups through their renderers (Effect_Looks.Frame).
 // --------------------------------------------------------------------------------------------------------------
 
 using static Iridium.MiscMath;
@@ -44,7 +43,6 @@ namespace Iridium
 		public v2d    m_osp, m_osr;
 		public Timer  m_timer = new Timer(), m_atimer = new Timer();
 
-		public Object_Look m_look;			// refactor Phase 5: its look in the game world while live
 
 		public Bonus()
 		{
@@ -87,8 +85,6 @@ namespace Iridium
 			m_osr      = new v2d(0,0);
 			m_timer    = new Timer();
 			m_atimer   = new Timer();
-
-			Release_Look();
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -165,9 +161,8 @@ namespace Iridium
 				}
 			}
 
-			int f,r,c;
+			int r,c;
 
-			f = m_gfx.Add_Frame();
 			r = m_gfx.Get_Num_Cells() >> 2;
 			c = 0;	// ORIGINAL BUG: c is left uninitialised for any other bonus type
 
@@ -186,76 +181,17 @@ namespace Iridium
 					break;
 			}
 
-			if( f >= 0 )
-			{
-				// Fade out
-				float t = m_timer.Remaining_Seconds();
-
-				if( t < 1.0f )
-				{
-					m_clr.w = t;
-				}
-
-				// Render
-				m_gfx.Set_Frame( f, c+m_frame, m_osp, m_size, 0.0f, m_clr, S_Centre );
-			}
-		}
-
-		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		// Refactor Phase 5 step 2: the frame Render adds, at the screen position Render worked out (m_osp). Render
-		// projects with the depth of game scale 1, so the look stands at that depth. The cell and the fade are
-		// worked out as Render does (from the player's health and the timer, both unchanged since Render this
-		// frame). The batch it joins: GFX_Bonus (App.Render_Game), drawn S_Alpha|S_Filter|S_Clear
-		public void Update_Look( bool shown )
-		{
-			App app = App.app;
-
-			if( (m_gfx == null) || !shown )
-			{
-				Release_Look();
-				return;
-			}
-
-			if( m_look == null )
-				m_look = Effect_Looks.Take( "Award" );
-
-			int r = m_gfx.Get_Num_Cells() >> 2;
-			int c = 0;	// ORIGINAL BUG: as Render
-
-			switch( m_type )
-			{
-				case B_Credit:
-					c = r * 2;
-					break;
-
-				case B_Health:
-					c = (app.m_player.m_health < 1.0f) ? r : 0;
-					break;
-
-				case B_Money:
-					c = r * 3;
-					break;
-			}
-
-			RGBA  clr = m_clr;
-			float t   = m_timer.Remaining_Seconds();
+			// Fade out
+			float t = m_timer.Remaining_Seconds();
 
 			if( t < 1.0f )
 			{
-				clr.w = t;
+				m_clr.w = t;
 			}
 
-			m_look.Begin_Effect( 1.0f, m_osp );
-			m_look.Frame( m_gfx, c+m_frame, m_osp, m_size, 0.0f, clr, S_Centre, S_Alpha|S_Filter|S_Clear );
-			m_look.End();
-		}
-
-		void Release_Look()
-		{
-			if( m_look != null )
-				Effect_Looks.Give_Back( m_look );
-
-			m_look = null;
+			// Render (at the depth of game scale 1, as the position was projected)
+			Effect_Looks.Frame( Effect_Set.Awards, m_gfx, c+m_frame, m_osp, m_size, 0.0f, m_clr, S_Centre,
+			                    S_Alpha|S_Filter|S_Clear, 1.0f );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -374,16 +310,6 @@ namespace Iridium
 				{
 					b.Render();
 				}
-			}
-		}
-
-		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		// Refactor Phase 5 step 2: every award's look in the game world (Effect_Looks.Update)
-		public void Update_Look( bool shown )
-		{
-			for( int i=0; i<MAX_Bonus; i++ )
-			{
-				m_bonus[ i ].Update_Look( shown );
 			}
 		}
 

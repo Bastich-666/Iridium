@@ -1,7 +1,7 @@
 // --------------------------------------------------------------------------------------------------------------
 // Enhancement (James, 2026-12-23): while the main weapon charges, a light builds at the ship's nose, growing
 // and flickering, with sparks drawn in to it. Look only: it reads the charge the HUD bar shows, and uses no
-// game random numbers. Effect_Looks.Update calls it once a frame.
+// game random numbers. App.Render_Game calls it once a frame.
 // --------------------------------------------------------------------------------------------------------------
 
 using UnityEngine;
@@ -14,8 +14,6 @@ namespace Iridium
 		const int   SPARKS     = 7;
 		const float SPARK_RATE = 2.2f;		// times a second each spark falls in
 		const uint  GLOW       = S_Addition|S_Filter|S_Clear;
-
-		static Object_Look s_look;
 
 		// Where the nose is across the ship: 1 at the right tip, -1 at the left. A flip turns the ship round in its
 		// first half (the Y360 frames), so the nose swings through the middle to the other side. The second half
@@ -32,25 +30,16 @@ namespace Iridium
 			return( -facing * Mathf.Cos( turn * Mathf.PI ) );
 		}
 
-		public static void Update( bool shown )
+		public static void Render()
 		{
 			App   app    = App.app;
 			float charge = 0.0f;
 
-			if( shown && (app.m_mode == IMode.C_Active) && app.m_controls.m_overload_charging )
+			if( (app.m_mode == IMode.C_Active) && app.m_controls.m_overload_charging )
 				charge = Mathf.Clamp01( app.m_controls.m_overload_value );
 
 			if( charge <= 0.0f )
-			{
-				if( s_look != null )
-					Effect_Looks.Give_Back( s_look );
-
-				s_look = null;
 				return;
-			}
-
-			if( s_look == null )
-				s_look = Effect_Looks.Take( "Charge" );
 
 			Player player = app.m_player;
 			Sprite glow   = app.m_gfx[ GFX_Types.GFX_Glow ];
@@ -63,11 +52,9 @@ namespace Iridium
 
 			float size = (0.012f + (0.045f * charge) + (0.008f * full)) * flick;
 
-			s_look.Begin_Effect( player.m_scale, nose );
-
 			// The light: a blue halo round a white heart
-			s_look.Frame( glow, 0, nose, new v2d( size * 2.0f, -1 ), 0.0f, new RGBA( 0.25f, 0.6f, 1.0f, 0.35f + (0.45f * charge) ), S_Centre, GLOW );
-			s_look.Frame( glow, 0, nose, new v2d( size * 0.8f, -1 ), 0.0f, new RGBA( 0.85f, 0.95f, 1.0f, 0.5f + (0.5f * charge) ), S_Centre, GLOW );
+			Show( glow, nose, new v2d( size * 2.0f, -1 ), 0.0f, new RGBA( 0.25f, 0.6f, 1.0f, 0.35f + (0.45f * charge) ) );
+			Show( glow, nose, new v2d( size * 0.8f, -1 ), 0.0f, new RGBA( 0.85f, 0.95f, 1.0f, 0.5f + (0.5f * charge) ) );
 
 			// The sparks: short streaks falling in, each from its own direction
 			for( int i=0; i<SPARKS; i++ )
@@ -81,10 +68,13 @@ namespace Iridium
 				at.x  += Mathf.Cos( angle ) * reach;
 				at.y  += Mathf.Sin( angle ) * reach * (16.0f / 9.0f);
 
-				s_look.Frame( glow, 0, at, new v2d( 0.012f, 0.004f ), angle, new RGBA( 0.6f, 0.85f, 1.0f, charge * t ), S_Centre, GLOW );
+				Show( glow, at, new v2d( 0.012f, 0.004f ), angle, new RGBA( 0.6f, 0.85f, 1.0f, charge * t ) );
 			}
+		}
 
-			s_look.End();
+		static void Show( Sprite glow, v2d pos, v2d size, float angle, RGBA colour )
+		{
+			Effect_Looks.Frame( Effect_Set.Charge, glow, 0, pos, size, angle, colour, S_Centre, GLOW, App.app.m_player.m_scale );
 		}
 	}
 }

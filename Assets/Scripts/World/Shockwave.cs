@@ -4,8 +4,7 @@
 // Original: Iridium (c) J.S.Roberts 2016 - 2019
 // Description: Shockwave effect
 //
-// Refactor Phase 5 step 2: each live shockwave also has a look in the game world (Effect_Looks), set every frame
-// from Update_Look with the frame Render adds.
+// Render shows the rings through their renderers (Effect_Looks.Frame); Update_Look sets the screen ripple over each.
 // --------------------------------------------------------------------------------------------------------------
 
 using static Iridium.SpriteDefs;
@@ -20,8 +19,7 @@ namespace Iridium
 		public float  m_scale;
 		public Timer  m_timer = new Timer();
 		public bool   m_relative;
-		public Object_Look m_look;			// refactor Phase 5: its look in the game world while live
-		Effect_Ripple      m_ripple;		// effects upgrade: the screen ripple over it
+		Effect_Ripple m_ripple;			// effects upgrade: the screen ripple over it
 
 		public Shockwave()
 		{
@@ -49,7 +47,7 @@ namespace Iridium
 			m_timer    = new Timer();
 			m_relative = false;
 
-			Release_Look();
+			Release_Ripple();
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -74,8 +72,6 @@ namespace Iridium
 
 			if( m_gfx != null )
 			{
-				int f = m_gfx.Add_Frame();
-
 				float s   = m_timer.Percent_Elapsed();
 				float p   = 1.0f - ((s < 0.5f) ? 0.0f : ((s-0.5f) * 2.0f));
 				RGBA  clr = new RGBA( 1,1,1,p );
@@ -92,44 +88,27 @@ namespace Iridium
 
 				v2d sz = new v2d( m_size.x * s, -1 );
 
-				m_gfx.Set_Frame( f, 0, m_osp, sz, 0.0f, clr, S_Centre );
+				Effect_Looks.Frame( Effect_Set.Shockwaves, m_gfx, 0, m_osp, sz, 0.0f, clr, S_Centre,
+				                    S_Addition|S_Filter|S_Clear, m_scale );
 			}
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		// Refactor Phase 5 step 2: the frame Render adds, at the screen position Render worked out (m_osp), at the
-		// depth of its game scale (at m_pos in the world, with its explosion). The batch it joins: GFX_Shockwave
-		// (App.Render_Game), drawn S_Addition|S_Filter|S_Clear
+		// Effects upgrade: the screen ripple over the ring (the Distortion option), at the screen position Render
+		// worked out
 		public void Update_Look( bool shown )
 		{
-			if( (m_gfx == null) || !shown )
+			if( (m_gfx == null) || !shown || (App.app.m_distortion == 0) )
 			{
-				Release_Look();
+				Release_Ripple();
 				return;
 			}
 
-			if( m_look == null )
-				m_look = Effect_Looks.Take( "Shockwave" );
+			if( m_ripple == null )
+				m_ripple = Effect_Looks.Take_Ripple();
 
-			float s   = m_timer.Percent_Elapsed();
-			float p   = 1.0f - ((s < 0.5f) ? 0.0f : ((s-0.5f) * 2.0f));
-			RGBA  clr = new RGBA( 1,1,1,p );
-
-			// Effects upgrade: the screen ripple over the ring (the Distortion option)
-			if( App.app.m_distortion == 0 )
-				Release_Ripple();
-			else
-			{
-				if( m_ripple == null )
-					m_ripple = Effect_Looks.Take_Ripple();
-
-				if( m_ripple != null )
-					m_ripple.Show( s, m_osp, Game_World.Depth_K( m_scale ), m_size.x );
-			}
-
-			m_look.Begin_Effect( m_scale, m_osp );
-			m_look.Frame( m_gfx, 0, m_osp, new v2d( m_size.x * s, -1 ), 0.0f, clr, S_Centre, S_Addition|S_Filter|S_Clear );
-			m_look.End();
+			if( m_ripple != null )
+				m_ripple.Show( m_timer.Percent_Elapsed(), m_osp, Game_World.Depth_K( m_scale ), m_size.x );
 		}
 
 		void Release_Ripple()
@@ -138,16 +117,6 @@ namespace Iridium
 				Effect_Looks.Give_Back_Ripple( m_ripple );
 
 			m_ripple = null;
-		}
-
-		void Release_Look()
-		{
-			Release_Ripple();
-
-			if( m_look != null )
-				Effect_Looks.Give_Back( m_look );
-
-			m_look = null;
 		}
 
 		// A screen ripple is showing over this one
@@ -215,7 +184,7 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		// Refactor Phase 5 step 2: every shockwave's look in the game world (Effect_Looks.Update)
+		// Every shockwave's ripple (Effect_Looks.Update)
 		public void Update_Look( bool shown )
 		{
 			for( uint i=0; i<MAX_Shockwaves; i++ )

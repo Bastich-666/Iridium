@@ -42,6 +42,8 @@ namespace Iridium
 		public GameObject     m_explosion_burst;
 		public Material       m_smoke_puff;          // a 5 x 5 flipbook the smoke particles are drawn with
 		public Material       m_ripple;              // the screen ripple over each shockwave (Iridium/Shock Ripple)
+		public Object_Picture m_effect_picture;      // copied for each kind of effect (Effect_Looks)
+		public Material       m_stars;               // the background's star layers (Iridium/Stars)
 		public UnityEngine.Rendering.VolumeProfile m_bloom;   // the bloom over the game world
 		public UnityEngine.InputSystem.InputActionAsset m_input_actions;   // the game and menu controls (Game_Input)
 		public UnityEngine.Audio.AudioMixer m_mixer;  // Music, Effects and Voice groups under Master (Game_Audio)

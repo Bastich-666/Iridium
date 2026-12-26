@@ -69,8 +69,66 @@ namespace Iridium.EditorTools
 			}
 
 			Add_Assembly_Picture( bodies_materials );
+			Add_Effect_Picture( bodies_materials, shadow );
 
 			AssetDatabase.SaveAssets();
+		}
+
+		// What the effects need only: the picture Effect_Looks copies for each kind of effect, and the stars' material
+		[MenuItem( "Iridium/Add Effect Picture" )]
+		public static void Run_Effects()
+		{
+			Material[] bodies_materials =
+			{
+				Get_Material( "Object Alpha",          false, false, CompareFunction.Always, false, 0.0f, 0.0f ),
+				Get_Material( "Object Alpha Clamp",    false, true,  CompareFunction.Always, false, 0.0f, 0.0f ),
+				Get_Material( "Object Additive",       true,  false, CompareFunction.Always, false, 0.0f, 0.0f ),
+				Get_Material( "Object Additive Clamp", true,  true,  CompareFunction.Always, false, 0.0f, 0.0f ),
+			};
+
+			Add_Effect_Picture( bodies_materials, Get_Material( "Object Shadow", false, false, CompareFunction.Greater, true, 0.05f, 0.8f ) );
+
+			AssetDatabase.SaveAssets();
+		}
+
+		static void Add_Effect_Picture( Material[] materials, Material shadow )
+		{
+			const string PREFAB = "Assets/Prefabs/Effects/Effect Picture.prefab";
+			const string STARS  = "Assets/Materials/Effects/Stars.mat";
+
+			if( !AssetDatabase.IsValidFolder( "Assets/Prefabs/Effects" ) )
+				AssetDatabase.CreateFolder( "Assets/Prefabs", "Effects" );
+
+			GameObject root = new GameObject( "Effect Picture" );
+
+			root.layer = LayerMask.NameToLayer( Game_World.WORLD_LAYER );
+
+			Object_Picture picture = root.AddComponent<Object_Picture>();
+
+			picture.Set_Up( materials, Make_Renderers( root, "Body", 1, materials[0] ), Make_Renderers( root, "Shadow", 1, shadow ),
+			                false, true );
+
+			GameObject saved = PrefabUtility.SaveAsPrefabAsset( root, PREFAB );
+
+			UnityEngine.Object.DestroyImmediate( root );
+
+			Material stars = AssetDatabase.LoadAssetAtPath<Material>( STARS );
+
+			if( stars == null )
+			{
+				stars = new Material( Shader.Find( "Iridium/Stars" ) );
+
+				AssetDatabase.CreateAsset( stars, STARS );
+			}
+
+			GameData data = AssetDatabase.LoadAssetAtPath<GameData>( "Assets/Resources/GameData.asset" );
+
+			data.m_effect_picture = saved.GetComponent<Object_Picture>();
+			data.m_stars          = stars;
+
+			EditorUtility.SetDirty( data );
+
+			Debug.Log( "PICTURES: " + PREFAB );
 		}
 
 		// An assembly's parts: one body for each, one over another, writing depth (object shadows fall on them), and

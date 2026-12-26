@@ -39,12 +39,20 @@ The look and the bitmap font stay; gameplay stays identical (the replacements ar
     (2,820 pixels darkened twice in the test pictures before, none after).
   - [x] The copy route is removed (2026-12-26): `Sprite.s_owner`, `App.Render_Owned` and the "World Draw n" copies,
     which nothing used any more.
-- [ ] **Stage 3, shadows** of the rest (the objects have theirs).
-- [ ] **Stage 4, effects:** shots, shields, shockwaves, awards, explosions, smoke, background and stars.
+- [x] **Stage 3, shadows** of the rest (2026-12-26): only the player's rocket shots had one left; they cast it from
+  their renderers. No shadow comes from a sprite batch now, and the batch shadow code is gone.
+- [x] **Stage 4, effects** (2026-12-26; not yet play-tested or tried in a device build): shots, shields, shockwaves,
+  awards, explosion glows, smoke, the charge light and the level background show through their own
+  `SpriteRenderer`s (`Effect_Looks`: one `Object_Picture` per kind, from the `Effect Picture` prefab); the star
+  layers are still meshes that only move (`Star_Field`, `Shaders/Stars.shader`). `Object_Look`, `Effect_Mesh` and
+  `Render_Backend.Look_State` are deleted. Out of a level (the name entry fireworks) the effects still go into their
+  batches, until stage 6.
+  - Fixed on the way: the muzzle glow of turrets and path walkers had not shown in levels since 2026-12-19 (it was
+    added to a batch that the world camera does not show).
 - [ ] **Stage 5, tiles:** `TilemapRenderer` drawing normally, the glow outline and heat as shaders.
 - [ ] **Stage 6, screens and text:** HUD, menus, console text, title and story screens, video, all in UI Toolkit.
-- [ ] **Stage 7, delete** `Sprite`, `Texture`, `Sprite_Shader`, `Render_Backend`, `Window_Glow`, `UI_Batch`,
-  `Object_Look`, `Effect_Mesh`; ordinary URP cameras. Draw order becomes sorting layers here: until then the new
+- [ ] **Stage 7, delete** `Sprite`, `Texture`, `Sprite_Shader`, `Render_Backend`, `Window_Glow`, `UI_Batch`;
+  ordinary URP cameras. Draw order becomes sorting layers here: until then the new
   renderers take their place from `Render_Backend.Mark`, among the batches still drawn.
 
 Rough time for the work, not counting play-testing or waits for the Unity editor to be closed (estimated

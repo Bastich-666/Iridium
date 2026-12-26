@@ -1,13 +1,13 @@
 // --------------------------------------------------------------------------------------------------------------
-// Draws in the game world (refactor Phase 5 step 2): what the recorded draws still put there. Objects show in the
-// world through their own SpriteRenderers (Object_Picture), the effects through their looks (Effect_Looks, the
-// state from Look_State below), and tile layers through the level's world copy (Level_Tile_Layer).
+// Draws in the game world (refactor Phase 5 step 2): what the recorded draws still put there. Objects and effects
+// show in the world through their own SpriteRenderers (Object_Picture, Effect_Looks), tile layers through the
+// level's world copy (Level_Tile_Layer).
 //
-// The tile layer glow outlines, drawn on the screen from their glow buffers, and the shadows the sheets still draw
-// are drawn again here under "Iridium Glow" (Draw_Glow_World): each quad corner goes from JEng space (the draw's
-// world matrix, pixels about the screen centre) to its screen position, then into the world (Game_World.From_Screen),
-// so the world camera sees it exactly where the screen draw put it, with _World = 1 so the shader keeps the real
-// depth and works out the C++ pixel position from where the camera sees it.
+// The tile layer glow outlines, drawn on the screen from their glow buffers, are drawn again here under "Iridium
+// Glow" (Draw_Glow_World): each quad corner goes from JEng space (the draw's world matrix, pixels about the screen
+// centre) to its screen position, then into the world (Game_World.From_Screen), so the world camera sees it exactly
+// where the screen draw put it, with _World = 1 so the shader keeps the real depth and works out the C++ pixel
+// position from where the camera sees it.
 // --------------------------------------------------------------------------------------------------------------
 
 using System;
@@ -31,8 +31,7 @@ namespace Iridium
 			public Mesh                  mesh;
 		}
 
-		static readonly int ID_World       = Shader.PropertyToID( "_World" );
-		static readonly int ID_ShadowDepth = Shader.PropertyToID( "_ShadowDepth" );
+		static readonly int ID_World = Shader.PropertyToID( "_World" );
 
 		static Vector3[] s_jtemp = new Vector3[ 4096 ];	// corners in JEng space
 
@@ -116,9 +115,6 @@ namespace Iridium
 			Set_Props( s.props, c, glow );
 			s.props.SetFloat( ID_World, 1.0f );
 
-			// The only draws that test with JEng Less are the shadows (S_Use_Z); m23 is their JEng depth
-			s.props.SetFloat( ID_ShadowDepth, ((c.pass % 3) == Z_On) ? c.world.m23 : 0.0f );
-
 			s.renderer.SetPropertyBlock( s.props );
 
 			if( !s.renderer.enabled )
@@ -184,12 +180,6 @@ namespace Iridium
 
 		public static int s_world_glows;		// glow draws in the world this frame
 
-		// The shadows (S_Use_Z, the only draws that test with JEng Less) go into the world the same way
-		static bool Shadow_Draw( Command c )
-		{
-			return( (c.tilemap == null) && ((c.pass % 3) == Z_On) );
-		}
-
 		static bool Glow_Draw( Command c, RenderTexture[] glow )
 		{
 			return( (glow != null) && ((c.glow == 0) || (c.glow == 1)) );
@@ -221,8 +211,7 @@ namespace Iridium
 
 			Show_World( s_glow_slots[ s_glow_used++ ], c, glow, order, c.quads, indices );
 
-			if( !Shadow_Draw( c ) )
-				s_world_glows++;
+			s_world_glows++;
 		}
 
 		static void End_Glow_World()
@@ -247,90 +236,6 @@ namespace Iridium
 			s_glow_root = null;
 			s_glow_slots.Clear();
 			s_glow_used = 0;
-		}
-
-		// ----------------------------------------------------------------------------------------------------------
-		// Objects that draw themselves (Object_Look): the state of their sprite batch's last screen draw (material,
-		// shader state, place in the frame's order), or the state its flags give before it has been drawn
-		struct Sprite_Draw
-		{
-			public Command c;
-			public int     order;
-		}
-
-		static Dictionary<Sprite, Sprite_Draw> s_sprite_draws = new Dictionary<Sprite, Sprite_Draw>();
-
-		// Sprite batches that looks draw in the game world (Look_State): their quads have world copies
-		static HashSet<Sprite> s_look_sprites = new HashSet<Sprite>();
-
-		static void Remember_Draw( Command c, int order )
-		{
-			if( c.sprite != null )
-				s_sprite_draws[ c.sprite ] = new Sprite_Draw { c = c, order = order };
-		}
-
-		// The place in the world's order of a look that stands in for the batch drawn (which then needs no world
-		// copy): that of the batch with (additive, so which of the two goes first makes no difference)
-		public static int Look_Order( Sprite drawn, Sprite with )
-		{
-			s_look_sprites.Add( drawn );
-
-			int order = ((with != null) && s_sprite_draws.TryGetValue( with, out Sprite_Draw d )) ? d.order : 0;
-
-			return( Math.Min( Sheet_Order( with, order ), short.MaxValue ) );
-		}
-
-		// Enhancement: a look already set by Look_State, drawn by colour addition instead, over its batch
-		public static void Make_Additive( MeshRenderer r )
-		{
-			int i = System.Array.IndexOf( s_materials, r.sharedMaterial );
-
-			if( i < 0 )
-				return;
-
-			r.sharedMaterial = s_materials[ (B_Add * 3) + (i % 3) ];
-			r.sortingOrder   = Math.Min( r.sortingOrder + 1, short.MaxValue );
-		}
-
-		public static bool Look_State( Sprite spr, uint batch_flags, MeshRenderer r, MaterialPropertyBlock p )
-		{
-			if( (s_materials == null) || (spr == null) )
-				return( false );
-
-			Command c;
-			int     order;
-
-			if( s_sprite_draws.TryGetValue( spr, out Sprite_Draw d ) )
-			{
-				c     = d.c;
-				order = d.order;
-			}
-			else
-			{
-				Draw_State( batch_flags, out int blend, out int zmode, out bool filter, out int mode );
-
-				Texture tex = spr.Get_Texture( 0 );
-
-				c           = new Command();
-				c.texture   = (tex != null) ? tex.Get_Texture() : null;
-				c.glow      = (tex != null) ? tex.Get_Glow_Buffer() : -1;
-				c.colour    = Color.white;
-				c.pass      = (blend * 3) + zmode;
-				c.sampler   = (filter ? 3 : 0) + mode;
-				c.clip      = new Vector4( -1, 0, 0, 0 );
-				order       = 0;
-			}
-
-			r.sharedMaterial = s_materials[ c.pass ];
-			r.sortingOrder   = Math.Min( Sheet_Order( spr, order ), short.MaxValue );
-
-			s_look_sprites.Add( spr );
-
-			Set_Props( p, c, null );
-			p.SetFloat( ID_World, 1.0f );
-			r.SetPropertyBlock( p );
-
-			return( true );
 		}
 
 		// ----------------------------------------------------------------------------------------------------------

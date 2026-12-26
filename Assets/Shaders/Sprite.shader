@@ -40,7 +40,6 @@ Shader "Iridium/Sprite"
 		_ZTest     ( "Z Test", Float ) = 8
 		_ZWrite    ( "Z Write", Float ) = 0
 		_World     ( "Game world draw", Float ) = 0
-		_ShadowDepth ( "Shadow depth", Float ) = 0
 	}
 
 	SubShader
@@ -72,7 +71,6 @@ Shader "Iridium/Sprite"
 			float3   _JOrigin;				// Unity position of the JEng space origin (screen centre; z the screen's depth)
 			float    _World;				// 1 = drawn in the game world (Phase 5): real depth, C++ pixel position from
 										// where the camera sees the vertex
-			float    _ShadowDepth;			// game world shadow draws: their JEng depth; 0 for every other draw
 			float4   _TileMap;				// Tilemap draws: xy scale, zw offset from Tilemap local units to the C++ section's
 										// vertex space (pixels); x = 0 for every other draw
 
@@ -150,20 +148,6 @@ Shader "Iridium/Sprite"
 					ndc.y *= _ProjectionParams.x;
 
 					j = ndc * (_JSpace.zw * 0.5f);
-
-					// A shadow falls only on what has written depth (tile layers, assembly bodies), wherever that
-					// stands in the world: it is drawn just in front of the far plane, in the order of its JEng
-					// depth, and its test passes where something nearer is in the depth buffer
-					if( _ShadowDepth > 0.0f )
-					{
-						float far = _ShadowDepth * 0.0001f;
-
-						#if UNITY_REVERSED_Z
-							output.position.z = far * output.position.w;
-						#else
-							output.position.z = (1.0f - far) * output.position.w;
-						#endif
-					}
 				}
 				else
 				{

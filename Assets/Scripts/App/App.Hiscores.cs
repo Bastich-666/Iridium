@@ -20,7 +20,7 @@ namespace Iridium
 	public partial class App
 	{
 		// Refactor Phase 6: the hiscore table and the name entry on the UI
-		UI_View m_table_view, m_entry_view;
+		UI_Sheets m_table_view, m_entry_view;
 
 		// The foot of the header art (HiScore_Top, 180 of 1080 lines), 0..1 down the screen
 		const float HISCORE_HEADER_FOOT = 180.0f / 1080.0f;
@@ -63,15 +63,16 @@ namespace Iridium
 
 			Render_Logo( new v2d(0.5f, 0.5f), RGBA.WHITE );
 
-			Sprite gfx = m_gfx[ GFX_Black ];
-			int    f   = gfx.Add_Frame();
+			// The dim, the header art, the column titles and the rows are on the UI, over the video and logo
+			UI_Sheets view = Show_View( ref m_table_view );
+
+			view.Layers( m_gfx[ GFX_Black ], m_gfx[ GFX_High_Score_Top ], m_font );
+
+			UI_Quads rows = view.Layer( m_font );
+
 			RGBA   clr = new RGBA(1,1,1,0.75f);
-			gfx.Set_Frame( f, 0, new v2d(0.0f,0.0f), new v2d( 1.0f, 1.0f), 0.0f, clr, S_Left|S_Top );
-
-			// Refactor Phase 6: the dim and the table on the UI, over the video and logo
-			UI_View view = Show_View( ref m_table_view );
-
-			view.Next_Batch().Set( m_gfx[ GFX_Black ], S_Alpha|S_Filter|S_Clear );
+			view.Image( m_gfx[ GFX_Black ], 0, new v2d(0.0f,0.0f), new v2d( 1.0f, 1.0f), 0.0f, clr, S_Left|S_Top );
+			view.Image( m_gfx[ GFX_High_Score_Top ], 0, new v2d(0.5f,0.0f), new v2d(1.0f, -1.0f), 0.0f, RGBA.WHITE, S_Centre|S_Top );
 
 
 			// Foreground
@@ -95,56 +96,56 @@ namespace Iridium
 			switch( m_mode )
 			{
 				case C_Hiscores_Normal:
-					m_font.String( new v2d(0.0f,  0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Normal mode" );
-					m_font.String( new v2d(0.65f, 0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Scores" );
+					view.Text( m_font, new v2d(0.0f,  0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Normal mode" );
+					view.Text( m_font, new v2d(0.65f, 0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Scores" );
 					tid = HTable.HT_Easy;
 					break;
 
 				case C_Hiscores_Hard:
-					m_font.String( new v2d(0.0f,  0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Hard mode" );
-					m_font.String( new v2d(0.65f, 0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Scores" );
+					view.Text( m_font, new v2d(0.0f,  0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Hard mode" );
+					view.Text( m_font, new v2d(0.65f, 0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Scores" );
 					tid = HTable.HT_Normal;
 					break;
 
 				case C_Hiscores_Nightmare:
-					m_font.String( new v2d(0.0f,  0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Nightmare mode" );
-					m_font.String( new v2d(0.65f, 0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Scores" );
+					view.Text( m_font, new v2d(0.0f,  0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Nightmare mode" );
+					view.Text( m_font, new v2d(0.65f, 0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Scores" );
 					tid = HTable.HT_Hard;
 					break;
 
 				case C_Hiscores_Speed_1:
-					m_font.String( new v2d(0.0f,  0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Level 1" );
-					m_font.String( new v2d(0.65f, 0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Speed run" );
+					view.Text( m_font, new v2d(0.0f,  0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Level 1" );
+					view.Text( m_font, new v2d(0.65f, 0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Speed run" );
 					tid = HTable.HT_Speedrun_1;
 					break;
 
 				case C_Hiscores_Speed_2:
-					m_font.String( new v2d(0.0f,  0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Level 2" );
-					m_font.String( new v2d(0.65f, 0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Speed run" );
+					view.Text( m_font, new v2d(0.0f,  0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Level 2" );
+					view.Text( m_font, new v2d(0.65f, 0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Speed run" );
 					tid = HTable.HT_Speedrun_2;
 					break;
 
 				case C_Hiscores_Speed_3:
-					m_font.String( new v2d(0.0f,  0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Level 3" );
-					m_font.String( new v2d(0.65f, 0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Speed run" );
+					view.Text( m_font, new v2d(0.0f,  0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Level 3" );
+					view.Text( m_font, new v2d(0.65f, 0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Speed run" );
 					tid = HTable.HT_Speedrun_3;
 					break;
 
 				case C_Hiscores_Speed_4:
-					m_font.String( new v2d(0.0f,  0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Level 4" );
-					m_font.String( new v2d(0.65f, 0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Speed run" );
+					view.Text( m_font, new v2d(0.0f,  0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Level 4" );
+					view.Text( m_font, new v2d(0.65f, 0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Speed run" );
 					tid = HTable.HT_Speedrun_4;
 					break;
 
 				case C_Hiscores_Speed_5:
-					m_font.String( new v2d(0.0f,  0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Level 5" );
-					m_font.String( new v2d(0.65f, 0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Speed run" );
+					view.Text( m_font, new v2d(0.0f,  0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Level 5" );
+					view.Text( m_font, new v2d(0.65f, 0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Speed run" );
 					tid = HTable.HT_Speedrun_5;
 					break;
 
 				case C_Hiscores_Speed_6:
-					m_font.String( new v2d(0.0f,  0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Level 6" );
-					m_font.String( new v2d(0.65f, 0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Speed run" );
+					view.Text( m_font, new v2d(0.0f,  0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Level 6" );
+					view.Text( m_font, new v2d(0.65f, 0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Speed run" );
 					tid = HTable.HT_Speedrun_6;
 					break;
 
@@ -161,35 +162,30 @@ namespace Iridium
 				case C_Hiscores_Hard:
 				case C_Hiscores_Nightmare:
 					txt = "Rank";
-					m_font.String( new v2d(0.0f, y), new v2d(0.1f, 0.05f), scl, clr, S_Right|S_Centre|S_Fixed_Width, txt );
+					view.Text( m_font, new v2d(0.0f, y), new v2d(0.1f, 0.05f), scl, clr, S_Right|S_Centre|S_Fixed_Width, txt );
 
 					txt = "Level";
-					m_font.String( new v2d(0.15f, y), new v2d(0.1f, 0.05f), scl, clr, S_Right|S_Centre|S_Fixed_Width, txt );
+					view.Text( m_font, new v2d(0.15f, y), new v2d(0.1f, 0.05f), scl, clr, S_Right|S_Centre|S_Fixed_Width, txt );
 
 					// Score
 					txt = "Score";
-					m_font.String( new v2d(0.35f, y), new v2d(0.25f, 0.05f), scl, clr, S_Right|S_Centre|S_Fixed_Width, txt );
+					view.Text( m_font, new v2d(0.35f, y), new v2d(0.25f, 0.05f), scl, clr, S_Right|S_Centre|S_Fixed_Width, txt );
 					break;
 
 				default:
 					txt = "Rank";
-					m_font.String( new v2d(0.0f, y), new v2d(0.1f, 0.05f), scl, clr, S_Right|S_Centre|S_Fixed_Width, txt );
+					view.Text( m_font, new v2d(0.0f, y), new v2d(0.1f, 0.05f), scl, clr, S_Right|S_Centre|S_Fixed_Width, txt );
 
 					txt = "Time";
-					m_font.String( new v2d(0.1f, y), new v2d(0.6f, 0.05f), scl, clr, S_Centre|S_Fixed_Width, txt );
+					view.Text( m_font, new v2d(0.1f, y), new v2d(0.6f, 0.05f), scl, clr, S_Centre|S_Fixed_Width, txt );
 					break;
 			}
 
 			txt = "Name";
-			m_font.String( new v2d(0.65f, y), new v2d(0.3f, 0.05f), scl, clr, S_Left|S_Centre, txt );
-
-			view.Next_Batch().Set( m_gfx[ GFX_High_Score_Top ], S_Alpha|S_Filter );
-			view.Next_Batch().Set( m_font,                       S_Alpha|S_Filter|S_Clear );
-
+			view.Text( m_font, new v2d(0.65f, y), new v2d(0.3f, 0.05f), scl, clr, S_Left|S_Centre, txt );
 
 			h   = 0.08f;
 			scl = 0.07f;
-			gfx = m_gfx[ GFX_High_Score_Hilight ];
 			clr = RGBA.WHITE;
 
 			for( i=0; i<MAX_HISCORES; i++ )
@@ -210,7 +206,7 @@ namespace Iridium
 						case C_Hiscores_Nightmare:
 							// Rank
 							txt = (i+1).ToString();
-							m_font.String( new v2d(0.0f, y), new v2d(0.12f, 0.05f), scl, clr, S_Centre, txt );
+							rows.Text( m_font, new v2d(0.0f, y), new v2d(0.12f, 0.05f), scl, clr, S_Centre, txt );
 
 							// Level
 							l = (int)(data.info & 255);
@@ -227,7 +223,7 @@ namespace Iridium
 							{
 								txt = "-:-";
 							}
-							m_font.String( new v2d(0.15f, y), new v2d(0.1f, 0.05f), scl, clr, S_Right|S_Centre|S_Fixed_Width, txt );
+							rows.Text( m_font, new v2d(0.15f, y), new v2d(0.1f, 0.05f), scl, clr, S_Right|S_Centre|S_Fixed_Width, txt );
 
 							// Score
 							v  = data.value;
@@ -239,13 +235,13 @@ namespace Iridium
 							else
 								txt = ((int)v).ToString();
 
-							m_font.String( new v2d(0.35f, y), new v2d(0.25f, 0.05f), scl, clr, S_Right|S_Centre|S_Fixed_Width, txt );
+							rows.Text( m_font, new v2d(0.35f, y), new v2d(0.25f, 0.05f), scl, clr, S_Right|S_Centre|S_Fixed_Width, txt );
 							break;
 
 						default:
 							// Rank
 							txt = (i+1).ToString();
-							m_font.String( new v2d(0.0f, y), new v2d(0.12f, 0.05f), scl, clr, S_Centre, txt );
+							rows.Text( m_font, new v2d(0.0f, y), new v2d(0.12f, 0.05f), scl, clr, S_Centre, txt );
 
 							// Time
 							v  = data.value;
@@ -258,19 +254,19 @@ namespace Iridium
 
 							// "% 3d:%02d:%02d"
 							txt = (" " + (int)m).PadLeft( 3 ) + ":" + ((int)s).ToString( "D2" ) + ":" + ((int)t).ToString( "D2" );
-							m_font.String( new v2d(0.1f, y), new v2d(0.5f, 0.05f), scl, clr, S_Centre|S_Fixed_Width, txt );
+							rows.Text( m_font, new v2d(0.1f, y), new v2d(0.5f, 0.05f), scl, clr, S_Centre|S_Fixed_Width, txt );
 							break;
 					}
 
 					// Name
-					m_font.String( new v2d(0.63f, y), new v2d(0.3f, 0.05f), scl, clr, S_Left|S_Centre, data.name );
+					rows.Text( m_font, new v2d(0.63f, y), new v2d(0.3f, 0.05f), scl, clr, S_Left|S_Centre, data.name );
 				}
 			}
 
 			// ORIGINAL BUG (fixed, James, 2026-12-25): the original sets a clip rectangle here to keep scrolled rows off
 			// the header, but its sprite shader has the clip commented out, so they were drawn over it. The rows are cut
 			// off at the foot of the header art
-			view.Next_Batch().Set( m_font, S_Alpha|S_Filter|S_Clear, 0, RGBA.WHITE, HISCORE_HEADER_FOOT );
+			rows.Clip_Top( HISCORE_HEADER_FOOT );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -505,14 +501,12 @@ namespace Iridium
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public void Render_Name_Entry()
 		{
-			Sprite     spr;
 			string     txt, tmp;
 			float      scl;
 			RGBA       clr;
 			uint       i, n, b, j, m, bc;
 			v2d        p;
 			letter_def l;
-			int        f;
 
 			// Background
 			m_video.Render();
@@ -528,11 +522,16 @@ namespace Iridium
 			m_gfx[ GFX_Explosion ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Addition|S_Filter|S_Clear );
 			m_gfx[ GFX_Shockwave ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Addition|S_Filter|S_Clear );
 
+			// The key highlight and the text are on the UI
+			UI_Sheets view = Show_View( ref m_entry_view );
+
+			view.Layers( m_gfx[ GFX_Name_Entry_L1 ], m_gfx[ GFX_Name_Entry_L3 ], m_font );
+
 			// Title
 			scl = 0.065f;
 			clr = RGBA.WHITE;
 
-			m_font.String( new v2d(0.11f, 0.04f), new v2d(0.75f, 0.12f), scl, clr, S_Centre, "Congratulations" );
+			view.Text( m_font, new v2d(0.11f, 0.04f), new v2d(0.75f, 0.12f), scl, clr, S_Centre, "Congratulations" );
 
 			if( m_gmode == GM_Speed )
 			{
@@ -584,7 +583,7 @@ namespace Iridium
 			}
 
 			scl = 0.04f;
-			m_font.String( new v2d(0.11f, 0.1f), new v2d(0.75f, 0.12f), scl, clr, S_Centre, txt );
+			view.Text( m_font, new v2d(0.11f, 0.1f), new v2d(0.75f, 0.12f), scl, clr, S_Centre, txt );
 
 			// Letter grid
 			scl = 0.065f;
@@ -597,30 +596,19 @@ namespace Iridium
 
 				if( i == m_hisc_idx )
 				{
-					spr = app.m_gfx[ l.gidx ];
-
-					f = spr.Add_Frame();
-					spr.Set_Frame( f, 0, p + (l.size * 0.5f), (l.size * 1.25f), 0.0f, RGBA.WHITE, S_Centre );
+					view.Image( app.m_gfx[ l.gidx ], 0, p + (l.size * 0.5f), (l.size * 1.25f), 0.0f, RGBA.WHITE );
 				}
 
 				txt = ((char)l.code).ToString();
 
-				m_font.String( p, l.size, scl, clr, S_Centre, txt );
+				view.Text( m_font, p, l.size, scl, clr, S_Centre, txt );
 			}
 
 			// Current name
 			scl = 0.125f;
 			clr = RGBA.WHITE;
 
-			// Refactor Phase 6: the key highlight and the text on the UI
-			UI_View view = Show_View( ref m_entry_view );
-
-			view.Next_Batch().Set( m_gfx[ GFX_Name_Entry_L1 ], S_Alpha|S_Filter|S_Clear );
-			view.Next_Batch().Set( m_gfx[ GFX_Name_Entry_L3 ], S_Alpha|S_Filter|S_Clear );
-
-			m_font.String( new v2d(0.11f, 0.82f), new v2d(0.75f, 0.12f), scl, clr, S_Centre, m_hisc_name );
-
-			view.Next_Batch().Set( m_font, S_Alpha|S_Filter|S_Clear );
+			view.Text( m_font, new v2d(0.11f, 0.82f), new v2d(0.75f, 0.12f), scl, clr, S_Centre, m_hisc_name );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

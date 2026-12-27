@@ -190,7 +190,6 @@ namespace Iridium
 
 			m_gfx[ GFX_Title                 ]?.Set_Frame( 0, 0, new v2d(0,0), new v2d(0.8f, -1.0f), 0.0f, RGBA.WHITE, S_Centre );
 			m_gfx[ GFX_Name_Entry_Background ]?.Set_Frame( 0, 0, centre, full, 0.0f, RGBA.WHITE, S_Centre );
-			m_gfx[ GFX_High_Score_Top        ]?.Set_Frame( 0, 0, new v2d(0.5f,0.0f), new v2d(1.0f, -1.0f), 0.0f, RGBA.WHITE, S_Centre|S_Top );
 			m_gfx[ GFX_Preview_Bkg           ]?.Set_Frame( 0, 0, centre, full, 0.0f, RGBA.WHITE, S_Centre );
 			m_gfx[ GFX_Shop_Bkg              ]?.Set_Frame( 0, 0, centre, full, 0.0f, RGBA.WHITE, S_Centre );
 
@@ -934,8 +933,6 @@ namespace Iridium
 					Render_Game( window );
 					Render_HUD();
 
-					m_menu.Render();
-
 					Draw_Menu();
 					break;
 
@@ -1322,8 +1319,6 @@ namespace Iridium
 			m_gfx[ GFX_Name_Entry_L3           ] = Load_GFX( GFX_Name_Entry_L3 );
 
 			m_gfx[ GFX_High_Score_Top          ] = Load_GFX( GFX_High_Score_Top );
-			m_gfx[ GFX_High_Score_Top          ].Add_Frame();
-			m_gfx[ GFX_High_Score_Top          ].Set_Frame( 0, 0, new v2d(0.5f,0.0f), new v2d(1.0f, -1.0f), 0.0f, RGBA.WHITE, S_Centre|S_Top );
 			m_gfx[ GFX_High_Score_Hilight      ] = Load_GFX( GFX_High_Score_Hilight );
 
 			m_gfx[ GFX_Bonus                   ] = Load_GFX( GFX_Bonus );

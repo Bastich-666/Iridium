@@ -1049,18 +1049,18 @@ namespace Iridium
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		// Refactor Phase 6: the menus and pause menu on the UI, with the page arrows and the splash fade, which
 		// are drawn over them
-		UI_View m_menu_view, m_arrow_view, m_splash_view;
+		UI_Sheets m_menu_view;
+		UI_View   m_arrow_view, m_splash_view;
 
-		// What m_menu.Render has laid out, in the order the batches were drawn
+		// The menu, a sheet's frames over those of the ones before it
 		void Draw_Menu()
 		{
-			UI_View view = Show_View( ref m_menu_view );
+			UI_Sheets ui = Show_View( ref m_menu_view );
 
-			view.Next_Batch().Set( m_gfx[ GFX_Menu_Background   ], S_Alpha|S_Filter|S_Clear );
-			view.Next_Batch().Set( m_gfx[ GFX_Menu_Buttons      ], S_Alpha|S_Filter|S_Clear );
-			view.Next_Batch().Set( m_gfx[ GFX_Menu_Buttons_Wide ], S_Alpha|S_Filter|S_Clear );
-			view.Next_Batch().Set( m_gfx[ GFX_Menu_Value        ], S_Alpha|S_Filter|S_Clear );
-			view.Next_Batch().Set( m_menu_font,                    S_Alpha|S_Filter|S_Clear );
+			ui.Layers( m_gfx[ GFX_Menu_Background ], m_gfx[ GFX_Menu_Buttons ], m_gfx[ GFX_Menu_Buttons_Wide ],
+			           m_gfx[ GFX_Menu_Value ], m_menu_font );
+
+			m_menu.Render( ui );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -1198,8 +1198,6 @@ namespace Iridium
 				Render_Logo( new v2d(0.5f, -0.2f), RGBA.WHITE );
 			else
 				Render_Logo( new v2d(0.5f, 0.2f), RGBA.WHITE );
-
-			m_menu.Render();
 
 			Draw_Menu();
 

@@ -21,30 +21,32 @@ namespace Iridium
 		// ==========================================================================================================
 		// Shop
 		// ==========================================================================================================
-		UI_View m_shop_view;
+		UI_Sheets m_shop_view;
 
 		public void Render_Shop( Game_Window window )
 		{
 			float   yp, h;
 			uint    j, cost, i, lp, lu, ul;
-			int     f;
 			string  buf = "";
 			Upgrade u;
-			Sprite  s;
 			UOption o;
 			RGBA    clr;
 			SData   sd;
 
 
+			// The menu, the upgrade or save details and their text are on the UI, a sheet's frames over those of
+			// the ones before it
+			UI_Sheets ui = Show_View( ref m_shop_view );
+
+			ui.Layers( m_gfx[ GFX_Ugd_Icons ], m_gfx[ GFX_Menu_Background ], m_gfx[ GFX_Menu_Buttons ],
+			           m_gfx[ GFX_Shop_Levels ], m_gfx[ GFX_Menu_Value ], m_font, m_menu_font );
+
 			// Menu
-			m_menu.Render();
+			m_menu.Render( ui );
 
 			// Background
 			m_gfx[ GFX_Shop_Bkg ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter );
 			Render_Logo( new v2d(0.5f, 0.2f), RGBA.WHITE );
-
-			// Refactor Phase 6: the rest of the shop is on the UI
-			UI_View shop_view = Show_View( ref m_shop_view );
 
 			// Colour
 			clr = RGBA.WHITE;
@@ -61,11 +63,9 @@ namespace Iridium
 			{
 				// Upgrade title and graphic
 				u  = m_player.m_upgrades.m_upgrade[ m_shop_sel ];
-				s  = m_gfx[ GFX_Ugd_Icons ];
 
-				f = s.Add_Frame();
-				s.Set_Frame( f, (int)m_shop_sel, new v2d(0.6f,0.59f), new v2d(0.35f,-1.0f), 0.0f, clr, S_Centre );
-				m_font.String( new v2d(0.44f, 0.4f), new v2d(0.56f, 0.1f), 0.065f, clr, S_Base|S_Left, u.m_name );
+				ui.Image( m_gfx[ GFX_Ugd_Icons ], (int)m_shop_sel, new v2d(0.6f,0.59f), new v2d(0.35f,-1.0f), 0.0f, clr );
+				ui.Text( m_font, new v2d(0.44f, 0.4f), new v2d(0.56f, 0.1f), 0.065f, clr, S_Base|S_Left, u.m_name );
 
 				// Cost for next level of upgrade
 				lp   = (uint)(m_player.m_level >> 2);
@@ -84,11 +84,11 @@ namespace Iridium
 
 				if( (u.m_type == UT_Forward_Fire) && (plasma || lasers) )
 				{
-					m_font.String( new v2d(0.7f, 0.625f), new v2d(0.3f, 0.1f), 0.15f, clr, S_Base|S_Centre|S_Format, "|c000255000Na" );
+					ui.Text( m_font, new v2d(0.7f, 0.625f), new v2d(0.3f, 0.1f), 0.15f, clr, S_Base|S_Centre|S_Format, "|c000255000Na" );
 				}
 				else if( (u.m_type == UT_Plasma) && lasers )
 				{
-					m_font.String( new v2d(0.7f, 0.625f), new v2d(0.3f, 0.1f), 0.15f, clr, S_Base|S_Centre|S_Format, "|c000255000Na" );
+					ui.Text( m_font, new v2d(0.7f, 0.625f), new v2d(0.3f, 0.1f), 0.15f, clr, S_Base|S_Centre|S_Format, "|c000255000Na" );
 				}
 				else
 				{
@@ -113,25 +113,21 @@ namespace Iridium
 								buf = "|c255050050" + (int)cost;
 							}
 
-							m_font.String( new v2d(0.7f, 0.49f), new v2d(0.3f, 0.1f), 0.05f, clr, S_Base|S_Centre|S_Format, "Upgrade Cost" );
+							ui.Text( m_font, new v2d(0.7f, 0.49f), new v2d(0.3f, 0.1f), 0.05f, clr, S_Base|S_Centre|S_Format, "Upgrade Cost" );
 
 							buf = "|c" + ((cost<=m_player.Get_Cash())?"050255050":"255050050") + (int)cost;
-							m_font.String( new v2d(0.7f, 0.55f), new v2d(0.3f, 0.1f), 0.05f, clr, S_Base|S_Centre|S_Format, buf );
+							ui.Text( m_font, new v2d(0.7f, 0.55f), new v2d(0.3f, 0.1f), 0.05f, clr, S_Base|S_Centre|S_Format, buf );
 
-							s = m_gfx[ GFX_Shop_Levels ];
-							f = s.Add_Frame();
-							s.Set_Frame( f, (int)lu, new v2d(0.85f,0.65f), new v2d(0.15f,-1.0f), 0.0f, clr, S_Centre );
+							ui.Image( m_gfx[ GFX_Shop_Levels ], (int)lu, new v2d(0.85f,0.65f), new v2d(0.15f,-1.0f), 0.0f, clr );
 						}
 
 						// Full power
 						else
 						{
 							buf = "Fully Loaded";
-							m_font.String( new v2d(0.7f, 0.52f), new v2d(0.3f, 0.1f), 0.05f, clr, S_Base|S_Centre, buf );
+							ui.Text( m_font, new v2d(0.7f, 0.52f), new v2d(0.3f, 0.1f), 0.05f, clr, S_Base|S_Centre, buf );
 
-							s = m_gfx[ GFX_Shop_Levels ];
-							f = s.Add_Frame();
-							s.Set_Frame( f, 3, new v2d(0.85f,0.6f), new v2d(0.15f,-1.0f), 0.0f, clr, S_Centre );
+							ui.Image( m_gfx[ GFX_Shop_Levels ], 3, new v2d(0.85f,0.6f), new v2d(0.15f,-1.0f), 0.0f, clr );
 						}
 					}
 					else
@@ -139,43 +135,37 @@ namespace Iridium
 						if( lu == u.m_max )
 						{
 							buf = "Fully Loaded";
-							m_font.String( new v2d(0.7f, 0.52f), new v2d(0.3f, 0.1f), 0.05f, clr, S_Base|S_Centre, buf );
+							ui.Text( m_font, new v2d(0.7f, 0.52f), new v2d(0.3f, 0.1f), 0.05f, clr, S_Base|S_Centre, buf );
 
-							s = m_gfx[ GFX_Shop_Levels ];
-							f = s.Add_Frame();
-							s.Set_Frame( f, 3, new v2d(0.85f,0.6f), new v2d(0.15f,-1.0f), 0.0f, clr, S_Centre );
+							ui.Image( m_gfx[ GFX_Shop_Levels ], 3, new v2d(0.85f,0.6f), new v2d(0.15f,-1.0f), 0.0f, clr );
 						}
 						else
 						{
-							m_font.String( new v2d(0.7f, 0.49f), new v2d(0.3f, 0.1f), 0.05f, clr, S_Base|S_Centre|S_Format, "Unavailable" );
+							ui.Text( m_font, new v2d(0.7f, 0.49f), new v2d(0.3f, 0.1f), 0.05f, clr, S_Base|S_Centre|S_Format, "Unavailable" );
 
 							buf = "|c255050000Current Level";
-							m_font.String( new v2d(0.7f, 0.55f), new v2d(0.3f, 0.1f), 0.05f, clr, S_Base|S_Centre|S_Format, buf );
+							ui.Text( m_font, new v2d(0.7f, 0.55f), new v2d(0.3f, 0.1f), 0.05f, clr, S_Base|S_Centre|S_Format, buf );
 
-							s = m_gfx[ GFX_Shop_Levels ];
-							f = s.Add_Frame();
-							s.Set_Frame( f, (int)lu, new v2d(0.85f,0.65f), new v2d(0.15f,-1.0f), 0.0f, clr, S_Centre );
+							ui.Image( m_gfx[ GFX_Shop_Levels ], (int)lu, new v2d(0.85f,0.65f), new v2d(0.15f,-1.0f), 0.0f, clr );
 						}
 					}
 				}
 
 				// Description
-				m_font.String( new v2d(0.44f, 0.8f), new v2d(0.56f, 0.05f), 0.06f, clr, S_Base|S_Left, "Description" );
+				ui.Text( m_font, new v2d(0.44f, 0.8f), new v2d(0.56f, 0.05f), 0.06f, clr, S_Base|S_Left, "Description" );
 				yp = 0.85f;
 				h  = 0.045f;
 				for( j=0; j<u.m_desc_count; j++ )
 				{
-					m_font.String( new v2d(0.44f, yp),  new v2d(1.0f, h), 0.04f, clr,  S_Base|S_Left, u.m_desc[j] );
+					ui.Text( m_font, new v2d(0.44f, yp),  new v2d(1.0f, h), 0.04f, clr,  S_Base|S_Left, u.m_desc[j] );
 					yp+=h;
 				}
-
-				shop_view.Next_Batch().Set( m_gfx[ GFX_Ugd_Icons ], S_Alpha|S_Filter|S_Clear );
 			}
 
 			// Save progress info
 			else
 			{
-				m_font.String( new v2d(0.44f, 0.4f), new v2d(0.56f, 0.1f), 0.065f, clr, S_Base|S_Left, "Save Details" );
+				ui.Text( m_font, new v2d(0.44f, 0.4f), new v2d(0.56f, 0.1f), 0.065f, clr, S_Base|S_Left, "Save Details" );
 
 				i = m_menu.m_groups[ m_menu.m_index ].m_index;
 
@@ -192,77 +182,70 @@ namespace Iridium
 						{
 							yp = 0.5f;
 							h  = 0.0675f;
-							m_font.String( new v2d(0.44f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, "Mode" );
+							ui.Text( m_font, new v2d(0.44f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, "Mode" );
 							buf = "|c255255000" + "Speed run";
-							m_font.String( new v2d(0.64f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, buf );
+							ui.Text( m_font, new v2d(0.64f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, buf );
 						}
 						else
 						{
 							yp = 0.485f;
 							h  = 0.045f;
 
-							m_font.String( new v2d(0.44f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, "Mode" );
+							ui.Text( m_font, new v2d(0.44f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, "Mode" );
 							buf = "|c255255000" + "High score";
-							m_font.String( new v2d(0.64f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, buf );
+							ui.Text( m_font, new v2d(0.64f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, buf );
 							yp+=h;
 
-							m_font.String( new v2d(0.44f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, "Dificulty" );
+							ui.Text( m_font, new v2d(0.44f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, "Dificulty" );
 							switch( (GMode)sd.flags )
 							{
 								case GM_Easy:      buf = "|c255255000Normal";       break;
 								case GM_Normal:    buf = "|c255255000Hard";         break;
 								case GM_Hard:      buf = "|c255255000Nightmare";    break;
 							}
-							m_font.String( new v2d(0.64f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, buf );
+							ui.Text( m_font, new v2d(0.64f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, buf );
 						}
 						yp+=h;
 
-						m_font.String( new v2d(0.44f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, "Level" );
+						ui.Text( m_font, new v2d(0.44f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, "Level" );
 						buf = "|c255255000" + (((sd.level & 0xff)/4)+1);
-						m_font.String( new v2d(0.64f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, buf );
+						ui.Text( m_font, new v2d(0.64f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, buf );
 						yp+=h;
 
-						m_font.String( new v2d(0.44f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, "Lives" );
+						ui.Text( m_font, new v2d(0.44f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, "Lives" );
 						buf = "|c255255000" + sd.lives;
-						m_font.String( new v2d(0.64f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, buf );
+						ui.Text( m_font, new v2d(0.64f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, buf );
 						yp+=h;
 
-						m_font.String( new v2d(0.44f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, "Cash" );
+						ui.Text( m_font, new v2d(0.44f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, "Cash" );
 						buf = "|c255255000" + (int)sd.cash;
-						m_font.String( new v2d(0.64f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, buf );
+						ui.Text( m_font, new v2d(0.64f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, buf );
 						yp+=h;
 
 						if( sd.flags != (byte)GM_Speed )
 						{
-							m_font.String( new v2d(0.44f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, "Score" );
+							ui.Text( m_font, new v2d(0.44f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, "Score" );
 							buf = "|c255255000" + (int)sd.score;
-							m_font.String( new v2d(0.64f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, buf );
+							ui.Text( m_font, new v2d(0.64f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, buf );
 						}
 					}
 					else
 					{
 						yp = 0.505f;
 						h = 0.08f;
-						m_font.String( new v2d(0.44f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, "|c000255000Empty" );
+						ui.Text( m_font, new v2d(0.44f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, "|c000255000Empty" );
 					}
 				}
 
-				m_font.String( new v2d(0.44f, 0.8f), new v2d(0.56f, 0.05f), 0.06f, clr, S_Base|S_Left, "Description" );
+				ui.Text( m_font, new v2d(0.44f, 0.8f), new v2d(0.56f, 0.05f), 0.06f, clr, S_Base|S_Left, "Description" );
 				yp = 0.85f;
 				h  = 0.045f;
-				m_font.String( new v2d(0.44f, yp),  new v2d(1.0f, h), 0.04f, clr,  S_Base|S_Left, "Save your game progress" );
+				ui.Text( m_font, new v2d(0.44f, yp),  new v2d(1.0f, h), 0.04f, clr,  S_Base|S_Left, "Save your game progress" );
 				yp+=h;
-				m_font.String( new v2d(0.44f, yp),  new v2d(1.0f, h), 0.04f, clr,  S_Base|S_Left, "This including score, lives, money," );
+				ui.Text( m_font, new v2d(0.44f, yp),  new v2d(1.0f, h), 0.04f, clr,  S_Base|S_Left, "This including score, lives, money," );
 				yp+=h;
-				m_font.String( new v2d(0.44f, yp),  new v2d(1.0f, h), 0.04f, clr,  S_Base|S_Left, "credits and weapon configuration settings" );
+				ui.Text( m_font, new v2d(0.44f, yp),  new v2d(1.0f, h), 0.04f, clr,  S_Base|S_Left, "credits and weapon configuration settings" );
 			}
-
-			shop_view.Next_Batch().Set( m_gfx[ GFX_Menu_Background ], S_Alpha|S_Filter|S_Clear );
-			shop_view.Next_Batch().Set( m_gfx[ GFX_Menu_Buttons    ], S_Alpha|S_Filter|S_Clear );
-			shop_view.Next_Batch().Set( m_gfx[ GFX_Shop_Levels     ], S_Alpha|S_Filter|S_Clear );
-			shop_view.Next_Batch().Set( m_gfx[ GFX_Menu_Value      ], S_Alpha|S_Filter|S_Clear );
-			shop_view.Next_Batch().Set( m_font,                       S_Alpha|S_Filter|S_Clear );
-			shop_view.Next_Batch().Set( m_menu_font,                  S_Alpha|S_Filter|S_Clear );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

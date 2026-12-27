@@ -195,6 +195,37 @@ namespace Iridium
 			Text( font, p, scale, clr, flags, str );
 		}
 
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Nothing added so far is drawn above height top (0..1 down the screen): a corner above it slides down its
+		// side of the quad to it, taking its place in the texture with it. For upright quads (text), and one wholly
+		// above ends up with no height.
+		public void Clip_Top( float top )
+		{
+			for( int q=0; q<m_points.Count; q+=4 )
+			{
+				for( int i=q; i<q+4; i++ )
+				{
+					if( m_points[ i ].y >= top )
+						continue;
+
+					// The other end of this corner's side: the corner furthest down among those with its x
+					int low = i;
+
+					for( int j=q; j<q+4; j++ )
+					{
+						if( (Mathf.Abs( m_points[ j ].x - m_points[ i ].x ) < 0.00001f) && (m_points[ j ].y > m_points[ low ].y) )
+							low = j;
+					}
+
+					float span = m_points[ low ].y - m_points[ i ].y;
+					float t    = (span > 0.0f) ? Mathf.Clamp01( (top - m_points[ i ].y) / span ) : 0.0f;
+
+					m_uvs   [ i ] = Vector2.Lerp( m_uvs[ i ], m_uvs[ low ], t );
+					m_points[ i ] = new Vector2( m_points[ i ].x, top );
+				}
+			}
+		}
+
 		static byte Ch( string s, uint i )
 		{
 			return( (i < (uint)s.Length) ? (byte)s[ (int)i ] : (byte)0 );

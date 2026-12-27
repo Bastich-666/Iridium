@@ -67,7 +67,10 @@ The look and the bitmap font stay; gameplay stays identical (the replacements ar
     highlights and game over feed their own elements (`UI_Hud`, `UI_Quads`); `Sprite` is only read for cells and
     font metrics. Play check 0 differences; pictures differ only in blinking items; corners, texture coordinates
     and colours match the old sprite code in 4,509 test cases.
-  - [ ] 6b, menus, shop, hiscores, name entry.
+  - [x] 6b, menus, pause menu, shop, hiscores, name entry and the page arrows (2026-12-27; not yet play-tested):
+    each screen fills one element per sheet (`UI_Sheets`). Play check 0 differences; the screens are pixel for
+    pixel as before (the arrows blink on the wall clock). Left for 6c on these screens: their backgrounds, the
+    logo, the video, the name entry fireworks and the splash fade.
   - [ ] 6c, level intro, title, story, video, console, name entry fireworks.
 - [ ] **Stage 7, delete** `Sprite`, `Texture`, `Sprite_Shader`, `Render_Backend`, `UI_Batch`;
   ordinary URP cameras. Draw order becomes sorting layers here: until then the new

@@ -581,11 +581,11 @@ namespace Iridium
 		UI_View       m_intro_view, m_over_view;
 
 		// The view for this frame, emptied and put over those shown before it
-		static UI_View Show_View( ref UI_View view )
+		static T Show_View<T>( ref T view ) where T : UI_View, new()
 		{
 			if( (view == null) || (view.panel == null) )
 			{
-				view = new UI_View();
+				view = new T();
 
 				UI_Screen.Add( view );
 			}

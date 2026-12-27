@@ -125,9 +125,8 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public virtual void Render( bool selected, v2d pos )
+		public virtual void Render( bool selected, v2d pos, UI_Sheets ui )
 		{
-			int  f;
 			RGBA clr;
 			v2d  p, sz;
 
@@ -135,9 +134,8 @@ namespace Iridium
 
 			if( m_gfx != null )
 			{
-				f = m_gfx.Add_Frame();
 				p = pos - new v2d(m_offset,0.0f);
-				m_gfx.Set_Frame(f, (int)m_cell, p, new v2d(m_size.x, m_size.y*2.0f), 0.0f, RGBA.WHITE, S_Centre );
+				ui.Image( m_gfx, (int)m_cell, p, new v2d(m_size.x, m_size.y*2.0f), 0.0f, RGBA.WHITE );
 
 				m_osp = p;
 			}
@@ -145,10 +143,9 @@ namespace Iridium
 			if( m_value_gfx != null )
 			{
 				clr = selected ? RGBA.WHITE : new RGBA( 1.0f, 1.0f, 1.0f, 0.25f );
-				f = m_value_gfx.Add_Frame();
 				p = pos + new v2d( -m_offset, m_size.y * 0.25f );
 				sz = new v2d( m_size.x, m_size.y*0.25f );
-				m_value_gfx.Set_Frame(f, (int)m_value_cell, p, sz, 0.0f, clr, S_Centre );
+				ui.Image( m_value_gfx, (int)m_value_cell, p, sz, 0.0f, clr );
 			}
 
 			if( (m_font != null) && (m_text != null) )
@@ -156,7 +153,7 @@ namespace Iridium
 				clr = selected ? RGBA.WHITE : new RGBA( 1.0f, 1.0f, 1.0f, 0.5f );
 				p = pos - (m_size*0.5f);
 				p -= new v2d(m_offset*0.5f,0.0f);
-				m_font.String(p, m_size, m_scale, clr, S_Centre|S_Format, m_text);
+				ui.Text( m_font, p, m_size, m_scale, clr, S_Centre|S_Format, m_text );
 			}
 		}
 
@@ -371,26 +368,24 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Render( v2d pos )
+		public void Render( v2d pos, UI_Sheets ui )
 		{
-			int  f;
 			uint i;
 			v2d  p = pos + m_pos + (m_size*0.5f) - m_toffset;
 
 			if( m_gfx != null )
 			{
-				f = m_gfx.Add_Frame();
-				m_gfx.Set_Frame(f, (int)m_cell, p, m_size, 0.0f, RGBA.WHITE, S_Centre );
+				ui.Image( m_gfx, (int)m_cell, p, m_size, 0.0f, RGBA.WHITE );
 //				p.y += m_size.y;
 			}
 
 			if( m_font != null )
 			{
 				if( (m_title != null) && (m_scale > 0.0f) )
-					m_font.String(pos + m_pos - m_toffset, m_size, m_scale, RGBA.WHITE, S_Centre|S_Format, m_title);
+					ui.Text( m_font, pos + m_pos - m_toffset, m_size, m_scale, RGBA.WHITE, S_Centre|S_Format, m_title );
 
 				if( (m_sub_text != null) && (m_sub_scale > 0.0f) )
-					m_font.String(pos + m_pos - m_toffset + new v2d(0,m_scale*0.7f), m_size, m_sub_scale, RGBA.WHITE, S_Centre|S_Format, m_sub_text);
+					ui.Text( m_font, pos + m_pos - m_toffset + new v2d(0,m_scale*0.7f), m_size, m_sub_scale, RGBA.WHITE, S_Centre|S_Format, m_sub_text );
 			}
 
 			p = pos + m_pos + (m_size*0.5f) + new v2d(0, m_size.y);
@@ -399,7 +394,7 @@ namespace Iridium
 			{
 				if( m_items[ i ] != null )
 				{
-					m_items[ i ].Render( (i == m_index) ? true : false, p );
+					m_items[ i ].Render( (i == m_index) ? true : false, p, ui );
 
 					p.y += m_items[ i ].m_size.y;
 				}
@@ -585,7 +580,7 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Render()
+		public void Render( UI_Sheets ui )
 		{
 			App         app   = App.app;
 			Input_Devices       input = app.m_window.Get_Input();
@@ -659,7 +654,7 @@ namespace Iridium
 			}
 
 			if( m_index < MenuDefs.MAX_MENU_GROUPS )
-				mg.Render( m_off );
+				mg.Render( m_off, ui );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

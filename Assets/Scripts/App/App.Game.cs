@@ -999,34 +999,30 @@ namespace Iridium
 
 			if( t != 0 )
 			{
-				int    f;
-				Sprite spr = m_gfx[ GFX_Directions ];
+				Sprite   spr    = m_gfx[ GFX_Directions ];
+				UI_Quads arrows = Show_View( ref m_arrow_view ).Next_Quads();
+
+				arrows.Clear_Quads();
 
 				if( up )
 				{
-					f = spr.Add_Frame();
-					spr.Set_Frame( f, 0, new v2d(0.5f,0.0f), new v2d(0.05f, -1), 0.0f, RGBA.WHITE, S_Centre|S_Top );
+					arrows.Image( spr, 0, new v2d(0.5f,0.0f), new v2d(0.05f, -1), 0.0f, RGBA.WHITE, S_Centre|S_Top );
 				}
 
 				if( down )
 				{
-					f = spr.Add_Frame();
-					spr.Set_Frame( f, 2, new v2d(0.5f,1.0f), new v2d(0.05f, -1), 0.0f, RGBA.WHITE, S_Centre|S_Bottom );
+					arrows.Image( spr, 2, new v2d(0.5f,1.0f), new v2d(0.05f, -1), 0.0f, RGBA.WHITE, S_Centre|S_Bottom );
 				}
 
 				if( left )
 				{
-					f = spr.Add_Frame();
-					spr.Set_Frame( f, 3, new v2d(0.0f,0.5f), new v2d(0.05f, -1), 0.0f, RGBA.WHITE, S_Centre|S_Left );
+					arrows.Image( spr, 3, new v2d(0.0f,0.5f), new v2d(0.05f, -1), 0.0f, RGBA.WHITE, S_Centre|S_Left );
 				}
 
 				if( right )
 				{
-					f = spr.Add_Frame();
-					spr.Set_Frame( f, 1, new v2d(1.0f,0.5f), new v2d(0.05f, -1), 0.0f, RGBA.WHITE, S_Centre|S_Right );
+					arrows.Image( spr, 1, new v2d(1.0f,0.5f), new v2d(0.05f, -1), 0.0f, RGBA.WHITE, S_Centre|S_Right );
 				}
-
-				Show_View( ref m_arrow_view ).Next_Batch().Set( spr, S_Alpha|S_Filter|S_Clear );
 			}
 		}
 

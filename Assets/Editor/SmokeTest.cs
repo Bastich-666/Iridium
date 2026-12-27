@@ -524,7 +524,7 @@ namespace Iridium.EditorTools
 			{
 				Thread.Sleep( 10 );
 				Timer.Update();
-				app.m_menu.Render();
+				app.m_menu.Render( new UI_Sheets() );		// moves the slide on; drawn nowhere
 			}
 		}
 

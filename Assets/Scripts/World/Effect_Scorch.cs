@@ -2,7 +2,7 @@
 // Enhancement (James, 2026-12-23): scorch marks on the rock near a blast, after Thrusters 2's Scorch. A ragged
 // dark patch that glows orange for a moment, holds, and fades away.
 //
-// The marks are not objects: they are a few points handed to Iridium/Sprite, which darkens the pixels of the tile
+// The marks are not objects: they are a few points handed to Iridium/Tile, which darkens the pixels of the tile
 // layers within them. So a mark only ever shows on rock, scrolls with it, and never marks ships or open space.
 // Each is fixed in the game world at the depth of what blew up, so only the layer at that depth takes it.
 // Look only: nothing in the game reads them.

@@ -181,7 +181,6 @@ namespace Iridium
 				spr = obj.m_gfx[ idx ];
 
 				Render_Backend.Mark( spr, false );
-				spr.Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clamp|S_Clear );
 			}
 		}
 

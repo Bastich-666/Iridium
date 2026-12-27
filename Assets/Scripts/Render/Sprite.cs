@@ -1,20 +1,11 @@
 // --------------------------------------------------------------------------------------------------------------
-// The sprite drawing API (from JEng5 Sprite.cpp / Sprite.h; part of the render code since refactor Phase 8)
-//
-// The D3D11 dynamic vertex buffer is a CPU array (m_vbuffer). Render() does not draw straight away:
-// it records a draw (matrix, texture, states and the first m_count quads) with Render_Backend, which turns the
-// frame's draws into Unity renderers in the same order at the end of the update.
-//
-// Note: the C++ Lock() maps the vertex buffer with D3D11_MAP_WRITE_DISCARD, so frames written before
-// an earlier Render() are formally undefined after the next Lock(). The CPU array here keeps them,
-// which is what drivers normally gave in practice.
+// A sprite sheet's data (from JEng5 Sprite.cpp / Sprite.h): its textures, its cells, a font's metrics and the most
+// pictures of it that are shown at once. Unity renderers do the drawing (Object_Picture, Effect_Looks, UI_Quads,
+// Screen_Pictures).
 //
 // Original: J-Eng-5 (c) J.S.Roberts 2002 - 2019
 // --------------------------------------------------------------------------------------------------------------
 
-using System;
-using System.Runtime.InteropServices;
-using UnityEngine;
 using static Iridium.SpriteDefs;
 
 namespace Iridium
@@ -87,17 +78,6 @@ namespace Iridium
 		}
 	}
 
-	// Vertex layout (Render_Backend copies it into each draw's mesh)
-	[StructLayout( LayoutKind.Sequential )]
-	public struct Sprite_VType
-	{
-		public float px, py, pz;
-		public float u, v;
-		public float r, g, b, a;
-
-		public const int Stride = 9 * 4;
-	}
-
 	// ==============================================================================================================
 	public partial class Sprite
 	{
@@ -106,9 +86,7 @@ namespace Iridium
 		string          m_sprite_name;
 
 		public string Name => m_sprite_name;
-		int             m_count, m_max_frame;
-
-		internal Sprite_VType[] m_vbuffer;
+		int             m_max_frame;		// -1: the sheet sets none
 
 		int             m_num_textures;
 		Texture[]       m_textures;
@@ -123,11 +101,7 @@ namespace Iridium
 		                m_widest,
 		                m_fixed_width;
 
-		int             m_cb_max, m_cb_count;
-
-		v3d[]           m_rect = new v3d[ 4 ];
-
-		uint            m_flags;
+		int             m_cb_max;
 
 		// --------------------------------------------------------------------------------------------------------------
 		public Sprite( Game_Window window )
@@ -136,10 +110,7 @@ namespace Iridium
 
 			m_sprite_name     = null;
 
-			m_max_frame       = 0;
-			m_count           = 0;
-
-			m_vbuffer         = null;
+			m_max_frame       = -1;
 
 			m_num_textures    = 0;
 			m_textures        = null;
@@ -154,8 +125,7 @@ namespace Iridium
 			m_widest          = 0.0f;
 			m_fixed_width     = -1.0f;
 
-			m_cb_max          =
-			m_cb_count        = 0;
+			m_cb_max          = 0;
 		}
 
 		// --------------------------------------------------------------------------------------------------------------
@@ -164,9 +134,6 @@ namespace Iridium
 		public bool Allocate_Frames( int num )
 		{
 			m_max_frame = num;
-
-			// Initialize vertex array to zeros at first.
-			m_vbuffer = new Sprite_VType[ num * 4 ];
 
 			return( true );
 		}
@@ -222,8 +189,7 @@ namespace Iridium
 		// CBuffer instancing is not used by Iridium (no .spr sets cbi_size)
 		public bool Allocate_CBInstance( int num )
 		{
-			m_cb_max   = num;
-			m_cb_count = 0;
+			m_cb_max = num;
 
 			return( true );
 		}
@@ -231,31 +197,6 @@ namespace Iridium
 		// --------------------------------------------------------------------------------------------------------------
 		// Setup
 		// --------------------------------------------------------------------------------------------------------------
-		public void Set_Texture( int index, Texture texture )
-		{
-			if( (m_textures != null) && (index < m_num_textures) )
-				m_textures[ index ] = texture;
-		}
-
-		public void Set_Lightmap( Texture texture )
-		{
-			if( texture != null )
-			{
-				Sprite_Shader.Set_Pixel_Shader( Spr_PShaders.SPS_Lightmap );
-				Sprite_Shader.Set_Lightmap( texture );
-			}
-			else
-			{
-				Sprite_Shader.Set_Pixel_Shader( Spr_PShaders.SPS_Normal );
-				Sprite_Shader.Set_Lightmap( null );
-			}
-		}
-
-		public void Set_Mask( Texture texture )
-		{
-			Sprite_Shader.Set_Mask( texture );
-		}
-
 		// The name is the key sheets share a texture by (and what log messages show)
 		public bool Load_Texture( int index, string filename, UnityEngine.Texture2D asset )
 		{
@@ -338,22 +279,31 @@ namespace Iridium
 			return( m_num_cells );
 		}
 
-		// --------------------------------------------------------------------------------------------------------------
-		public v2d Get_Pixel_Size( uint texture, uint cell )
+		// The cell shown for a cell number (held inside the sheet), null without cells
+		public Sprite_Cell Clamped_Cell( int cell )
 		{
-			Texture     t = Get_Texture( (int)texture );
-			Sprite_Cell c = Get_Cell( (int)cell );
+			if( (m_cells == null) || (m_num_cells <= 0) )
+				return( null );
 
-			if( (t != null) && (c != null) )
-			{
-				v2d tsz = t.Get_Size();
-				v2d psz = tsz * c.size;
+			if( cell < 0 )            cell = 0;
+			if( cell >= m_num_cells ) cell = m_num_cells-1;
 
-				return( psz );
-			}
-
-			return( new v2d(0,0) );
+			return( m_cells[ cell ] );
 		}
+
+		// The most pictures of the sheet shown at once
+		public int Get_Num_Frames()
+		{
+			return( (m_max_frame > 0) ? m_max_frame : 0 );
+		}
+
+		// A font sheet's metrics, in sheet pixels (UI_Quads.Text)
+		public float Base_Line   => m_base_line;
+		public float Centre_Line => m_centre_line;
+		public float Top_Line    => m_top_line;
+		public float Bottom_Line => m_bottom_line;
+		public float Widest      => m_widest;
+		public float Fixed_Width => m_fixed_width;
 
 		// --------------------------------------------------------------------------------------------------------------
 		// Disk
@@ -384,404 +334,10 @@ namespace Iridium
 		}
 
 		// --------------------------------------------------------------------------------------------------------------
-		// Building functions
-		// --------------------------------------------------------------------------------------------------------------
-		public void Clear_Frames()
-		{
-			m_count    = 0;
-			m_cb_count = 0;
-		}
-
-		public int Add_Frame()
-		{
-			if( m_count < m_max_frame )
-			{
-				int frame = m_count++;
-
-
-				return( frame );
-			}
-
-			Texture t0 = Get_Texture( 0 );
-
-			App.Log( "No free frames in Sprite \"" + ((t0 != null) ? t0.Get_Filename() : "") + "\"!!!\n" );
-
-			return( -1 );
-		}
-
-		// --------------------------------------------------------------------------------------------------------------
-		// frame  - frame to write to
-		// cell   - cell to use
-		// pos    - in pixels
-		// size   - 0-1 percentage
-		public void Set_Frame_Ex( int frame, Sprite_Cell cell, v2d pos, v2d size, float angle, RGBA[] clr, uint flags = S_Centre )
-		{
-			if( frame < 0 )
-				return;
-
-			if( cell == null )
-			{
-				if( m_cells != null )
-					cell = m_cells[ 0 ];
-				else
-					return;
-			}
-
-			// The C++ writes past the mapped buffer here if frame >= m_max_frame (undefined behaviour)
-			if( (m_vbuffer == null) || ((frame * 4) + 3 >= m_vbuffer.Length) )
-				return;
-
-			Quad( cell, pos, size, angle, clr, flags, m_rect, m_vbuffer, 4 * frame );
-		}
-
-		// A frame's four corners (JEng space, before the batch's world matrix) into dst[ index ]
-		public void Quad( Sprite_Cell cell, v2d pos, v2d size, float angle, RGBA[] clr, uint flags, v3d[] rect, Sprite_VType[] dst, int index )
-		{
-			float aspect = m_window.Get_Viewport_Aspect();
-
-			// auto height generation
-			if( size.y < 0.0f )
-			{
-				// Cell aspsect
-				size.y = size.x / cell.paspect;
-
-				size.y *= aspect;
-			}
-
-			// Mirror y to make the top left 0,0
-			pos.y = -pos.y;
-
-			// Lock/Map buffer for writing
-			Lock();
-
-			float  hw, hh;
-			v2d[]  uv = new v2d[ 4 ];
-
-			// Setup vertex coords
-			// Default position is centred
-			hw = size.x * 0.5f;
-			hh = size.y * 0.5f;
-
-			rect[0] = new v3d( -hw,  hh, 0.0f );
-			rect[1] = new v3d(  hw,  hh, 0.0f );
-			rect[2] = new v3d(  hw, -hh, 0.0f );
-			rect[3] = new v3d( -hw, -hh, 0.0f );
-
-			// Set handle
-			if( (flags & S_Top) != 0 )
-			{
-				rect[0].y -= hh;
-				rect[1].y -= hh;
-				rect[2].y -= hh;
-				rect[3].y -= hh;
-			}
-
-			if( (flags & S_Bottom) != 0 )
-			{
-				rect[0].y += hh;
-				rect[1].y += hh;
-				rect[2].y += hh;
-				rect[3].y += hh;
-			}
-
-			if( (flags & S_Left) != 0 )
-			{
-				rect[0].x += hw;
-				rect[1].x += hw;
-				rect[2].x += hw;
-				rect[3].x += hw;
-			}
-
-			if( (flags & S_Right) != 0 )
-			{
-				rect[0].x -= hw;
-				rect[1].x -= hw;
-				rect[2].x -= hw;
-				rect[3].x -= hw;
-			}
-
-			v2d sz, offset;
-
-			if( (flags & S_Pixels) != 0 )
-			{
-				sz     = new v2d(1,1);
-				offset = pos;
-			}
-			else
-			{
-				sz     = m_window.Get_Size();
-				offset = pos * sz;
-
-				rect[0].Mul( sz );
-				rect[1].Mul( sz );
-				rect[2].Mul( sz );
-				rect[3].Mul( sz );
-			}
-
-			// Rotate on Z
-			if( angle != 0.0f )
-			{
-				rect[0].Rotate( angle );
-				rect[1].Rotate( angle );
-				rect[2].Rotate( angle );
-				rect[3].Rotate( angle );
-			}
-
-			// Offset into position
-			rect[0].Add( offset );
-			rect[1].Add( offset );
-			rect[2].Add( offset );
-			rect[3].Add( offset );
-
-			// Setup UV coords
-			uv[ 0 ] = new v2d( cell.pos.x,               cell.pos.y               );
-			uv[ 1 ] = new v2d( cell.pos.x + cell.size.x, cell.pos.y               );
-			uv[ 2 ] = new v2d( cell.pos.x + cell.size.x, cell.pos.y + cell.size.y );
-			uv[ 3 ] = new v2d( cell.pos.x,               cell.pos.y + cell.size.y );
-
-			// cell based Mirrors
-			if( cell.mirror_u )
-				flags |= S_Mirror_X;
-
-			if( cell.mirror_v )
-				flags |= S_Mirror_Y;
-
-			// Mirror cell uvs
-			float tuv;
-
-			if( (flags & S_Mirror_X) != 0 )
-			{
-				tuv = uv[0].x;    uv[0].x = uv[1].x;    uv[1].x = tuv;
-				tuv = uv[2].x;    uv[2].x = uv[3].x;    uv[3].x = tuv;
-			}
-
-			if( (flags & S_Mirror_Y) != 0 )
-			{
-				tuv = uv[0].y;    uv[0].y = uv[3].y;    uv[3].y = tuv;
-				tuv = uv[1].y;    uv[1].y = uv[2].y;    uv[2].y = tuv;
-			}
-
-			// Setup quad
-
-			for( int i=0; i<4; i++ )
-			{
-				ref Sprite_VType vt = ref dst[ index + i ];
-
-				vt.px = rect[ i ].x;
-				vt.py = rect[ i ].y;
-				vt.pz = rect[ i ].z;
-				vt.u  = uv[ i ].x;
-				vt.v  = uv[ i ].y;
-				vt.r  = clr[ i ].x;
-				vt.g  = clr[ i ].y;
-				vt.b  = clr[ i ].z;
-				vt.a  = clr[ i ].w;
-			}
-		}
-
-		public void Set_Frame( int frame, int cell, v2d pos, v2d size, float angle, RGBA clr, uint flags = S_Centre )
-		{
-			if( m_cells == null )
-				return;
-
-			if( frame < 0 )
-				frame = Add_Frame();
-
-			if( frame < m_count )
-			{
-				if( cell < 0 )
-				{
-					cell = 0;
-				}
-
-				if( cell >= m_num_cells )
-				{
-					cell = m_num_cells-1;
-				}
-
-				Sprite_Cell c = m_cells[ cell ];
-
-				Set_Frame( frame, c, pos, size, angle, clr, flags );
-			}
-		}
-
-		readonly RGBA[] m_clrs = new RGBA[ 4 ];
-
-		// The cell Set_Frame( frame, int cell, ... ) would use (clamped the same way), null without cells
-		public Sprite_Cell Clamped_Cell( int cell )
-		{
-			if( (m_cells == null) || (m_num_cells <= 0) )
-				return( null );
-
-			if( cell < 0 )            cell = 0;
-			if( cell >= m_num_cells ) cell = m_num_cells-1;
-
-			return( m_cells[ cell ] );
-		}
-
-		public void Set_Frame( int frame, Sprite_Cell cell, v2d pos, v2d size, float angle, RGBA clr, uint flags = S_Centre )
-		{
-			m_clrs[0] = clr;
-			m_clrs[1] = clr;
-			m_clrs[2] = clr;
-			m_clrs[3] = clr;
-
-			Set_Frame_Ex( frame, cell, pos, size, angle, m_clrs, flags );
-		}
-
-		public int Get_Num_Frames()
-		{
-			return( m_max_frame );
-		}
-
-		// A font sheet's metrics, in sheet pixels (UI_Quads.Text)
-		public float Base_Line   => m_base_line;
-		public float Centre_Line => m_centre_line;
-		public float Top_Line    => m_top_line;
-		public float Bottom_Line => m_bottom_line;
-		public float Widest      => m_widest;
-		public float Fixed_Width => m_fixed_width;
-
-		// --------------------------------------------------------------------------------------------------------------
-		public uint Weld( float threshold )
-		{
-			Lock();
-
-			uint   i, j, m, c, count;
-			uint[] idx = new uint[ 32 ];
-			v3d    d, t;
-			float  r;
-			byte[] done;
-
-			count = 0;
-			m     = (uint)m_count * 4;
-
-			done = new byte[ m ];
-
-			for( i=0; i<m; i++ )
-			{
-				if( done[ i ] > 0 )
-					continue;
-
-				c = 0;
-				t = new v3d(0,0,0);
-
-				for( j=0; j<m; j++ )
-				{
-					// Position close enough???
-					d = Pos( i ) - Pos( j );
-					r = d.Magnitude();
-
-					if( r < threshold )
-					{
-						idx[ c++ ] = j;
-						t += Pos( j );
-
-						if( c == 32 )
-						{
-							App.Log( "Warning - Sptite::Weld out of buffer space!\n" );
-							break;
-						}
-
-						count++;
-					}
-				}
-
-				if( c > 1 )
-				{
-					t /= (float)c;
-
-					for( j=0; j<c; j++ )
-					{
-						done[ idx[ j ] ] = 1;
-
-						m_vbuffer[ idx[ j ] ].px = t.x;
-						m_vbuffer[ idx[ j ] ].py = t.y;
-						m_vbuffer[ idx[ j ] ].pz = t.z;
-					}
-				}
-			}
-
-			Unlock();
-
-			return( count );
-		}
-
-		v3d Pos( uint i )
-		{
-			return( new v3d( m_vbuffer[ i ].px, m_vbuffer[ i ].py, m_vbuffer[ i ].pz ) );
-		}
-
-		// --------------------------------------------------------------------------------------------------------------
-		public void Bas_Relief( bool @in, v2d pos, v2d size, v2d tile, RGBA clr )
-		{
-			int   bf;
-			v2d   p, s;
-			int   f;
-			uint  flags;
-
-			bf    = @in ? 9 : 0;
-			s     = size - (tile * 2.0f);
-			flags = S_Top_Left;
-
-			// Top left
-			p = pos;
-			f = Add_Frame();
-			Set_Frame( f, bf, p, tile, 0.0f, clr, flags );
-
-			// Top middle
-			p.x = pos.x + tile.x;
-			f = Add_Frame();
-			Set_Frame( f, bf+1, p, new v2d(s.x, tile.y), 0.0f, clr, flags );
-
-			// Top Right
-			p.x = pos.x + tile.x + s.x;
-			f = Add_Frame();
-			Set_Frame( f, bf+2, p, tile, 0.0f, clr, flags );
-
-			// Middle Left
-			p.x = pos.x;
-			p.y = pos.y + tile.y;
-			f = Add_Frame();
-			Set_Frame( f, bf+3, p, new v2d(tile.x, s.y), 0.0f, clr, flags );
-
-			// Middle
-			p.x = pos.x + tile.x;
-			f = Add_Frame();
-			Set_Frame( f, bf+4, p, s, 0.0f, clr, flags );
-
-			// Middle Right
-			p.x = pos.x + tile.x + s.x;
-			f = Add_Frame();
-			Set_Frame( f, bf+5, p, new v2d(tile.x, s.y), 0.0f, clr, flags );
-
-			// Bottom Left
-			p.x = pos.x;
-			p.y = pos.y + tile.y + s.y;
-			f = Add_Frame();
-			Set_Frame( f, bf+6, p, tile, 0.0f, clr, flags );
-
-			// Bottom middle
-			p.x = pos.x + tile.x;
-			f = Add_Frame();
-			Set_Frame( f, bf+7, p, new v2d(s.x, tile.y), 0.0f, clr, flags );
-
-			// Bottom Right
-			p.x = pos.x + tile.x + s.x;
-			f = Add_Frame();
-			Set_Frame( f, bf+8, p, tile, 0.0f, clr, flags );
-		}
-
-		// --------------------------------------------------------------------------------------------------------------
-		// String helpers: C string access (0 past the end, as the terminator), as u8 and as signed char
+		// String helpers: C string access (0 past the end, as the terminator), as u8
 		static byte Ch( string s, uint i )
 		{
 			return( (i < (uint)s.Length) ? (byte)s[ (int)i ] : (byte)0 );
-		}
-
-		static int SCh( string s, uint i )
-		{
-			return( (int)(sbyte)Ch( s, i ) );
 		}
 
 		// Returns scaled length in pixels
@@ -879,278 +435,9 @@ namespace Iridium
 			return( len );
 		}
 
-		// pos   - percentage or pixels (or flags with S_Use_Pixels for pixel coordinates) also altered later accordingh to centring mode
-		// scale - of 1.0 gives a font that is the height of the screen indepenant of resolution
-		// clr   - is the RGBA colour value
-		// flags - S_Base, S_Centre, S_Top, S_Bottom only refer to vertical positioning for horizontal positioning use S_Left, S_Right or neather for horizonal centring
-		public void String( v2d pos, float scale, RGBA clr, uint flags, string str )
-		{
-			uint  i, l, v, ti;
-			v2d   sz;
-			byte  c;
-			int   f;
-			float sx, len, ts, w;
-
-			// justify right positioning
-			bool fixed_width = ((flags & S_Fixed_Width) != 0) ? true : false;
-
-			len = Length( str, scale, true, fixed_width );
-
-			// Adjust scale so 1.0 give a full screen height letter
-			sz     = m_window.Get_Size();
-			scale *= sz.y / ((m_bottom_line - m_top_line) * 1.25f);
-
-			// Convert % to pixels
-			if( (flags & S_Pixels) == 0 )
-				pos *= sz;
-
-			// Use font base line
-			if( (flags & S_Base) != 0 )
-				pos.y -= m_base_line * scale;
-
-			// Use font top line
-			if( (flags & S_Top) != 0 )
-				pos.y -= m_top_line * scale;
-
-			// Use font bottom line
-			else if( (flags & S_Bottom) != 0 )
-				pos.y -= m_bottom_line * scale;
-
-			// Use font centre line
-			else if( (flags & S_Centre) != 0 )
-				pos.y -= m_centre_line * scale;
-
-			if( (flags & S_Right) != 0 )
-				pos.x -= len;
-			else
-				// horizontally centred
-				if( (flags & S_Left) == 0 )
-					pos.x -= (len * 0.5f);
-
-			// Tab size in % or pixels
-			float st = S_Tab;
-
-			st *= m_window.Get_Size().x;
-
-			// Store start X
-			sx = pos.x;
-
-			// Length of string
-			l = (uint)str.Length;
-
-			unchecked
-			{
-				for( i=0; i<l; i++ )
-				{
-					c = Ch( str, i );
-
-					if( (flags & S_Format) != 0 )
-					{
-						if( c == (byte)'|' )
-						{
-							i++;
-							c = Ch( str, i++ );
-
-							switch( c )
-							{
-								case (byte)'C':
-								case (byte)'c':
-									v  = (uint)((SCh( str, i++ ) - '0') * 100);
-									v += (uint)((SCh( str, i++ ) - '0') * 10);
-									v += (uint)(SCh( str, i++ ) - '0');
-
-									clr.x = (float)v / 255.0f;
-
-									v  = (uint)((SCh( str, i++ ) - '0') * 100);
-									v += (uint)((SCh( str, i++ ) - '0') * 10);
-									v += (uint)(SCh( str, i++ ) - '0');
-
-									clr.y = (float)v / 255.0f;
-
-									v  = (uint)((SCh( str, i++ ) - '0') * 100);
-									v += (uint)((SCh( str, i++ ) - '0') * 10);
-									v += (uint)(SCh( str, i++ ) - '0');
-
-									clr.z = (float)v / 255.0f;
-									break;
-
-								case (byte)'A':
-								case (byte)'a':
-									v  = (uint)((SCh( str, i++ ) - '0') * 100);
-									v += (uint)((SCh( str, i++ ) - '0') * 10);
-									v += (uint)(SCh( str, i++ ) - '0');
-									clr.w = (float)v / 255.0f;
-									break;
-
-								case (byte)'T':
-								case (byte)'t':
-									ts = (pos.x - sx) / st;
-									ti = (uint)ts + 1;
-
-									pos.x = sx + ((float)ti * st);
-									break;
-							}
-
-							i--;
-							continue;
-						}
-
-						if( c == (byte)'\r' )
-						{
-							pos.x = sx;
-							continue;
-						}
-
-						if( c == (byte)'\n' )
-						{
-							pos.y += scale;
-							continue;
-						}
-					}
-
-					if( c >= 32 )
-					{
-						c -= 32;
-
-						if( c < m_num_cells )
-						{
-							f = Add_Frame();
-
-							sz = m_cells[ c ].psize * scale;
-
-							if( (flags & S_Fixed_Width) != 0 )
-							{
-								Set_Frame( f, (int)c, pos, sz, 0.0f, clr, S_Centre|S_Top|S_Pixels );
-								w = (m_fixed_width > 0) ? m_fixed_width : m_widest;
-								pos.x += (w * scale);
-							}
-							else
-							{
-								Set_Frame( f, (int)c, pos, sz, 0.0f, clr, S_Top_Left|S_Pixels );
-								pos.x += sz.x;
-							}
-						}
-					}
-				}
-			}
-		}
-
-		// pos   - percentage or pixel coord (adjusted by flags for centring)
-		// size  - percentage or pixel coord
-		// scale - of 1.0 gives a font that is the height of the screen indepenant of resolution
-		// clr   - Colour to use
-		// flags - S_Base is NOT used
-		public void String( v2d pos, v2d size, float scale, RGBA clr, uint flags, string str )
-		{
-			v2d p = pos;
-
-			if( (flags & S_Centre) != 0 )		p   += size * 0.5f;
-			if( (flags & S_Left  ) != 0 )		p.x  = pos.x;
-			if( (flags & S_Right ) != 0 )		p.x  = pos.x + size.x;
-			if( (flags & S_Top   ) != 0 )		p.y  = pos.y;
-			if( (flags & S_Bottom) != 0 )		p.y  = pos.y + size.y;
-
-			String( p, scale, clr, flags, str );
-		}
-
-		// --------------------------------------------------------------------------------------------------------------
-		// Render
-		// --------------------------------------------------------------------------------------------------------------
-		public void Set_Shaders( Spr_VShaders vshader, Spr_PShaders pshader )
-		{
-			Sprite_Shader.Set_Vertex_Shader( vshader );
-			Sprite_Shader.Set_Pixel_Shader( pshader );
-		}
-
-		// pos    - in pixels
-		// size   - in pixels
-		// angle  - rads
-		// texure - texture index to use
-		// mode   - S_Normal, S_Alpha, S_Addition
-		public bool Render( v2d pos, v2d size, float angle = 0.0f, uint texture = 0, uint flags = S_Top_Left )
-		{
-			return( Render( pos, size, angle, texture, flags, RGBA.WHITE, 1.0f, new v2d(0,0) ) );
-		}
-
-		public bool Render()
-		{
-			return( Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Top_Left, RGBA.WHITE, 1.0f, new v2d(0,0) ) );
-		}
-
-		public bool Render( v2d pos, v2d size, float angle, uint texture, uint flags, RGBA colour, float depth = 1.0f )
-		{
-			return( Render( pos, size, angle, texture, flags, colour, depth, new v2d(0,0) ) );
-		}
-
-		public bool Render( v2d pos, v2d size, float angle, uint texture, uint flags, RGBA colour, float depth, v2d uv_offset )
-		{
-			if( m_count == 0 )
-			{
-				return( false );
-			}
-
-			Unlock();
-
-			// Render state and world matrix (shared with the Tilemap draws, refactor Phase 3)
-			Render_Backend.Draw_State( flags, out int blend, out int zmode, out bool filter, out int mode );
-
-			Matrix4x4 world = Render_Backend.World_Matrix( m_window, pos, size, angle, flags, depth );
-
-			Texture   tex = (m_textures != null) && (texture < m_num_textures) ? m_textures[ texture ] : null;
-
-			// Render
-			Render_Backend.Draw( this, m_count, world, tex, colour, uv_offset, blend, zmode, filter, mode );
-
-			// Lazy frame clearing
-			if( (flags & S_Clear) != 0 )
-				m_count = 0;
-
-			return( true );
-		}
-
-		// CBuffer instancing is not used by Iridium
-		public bool Render_CBInstance( uint texture, uint flags, RGBA colour, float depth = 1.0f )
-		{
-			return( false );
-		}
-
-		// --------------------------------------------------------------------------------------------------------------
-		// Clipping
-		// --------------------------------------------------------------------------------------------------------------
-		// x1, y2, x2, y2 - in pixels
-		public void Clip_Rectangle( float x1, float y1, float x2, float y2 )
-		{
-			Sprite_Shader.Clip_Rectangle( x1, y1, x2, y2 );
-		}
-
-		public void Clip_Alpha( float alpha )
-		{
-			Sprite_Shader.Clip_Alpha( alpha );
-		}
-
-		public void Clip_Disable()
-		{
-			Sprite_Shader.Clip_Disable();
-		}
-
 		// --------------------------------------------------------------------------------------------------------------
 		// Misc
 		// --------------------------------------------------------------------------------------------------------------
-		public Game_Window Get_Window()       { return( m_window ); }
-		public v3d[]       Get_Rectangle()    { return( m_rect ); }
-		public string      Get_Name()         { return( m_sprite_name ); }
-		public void        Set_Name( string name ) { m_sprite_name = name; }
-
-		public int         Get_Count()        { return( m_count ); }
-
-		// Lock / Unlock are no-ops on the CPU array (kept for structure)
-		bool Lock()
-		{
-			return( m_vbuffer != null );
-		}
-
-		void Unlock()
-		{
-		}
+		public string Get_Name() { return( m_sprite_name ); }
 	}
 }

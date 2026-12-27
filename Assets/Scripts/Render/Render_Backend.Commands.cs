@@ -1,13 +1,8 @@
 // --------------------------------------------------------------------------------------------------------------
-// Render backend, the recording half: the frame's draw list (refactor Phase 2).
+// Render backend, the draw order: the frame's list of places (refactor Phase 2).
 //
-// Sprite.Render, Clear_Depth / Clear_Colour, the sheet marks and the tile layers append commands here during
-// App.Update, in the order the C++ drew them. Render_Frame (Render_Backend.cs) turns them into Unity renderers at
-// the end of the update.
-//
-// Each draw copies its sprite's vertices into this frame's snapshot array, so later edits to the sprite in the
-// same frame cannot change draws already recorded. Sprite_Shader's state is captured with each draw, which is
-// when the C++ uploads it.
+// The sheet marks and the tile layers are added here during App.Update, in the order the C++ drew them.
+// Render_Frame (Render_Backend.cs) turns them into sorting orders at the end of the update.
 // --------------------------------------------------------------------------------------------------------------
 
 using System;
@@ -18,78 +13,31 @@ namespace Iridium
 {
 	public static partial class Render_Backend
 	{
-		// Z modes
-		public const int Z_Off     = 0;
-		public const int Z_On      = 1;
-		public const int Z_Reverse = 2;
-
-		// Blend modes
-		public const int B_Opaque  = 0;
-		public const int B_Alpha   = 1;
-		public const int B_Add     = 2;
-		public const int B_Sub     = 3;
-
-		// Sampler address modes (Spr_Mode)
-		public const int SPR_Wrap  = 0;
-		public const int SPR_Clamp = 1;
-		public const int SPR_Miror = 2;
-
 		public enum Cmd_Type
 		{
-			Draw,
-			Clear_Depth,
-			Clear_Colour,
 			Mark,		// a place in the draw order kept for the renderers of a sheet (Object_Picture)
 			Tiles,		// a tile layer's place in the draw order (Level_Tile_Layer)
 		}
 
 		public struct Command
 		{
-			public Cmd_Type       type;
+			public Cmd_Type         type;
 
-			// Draw
-			public Sprite         sprite;
-			public int            base_vertex;  // into Vertices
-			public int            quads;
-			public Matrix4x4      world;
-			public UnityEngine.Texture texture;
-			public Color          colour;
-			public Vector2        uv_offset;
-			public int            pass;         // blend * 3 + zmode
-			public int            sampler;      // (filter ? 3 : 0) + mode
-			public float          min_alpha;
-
-			// Sprite_Shader state at the time of the draw
-			public int            vshader;
-			public int            pshader;
-			public Vector4        clip;         // x1, y1, x2, y2 (pixels, x1 < 0 = off)
-			public float          time;
-			public Vector4        pos_size;     // pos.xy, size.xy
-			public Vector4        v12;          // v1.xy, v2.xy
-			public Vector4        v34;          // v3.xy, v4.xy
-			public int            flags;
-			public int            data;
-			public UnityEngine.Texture lightmap;
+			// Mark
+			public Sprite           sprite;
+			public bool             shadow;
+			public int              span;		// sorting orders kept
 
 			// Tiles
 			public Level_Tile_Layer layer;
-			public bool           halo;         // with its warning glow
-
-			// Clears
-			public float          depth;
-			public Color          clear_colour;
+			public bool             halo;		// with its warning glow
 		}
 
-		static List<Command>  s_commands = new List<Command>( 4096 );
-		static Sprite_VType[] s_vertices = new Sprite_VType[ 65536 ];
-		static int            s_vertex_count;
+		static List<Command>  s_commands = new List<Command>( 1024 );
 
 		// Viewport (the letterbox, 0-1 of the output with a top left origin)
 		static Vector2        s_viewport_pos  = new Vector2( 0, 0 );
 		static Vector2        s_viewport_size = new Vector2( 1, 1 );
-
-		public static List<Command>  Commands => s_commands;
-		public static Sprite_VType[] Vertices => s_vertices;
 
 		// ----------------------------------------------------------------------------------------------------------
 		public static void Set_Viewport( v2d pos, v2d size )
@@ -99,9 +47,8 @@ namespace Iridium
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
-		// A sheet's marks: the places in the frame's draw order where its batch draws it, and where it draws its
-		// shadows. An object's renderers (Object_Picture) stand in for the frames it used to add to the batch, so they
-		// sort where those frames would have been drawn: at the sheet's next mark after the object showed them
+		// A sheet's marks: the places in the frame's draw order where its pictures are drawn, and where its shadows
+		// are. An object's renderers (Object_Picture) sort at the sheet's next mark after the object showed them
 		struct Sheet_Mark
 		{
 			public int  order;
@@ -110,12 +57,12 @@ namespace Iridium
 
 		class Sheet_Marks
 		{
-			public int                                      flush;		// the last Flush that refilled it
-			public System.Collections.Generic.List<Sheet_Mark> marks = new System.Collections.Generic.List<Sheet_Mark>( 2 );
+			public int              flush;		// the last Flush that refilled it
+			public List<Sheet_Mark> marks = new List<Sheet_Mark>( 2 );
 		}
 
-		static readonly System.Collections.Generic.Dictionary<Sprite, Sheet_Marks> s_marks       = new System.Collections.Generic.Dictionary<Sprite, Sheet_Marks>();
-		static readonly System.Collections.Generic.Dictionary<Sprite, int>         s_mark_counts = new System.Collections.Generic.Dictionary<Sprite, int>();
+		static readonly Dictionary<Sprite, Sheet_Marks> s_marks       = new Dictionary<Sprite, Sheet_Marks>();
+		static readonly Dictionary<Sprite, int>         s_mark_counts = new Dictionary<Sprite, int>();
 
 		static int s_flush;
 
@@ -129,8 +76,8 @@ namespace Iridium
 
 			c.type   = Cmd_Type.Mark;
 			c.sprite = gfx;
-			c.flags  = shadow ? 1 : 0;
-			c.quads  = shadow ? 1 : Math.Max( span, 1 );
+			c.shadow = shadow;
+			c.span   = shadow ? 1 : Math.Max( span, 1 );
 
 			s_commands.Add( c );
 
@@ -155,14 +102,14 @@ namespace Iridium
 				m.flush = s_flush;
 			}
 
-			m.marks.Add( new Sheet_Mark { order = System.Math.Min( order, short.MaxValue ), shadow = shadow } );
+			m.marks.Add( new Sheet_Mark { order = Math.Min( order, short.MaxValue ), shadow = shadow } );
 		}
 
 		// Where a frame of gfx shown when the sheet had had 'count' marks would be drawn (body), and its shadow
 		// (-1: none). A frame shown before a mark goes by the next one: it has a shadow only if the shadow pass is
-		// what comes next, before the batch is drawn and cleared. One shown after them all (a picture that does not
-		// come from the draw passes) goes by the sheet's last places.
-		// False: the sheet's batch is not drawn this frame, so neither is the frame
+		// what comes next, before the sheet's own place. One shown after them all (a picture that does not come from
+		// the draw passes) goes by the sheet's last places.
+		// False: the sheet has no place this frame, so the frame is not drawn
 		public static bool Marked_Order( Sprite gfx, int count, out int body, out int shadow )
 		{
 			body   = 0;
@@ -199,8 +146,8 @@ namespace Iridium
 			return( true );
 		}
 
-		// The place gfx's batch is drawn at (the last, if more than once), for what stands in for it as a whole; 0 for
-		// a sheet with no place
+		// The place gfx's pictures are drawn at (the last, if more than once), for what stands in for the sheet as a
+		// whole; 0 for a sheet with no place
 		public static int Sheet_Order( Sprite gfx )
 		{
 			if( (gfx == null) || !s_marks.TryGetValue( gfx, out Sheet_Marks m ) )
@@ -219,47 +166,17 @@ namespace Iridium
 		{
 			s_commands.Clear();
 			s_mark_counts.Clear();
-			s_vertex_count = 0;
 
-			s_game_first = -1;
-			s_game_end   = -1;
+			s_game_picture = false;
 		}
 
-		// Refactor Phase 5 step 2: the commands App.Render_Game records (the game's picture). In a level the world
-		// camera shows them (their copies in the game world), and the screen keeps only what comes after (the HUD,
-		// game over, the quit menu)
-		static int s_game_first = -1, s_game_end = -1;
+		// Refactor Phase 5 step 2: App.Render_Game ran this frame (the game's picture, which in a level the world camera
+		// shows)
+		static bool s_game_picture;
 
-		public static void Begin_Game_Picture()
+		public static void Game_Picture()
 		{
-			s_game_first = s_commands.Count;
-			s_game_end   = -1;
-		}
-
-		public static void End_Game_Picture()
-		{
-			if( s_game_first >= 0 )
-				s_game_end = s_commands.Count;
-		}
-
-		public static void Clear_Depth( float depth )
-		{
-			Command c = new Command();
-
-			c.type  = Cmd_Type.Clear_Depth;
-			c.depth = depth;
-
-			s_commands.Add( c );
-		}
-
-		public static void Clear_Colour( RGBA colour )
-		{
-			Command c = new Command();
-
-			c.type         = Cmd_Type.Clear_Colour;
-			c.clear_colour = colour;
-
-			s_commands.Add( c );
+			s_game_picture = true;
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
@@ -276,30 +193,7 @@ namespace Iridium
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
-		// Sprite.Render's render state from its flags
-		public static void Draw_State( uint flags, out int blend, out int zmode, out bool filter, out int mode )
-		{
-			if( (flags & SpriteDefs.S_Reverse_Z) != 0 )
-				zmode = Z_Reverse;
-			else if( (flags & SpriteDefs.S_Use_Z) == 0 )
-				zmode = Z_Off;
-			else
-				zmode = Z_On;		// Left on by the previous Render (Turn_ZBuffer_On)
-
-			if( (flags & SpriteDefs.S_Alpha) != 0 )
-				blend = B_Alpha;
-			else if( (flags & SpriteDefs.S_Addition) != 0 )
-				blend = B_Add;
-			else if( (flags & SpriteDefs.S_Subtraction) != 0 )
-				blend = B_Sub;
-			else
-				blend = B_Opaque;
-
-			filter = ((flags & SpriteDefs.S_Filter) != 0) ? true : false;
-			mode   = ((flags & SpriteDefs.S_Clamp) != 0) ? SPR_Clamp : ((flags & SpriteDefs.S_Mirror) != 0) ? SPR_Miror : SPR_Wrap;
-		}
-
-		// Sprite.Render's world matrix
+		// A tile layer's draw matrix from its place and scale
 		public static Matrix4x4 World_Matrix( Game_Window window, v2d pos, v2d size, float angle, uint flags, float depth )
 		{
 			v2d sz = window.Get_Size();
@@ -337,64 +231,6 @@ namespace Iridium
 		public static Matrix4x4 Tilemap_Local( Matrix4x4 world, Vector4 tile_map )
 		{
 			return( Matrix4x4.TRS( new Vector3( world.m03 + (world.m00 * tile_map.z), world.m13 + (world.m11 * tile_map.w), world.m23 ), Quaternion.identity, new Vector3( world.m00 * tile_map.x, world.m11 * tile_map.y, 1.0f ) ) );
-		}
-
-		// ----------------------------------------------------------------------------------------------------------
-		// Sprite_Shader's state, which the C++ uploads with each draw
-		static void Capture_Shader( ref Command c )
-		{
-			c.min_alpha = Sprite_Shader.m_min_alpha;
-			c.vshader   = (int)Sprite_Shader.m_vshader;
-			c.pshader   = (int)Sprite_Shader.m_pshader;
-			c.clip      = new Vector4( Sprite_Shader.m_x1, Sprite_Shader.m_y1, Sprite_Shader.m_x2, Sprite_Shader.m_y2 );
-			c.time      = Sprite_Shader.m_time;
-			c.pos_size  = new Vector4( Sprite_Shader.m_pos.x, Sprite_Shader.m_pos.y, Sprite_Shader.m_size.x, Sprite_Shader.m_size.y );
-			c.v12       = new Vector4( Sprite_Shader.m_value1.x, Sprite_Shader.m_value1.y, Sprite_Shader.m_value2.x, Sprite_Shader.m_value2.y );
-			c.v34       = new Vector4( Sprite_Shader.m_value3.x, Sprite_Shader.m_value3.y, Sprite_Shader.m_value4.x, Sprite_Shader.m_value4.y );
-			c.flags     = (int)Sprite_Shader.m_flags;
-			c.data      = Sprite_Shader.m_data;
-			c.lightmap  = (Sprite_Shader.m_lightmap != null) ? Sprite_Shader.m_lightmap.Get_Texture() : null;
-		}
-
-		// ----------------------------------------------------------------------------------------------------------
-		public static void Draw( Sprite spr, int quads, Matrix4x4 world, Texture texture, RGBA colour, v2d uv_offset, int blend, int zmode, bool filter, int mode )
-		{
-			if( quads <= 0 )
-				return;
-
-			Command c = new Command();
-
-			c.type      = Cmd_Type.Draw;
-			c.quads     = quads;
-			c.world     = world;
-			c.texture   = (texture != null) ? texture.Get_Texture() : null;
-			c.colour    = colour;
-			c.uv_offset = uv_offset;
-			c.pass      = (blend * 3) + zmode;
-			c.sampler   = (filter ? 3 : 0) + mode;
-			Capture_Shader( ref c );
-
-			// Snapshot the vertices
-			int verts = quads * 4;
-
-			if( s_vertex_count + verts > s_vertices.Length )
-			{
-				int sz = s_vertices.Length;
-
-				while( sz < s_vertex_count + verts )
-					sz *= 2;
-
-				Array.Resize( ref s_vertices, sz );
-			}
-
-			Array.Copy( spr.m_vbuffer, 0, s_vertices, s_vertex_count, verts );
-
-
-			c.sprite        = spr;
-			c.base_vertex   = s_vertex_count;
-			s_vertex_count += verts;
-
-			s_commands.Add( c );
 		}
 	}
 }

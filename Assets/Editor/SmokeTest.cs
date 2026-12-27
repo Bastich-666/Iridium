@@ -37,11 +37,12 @@ namespace Iridium.EditorTools
 			// Phase 2 refactor: sprite sheet assets against the original .spr files
 			Debug.Log( "SMOKE: sprite sheet check " + SpriteSheetCheck.Check() );
 			Debug.Log( "SMOKE: level check " + LevelCheck.Check() + " game " + LevelCheck.Check_Game( app ) );
+			foreach( string shader in new string[] { "Iridium/Object", "Iridium/Tile", "Iridium/Screen" } )
 			{
-				Shader sh = Shader.Find( "Iridium/Sprite" );
+				Shader sh = Shader.Find( shader );
 				UnityEditor.ShaderUtil.CompilePass( new Material( sh ), 0, true );
 				UnityEditor.ShaderMessage[] msgs = UnityEditor.ShaderUtil.GetShaderMessages( sh );
-				Debug.Log( "SMOKE: shader Sprite has error " + UnityEditor.ShaderUtil.ShaderHasError( sh ) + " messages " + msgs.Length + " passes " + sh.passCount );
+				Debug.Log( "SMOKE: shader " + shader + " has error " + UnityEditor.ShaderUtil.ShaderHasError( sh ) + " messages " + msgs.Length + " passes " + sh.passCount );
 				foreach( UnityEditor.ShaderMessage m in msgs )
 					Debug.Log( "SMOKE: shader message " + m.severity + " line " + m.line + ": " + m.message );
 			}
@@ -84,15 +85,11 @@ namespace Iridium.EditorTools
 						           " cam " + app.m_pos.x + "," + app.m_pos.y +
 						           " osp " + app.m_player.m_osp.x + "," + app.m_player.m_osp.y +
 						           " health " + app.m_player.m_health + " shield " + app.m_player.m_shield +
-						           " cmds " + Draw_Count() + " nme " + NME_Count( app ) );
+						           " nme " + NME_Count( app ) );
 					}
 				}
 
-				// Phase 2 refactor: the frame as Unity renderers
-				Debug.Log( "SMOKE: render last frame: commands " + Render_Backend.Commands.Count + " renderers " + Render_Backend.s_draws +
-				           " tile layers " + Render_Backend.s_tile_draws + " halo quads " + Tile_Glow.s_shown +
-				           " meshes built " + Render_Backend.s_meshes_built + " kept " + Render_Backend.s_meshes_kept +
-				           " depth warnings " + Render_Backend.s_depth_warnings + " clear warnings " + Render_Backend.s_clear_warnings );
+				Debug.Log( "SMOKE: render last frame: tile layers " + Render_Backend.s_tile_draws + " halo quads " + Tile_Glow.s_shown );
 
 				Debug.Log( "SMOKE: finished " + frame + " frames, right edge " + app.m_right_edge +
 				           " top " + app.m_top_edge + " bottom " + app.m_bottom_edge +
@@ -782,11 +779,6 @@ namespace Iridium.EditorTools
 					           " nme " + NME_Count( app ) );
 				}
 			}
-		}
-
-		static string Draw_Count()
-		{
-			return( Render_Backend.Commands.Count.ToString() );
 		}
 	}
 }

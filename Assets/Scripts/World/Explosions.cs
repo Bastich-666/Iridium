@@ -6,7 +6,7 @@
 //
 // In a level Render shows the glow through the explosion glows' renderers (Effect_Looks.Frame), and Update_Look
 // sets the explosion itself, a particle burst (Effect_Burst, the effects upgrade) in place of the sprite's
-// animation. Out of a level both are the sprites, in their batches.
+// animation. Out of a level both are screen pictures.
 // --------------------------------------------------------------------------------------------------------------
 
 using static Iridium.MiscMath;

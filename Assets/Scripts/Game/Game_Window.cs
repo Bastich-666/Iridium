@@ -151,7 +151,7 @@ namespace Iridium
 		// Called once per frame after the game render (the end of JEng_Window::Update)
 		public void End_Frame()
 		{
-			// Draw this frame's commands (refactor Phase 2: Unity renderers in place of the D3D present)
+			// The frame's draw order and cameras (in place of the D3D present)
 			Render_Backend.Render_Frame( Get_Size() );
 
 			Key_States kb = Get_Input().Get_Keyboard();
@@ -172,10 +172,6 @@ namespace Iridium
 
 			// New command list for this frame
 			Render_Backend.Begin_Frame();
-
-			// Offscreen buffer (m_buffer->Clear( RGBA(0,0,0,0), 1.0f ))
-			Render_Backend.Clear_Colour( new RGBA( 0, 0, 0, 0 ) );
-			Render_Backend.Clear_Depth( 1.0f );
 
 			// Update the timer
 			Update_Timer();

@@ -127,7 +127,7 @@ Shader "Iridium/Object"
 
 				clip( colour.a <= _MinAlpha ? -1 : 1 );
 
-				// The light of nearby explosions, on what is solid (not on additive draws), as in Iridium/Sprite
+				// The light of nearby explosions, on what is solid (not on additive draws), as in Iridium/Tile
 				if( _DstBlend != 1.0f )
 				{
 					float light = 0.0f;

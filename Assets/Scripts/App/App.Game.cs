@@ -174,12 +174,10 @@ namespace Iridium
 			}
 		}
 
-		// A sheet's place in the draw order: the objects' own renderers (Object_Picture) sort there, and what is left in
-		// the sheet's batch is drawn
-		void Draw_Sheet( GFX_Types g, uint flags )
+		// A sheet's place in the draw order: the objects' own renderers (Object_Picture) sort there
+		void Mark_Sheet( GFX_Types g )
 		{
 			Render_Backend.Mark( m_gfx[ g ], false );
-			m_gfx[ g ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, flags );
 		}
 
 		// ==========================================================================================================
@@ -207,8 +205,8 @@ namespace Iridium
 				o = o.m_next;
 			}
 
-			Draw_Sheet( GFX_NME_Engine, S_Addition|S_Filter|S_Clamp|S_Clear );
-			Draw_Sheet( GFX_NME_Pusher, S_Addition|S_Filter|S_Clamp|S_Clear );
+			Mark_Sheet( GFX_NME_Engine );
+			Mark_Sheet( GFX_NME_Pusher );
 
 			// Render the middle layers
 			m_level.Render_Middle_Remaining();
@@ -263,25 +261,25 @@ namespace Iridium
 			}
 
 			// Render bufferd objects
-			Draw_Sheet( GFX_NME_Greeble, S_Alpha|S_Filter|S_Clear );
-			Draw_Sheet( GFX_NME_Silo, S_Alpha|S_Filter|S_Clear );
-			Draw_Sheet( GFX_NME_Pilon, S_Alpha|S_Filter|S_Clear );
-			Draw_Sheet( GFX_Glow_Back, S_Addition|S_Filter|S_Clear );
-			Draw_Sheet( GFX_NME_Homer_Back, S_Alpha|S_Filter|S_Clear );
-			Draw_Sheet( GFX_NME_Turret_Single, S_Alpha|S_Filter|S_Clear );
-			Draw_Sheet( GFX_NME_Turret_Double, S_Alpha|S_Filter|S_Clear );
-			Draw_Sheet( GFX_NME_Turret_Triple, S_Alpha|S_Filter|S_Clear );
-			Draw_Sheet( GFX_NME_Turret_Gatling, S_Alpha|S_Filter|S_Clear );
-			Draw_Sheet( GFX_NME_Turret_Up, S_Alpha|S_Filter|S_Clear );
-			Draw_Sheet( GFX_NME_Turret_Down, S_Alpha|S_Filter|S_Clear );
-			Draw_Sheet( GFX_NME_Turret_Left, S_Alpha|S_Filter|S_Clear );
-			Draw_Sheet( GFX_NME_Turret_Right, S_Alpha|S_Filter|S_Clear );
-			Draw_Sheet( GFX_NME_Silo_b, S_Alpha|S_Filter|S_Clear );
+			Mark_Sheet( GFX_NME_Greeble );
+			Mark_Sheet( GFX_NME_Silo );
+			Mark_Sheet( GFX_NME_Pilon );
+			Mark_Sheet( GFX_Glow_Back );
+			Mark_Sheet( GFX_NME_Homer_Back );
+			Mark_Sheet( GFX_NME_Turret_Single );
+			Mark_Sheet( GFX_NME_Turret_Double );
+			Mark_Sheet( GFX_NME_Turret_Triple );
+			Mark_Sheet( GFX_NME_Turret_Gatling );
+			Mark_Sheet( GFX_NME_Turret_Up );
+			Mark_Sheet( GFX_NME_Turret_Down );
+			Mark_Sheet( GFX_NME_Turret_Left );
+			Mark_Sheet( GFX_NME_Turret_Right );
+			Mark_Sheet( GFX_NME_Silo_b );
 
 			NME_Structure.Render_All( true );
 
-			Draw_Sheet( GFX_Shield_Back, S_Addition|S_Filter|S_Clear );
-			Draw_Sheet( GFX_Explosion_Back, S_Addition|S_Filter|S_Clear );
+			Mark_Sheet( GFX_Shield_Back );
+			Mark_Sheet( GFX_Explosion_Back );
 		}
 
 		// --------------------------------------------------------------------------------------------------------------
@@ -345,13 +343,13 @@ namespace Iridium
 						// Render engine effect
 						if( a.m_gravity_crash )
 						{
-							Draw_Sheet( GFX_NME_Engine2, S_Addition|S_Filter|S_Clamp|S_Clear );
+							Mark_Sheet( GFX_NME_Engine2 );
 						}
 						else
 						{
 							if( a.m_efficiency > 0.0f )
 							{
-								Draw_Sheet( GFX_NME_Engine2, S_Addition|S_Filter|S_Clamp|S_Clear );
+								Mark_Sheet( GFX_NME_Engine2 );
 							}
 						}
 					}
@@ -360,22 +358,22 @@ namespace Iridium
 					Render_Backend.Mark( a.m_gfx, false, (int)a.m_size );
 
 					// Remaining assembly items
-					Draw_Sheet( GFX_NME_Greeble2, S_Alpha|S_Filter|S_Clear );
-					Draw_Sheet( GFX_NME_Pilon2, S_Alpha|S_Filter|S_Clear );
-					Draw_Sheet( GFX_NME_Homer_Back2, S_Alpha|S_Filter|S_Clear );
-					Draw_Sheet( GFX_NME_Silo2, S_Alpha|S_Filter|S_Clear );
-					Draw_Sheet( GFX_NME_Mines, S_Alpha|S_Filter|S_Clear );
-					Draw_Sheet( GFX_NME_Mines_Homing, S_Alpha|S_Filter|S_Clear );
-					Draw_Sheet( GFX_NME_Mines_Metal_Sphere, S_Alpha|S_Filter|S_Clear );
-					Draw_Sheet( GFX_NME_Turret_Single_b, S_Alpha|S_Filter|S_Clear );
-					Draw_Sheet( GFX_NME_Turret_Double_b, S_Alpha|S_Filter|S_Clear );
-					Draw_Sheet( GFX_NME_Turret_Triple_b, S_Alpha|S_Filter|S_Clear );
-					Draw_Sheet( GFX_NME_Turret_Gatling_b, S_Alpha|S_Filter|S_Clear );
-					Draw_Sheet( GFX_NME_Turret_Up_b, S_Alpha|S_Filter|S_Clear );
-					Draw_Sheet( GFX_NME_Turret_Down_b, S_Alpha|S_Filter|S_Clear );
-					Draw_Sheet( GFX_NME_Turret_Left_b, S_Alpha|S_Filter|S_Clear );
-					Draw_Sheet( GFX_NME_Turret_Right_b, S_Alpha|S_Filter|S_Clear );
-					Draw_Sheet( GFX_NME_Silo2_b, S_Alpha|S_Filter|S_Clear );
+					Mark_Sheet( GFX_NME_Greeble2 );
+					Mark_Sheet( GFX_NME_Pilon2 );
+					Mark_Sheet( GFX_NME_Homer_Back2 );
+					Mark_Sheet( GFX_NME_Silo2 );
+					Mark_Sheet( GFX_NME_Mines );
+					Mark_Sheet( GFX_NME_Mines_Homing );
+					Mark_Sheet( GFX_NME_Mines_Metal_Sphere );
+					Mark_Sheet( GFX_NME_Turret_Single_b );
+					Mark_Sheet( GFX_NME_Turret_Double_b );
+					Mark_Sheet( GFX_NME_Turret_Triple_b );
+					Mark_Sheet( GFX_NME_Turret_Gatling_b );
+					Mark_Sheet( GFX_NME_Turret_Up_b );
+					Mark_Sheet( GFX_NME_Turret_Down_b );
+					Mark_Sheet( GFX_NME_Turret_Left_b );
+					Mark_Sheet( GFX_NME_Turret_Right_b );
+					Mark_Sheet( GFX_NME_Silo2_b );
 
 					NME_Structure.Render_All( false );
 				}
@@ -422,7 +420,7 @@ namespace Iridium
 		public void Render_Air_Objs()
 		{
 			// Smoke should be before the assemblies but looks rubish if it does
-			Draw_Sheet( GFX_Smoke_Back, S_Alpha|S_Filter|S_Clear );
+			Mark_Sheet( GFX_Smoke_Back );
 
 			Object o;
 			bool   pass;
@@ -465,31 +463,31 @@ namespace Iridium
 				Render_Backend.Mark( m_gfx[ g ], true );
 
 			// Remaining active items
-			Draw_Sheet( GFX_Player_Blaster, S_Alpha|S_Filter|S_Clear );
-			Draw_Sheet( GFX_Player_Plasama, S_Alpha|S_Filter|S_Clear );
-			Draw_Sheet( GFX_Player_Laser, S_Alpha|S_Filter|S_Clear );
-			Draw_Sheet( GFX_Player_Beam, S_Addition|S_Filter|S_Clear );
-			Draw_Sheet( GFX_Player_Rocket, S_Alpha|S_Filter|S_Clear );
-			Draw_Sheet( GFX_Player_Orb, S_Alpha|S_Addition|S_Filter|S_Clear );
+			Mark_Sheet( GFX_Player_Blaster );
+			Mark_Sheet( GFX_Player_Plasama );
+			Mark_Sheet( GFX_Player_Laser );
+			Mark_Sheet( GFX_Player_Beam );
+			Mark_Sheet( GFX_Player_Rocket );
+			Mark_Sheet( GFX_Player_Orb );
 
 			foreach( GFX_Types g in s_air_nme )
-				Draw_Sheet( g, S_Alpha|S_Filter|S_Clear );
+				Mark_Sheet( g );
 
-			Draw_Sheet( GFX_Player_OutRig, S_Alpha|S_Filter|S_Clear );
-			Draw_Sheet( GFX_Player_Jets, S_Alpha|S_Filter|S_Clear );
-			Draw_Sheet( GFX_Player_X360, S_Alpha|S_Filter|S_Clear );
-			Draw_Sheet( GFX_Player_Y360, S_Alpha|S_Filter|S_Clear );
-			Draw_Sheet( GFX_Player_Enterance, S_Alpha|S_Filter|S_Clear );
-			Draw_Sheet( GFX_NME_Shot, S_Addition|S_Filter|S_Clear );
-			Draw_Sheet( GFX_NME_OrbOrange, S_Alpha|S_Filter|S_Clear );
-			Draw_Sheet( GFX_NME_OrbSilver, S_Alpha|S_Filter|S_Clear );
-			Draw_Sheet( GFX_NME_Laser_Wall, S_Addition|S_Filter|S_Clear );
-			Draw_Sheet( GFX_Shield, S_Addition|S_Filter|S_Clear );
-			Draw_Sheet( GFX_Glow, S_Addition|S_Filter|S_Clear );
-			Draw_Sheet( GFX_Explosion, S_Addition|S_Filter|S_Clear );
-			Draw_Sheet( GFX_Bonus, S_Alpha|S_Filter|S_Clear );
-			Draw_Sheet( GFX_Smoke, S_Alpha|S_Filter|S_Clear );
-			Draw_Sheet( GFX_Shockwave, S_Addition|S_Filter|S_Clear );
+			Mark_Sheet( GFX_Player_OutRig );
+			Mark_Sheet( GFX_Player_Jets );
+			Mark_Sheet( GFX_Player_X360 );
+			Mark_Sheet( GFX_Player_Y360 );
+			Mark_Sheet( GFX_Player_Enterance );
+			Mark_Sheet( GFX_NME_Shot );
+			Mark_Sheet( GFX_NME_OrbOrange );
+			Mark_Sheet( GFX_NME_OrbSilver );
+			Mark_Sheet( GFX_NME_Laser_Wall );
+			Mark_Sheet( GFX_Shield );
+			Mark_Sheet( GFX_Glow );
+			Mark_Sheet( GFX_Explosion );
+			Mark_Sheet( GFX_Bonus );
+			Mark_Sheet( GFX_Smoke );
+			Mark_Sheet( GFX_Shockwave );
 
 			m_level.Render_Foreground();
 		}
@@ -504,7 +502,7 @@ namespace Iridium
 		public void Render_Game( Game_Window window )
 		{
 			// Refactor Phase 5 step 2: what this draws is the game's picture, shown in a level by the world camera
-			Render_Backend.Begin_Game_Picture();
+			Render_Backend.Game_Picture();
 
 			Render_Background();
 
@@ -516,15 +514,11 @@ namespace Iridium
 			m_shockwaves.Render();
 			Effect_Charge.Render();
 
-			Render_Backend.Clear_Depth( 0.0f );
-
 			Render_Ground_Objs();
 			Render_Assembly_Objs();
 			Render_Air_Objs();
 
 			// Demo_Time_Limit game clock is not defined in the release build
-
-			Render_Backend.End_Game_Picture();
 		}
 
 		// --------------------------------------------------------------------------------------------------------------

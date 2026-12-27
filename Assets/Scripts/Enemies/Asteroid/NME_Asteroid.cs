@@ -178,7 +178,7 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		// Nothing goes into the sprite batches (Update_Look shows the asteroid)
+		// Nothing to show here (Update_Look shows the asteroid)
 		public override void Render()
 		{
 		}

@@ -15,65 +15,6 @@ namespace Iridium
 {
 
 	// ==============================================================================================================
-	public class Custom_Layer
-	{
-		public Sprite m_gfx;
-		public v2d    m_pos;
-		public float  m_scale, m_tile;
-		public RGBA   m_clr;
-		public float  m_duration;
-		public Timer  m_timer = new Timer();
-
-		public Custom_Layer()
-		{
-			m_gfx      = null;
-			m_pos      = new v2d(0,0);
-			m_scale    = 1.0f;
-			m_tile     = 1.0f;
-			m_clr      = RGBA.WHITE;
-			m_duration = 0.0f;
-
-			m_timer.Reset();
-		}
-
-		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Init( string filename, float scale, float tile, RGBA clr, float duration )
-		{
-			m_gfx      = App.Safe_GFX_Loader( filename );
-			m_scale    = scale;
-			m_tile     = tile;
-			m_clr      = clr;
-			m_duration = duration;
-
-			m_timer.Set_Seconds( m_duration );
-
-			v2d uv = new v2d(1.77778f, 1.0f);
-
-			m_gfx.Set_Cell( 0, new v2d(0,0), uv * tile );
-			m_gfx.Add_Frame();
-			m_gfx.Set_Frame( 0, 0, new v2d(0,0), new v2d(1,1), 0.0f, m_clr, S_Top_Left );
-		}
-
-		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Update( float tscale )
-		{
-			m_pos = ((App.app.m_pos + new v2d(0.5f, 0.5f)) * m_scale) - new v2d(0.5f, 0.5f);
-		}
-
-		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Render()
-		{
-			if( m_timer.Expired() )
-				m_timer.Restart();
-
-			float p    = m_timer.Percent_Elapsed();
-			uint  tidx = (uint)( (float)(m_gfx.Get_Num_Textures() - 1) * p );
-
-			m_gfx.Render( new v2d(0,0), new v2d(1,1), 0.0f, tidx, S_Alpha, m_clr, 1.0f, m_pos );
-		}
-	}
-
-	// ==============================================================================================================
 	public partial class Level_Task
 	{
 		public string   m_message;
@@ -406,8 +347,6 @@ namespace Iridium
 		public uint            m_num_objects;
 		public Level_Object[]  m_objects = new Level_Object[ 16 ];
 		public Level_Tasks     m_tasks   = new Level_Tasks();
-		public uint            m_num_custom_layers;
-		public Custom_Layer[]  m_custom_layers;
 		public uint            m_num_check_points;
 		public Level_CP[]      m_check_data = new Level_CP[ MAX_CHECK_POINT ];
 		public Level_Overrides m_overrides  = new Level_Overrides();
@@ -424,8 +363,6 @@ namespace Iridium
 			m_blobs             = 0;
 			m_num_objects       = 0;
 			m_num_check_points  = 0;
-			m_num_custom_layers = 0;
-			m_custom_layers     = null;
 
 			for( int i=0; i<16; i++ )
 				m_objects[ i ] = new Level_Object();

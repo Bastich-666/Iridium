@@ -12,7 +12,7 @@ namespace Iridium
 		// The Unity sprites the cells came from (null where a cell has none)
 		UnityEngine.Sprite[] m_unity_sprites;
 
-		// The Unity sprite of a cell (clamped as Set_Frame clamps it) and how the cell mirrors it
+		// The Unity sprite of a cell (held inside the sheet) and how the cell mirrors it
 		public UnityEngine.Sprite Unity_Sprite( int cell, out bool flip_x, out bool flip_y )
 		{
 			flip_x = flip_y = false;
@@ -88,7 +88,6 @@ namespace Iridium
 			}
 
 			m_cb_max      = sheet.m_cb_max;
-			m_cb_count    = 0;
 
 			m_base_line   = sheet.m_base_line;
 			m_centre_line = sheet.m_centre_line;
@@ -123,7 +122,6 @@ namespace Iridium
 			}
 
 			m_cb_max      = 0;
-			m_cb_count    = 0;
 
 			m_top_line    = 0.0f;
 			m_bottom_line = (m_num_cells > 0) ? m_cells[ 0 ].psize.y : 1.0f;

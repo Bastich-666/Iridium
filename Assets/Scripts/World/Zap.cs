@@ -632,12 +632,7 @@ namespace Iridium
 		{
 			for( int i=0; i<Zap.MAX_Zap; i++ )
 			{
-				if( m_zap[ i ].m_gfx != null )
-				{
-					m_zap[ i ].m_gfx.Clear_Frames();
-
-					m_zap[ i ].m_gfx = null;
-				}
+				m_zap[ i ].m_gfx = null;
 			}
 		}
 

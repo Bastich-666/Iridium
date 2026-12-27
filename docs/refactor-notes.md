@@ -81,13 +81,16 @@ The look and the bitmap font stay; gameplay stays identical (the replacements ar
     Play check 0 differences; pictures match but for blinking items and the scrolling pages, which are a touch
     crisper (same places and colours; now sampled as the menu text is). The video does not decode in batch captures,
     so its path was checked with its surface painted red: play-test the real video.
-- [ ] **Stage 7, delete** `Sprite`, `Texture`, `Sprite_Shader`, `Render_Backend`;
-  ordinary URP cameras. Draw order becomes sorting layers here: until then the new
-  renderers take their place from `Render_Backend.Mark`, among the batches still drawn.
-  World draws still going through the sprite batches: `App.Draw_Sheet` (`App.Game.cs`), the marks in
-  `World/Background.cs`, the level's overlay (`Level/Level.cs`), `NME_Structure`'s `spr.Render`, and the frames
-  `Game/Object.cs` adds. `Screen_Pictures` still takes its cells and textures from `Sprite`, and its place from
-  `Render_Backend.Screen_Root`.
+- [ ] **Stage 7, delete the old drawing** (plan agreed 2026-12-27: `docs/stage7-plan.md`; the steps below).
+  - [x] 7a, the empty batches and the dead drawing code: a count of batch draws stayed 0 through the play check
+    (all levels), smoke test, tutorial test and screen captures, then the batches went. Gone: `Sprite_Shader`,
+    `Sprite.shader`, the mesh and material half of `Render_Backend`, the drawing half of `Sprite`, `Custom_Layer`
+    (never created), `Anim.Render`, the capture probe. `Draw_Sheet` is now `Mark_Sheet`. Play check 0 differences;
+    screen captures match but for what blinks or follows the clock. Android compiles; no device build yet.
+  - [ ] 7b, draw order on sorting layers.
+  - [ ] 7c, ordinary cameras in the scene; `Render_Backend` goes.
+  - [ ] 7d, `Sprite` becomes sheet data only; `Texture` goes. Rename `Sprite` to `Sheet`: James to decide.
+  - [ ] 7e, Android compile, benchmark, notes, James's play-test.
 
 Rough time left, not counting play-testing or waits for the Unity editor to be closed (2026-12-27, from what is
 left in the code):

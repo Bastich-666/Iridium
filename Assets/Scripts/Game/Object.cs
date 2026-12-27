@@ -94,19 +94,6 @@ namespace Iridium
 
 			return( false );
 		}
-
-		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Render( v2d pos, float angle, v2d size, RGBA colour )
-		{
-			if( m_gfx != null )
-			{
-				int f = m_gfx.Add_Frame();
-
-				size.y = -1;
-
-				m_gfx.Set_Frame( f, m_frame, pos, size, angle, colour, S_Centre );
-			}
-		}
 	}
 
 	// ==============================================================================================================
@@ -281,14 +268,6 @@ namespace Iridium
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public virtual void Render()
 		{
-			if( m_gfx != null )
-			{
-				int f;
-
-				f = m_gfx.Add_Frame();
-
-				m_gfx.Set_Frame( f, 0, new v2d(m_osp.x, m_osp.y), new v2d(m_size.x, m_size.y), 0.0f, RGBA.WHITE, S_Centre );
-			}
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

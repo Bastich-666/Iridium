@@ -2,14 +2,13 @@
 // A thing's own SpriteRenderers: a body and a shadow for each picture it shows in a frame. Every game object has one
 // on its prefab, and each kind of effect has one (Effect_Looks, a pooled copy of the Effect Picture prefab).
 //
-// The object calls Show where it used to add a sprite batch frame, with the same arguments. An object that both
+// The object calls Show with what it shows: a cell of a sheet, where, how big and how it blends. An object that both
 // the ground and the air pass render shows two copies, as the original drew it twice. Objects.Sync_Transforms
 // calls Apply after the frame's draws are ordered and the camera is in place; what was not shown that frame is
 // switched off.
 //
 // The prefabs get their renderers from Iridium > Add Object Pictures (more are made if something shows more).
-// Which sheets draw before which is the order App renders them in (Render_Backend.Mark), until the sprite
-// batches are gone.
+// Which sheets draw before which is the order App renders them in (Render_Backend.Mark).
 // --------------------------------------------------------------------------------------------------------------
 
 using System.Collections.Generic;
@@ -103,8 +102,7 @@ namespace Iridium
 				r.enabled = false;
 		}
 
-		// One frame of gfx as gfx.Set_Frame( f, cell, pos, size, angle, colour, flags ) would add it, to a batch
-		// rendered with batch_flags, at the depth of game scale scale
+		// One picture of a cell of gfx, blended as batch_flags say, at the depth of game scale scale
 		public void Show( Sprite gfx, int cell, v2d pos, v2d size, float angle, RGBA colour, uint flags, uint batch_flags, float scale,
 		                  int raise = 0 )
 		{

@@ -633,9 +633,6 @@ namespace Iridium
 
 			Clear_HUD();
 
-			// Anything left in the font's batch is not drawn (as the original)
-			m_font.Clear_Frames();
-
 			// The upgrades still run (voices, the new option flash), but the HUD is not shown
 			if( (m_cheats & Cheat_No_GUI) != 0 )
 			{

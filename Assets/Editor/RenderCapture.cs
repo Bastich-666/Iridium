@@ -23,7 +23,6 @@ namespace Iridium.EditorTools
 	{
 		static string s_tag = "capture";
 		static Camera s_camera;
-		static int    s_probe_level = -1, s_probe_shot, s_probe_x = -1, s_probe_y;
 
 		public static void Run()
 		{
@@ -32,19 +31,6 @@ namespace Iridium.EditorTools
 			for( int i=0; i<args.Length-1; i++ )
 				if( args[ i ] == "-captureTag" )
 					s_tag = args[ i+1 ];
-
-			// -captureProbe level,shot,x,y (pixel from the top left)
-			for( int i=0; i<args.Length-1; i++ )
-			{
-				if( args[ i ] == "-captureProbe" )
-				{
-					string[] p = args[ i+1 ].Split( ',' );
-					s_probe_level = int.Parse( p[ 0 ] );
-					s_probe_shot  = int.Parse( p[ 1 ] );
-					s_probe_x     = int.Parse( p[ 2 ] );
-					s_probe_y     = int.Parse( p[ 3 ] );
-				}
-			}
 
 			Directory.CreateDirectory( "Logs/capture" );
 
@@ -182,9 +168,6 @@ namespace Iridium.EditorTools
 				}
 
 				Capture( "level" + level + "_" + shot );
-
-				if( (s_probe_level == (int)level) && (s_probe_shot == shot) )
-					Probe();
 			}
 		}
 
@@ -531,114 +514,7 @@ namespace Iridium.EditorTools
 			rt.Release();
 			UnityEngine.Object.DestroyImmediate( rt );
 
-			Debug.Log( "CAPTURE: saved " + path + " (" + Render_Backend.Commands.Count + " commands)" + ((s_probe_x >= 0) ? (" probe pixel " + Render_Pixel( s_probe_x, s_probe_y )) : "") );
-		}
-
-		// Renders the frame again with the draws switched on one at a time and logs the probe pixel after each,
-		// so the draw that changes it can be found
-		static void Probe()
-		{
-			Transform root = GameObject.Find( "Iridium Render" )?.transform;
-
-			if( root == null )
-				return;
-
-			// Commands in the frame
-			var commands = Render_Backend.Commands;
-
-			for( int i=0; i<commands.Count; i++ )
-			{
-				Render_Backend.Command c = commands[ i ];
-
-				Debug.Log( "PROBE: cmd " + i + " " + c.type +
-				           ((c.type == Render_Backend.Cmd_Type.Draw) ? (" '" + c.sprite.Get_Name() + "' quads " + c.quads + " pass " + c.pass + " vs " + c.vshader + " ps " + c.pshader +
-				                                                    " tex " + ((c.texture != null) ? c.texture.name : "none") + " colour " + c.colour + " clip " + c.clip +
-				                                                    " pos " + c.world.m03 + "," + c.world.m13 + "," + c.world.m23 + " scale " + c.world.m00 + "," + c.world.m11) : "") +
-				           ((c.type == Render_Backend.Cmd_Type.Tiles) ? (" '" + c.layer.m_name + "' halo " + c.halo) : "") +
-				           ((c.type == Render_Backend.Cmd_Type.Clear_Depth) ? (" " + c.depth) : "") );
-			}
-
-			int n = root.childCount;
-			bool[] was = new bool[ n ];
-			MaterialPropertyBlock mpb = new MaterialPropertyBlock();
-
-			for( int i=0; i<n; i++ )
-			{
-				MeshRenderer r = root.GetChild( i ).GetComponent<MeshRenderer>();
-				was[ i ]  = r.enabled;
-				r.enabled = false;
-			}
-
-			for( int k=-1; k<n; k++ )
-			{
-				MeshRenderer r = null;
-
-				if( k >= 0 )
-				{
-					r = root.GetChild( k ).GetComponent<MeshRenderer>();
-
-					if( !was[ k ] )
-						continue;
-
-					r.enabled = true;
-				}
-
-				Color px = Render_Pixel( s_probe_x, s_probe_y );
-
-				string info = "";
-
-				if( r != null )
-				{
-					r.GetPropertyBlock( mpb );
-					UnityEngine.Texture t = mpb.GetTexture( "_MainTex" );
-					info = " order " + r.sortingOrder + " mat " + r.sharedMaterial.name + " mesh " + r.GetComponent<MeshFilter>().sharedMesh.name +
-					       " ps " + mpb.GetInt( "_PShader" ) + " tex " + ((t != null) ? t.name : "none") +
-					       " pos " + r.transform.localPosition + " scale " + r.transform.localScale;
-				}
-
-				Debug.Log( "PROBE: after " + k + info + " pixel " + px );
-			}
-
-			for( int i=0; i<n; i++ )
-				root.GetChild( i ).GetComponent<MeshRenderer>().enabled = was[ i ];
-		}
-
-		static Color Render_Pixel( int x, int y )
-		{
-			int w = Screen.width, h = Screen.height;
-
-			RenderTexture rt = RenderTexture.GetTemporary( w, h, 24, RenderTextureFormat.ARGB32 );
-
-			Camera[] cams = Camera.allCameras;
-			Array.Sort( cams, (a, b) => a.depth.CompareTo( b.depth ) );
-
-			foreach( Camera cam in cams )
-			{
-				// An overlay camera (the screen over the world, Phase 5) is drawn by its base camera's stack
-				if( Is_Overlay( cam ) )
-					continue;
-
-				RenderTexture old = cam.targetTexture;
-
-				cam.targetTexture = rt;
-				cam.Render();
-				cam.targetTexture = old;
-			}
-
-			RenderTexture prev = RenderTexture.active;
-			RenderTexture.active = rt;
-
-			Texture2D tex = new Texture2D( 1, 1, TextureFormat.RGBA32, false );
-			tex.ReadPixels( new Rect( x, h - 1 - y, 1, 1 ), 0, 0 );
-			tex.Apply();
-
-			Color c = tex.GetPixel( 0, 0 );
-
-			RenderTexture.active = prev;
-			RenderTexture.ReleaseTemporary( rt );
-			UnityEngine.Object.DestroyImmediate( tex );
-
-			return( c );
+			Debug.Log( "CAPTURE: saved " + path );
 		}
 
 		static void Invoke( App app, string method )

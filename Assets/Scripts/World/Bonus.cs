@@ -248,15 +248,6 @@ namespace Iridium
 		public void Clear()
 		{
 			uint  i;
-			Bonus b;
-
-			for( i=0; i<MAX_Bonus; i++ )
-			{
-				b = m_bonus[ i ];
-
-				if( b.m_gfx != null )
-					b.m_gfx.Clear_Frames();
-			}
 
 			// memset( m_bonus, 0, sizeof( m_bonus ) );
 			for( i=0; i<MAX_Bonus; i++ )

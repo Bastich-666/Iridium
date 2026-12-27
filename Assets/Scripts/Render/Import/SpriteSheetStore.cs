@@ -16,7 +16,7 @@ namespace Iridium
 		public void Store_Sheet( SpriteSheet sheet, string path, List<string> errors )
 		{
 			sheet.m_path   = Game_Files.Normalise( path );
-			sheet.m_frames = (m_vbuffer != null) ? m_max_frame : -1;
+			sheet.m_frames = m_max_frame;
 			sheet.m_cb_max = m_cb_max;
 
 			// Textures (by file name, so Texture_Manager still shares them)

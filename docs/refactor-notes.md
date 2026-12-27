@@ -49,7 +49,7 @@ The look and the bitmap font stay; gameplay stays identical (the replacements ar
   batches, until stage 6.
   - Fixed on the way: the muzzle glow of turrets and path walkers had not shown in levels since 2026-12-19 (it was
     added to a batch that the world camera does not show).
-- [x] **Stage 5, tiles** (2026-12-27; not yet play-tested or tried in a device build): each tile layer's
+- [x] **Stage 5, tiles** (2026-12-27; James: looks good; not yet tried in a device build): each tile layer's
   `TilemapRenderer` draws itself with `Shaders/Tile.shader` (materials in `Materials/Tiles`, `Iridium > Add Tile
   Materials`), with the heat wobble, the blast light and the scorch marks in the shader. The warning glow is worked
   out once when the level is set up (`Tile_Glow`, `Tile Glow Bake.shader`) and shown as quads (`Tile Glow.shader`),

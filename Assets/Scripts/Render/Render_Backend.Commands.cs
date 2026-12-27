@@ -1,9 +1,9 @@
 // --------------------------------------------------------------------------------------------------------------
 // Render backend, the recording half: the frame's draw list (refactor Phase 2).
 //
-// Sprite.Render, Clear_Depth / Clear_Colour / Set_Target append commands
-// here during App.Update, in the order the C++ drew them. Render_Frame (Render_Backend.cs) turns them into Unity
-// renderers at the end of the update.
+// Sprite.Render, Clear_Depth / Clear_Colour, the sheet marks and the tile layers append commands here during
+// App.Update, in the order the C++ drew them. Render_Frame (Render_Backend.cs) turns them into Unity renderers at
+// the end of the update.
 //
 // Each draw copies its sprite's vertices into this frame's snapshot array, so later edits to the sprite in the
 // same frame cannot change draws already recorded. Sprite_Shader's state is captured with each draw, which is
@@ -13,7 +13,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Tilemaps;
 
 namespace Iridium
 {
@@ -23,11 +22,6 @@ namespace Iridium
 		public const int Z_Off     = 0;
 		public const int Z_On      = 1;
 		public const int Z_Reverse = 2;
-
-		// Render targets (the screen and Game_Window's two glow buffers)
-		public const int T_Buffer  = 0;
-		public const int T_Glow_0  = 1;
-		public const int T_Glow_1  = 2;
 
 		// Blend modes
 		public const int B_Opaque  = 0;
@@ -45,8 +39,8 @@ namespace Iridium
 			Draw,
 			Clear_Depth,
 			Clear_Colour,
-			Set_Target,
 			Mark,		// a place in the draw order kept for the renderers of a sheet (Object_Picture)
+			Tiles,		// a tile layer's place in the draw order (Level_Tile_Layer)
 		}
 
 		public struct Command
@@ -59,7 +53,6 @@ namespace Iridium
 			public int            quads;
 			public Matrix4x4      world;
 			public UnityEngine.Texture texture;
-			public int            glow;         // texture is glow buffer 0 / 1 (-1 = a real texture)
 			public Color          colour;
 			public Vector2        uv_offset;
 			public int            pass;         // blend * 3 + zmode
@@ -78,14 +71,9 @@ namespace Iridium
 			public int            data;
 			public UnityEngine.Texture lightmap;
 
-			// Tilemap draw (refactor Phase 3): drawn with this renderer instead of a sprite's vertices
-			public TilemapRenderer tilemap;
-			public Vector4        tile_map;     // Tilemap local units to the C++ section's vertex space (scale.xy, offset.zw)
-			public Mesh           tile_mesh;    // its tiles as one mesh, for glow passes
-
-
-			// Set_Target
-			public int            target;       // T_Buffer, T_Glow_0, T_Glow_1
+			// Tiles
+			public Level_Tile_Layer layer;
+			public bool           halo;         // with its warning glow
 
 			// Clears
 			public float          depth;
@@ -96,10 +84,9 @@ namespace Iridium
 		static Sprite_VType[] s_vertices = new Sprite_VType[ 65536 ];
 		static int            s_vertex_count;
 
-		// Viewport (the letterbox, 0-1 of the output with a top left origin) and glow buffer size (Game_Window)
+		// Viewport (the letterbox, 0-1 of the output with a top left origin)
 		static Vector2        s_viewport_pos  = new Vector2( 0, 0 );
 		static Vector2        s_viewport_size = new Vector2( 1, 1 );
-		static int            s_glow_w = 1, s_glow_h = 1;
 
 		public static List<Command>  Commands => s_commands;
 		public static Sprite_VType[] Vertices => s_vertices;
@@ -109,12 +96,6 @@ namespace Iridium
 		{
 			s_viewport_pos  = new Vector2( pos.x,  pos.y );
 			s_viewport_size = new Vector2( size.x, size.y );
-		}
-
-		public static void Set_Glow_Size( int w, int h )
-		{
-			s_glow_w = w;
-			s_glow_h = h;
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
@@ -271,16 +252,6 @@ namespace Iridium
 			s_commands.Add( c );
 		}
 
-		public static void Set_Target( int target )
-		{
-			Command c = new Command();
-
-			c.type   = Cmd_Type.Set_Target;
-			c.target = target;
-
-			s_commands.Add( c );
-		}
-
 		public static void Clear_Colour( RGBA colour )
 		{
 			Command c = new Command();
@@ -289,6 +260,83 @@ namespace Iridium
 			c.clear_colour = colour;
 
 			s_commands.Add( c );
+		}
+
+		// ----------------------------------------------------------------------------------------------------------
+		// A tile layer shows this frame, here in the draw order (halo: with its warning glow, just under it)
+		public static void Draw_Tiles( Level_Tile_Layer layer, bool halo )
+		{
+			Command c = new Command();
+
+			c.type  = Cmd_Type.Tiles;
+			c.layer = layer;
+			c.halo  = halo;
+
+			s_commands.Add( c );
+		}
+
+		// ----------------------------------------------------------------------------------------------------------
+		// Sprite.Render's render state from its flags
+		public static void Draw_State( uint flags, out int blend, out int zmode, out bool filter, out int mode )
+		{
+			if( (flags & SpriteDefs.S_Reverse_Z) != 0 )
+				zmode = Z_Reverse;
+			else if( (flags & SpriteDefs.S_Use_Z) == 0 )
+				zmode = Z_Off;
+			else
+				zmode = Z_On;		// Left on by the previous Render (Turn_ZBuffer_On)
+
+			if( (flags & SpriteDefs.S_Alpha) != 0 )
+				blend = B_Alpha;
+			else if( (flags & SpriteDefs.S_Addition) != 0 )
+				blend = B_Add;
+			else if( (flags & SpriteDefs.S_Subtraction) != 0 )
+				blend = B_Sub;
+			else
+				blend = B_Opaque;
+
+			filter = ((flags & SpriteDefs.S_Filter) != 0) ? true : false;
+			mode   = ((flags & SpriteDefs.S_Clamp) != 0) ? SPR_Clamp : ((flags & SpriteDefs.S_Mirror) != 0) ? SPR_Miror : SPR_Wrap;
+		}
+
+		// Sprite.Render's world matrix
+		public static Matrix4x4 World_Matrix( Game_Window window, v2d pos, v2d size, float angle, uint flags, float depth )
+		{
+			v2d sz = window.Get_Size();
+
+			// Convert % to pixels unless already in pixels
+			if( (flags & SpriteDefs.S_Pixels) == 0 )
+				pos *= sz;
+
+			// Offset to top left
+			pos -= (sz * 0.5f);
+
+			// Create shader vertex matrix
+			// CMatrix::Setup( world, v3d(pos.x, -pos.y, depth), v3d(0.0f, 0.0f, angle), v3d(size.x, size.y, 1.0f), XYZ )
+			// world = S * Rz * T (row vectors). Stored here in column vector form for the shader.
+			float s = 0.0f, c = 1.0f;
+
+			if( angle != 0.0f )
+			{
+				s = MathF.Sin( angle );
+				c = MathF.Cos( angle );
+			}
+
+			Matrix4x4 world = Matrix4x4.identity;
+
+			world.m00 = size.x * c;     world.m01 = -size.y * s;    world.m02 = 0.0f;    world.m03 = pos.x;
+			world.m10 = size.x * s;     world.m11 =  size.y * c;    world.m12 = 0.0f;    world.m13 = -pos.y;
+			world.m20 = 0.0f;           world.m21 = 0.0f;           world.m22 = 1.0f;    world.m23 = depth;
+			world.m30 = 0.0f;           world.m31 = 0.0f;           world.m32 = 0.0f;    world.m33 = 1.0f;
+
+			return( world );
+		}
+
+		// A tile layer's draw matrix (no rotation) times the mapping from Tilemap units to the C++ section's vertex
+		// space: where Game_World places the layer
+		public static Matrix4x4 Tilemap_Local( Matrix4x4 world, Vector4 tile_map )
+		{
+			return( Matrix4x4.TRS( new Vector3( world.m03 + (world.m00 * tile_map.z), world.m13 + (world.m11 * tile_map.w), world.m23 ), Quaternion.identity, new Vector3( world.m00 * tile_map.x, world.m11 * tile_map.y, 1.0f ) ) );
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
@@ -320,7 +368,6 @@ namespace Iridium
 			c.quads     = quads;
 			c.world     = world;
 			c.texture   = (texture != null) ? texture.Get_Texture() : null;
-			c.glow      = (texture != null) ? texture.Get_Glow_Buffer() : -1;
 			c.colour    = colour;
 			c.uv_offset = uv_offset;
 			c.pass      = (blend * 3) + zmode;

@@ -257,7 +257,7 @@ namespace Iridium.EditorTools
 
 			Debug.Log( "PLAYCHECK: " + name + " after " + s_frames + " frames: mode " + app.m_mode + " player " + app.m_player.m_pos.x + "," + app.m_player.m_pos.y +
 			           " cam " + app.m_pos.x + "," + app.m_pos.y + " score " + app.m_player.m_score + " objects " + count +
-			           " (live " + Objects.Live_Count() + ", placed " + Objects.Placed_Count() + ", pool GameObjects " + Object_Pool.s_made + ", in use " + Object_Pool.s_in_use + "; effect frames " + Effect_Looks.s_quads + "; world glows " + Render_Backend.s_world_glows + ", screen only quads " + Render_Backend.s_screen_only_quads + ")" );
+			           " (live " + Objects.Live_Count() + ", placed " + Objects.Placed_Count() + ", pool GameObjects " + Object_Pool.s_made + ", in use " + Object_Pool.s_in_use + "; effect frames " + Effect_Looks.s_quads + "; tile layers " + Render_Backend.s_tile_draws + ", halo quads " + Tile_Glow.s_shown + ", screen only quads " + Render_Backend.s_screen_only_quads + ")" );
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
@@ -522,8 +522,7 @@ namespace Iridium.EditorTools
 
 			Transform pr = GameObject.Find( "Iridium Objects" ) != null ? GameObject.Find( "Iridium Objects" ).transform : null;
 			Debug.Log( "WORLDSHOT: " + name + " markers " + markers + " cam " + wc.transform.position + " fov " + wc.fieldOfView + " aspect " + wc.aspect +
-			           " G " + Game_World.Units() + " pool root " + (pr != null ? pr.position + " " + pr.lossyScale : "none") + " player " + app.m_player.transform.position +
-			           " world draws " + Render_Backend.s_world_draws + " quads " + Render_Backend.s_world_quads );
+			           " G " + Game_World.Units() + " pool root " + (pr != null ? pr.position + " " + pr.lossyScale : "none") + " player " + app.m_player.transform.position );
 		}
 
 		static Texture2D Grab_All( int w, int h )

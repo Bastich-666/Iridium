@@ -27,21 +27,14 @@
 //   or the cull side change, so static sprites (level sections, star fields) are uploaded once.
 //   Render state: one material per JEng blend and Z mode (Iridium/Sprite). Shader state (pixel shader, clip
 //   rectangle, colour, effect values) goes in each renderer's MaterialPropertyBlock.
-//   A level's tile layers are Tilemaps, drawn the same way through their TilemapRenderers (Render_Backend.Tilemaps.cs).
-//   Refactor Phase 5: the quads an object added are drawn again as that object's own renderers in the game world
-//   (Render_Backend.World.cs).
+//   A level's tile layers draw themselves (Level_Tile_Layer, their TilemapRenderers); the list only gives each its
+//   place in the order, and the layers not in it are turned off.
 //
 // Depth
 //   App.Render_Game clears depth to 0 before the ground objects, and only draws after that test or write depth.
 //   The camera's own depth clear stands in for that clear (see Iridium/Sprite), so depth commands are checked,
 //   not replayed: anything that breaks that assumption is counted in s_depth_warnings and logged once.
 //
-// Glow
-//   Game_Window.Glow_Setup switches the target to the glow buffers, a layer is drawn into them and Glow_Outline
-//   adds its outline to the screen (the original blurred it). Each such sequence in the frame gets its own pair of render
-//   textures from a pool, is drawn there through a CommandBuffer straight away, and the screen draw that adds it
-//   back samples that pair. Draws into the glow buffers have Z off: the only one with Z is the layer itself
-//   (S_Reverse_Z after a clear to 1.0 with depth 1.0, which always passes).
 // --------------------------------------------------------------------------------------------------------------
 
 using System;
@@ -60,8 +53,7 @@ namespace Iridium
 
 		// Stats for the last frame (smoke test)
 		public static int s_draws;
-		public static int s_glow_sequences;
-		public static int s_glow_draws;
+		public static int s_tile_draws;			// tile layers shown
 		public static int s_meshes_built;
 		public static int s_meshes_kept;
 		public static int s_depth_warnings;
@@ -130,9 +122,8 @@ namespace Iridium
 		static Mesh_Vertex[] s_vtemp = new Mesh_Vertex[ 4096 ];
 		static int[]         s_itemp = new int[ 6144 ];
 
-		static List<RenderTexture[]>  s_glow_pool = new List<RenderTexture[]>();
-		static CommandBuffer          s_cmd;
-		static MaterialPropertyBlock  s_glow_props;
+		static HashSet<Level_Tile_Layer> s_tiles_shown = new HashSet<Level_Tile_Layer>();	// last frame
+		static HashSet<Level_Tile_Layer> s_tiles_drawn = new HashSet<Level_Tile_Layer>();	// this one
 
 		static readonly int ID_MainTex  = Shader.PropertyToID( "_MainTex" );
 		static readonly int ID_Lightmap = Shader.PropertyToID( "_Lightmap" );
@@ -151,7 +142,6 @@ namespace Iridium
 		static readonly int ID_Data     = Shader.PropertyToID( "_Data" );
 		static readonly int ID_JSpace   = Shader.PropertyToID( "_JSpace" );
 		static readonly int ID_JOrigin  = Shader.PropertyToID( "_JOrigin" );
-		static readonly int ID_MatrixVP = Shader.PropertyToID( "unity_MatrixVP" );
 
 		// ----------------------------------------------------------------------------------------------------------
 		// Game position (0-1 of the screen, top left origin, y down) to Unity world units
@@ -175,15 +165,14 @@ namespace Iridium
 			s_frame++;
 
 			s_draws          = 0;
-			s_glow_sequences = 0;
-			s_glow_draws     = 0;
+			s_tile_draws     = 0;
+			Tile_Glow.s_shown = 0;
 			s_meshes_built   = 0;
 			s_meshes_kept    = 0;
 
 			s_slots_used     = 0;
 
-			Begin_Tilemaps();
-			Begin_World();
+			s_tiles_drawn.Clear();
 
 			float w = Mathf.Max( 1.0f, swap.x );
 			float h = Mathf.Max( 1.0f, swap.y );
@@ -207,15 +196,11 @@ namespace Iridium
 
 			var commands = s_commands;
 
-			int            target      = T_Buffer;
-			RenderTexture[] glow       = null;		// pair for the current (or last) glow sequence
 			bool           depth_zero  = false;		// depth cleared to 0 (App.Render_Game)
 			bool           depth_used  = false;		// a Z draw since that clear
 			s_flush++;
 
 			int            order       = 0;
-
-			s_cmd.Clear();
 
 			for( int i=0; i<commands.Count; i++ )
 			{
@@ -223,45 +208,23 @@ namespace Iridium
 
 				switch( c.type )
 				{
-					case Cmd_Type.Set_Target:
-						if( (target == T_Buffer) && (c.target != T_Buffer) )
-						{
-							glow = Glow_Pair( s_glow_sequences++ );
-						}
-
-						target = c.target;
-
-						if( (target != T_Buffer) && (glow != null) )
-							s_cmd.SetRenderTarget( glow[ target - T_Glow_0 ] );
-						break;
-
 					case Cmd_Type.Clear_Colour:
-						if( target != T_Buffer )
-						{
-							if( glow != null )
-								s_cmd.ClearRenderTarget( false, true, c.clear_colour );
-						}
-						else if( i != 0 )
-						{
+						if( i != 0 )
 							Warn( ref s_clear_warnings, "colour clear of the screen in mid frame (command " + i + ")" );
-						}
 						break;
 
 					case Cmd_Type.Clear_Depth:
-						if( target == T_Buffer )
+						if( c.depth == 0.0f )
 						{
-							if( c.depth == 0.0f )
-							{
-								if( depth_zero && depth_used )
-									Warn( ref s_depth_warnings, "second depth clear after Z draws (command " + i + ")" );
+							if( depth_zero && depth_used )
+								Warn( ref s_depth_warnings, "second depth clear after Z draws (command " + i + ")" );
 
-								depth_zero = true;
-								depth_used = false;
-							}
-							else if( i != 1 )
-							{
-								Warn( ref s_depth_warnings, "depth clear to " + c.depth + " in mid frame (command " + i + ")" );
-							}
+							depth_zero = true;
+							depth_used = false;
+						}
+						else if( i != 1 )
+						{
+							Warn( ref s_depth_warnings, "depth clear to " + c.depth + " in mid frame (command " + i + ")" );
 						}
 						break;
 
@@ -271,36 +234,30 @@ namespace Iridium
 						order += c.quads;
 						break;
 
+					case Cmd_Type.Tiles:
+						order = c.layer.Show( order, c.halo );
+						s_tiles_drawn.Add( c.layer );
+						break;
+
 					case Cmd_Type.Draw:
-						if( target != T_Buffer )
+						if( (c.pass % 3) != Z_Off )
 						{
-							if( glow != null )
-								Draw_Glow( c, glow );
+							if( !depth_zero )
+								Warn( ref s_depth_warnings, "Z draw before the depth clear (command " + i + ")" );
+
+							depth_used = true;
 						}
-						else
+
+						// The game's picture is the world camera's in a level: it has no screen renderers, but
+						// each draw still takes its place in the order
+						bool hide = world && (i >= s_game_first) && (i < s_game_end);
+
+						if( Draw_Screen( c, order, hide ) )
 						{
-							if( (c.pass % 3) != Z_Off )
-							{
-								if( !depth_zero )
-									Warn( ref s_depth_warnings, "Z draw before the depth clear (command " + i + ")" );
+							if( hide )
+								Count_Screen_Only( c );
 
-								depth_used = true;
-							}
-
-							// The game's picture is the world camera's in a level: it has no screen renderers, but
-							// each draw still takes its place in the order, which its world copy uses
-							bool hide = world && (i >= s_game_first) && (i < s_game_end);
-
-							if( Draw_Screen( c, glow, order, hide ) )
-							{
-								if( hide )
-									Count_Screen_Only( c, glow );
-
-								if( Glow_Draw( c, glow ) )
-									Draw_Glow_World( c, glow, order, w, h );
-
-								order++;
-							}
+							order++;
 						}
 						break;
 				}
@@ -313,26 +270,18 @@ namespace Iridium
 					s_slots[ i ].renderer.enabled = false;
 			}
 
-			End_Tilemaps();
-			End_World();
+			End_Tiles();
 
 			s_draws = order;
-
-			if( s_glow_sequences > 0 )
-				Graphics.ExecuteCommandBuffer( s_cmd );
 
 			Prune_Meshes();
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
 		// hide: the game's picture in a level, which the world camera shows (the draw's world copies): it takes its
-		// place in the order (if it draws anything) but no screen renderer. A tile layer draw is always the layer in
-		// the level's world copy.
-		static bool Draw_Screen( Command c, RenderTexture[] glow, int order, bool hide )
+		// place in the order (if it draws anything) but no screen renderer.
+		static bool Draw_Screen( Command c, int order, bool hide )
 		{
-			if( c.tilemap != null )
-				return( Draw_Tilemap_World( c, glow, order ) );
-
 			float det  = (c.world.m00 * c.world.m11) - (c.world.m01 * c.world.m10);
 			int   cull = (det > 0.0f) ? 1 : (det < 0.0f) ? -1 : 0;
 
@@ -345,7 +294,7 @@ namespace Iridium
 			if( (cm == null) || cm.empty )
 				return( false );
 
-			// Slots are used in order (Tilemap draws take a place in the order but no slot)
+			// Slots are used in order (tile layers and marks take places in the order but no slot)
 			if( s_slots_used >= s_slots.Count )
 				s_slots.Add( New_Slot( s_slots.Count ) );
 
@@ -364,7 +313,7 @@ namespace Iridium
 			s.renderer.sharedMaterial   = s_materials[ c.pass ];
 			s.renderer.sortingOrder     = Math.Min( order, short.MaxValue );
 
-			Set_Props( s.props, c, glow );
+			Set_Props( s.props, c );
 			s.renderer.SetPropertyBlock( s.props );
 
 			if( !s.renderer.enabled )
@@ -373,47 +322,26 @@ namespace Iridium
 			return( true );
 		}
 
-		static void Draw_Glow( Command c, RenderTexture[] glow )
+		// The tile layers shown last frame and not in this one
+		static void End_Tiles()
 		{
-			if( c.tilemap != null )
+			foreach( Level_Tile_Layer l in s_tiles_shown )
 			{
-				Draw_Tilemap_Glow( c, glow );
-				return;
+				if( !s_tiles_drawn.Contains( l ) )
+					l.Hide();
 			}
 
-			float det  = (c.world.m00 * c.world.m11) - (c.world.m01 * c.world.m10);
-			int   cull = (det > 0.0f) ? 1 : (det < 0.0f) ? -1 : 0;
+			s_tile_draws = s_tiles_drawn.Count;
 
-			Cached_Mesh cm = Get_Mesh( c, cull );
+			HashSet<Level_Tile_Layer> t = s_tiles_shown;
 
-			if( (cm == null) || cm.empty )
-				return;
-
-			// Same view as the screen camera, over the whole glow buffer
-			Matrix4x4 view = s_camera.worldToCameraMatrix;
-			Matrix4x4 proj = Screen_Projection();
-
-			s_cmd.SetViewProjectionMatrices( view, proj );
-			s_cmd.SetGlobalMatrix( ID_MatrixVP, GL.GetGPUProjectionMatrix( proj, true ) * view );
-
-			Set_Props( s_glow_props, c, glow );
-
-			int blend = c.pass / 3;
-
-			s_cmd.DrawMesh( cm.mesh, s_root.localToWorldMatrix * c.world, s_materials[ (blend * 3) + Z_Off ], 0, 0, s_glow_props );
-
-			s_glow_draws++;
+			s_tiles_shown = s_tiles_drawn;
+			s_tiles_drawn = t;
 		}
 
-		static void Set_Props( MaterialPropertyBlock p, Command c, RenderTexture[] glow )
+		static void Set_Props( MaterialPropertyBlock p, Command c )
 		{
 			UnityEngine.Texture tex = c.texture;
-
-			// The glow buffer markers stand for this sequence's pair
-			if( glow != null )
-			{
-				if( (c.glow == 0) || (c.glow == 1) )  tex = glow[ c.glow ];
-			}
 
 			p.Clear();
 			p.SetTexture( ID_MainTex,  (tex != null) ? tex : Texture2D.blackTexture );
@@ -604,42 +532,6 @@ namespace Iridium
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
-		static RenderTexture[] Glow_Pair( int index )
-		{
-			int w = s_glow_w;
-			int h = s_glow_h;
-
-			while( s_glow_pool.Count <= index )
-				s_glow_pool.Add( new RenderTexture[ 2 ] );
-
-			RenderTexture[] pair = s_glow_pool[ index ];
-
-			for( int i=0; i<2; i++ )
-			{
-				if( (pair[ i ] != null) && ((pair[ i ].width != w) || (pair[ i ].height != h)) )
-				{
-					pair[ i ].Release();
-					Destroy( pair[ i ] );
-					pair[ i ] = null;
-				}
-
-				if( pair[ i ] == null )
-				{
-					// As Game_Window's glow buffers (DXGI_FORMAT_R8G8B8A8_UNORM)
-					RenderTexture rt = new RenderTexture( w, h, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear );
-					rt.name       = "Iridium Glow " + index + "_" + i;
-					rt.filterMode = FilterMode.Bilinear;
-					rt.hideFlags  = HideFlags.DontSave;
-					rt.Create();
-
-					pair[ i ] = rt;
-				}
-			}
-
-			return( pair );
-		}
-
-		// ----------------------------------------------------------------------------------------------------------
 		static bool Setup()
 		{
 			if( s_materials == null )
@@ -680,13 +572,6 @@ namespace Iridium
 				s_root       = go.transform;
 
 				s_slots.Clear();
-			}
-
-			if( s_cmd == null )
-			{
-				s_cmd        = new CommandBuffer();
-				s_cmd.name   = "Iridium Glow";
-				s_glow_props = new MaterialPropertyBlock();
 			}
 
 			return( true );
@@ -871,25 +756,14 @@ namespace Iridium
 
 		static HashSet<string> s_screen_only_logged = new HashSet<string>();
 
-		static void Count_Screen_Only( Command c, RenderTexture[] glow )
+		static void Count_Screen_Only( Command c )
 		{
-			int n = 0;
-
-			if( (c.tilemap != null) || Glow_Draw( c, glow ) )
-			{
-				n = 0;
-			}
-			else
-			{
-				n = c.quads;
-			}
-
-			if( n == 0 )
+			if( c.quads == 0 )
 				return;
 
-			s_screen_only_quads += n;
+			s_screen_only_quads += c.quads;
 
-			string name = (c.tilemap != null) ? ("Tilemap " + c.tilemap.name) : (c.sprite != null) ? c.sprite.Get_Name() : "?";
+			string name = (c.sprite != null) ? c.sprite.Get_Name() : "?";
 
 			if( s_screen_only_logged.Add( name ) )
 				Debug.LogWarning( "Render_Backend: drawn only on the screen, missing from the world camera's picture: " + name );
@@ -920,15 +794,6 @@ namespace Iridium
 			}
 		}
 
-		// The screen camera's projection (for the glow draws, which set their own matrices)
-		static Matrix4x4 Screen_Projection()
-		{
-			float hw = SCREEN_W * 0.5f * s_screen_scale;
-			float hh = SCREEN_H * 0.5f * s_screen_scale;
-
-			return( Matrix4x4.Ortho( -hw, hw, -hh, hh, s_camera.nearClipPlane, s_camera.farClipPlane ) );
-		}
-
 		// ----------------------------------------------------------------------------------------------------------
 		static void Warn( ref int count, string what )
 		{
@@ -950,7 +815,6 @@ namespace Iridium
 		public static void Shutdown()
 		{
 			UI_Screen.Shutdown();
-			Release_World();
 
 			foreach( Sprite_Meshes sm in s_meshes.Values )
 				foreach( Cached_Mesh cm in sm.meshes )
@@ -958,19 +822,9 @@ namespace Iridium
 
 			s_meshes.Clear();
 
-			foreach( RenderTexture[] pair in s_glow_pool )
-			{
-				foreach( RenderTexture rt in pair )
-				{
-					if( rt != null )
-					{
-						rt.Release();
-						Destroy( rt );
-					}
-				}
-			}
-
-			s_glow_pool.Clear();
+			Level_Tiles.Shutdown();
+			s_tiles_shown.Clear();
+			s_tiles_drawn.Clear();
 
 			if( s_root != null )
 				Destroy( s_root.gameObject );
@@ -985,9 +839,6 @@ namespace Iridium
 			s_letterbox = null;
 			s_camera    = null;
 			s_slots.Clear();
-
-			s_cmd?.Release();
-			s_cmd = null;
 		}
 	}
 }

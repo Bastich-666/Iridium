@@ -88,19 +88,11 @@ namespace Iridium.EditorTools
 					}
 				}
 
-				{
-					int targets = 0;
-
-					foreach( Render_Backend.Command c in Render_Backend.Commands )
-						if( c.type == Render_Backend.Cmd_Type.Set_Target )  targets++;
-
-					// Phase 2 refactor: the frame as Unity renderers
-					Debug.Log( "SMOKE: render last frame: commands " + Render_Backend.Commands.Count + " renderers " + Render_Backend.s_draws +
-					           " glow sequences " + Render_Backend.s_glow_sequences + " glow draws " + Render_Backend.s_glow_draws + " tilemaps " + Render_Backend.s_tilemap_draws + " tilemap glows " + Render_Backend.s_tilemap_glow_draws + " tilemap warnings " + Render_Backend.s_tilemap_warnings +
-					           " meshes built " + Render_Backend.s_meshes_built + " kept " + Render_Backend.s_meshes_kept +
-					           " depth warnings " + Render_Backend.s_depth_warnings + " clear warnings " + Render_Backend.s_clear_warnings +
-					           " target switches " + targets + " stack ok " + (targets == (2 * Render_Backend.s_glow_sequences)) );		// glow outline: into the glow buffer and back
-				}
+				// Phase 2 refactor: the frame as Unity renderers
+				Debug.Log( "SMOKE: render last frame: commands " + Render_Backend.Commands.Count + " renderers " + Render_Backend.s_draws +
+				           " tile layers " + Render_Backend.s_tile_draws + " halo quads " + Tile_Glow.s_shown +
+				           " meshes built " + Render_Backend.s_meshes_built + " kept " + Render_Backend.s_meshes_kept +
+				           " depth warnings " + Render_Backend.s_depth_warnings + " clear warnings " + Render_Backend.s_clear_warnings );
 
 				Debug.Log( "SMOKE: finished " + frame + " frames, right edge " + app.m_right_edge +
 				           " top " + app.m_top_edge + " bottom " + app.m_bottom_edge +

@@ -86,7 +86,7 @@ namespace Iridium.EditorTools
 					if( e.m_grids == null )
 						Report( e.m_name, "no level grids" );
 					else
-						Compare( e.m_name, ".tiles", Tiles_From_TMX( parsed ), new Level_Tiles( e.m_map, e.m_grids, null ), typeof( Level_Tiles ) );
+						Compare( e.m_name, ".tiles", Tiles_From_TMX( parsed ), new Level_Tiles( e.m_map, e.m_grids ), typeof( Level_Tiles ) );
 
 					levels++;
 				}
@@ -107,7 +107,6 @@ namespace Iridium.EditorTools
 			t.m_height      = tmx.m_height;
 			t.m_tile_width  = tmx.m_tile_width;
 			t.m_tile_height = tmx.m_tile_height;
-			t.m_gfx         = tmx.m_tileset[ 0 ].m_gfx;
 			t.m_num_layers  = tmx.m_num_tlayers;
 			t.m_layers      = new Level_Tile_Layer[ t.m_num_layers ];
 

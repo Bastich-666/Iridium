@@ -4,15 +4,18 @@
 //
 // The settings come from the prefab's Map_Tile_Layer (Iridium's layer property callback, applied at import). From
 // the level's baked grids (Level_Grids, refactor Phase 3f): the columns that hold a value (for the section limits)
-// and, for the two collision layers only, the TMX values (Check_Coll). The layer is drawn with its Tilemap in the
-// current level's instance; the C++ section limits are kept (m_section_used, and tiles past the last section's
-// margin are cleared from the instance).
+// and, for the two collision layers only, the TMX values (Check_Coll).
+//
+// The layer is drawn by its own TilemapRenderer in the level's instance, with an Iridium/Tile material (alpha or
+// additive; heat distortion set on the renderer). Each frame the game says whether it shows (Render), which places
+// it in the world; the frame's flush gives it its place in the draw order (Show), and hides the layers not drawn.
+// A glowing layer has its halo as well (Tile_Glow). The C++ section limits are kept (m_section_used, and tiles
+// past the last section's margin are cleared from the instance).
 // --------------------------------------------------------------------------------------------------------------
 
+using System;
 using UnityEngine;
 using UnityEngine.Tilemaps;
-using static Iridium.SpriteDefs;
-using static Iridium.Spr_PShaders;
 
 namespace Iridium
 {
@@ -35,17 +38,27 @@ namespace Iridium
 		public uint            m_num_h_sections;
 		public bool[]          m_section_used;		// the sections the C++ would have built (any quads)
 		public TilemapRenderer m_renderer;
-		public Vector4         m_tile_map;			// Tilemap local units to the section vertex space (Render_Backend)
-		public Texture         m_texture;
-		public Mesh            m_glow_mesh;			// the tiles as one mesh for the glow pass (layers that glow)
+		public Vector4         m_tile_map;			// Tilemap local units to the section vertex space (xy scale, zw offset)
+		public Tile_Glow       m_halo;				// the glow halo (layers that glow)
 
-		// Refactor Phase 5: the layer in the world copy of the level (Game_World), placed where the backend draws it
+		MaterialPropertyBlock  m_props;				// layers that distort
+		float                  m_heat_time;
+
+		// Refactor Phase 5: the layer in the world copy of the level (Game_World), placed where it is drawn
 		public Transform       m_world;
-		public Matrix4x4       m_world_local;		// the backend's Tilemap matrix at the last placement
+		public Matrix4x4       m_world_local;		// the Tilemap matrix at the last placement
 		public float           m_world_scale;		// and the layer scale drawn with
 		public int             m_world_frame = -1;	// Game_World.s_frame at the last placement
 		public bool            m_world_placed;
 		public Vector3         m_world_first_pos, m_world_first_scale;
+
+		static readonly int ID_Heat         = Shader.PropertyToID( "_Heat" );
+		static readonly int ID_HeatMap      = Shader.PropertyToID( "_HeatMap" );
+		static readonly int ID_HeatFreq     = Shader.PropertyToID( "_HeatFreq" );
+		static readonly int ID_HeatSpeedAmp = Shader.PropertyToID( "_HeatSpeedAmp" );
+		static readonly int ID_HeatSize     = Shader.PropertyToID( "_HeatSize" );
+		static readonly int ID_HeatTime     = Shader.PropertyToID( "_HeatTime" );
+		static readonly int ID_GlowPlayer   = Shader.PropertyToID( "_GlowPlayer" );
 
 		public Level_Tile_Layer()
 		{
@@ -72,8 +85,7 @@ namespace Iridium
 			m_section_used   = null;
 			m_renderer       = null;
 			m_tile_map       = Vector4.zero;
-			m_texture        = null;
-			m_glow_mesh      = null;
+			m_halo           = null;
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -128,9 +140,8 @@ namespace Iridium
 		// margin are never drawn. The section vertex space (pixels of the swap chain when the level was set up)
 		// gives the Tilemap's scale. One difference: the C++ drew 90 and 270 degree tiles square (tile width on
 		// both sides); a Tilemap gives them the cell's size.
-		// Phase 5 step 2: the layer is the one in the level's world copy (Game_World); the draw puts it where the
-		// world camera shows the game's picture (Place_World) and the backend gives it the draw's state.
-		public void Setup_Tilemap( Texture texture, Map_Tile_Layer world )
+		// draw_scale: the scale it is drawn with (the layer's and the level's bottom offset).
+		public void Setup_Tilemap( Map_Tile_Layer world, float draw_scale )
 		{
 			App app = App.app;
 
@@ -139,7 +150,6 @@ namespace Iridium
 
 			m_num_h_sections = m_width / osw;
 			m_section_used   = new bool[ m_num_h_sections ];
-			m_texture        = texture;
 
 			for( s=0; s<(int)m_num_h_sections; s++ )
 			{
@@ -176,54 +186,57 @@ namespace Iridium
 
 			m_tile_map = new Vector4( tw / cell, th / cell, -0.5f * tw, 0.5f * th );
 
-			// Shown when drawn (the backend turns off the layers not drawn in a frame)
-			m_renderer = world.GetComponent<TilemapRenderer>();
-			m_renderer.enabled = false;
+			Free_Halo();
 
-			Free_Glow_Mesh();
+			GameData data = GameData.Get();
+
+			// Shown when drawn (the layers not drawn in a frame are turned off)
+			m_renderer = world.GetComponent<TilemapRenderer>();
+			m_renderer.sharedMaterial = m_add ? data.m_tile_add : data.m_tile;
+			m_renderer.enabled        = false;
+
+			m_props = null;
+
+			if( m_distort > 0.0f )
+			{
+				m_props = new MaterialPropertyBlock();
+
+				m_props.SetFloat ( ID_Heat,         1.0f );
+				m_props.SetVector( ID_HeatMap,      m_tile_map );
+				m_props.SetVector( ID_HeatFreq,     new Vector4( m_freq1.x, m_freq1.y, m_freq2.x, m_freq2.y ) );
+				m_props.SetVector( ID_HeatSpeedAmp, new Vector4( m_speed1, m_speed2, m_amp1, m_amp2 ) );
+				m_props.SetFloat ( ID_HeatSize,     0.005f * m_distort );
+			}
+
+			m_renderer.SetPropertyBlock( m_props );
 
 			if( m_glow )
-				m_glow_mesh = Render_Backend.Bake_Tilemap( tm );
+			{
+				// The halo's width of the screen height, in the layer's tiles on screen
+				float width = Tile_Glow.OUTLINE_WIDTH * sz.y;
+
+				m_halo = new Tile_Glow( tm, new Vector2( width / (tw * draw_scale), width / (th * draw_scale) ), data.m_tile_glow, data.m_tile_glow_bake );
+			}
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		// The level's instance is going: forget its renderer and the glow mesh
+		// The level's instance is going: forget its renderer and the halo
 		public void Release_Tilemap()
 		{
-			Free_Glow_Mesh();
+			Free_Halo();
 
 			m_renderer = null;
 			m_world    = null;
 		}
 
-		void Free_Glow_Mesh()
+		void Free_Halo()
 		{
-			if( m_glow_mesh != null )
-			{
-				if( Application.isPlaying )
-					UnityEngine.Object.Destroy( m_glow_mesh );
-				else
-					UnityEngine.Object.DestroyImmediate( m_glow_mesh );
-
-				m_glow_mesh = null;
-			}
+			m_halo?.Release();
+			m_halo = null;
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		// A section draw (what Sprite.Render did with the same arguments)
-		void Render_Section( v2d pos, v2d size, uint flags )
-		{
-			Render_Backend.Draw_State( flags, out int blend, out int zmode, out bool filter, out int mode );
-
-			Matrix4x4 world = Render_Backend.World_Matrix( App.app.m_window, pos, size, 0.0f, flags, 1.0f );
-
-			Render_Backend.Draw_Tilemap( m_renderer, m_glow_mesh, m_tile_map, world, m_texture, RGBA.WHITE, blend, zmode, filter, mode );
-
-			Place_World( world, size.x );
-		}
-
-		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		// Refactor Phase 5: the world copy of this layer goes where this draw puts the layer (Game_World). It is still
+		// Refactor Phase 5: the world copy of this layer goes where the game draws the layer (Game_World). It is still
 		// in the world: the placement only depends on the layer's scale, which the play check confirms (s_layer_drift).
 		void Place_World( Matrix4x4 world, float scale )
 		{
@@ -252,17 +265,15 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Render( float scale, bool add, bool glow )
+		public void Render( float scale, bool glow )
 		{
 			App app = App.app;
 
 			if( !m_visible || (m_renderer == null) )
 				return;
 
-			uint   idx;
-			float  t;
-			v2d    sp, v1, v2, v3, v4, sz;
-			RGBA   clr;
+			uint idx;
+			v2d  sp;
 
 			// 1.0 boundies are also screen boundries
 			idx = (uint)app.m_pos.x;
@@ -270,62 +281,66 @@ namespace Iridium
 			if( idx == m_num_h_sections )
 				idx = m_num_h_sections - 1;
 
-			if( idx < m_num_h_sections )
+			if( (idx >= m_num_h_sections) || !m_section_used[ idx ] )
+				return;
+
+			sp    = app.m_pos;
+			sp   *= scale;
+			sp.y /= app.m_window.Get_Aspect();
+			sp   -= new v2d(0.5f,0.5f);
+
+			// JSR - DEBUG - GLITCH - gap along the bottom and right edges
+			sp -= (new v2d(app.m_level.m_tile_width, app.m_level.m_tile_height) * 0.5f);
+
+			Place_World( Render_Backend.World_Matrix( app.m_window, -sp, new v2d(scale, scale), 0.0f, 0, 1.0f ), scale );
+
+			if( m_props != null )
+				m_heat_time = app.m_stimer.Elapsed_Seconds() + m_offset;
+
+			// The warning glow, strongest near the player
+			bool halo = glow && m_glow && (m_halo != null);
+
+			if( halo )
 			{
-				if( m_section_used[ idx ] )
-				{
-					// Distort
-					if( m_distort > 0.0f )
-					{
-						t  = app.m_stimer.Elapsed_Seconds() + m_offset;
-						v1 = m_freq1;
-						v2 = m_freq2;
-						v3 = new v2d(m_speed1,m_speed2);
-						v4 = new v2d(m_amp1, m_amp2);
-						sz = new v2d(0.005f, 0.005f) * m_distort;
+				v2d pos = app.m_player.m_osp;
 
-						Sprite_Shader.Set_Time( t );
-						Sprite_Shader.Set_Pixel_Parameters();
-						Sprite_Shader.Set_Pixel_Shader( SPS_Heat );
-						Sprite_Shader.Set_Size( sz.x, sz.y );
-						Sprite_Shader.Set_Values( v1, v2, v3, v4 );
-					}
-
-					sp    = app.m_pos;
-					sp   *= scale;
-					sp.y /= app.m_window.Get_Aspect();
-					sp   -= new v2d(0.5f,0.5f);
-
-					// JSR - DEBUG - GLITCH - gap along the bottom and right edges
-					sp -= (new v2d(app.m_level.m_tile_width, app.m_level.m_tile_height) * 0.5f);
-
-					// Outer glow ???
-					if( glow && m_glow )
-					{
-						clr = RGBA.RED;
-
-						// Refactor (James): the Thrusters 2 style outline instead of the blurred glow. The layer goes into the
-						// glow buffer at its screen size (the buffer covers the whole screen), not the C++ eighth.
-						app.m_window.Glow_Setup();
-						Render_Section( -sp, new v2d(scale, scale), S_Alpha|S_Filter|S_Reverse_Z|S_Clamp );
-
-						v2d pos = app.m_player.m_osp;
-						app.m_window.Glow_Outline( clr, pos );
-					}
-
-					// Addition
-					if( add )
-						Render_Section( -sp, new v2d(scale, scale), S_Addition|S_Filter|S_Clamp );
-
-					// Normal
-					else
-						Render_Section( -sp, new v2d(scale, scale), S_Alpha|S_Filter|S_Reverse_Z|S_Clamp );
-
-					// Distorted
-					if( m_distort > 0.0f )
-						Sprite_Shader.Set_Pixel_Shader( SPS_Normal );
-				}
+				Shader.SetGlobalVector( ID_GlowPlayer, new Vector4( pos.x, pos.y, 0.0f, 0.0f ) );
 			}
+
+			Render_Backend.Draw_Tiles( this, halo );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// The frame's flush: the layer's place in the draw order (the halo just under it). The place after it.
+		public int Show( int order, bool halo )
+		{
+			if( m_renderer == null )
+				return( order );
+
+			m_halo?.Show( halo, order );
+
+			if( halo )
+				order++;
+
+			if( m_props != null )
+			{
+				m_props.SetFloat( ID_HeatTime, m_heat_time );
+				m_renderer.SetPropertyBlock( m_props );
+			}
+
+			m_renderer.sortingOrder = Math.Min( order, short.MaxValue );
+			m_renderer.enabled      = true;
+
+			return( order + 1 );
+		}
+
+		// Not drawn this frame
+		public void Hide()
+		{
+			if( m_renderer != null )
+				m_renderer.enabled = false;
+
+			m_halo?.Show( false, 0 );
 		}
 	}
 }

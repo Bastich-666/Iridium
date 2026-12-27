@@ -21,7 +21,6 @@ namespace Iridium
 		public Level_Map          m_map;						// the prefab
 		public uint               m_width, m_height;			// tiles
 		public uint               m_tile_width, m_tile_height;	// pixels per tile
-		public Sprite             m_gfx;						// the first tileset's sheet (the tiles drawn)
 
 		public uint               m_num_layers;
 		public Level_Tile_Layer[] m_layers;
@@ -45,7 +44,6 @@ namespace Iridium
 			m_height        = 0;
 			m_tile_width    =
 			m_tile_height   = 0;
-			m_gfx           = null;
 			m_num_layers    = 0;
 			m_layers        = null;
 			m_coll_player   = null;
@@ -55,7 +53,7 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public Level_Tiles( Level_Map map, Level_Grids grids, Game_Window window ) : this()
+		public Level_Tiles( Level_Map map, Level_Grids grids ) : this()
 		{
 			if( (grids == null) || (grids.m_width != map.m_width) || (grids.m_height != map.m_height) || (grids.m_num_layers != map.m_tile_layers.Length) )
 				App.Error( true, "Level grids missing or out of date for \"" + map.name + "\" (run Iridium > Bake Level Grids)" );
@@ -65,14 +63,6 @@ namespace Iridium
 			m_height      = map.m_height;
 			m_tile_width  = map.m_tile_width;
 			m_tile_height = map.m_tile_height;
-
-			if( (map.m_tilesets != null) && (map.m_tilesets.Length > 0) && !string.IsNullOrEmpty( map.m_tilesets[ 0 ].m_gfx ) )
-			{
-				m_gfx = new Sprite( window );
-
-				if( !m_gfx.Load( map.m_tilesets[ 0 ].m_gfx ) )
-					App.Error( false, "Unable to load texture \"" + map.m_tilesets[ 0 ].m_gfx + "\"\n" );
-			}
 
 			m_num_layers = (uint)map.m_tile_layers.Length;
 			m_layers     = new Level_Tile_Layer[ m_num_layers ];
@@ -140,7 +130,7 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Render_Layer( uint layer, float scale, bool add, bool glow )
+		public void Render_Layer( uint layer, float scale, bool glow )
 		{
 			scale += m_bottom_offset;
 
@@ -148,7 +138,7 @@ namespace Iridium
 			{
 				Level_Tile_Layer l = m_layers[ layer ];
 
-				l.Render( scale, add, glow );
+				l.Render( scale, glow );
 			}
 		}
 
@@ -163,7 +153,7 @@ namespace Iridium
 				l = m_layers[ i ];
 
 				if( (l != null) && (l.m_scale < 1.0f) )
-					Render_Layer( i, l.m_scale, l.m_add, l.m_glow );
+					Render_Layer( i, l.m_scale, l.m_glow );
 			}
 		}
 
@@ -178,7 +168,7 @@ namespace Iridium
 				l = m_layers[ i ];
 
 				if( (l != null) && (l.m_scale == 1.0f) )
-					Render_Layer( i, l.m_scale, l.m_add, l.m_glow );
+					Render_Layer( i, l.m_scale, l.m_glow );
 			}
 		}
 
@@ -193,7 +183,7 @@ namespace Iridium
 				l = m_layers[ i ];
 
 				if( (l != null) && (l.m_scale > 1.0f) && (l.m_scale <= 1.04f) )
-					Render_Layer( i, l.m_scale, l.m_add, l.m_glow );
+					Render_Layer( i, l.m_scale, l.m_glow );
 			}
 		}
 
@@ -222,16 +212,16 @@ namespace Iridium
 						if( l.m_glow )
 						{
 							glow--;
-							Render_Layer( i, l.m_scale, l.m_add, true );
+							Render_Layer( i, l.m_scale, true );
 						}
 						else
 						{
-							Render_Layer( i, l.m_scale, l.m_add, false );
+							Render_Layer( i, l.m_scale, false );
 						}
 					}
 					else
 					{
-						Render_Layer( i, l.m_scale, l.m_add, false );
+						Render_Layer( i, l.m_scale, false );
 					}
 				}
 			}
@@ -331,20 +321,29 @@ namespace Iridium
 			Game_World.Set_Layer( s_world.gameObject, Game_World.World_Layer() );
 			Game_World.Set_Level( s_world.GetComponent<Grid>().cellSize.x );
 
-			Texture texture = (m_gfx != null) ? m_gfx.Get_Texture(0) : null;
-
 			for( uint i=0; i<m_num_layers; i++ )
 			{
 				Level_Tile_Layer l     = m_layers[i];
 				Map_Tile_Layer   world = s_world.m_tile_layers[ i ];
 
 				if( (l != null) && l.m_visible )
-					l.Setup_Tilemap( texture, world );
+					l.Setup_Tilemap( world, l.m_scale + m_bottom_offset );
 				else
 					world.GetComponent<TilemapRenderer>().enabled = false;		// not drawn in the game either
 			}
 
 			Place_Markers();
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// The game is closing: the glow halos' textures are no scene objects, so they are freed here
+		public static void Shutdown()
+		{
+			if( s_instance_of == null )
+				return;
+
+			foreach( Level_Tile_Layer l in s_instance_of.m_layers )
+				l?.Release_Tilemap();
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

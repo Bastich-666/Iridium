@@ -8,14 +8,13 @@
 //
 // The pixel shaders are the original HLSL (data/shaders/sprite*.ps), unchanged from the port. _VShader picks
 // the vertex shader (Spr_VShaders: 0 sprite.vs, 1 blur h, 2 blur v) and _PShader the pixel shader
-// (Spr_PShaders: 0 normal, 1 lightmap, 2 colour, 3 blur, 4 blur more, 5 distort, 6 heat, 7 sine v,
-// 8 non zero, 9 liquid, 10 shockwave; refactor: 11 outline).
+// (Spr_PShaders: 0 normal, 1 lightmap, 2 colour, 3 blur, 4 blur more, 5 distort, 7 sine v, 8 non zero,
+// 9 liquid, 10 shockwave). 6, heat, was only used by tile layers: it is in Iridium/Tile.
 //
 // Coordinates: the renderer's transform holds the JEng world matrix (pixels of the swap chain, origin at
 // the centre, y up) under a parent that scales JEng space to Unity units (the screen is 16 x 9 units).
 // The vertex shader also passes on
 //   jpos - pixel position as the C++ pixel shaders saw SV_POSITION (top left origin)
-//   vpos - the raw vertex position (heat; for a Tilemap, mapped to the C++ section's vertex space by _TileMap)
 //   spos - the JEng clip space position (lightmap)
 //
 // Depth: the JEng depth (world z) is written as clip z = 1 - depth. The camera clears depth to
@@ -39,7 +38,6 @@ Shader "Iridium/Sprite"
 		_BlendOpA  ( "Blend Op Alpha", Float ) = 0
 		_ZTest     ( "Z Test", Float ) = 8
 		_ZWrite    ( "Z Write", Float ) = 0
-		_World     ( "Game world draw", Float ) = 0
 	}
 
 	SubShader
@@ -69,10 +67,6 @@ Shader "Iridium/Sprite"
 			float2   _UVOffset;
 			float4   _JSpace;				// x, y = Unity units per JEng pixel, z, w = swap chain size in pixels
 			float3   _JOrigin;				// Unity position of the JEng space origin (screen centre; z the screen's depth)
-			float    _World;				// 1 = drawn in the game world (Phase 5): real depth, C++ pixel position from
-										// where the camera sees the vertex
-			float4   _TileMap;				// Tilemap draws: xy scale, zw offset from Tilemap local units to the C++ section's
-										// vertex space (pixels); x = 0 for every other draw
 
 			// Pixel_Params
 			float4   _Clip;					// x1, y1, x2, y2
@@ -108,24 +102,9 @@ Shader "Iridium/Sprite"
 				float4 position : SV_POSITION;
 				float2 tex      : TEXCOORD0;
 				float4 rgba     : COLOR0;
-				float4 vpos     : TEXCOORD1;
-				float4 spos     : TEXCOORD2;
-				float2 jpos     : TEXCOORD3;
-				float3 wpos     : TEXCOORD4;
-				float  tile     : TEXCOORD5;		// 1 = a Tilemap draw
+				float4 spos     : TEXCOORD1;
+				float2 jpos     : TEXCOORD2;
 			};
-
-			// Enhancement: the light of nearby explosions (Effect_Looks.Flash), game world draws only
-			#define BLASTS 8
-			float4 _Blasts[ BLASTS ];		// x, y = screen pixels as jpos, z = radius in pixels, w = strength
-			int    _BlastCount;
-			float  _DstBlend;
-
-			// Enhancement: scorch marks on the tile layers (Effect_Scorch)
-			#define SCORCHES 32
-			float4 _Scorches[ SCORCHES ];		// world x, y, z, radius
-			float4 _ScorchStates[ SCORCHES ];	// x = strength, y = ember
-			int    _ScorchCount;
 
 			// ==================================================================================================
 			PixelInputType Sprite_VertexShader( Attributes input )
@@ -135,50 +114,26 @@ Shader "Iridium/Sprite"
 				float3 world = TransformObjectToWorld( input.position );
 
 				output.position = TransformWorldToHClip( world );
-				output.wpos     = world;
-				output.tile     = (_TileMap.x != 0.0f) ? 1.0f : 0.0f;
 
-				float2 j;
+				// JEng depth (world z about the screen root, which does not scale z)
+				float z = 1.0f - (world.z - _JOrigin.z);
 
-				if( _World != 0.0f )
-				{
-					// Game world: the camera's own depth; JEng space from where the camera sees the vertex
-					float2 ndc = output.position.xy / output.position.w;
+				#if UNITY_REVERSED_Z
+					z = 1.0f - z;
+				#else
+					z = lerp( UNITY_NEAR_CLIP_VALUE, 1.0f, z );
+				#endif
 
-					ndc.y *= _ProjectionParams.x;
+				output.position.z = z * output.position.w;
 
-					j = ndc * (_JSpace.zw * 0.5f);
-				}
-				else
-				{
-					// JEng depth (world z about the screen root, which does not scale z)
-					float z = 1.0f - (world.z - _JOrigin.z);
-
-					#if UNITY_REVERSED_Z
-						z = 1.0f - z;
-					#else
-						z = lerp( UNITY_NEAR_CLIP_VALUE, 1.0f, z );
-					#endif
-
-					output.position.z = z * output.position.w;
-
-					// JEng space (pixels, centred, y up)
-					j = (world.xy - _JOrigin.xy) / _JSpace.xy;
-				}
+				// JEng space (pixels, centred, y up)
+				float2 j = (world.xy - _JOrigin.xy) / _JSpace.xy;
 
 				// The pixel position the C++ pixel shaders saw
 				output.jpos = float2( j.x + (_JSpace.z * 0.5f), (_JSpace.w * 0.5f) - j.y );
-				output.spos = float4( j.x * (2.0f / _JSpace.z), j.y * (2.0f / _JSpace.w), (_World != 0.0f) ? 0.0f : (world.z - _JOrigin.z), 1.0f );
-				output.vpos = float4( input.position, 1.0f );
+				output.spos = float4( j.x * (2.0f / _JSpace.z), j.y * (2.0f / _JSpace.w), world.z - _JOrigin.z, 1.0f );
 
 				output.tex  = input.tex + _UVOffset;		// Original (v down) texture coordinates
-
-				// Tilemap: the sprite UVs are v up, and the heat shader reads the section's vertex positions
-				if( _TileMap.x != 0.0f )
-				{
-					output.vpos = float4( (input.position.xy * _TileMap.xy) + _TileMap.zw, input.position.z, 1.0f );
-					output.tex  = float2( input.tex.x, 1.0f - input.tex.y ) + _UVOffset;
-				}
 				output.rgba = input.rgba;
 
 				return( output );
@@ -423,40 +378,6 @@ Shader "Iridium/Sprite"
 	}
 
 	// ==========================================================================================================
-	// sprite heat.ps (no _Colour multiply in the original)
-	// ==========================================================================================================
-	float4 PS_Heat( PixelInputType input )
-	{
-		float4 textureColor;
-
-		Clip_Rect( JPos( input ) );
-
-		float2 dis1, dis2, aux, blend;
-		float2 v1 = _V12.xy, v2 = _V12.zw, v3 = _V34.xy, v4 = _V34.zw;
-		float2 size = _PosSize.zw;
-		float  time = _JTime;
-
-		aux = input.tex;
-
-		dis1.x = sin( ((v3.x * time) * v1.x) + ((input.vpos.y - 0.5f) * v1.y) ) * v4.x;
-		dis1.y = sin( ((v3.x * time) * v1.x) + ((input.vpos.x - 0.5f) * v1.y) ) * v4.x;
-
-		dis2.x = sin( ((v3.y * time) * v2.x) + ((input.vpos.y - 0.5f) * v2.y) ) * v4.y;
-		dis2.y = sin( ((v3.y * time) * v2.x) + ((input.vpos.x - 0.5f) * v2.y) ) * v4.y;
-
-		blend = (dis1 + dis2) * size;
-
-		aux += blend;
-
-		textureColor  = Sample_Texture( aux );
-		textureColor *= input.rgba;
-
-		clip( textureColor.w <= _MinAlpha ? -1 : 1 );
-
-		return textureColor;
-	}
-
-	// ==========================================================================================================
 	// sprite sine v.ps
 	// ==========================================================================================================
 	float4 PS_Sine_V( PixelInputType input )
@@ -579,54 +500,6 @@ Shader "Iridium/Sprite"
 	}
 
 	// ==========================================================================================================
-	// Refactor: tile layer glow outline (JEng_Window.Glow_Outline), after Thrusters 2's Sprites/Outline Glow.
-	// The texture is the glow buffer holding the layer's silhouette. A soft halo just outside it (rings of
-	// samples, _V12.xy = radius in UV, _V12.z = softness), in _Colour, faded in within half a screen of _PosSize.xy
-	// (the player, 0-1 of the screen) as the original glow's SPS_Colour did. Drawn additively.
-	// ==========================================================================================================
-	#define OUTLINE_DIRS  12
-	#define OUTLINE_RINGS 6		// Thrusters 2 uses 3; more rings keep the wider halo smooth
-
-	float4 PS_Outline( PixelInputType input )
-	{
-		float2 p = JPos( input );
-
-		// Fade in according to range
-		float dx = (p.x / _PosSize.z) - _PosSize.x;
-		float dy = (p.y / _PosSize.w) - _PosSize.y;
-		float r  = sqrt( dx*dx + dy*dy );
-
-		clip( r > 0.5f ? -1 : 1 );
-
-		r = 1.0f - (r * 2.0f);
-
-		float centre = Sample_Texture( input.tex ).a;
-		float glow   = 0.0f;
-
-		[unroll]
-		for( int ring=1; ring<=OUTLINE_RINGS; ring++ )
-		{
-			float  t      = ring / (float)OUTLINE_RINGS;
-			float  weight = 1.0f - (_V12.z * t);
-			float2 radius = _V12.xy * t;
-
-			[unroll]
-			for( int d=0; d<OUTLINE_DIRS; d++ )
-			{
-				float  a   = (d * (6.2831853f / OUTLINE_DIRS)) + (ring * 0.26f);		// stagger the rings
-				float2 dir = float2( cos( a ), sin( a ) );
-
-				glow = max( glow, Sample_Texture( input.tex + (dir * radius) ).a * weight );
-			}
-		}
-
-		// Only outside the layer's own pixels
-		float alpha = glow * (1.0f - centre) * r;
-
-		return( float4( _Colour.rgb * alpha, alpha ) );
-	}
-
-	// ==========================================================================================================
 	// sprite shockwave.ps
 	// ==========================================================================================================
 	float4 PS_Shockwave( PixelInputType input )
@@ -665,101 +538,20 @@ Shader "Iridium/Sprite"
 	}
 
 	// ==========================================================================================================
-	// Enhancement: a warm light round each blast, after Thrusters 2's BlastLight. It lights what is solid (the
-	// rock, ships, buildings), by the colour already there; additive draws (glows, shots, fire) are left alone.
-	// ==========================================================================================================
-	float4 Blast_Lit( float4 colour, float2 p )
-	{
-		if( (_World == 0.0f) || (_DstBlend == 1.0f) )
-			return( colour );
-
-		float light = 0.0f;
-
-		for( int i=0; i<_BlastCount; i++ )
-		{
-			float d = length( p - _Blasts[ i ].xy ) / _Blasts[ i ].z;
-			float f = saturate( 1.0f - (d * d) );
-
-			light += _Blasts[ i ].w * f * f;
-		}
-
-		colour.rgb += ((colour.rgb * 2.2f) + 0.06f) * float3( 1.0f, 0.55f, 0.22f ) * (min( light, 1.0f ) * 0.37f);
-
-		return( colour );
-	}
-
-	// ==========================================================================================================
-	// Enhancement: scorch marks. Rock only (Tilemap draws in the world), at the depth of what blew up.
-	// ==========================================================================================================
-	// Smooth random blotches, 0..1, with no direction to them
-	float Hash( float2 p )
-	{
-		return( frac( sin( dot( p, float2( 127.1f, 311.7f ) ) ) * 43758.5453f ) );
-	}
-
-	float Blotch( float2 p )
-	{
-		float2 i = floor( p ), f = frac( p );
-
-		f = f * f * (3.0f - (2.0f * f));
-
-		return( lerp( lerp( Hash( i ),                    Hash( i + float2( 1.0f, 0.0f ) ), f.x ),
-		              lerp( Hash( i + float2( 0.0f, 1.0f ) ), Hash( i + float2( 1.0f, 1.0f ) ), f.x ), f.y ) );
-	}
-
-	float4 Scorched( float4 colour, PixelInputType input )
-	{
-		if( (_World == 0.0f) || (input.tile == 0.0f) || (_DstBlend == 1.0f) )
-			return( colour );
-
-		float soot = 0.0f, ember = 0.0f;
-
-		for( int i=0; i<_ScorchCount; i++ )
-		{
-			float2 d = input.wpos.xy - _Scorches[ i ].xy;
-			float  r = length( d ) / _Scorches[ i ].w;
-
-			if( (r >= 1.4f) || (abs( input.wpos.z - _Scorches[ i ].z ) > 0.25f) )
-				continue;
-
-			// A ragged edge, different for each mark
-			float a    = atan2( d.y, d.x );
-			float seed = _Scorches[ i ].x * 7.3f;
-
-			r *= 1.0f + (0.18f * sin( (a * 5.0f) + seed )) + (0.12f * sin( (a * 11.0f) - (seed * 2.0f) )) + (0.45f * (Blotch( (d * 9.0f) + seed ) - 0.5f));
-
-			float f = 1.0f - smoothstep( 0.35f, 1.0f, r );
-
-			soot  = max( soot,  f * _ScorchStates[ i ].x );
-			ember = max( ember, f * f * _ScorchStates[ i ].y );
-		}
-
-		// The glow follows the rock's own light and shade
-		float3 glow = float3( 1.0f, 0.4f, 0.09f ) * (((colour.rgb * 1.6f) + 0.05f) * ember);
-
-		colour.rgb *= 1.0f - (0.78f * soot);
-		colour.rgb += glow;
-
-		return( colour );
-	}
-
-	// ==========================================================================================================
 	float4 Sprite_PixelShader( PixelInputType input ) : SV_TARGET
 	{
 		[branch] switch( _PShader )
 		{
-			case 1:  return( Blast_Lit( Scorched( PS_Lightmap( input ), input ), input.jpos ) );
+			case 1:  return( PS_Lightmap ( input ) );
 			case 2:  return( PS_Colour   ( input ) );
 			case 3:  return( PS_Blur     ( input ) );
 			case 4:  return( PS_Blur_More( input ) );
 			case 5:  return( PS_Distort  ( input ) );
-			case 6:  return( Blast_Lit( Scorched( PS_Heat( input ), input ), input.jpos ) );
 			case 7:  return( PS_Sine_V   ( input ) );
 			case 8:  return( PS_Non_Zero ( input ) );
 			case 9:  return( PS_Liquid   ( input ) );
 			case 10: return( PS_Shockwave( input ) );
-			case 11: return( PS_Outline  ( input ) );
-			default: return( Blast_Lit( Scorched( PS_Normal( input ), input ), input.jpos ) );
+			default: return( PS_Normal   ( input ) );
 		}
 	}
 

@@ -44,6 +44,10 @@ namespace Iridium
 		public Material       m_ripple;              // the screen ripple over each shockwave (Iridium/Shock Ripple)
 		public Object_Picture m_effect_picture;      // copied for each kind of effect (Effect_Looks)
 		public Material       m_stars;               // the background's star layers (Iridium/Stars)
+		public Material       m_tile;                // the levels' tile layers (Iridium/Tile)
+		public Material       m_tile_add;            // and the additive ones
+		public Material       m_tile_glow;           // the warning glow of a tile layer (Iridium/Tile Glow)
+		public Material       m_tile_glow_bake;      // makes that glow's halo when a level is set up
 		public UnityEngine.Rendering.VolumeProfile m_bloom;   // the bloom over the game world
 		public UnityEngine.InputSystem.InputActionAsset m_input_actions;   // the game and menu controls (Game_Input)
 		public UnityEngine.Audio.AudioMixer m_mixer;  // Music, Effects and Voice groups under Master (Game_Audio)

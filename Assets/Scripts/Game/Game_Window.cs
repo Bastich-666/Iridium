@@ -1,6 +1,6 @@
 // --------------------------------------------------------------------------------------------------------------
 // The game's window: the output size and viewport, the frame's time step, input and the console (from JEng5
-// JEng_Window, D3D_SwapChain and JEng_Viewport; refactor Phase 8d). The glow buffers are in Render/Window_Glow.cs.
+// JEng_Window, D3D_SwapChain and JEng_Viewport; refactor Phase 8d).
 //
 // Original: J-Eng-5 (c) J.S.Roberts 2002 - 2019
 // --------------------------------------------------------------------------------------------------------------
@@ -172,8 +172,6 @@ namespace Iridium
 
 			// New command list for this frame
 			Render_Backend.Begin_Frame();
-			Reset_Render_Target();
-			Setup_Glow_Buffers();
 
 			// Offscreen buffer (m_buffer->Clear( RGBA(0,0,0,0), 1.0f ))
 			Render_Backend.Clear_Colour( new RGBA( 0, 0, 0, 0 ) );

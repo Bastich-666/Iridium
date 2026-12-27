@@ -507,7 +507,7 @@ namespace Iridium.EditorTools
 				           ((c.type == Render_Backend.Cmd_Type.Draw) ? (" '" + c.sprite.Get_Name() + "' quads " + c.quads + " pass " + c.pass + " vs " + c.vshader + " ps " + c.pshader +
 				                                                    " tex " + ((c.texture != null) ? c.texture.name : "none") + " colour " + c.colour + " clip " + c.clip +
 				                                                    " pos " + c.world.m03 + "," + c.world.m13 + "," + c.world.m23 + " scale " + c.world.m00 + "," + c.world.m11) : "") +
-				           ((c.type == Render_Backend.Cmd_Type.Set_Target) ? (" " + c.target) : "") +
+				           ((c.type == Render_Backend.Cmd_Type.Tiles) ? (" '" + c.layer.m_name + "' halo " + c.halo) : "") +
 				           ((c.type == Render_Backend.Cmd_Type.Clear_Depth) ? (" " + c.depth) : "") );
 			}
 

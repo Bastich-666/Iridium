@@ -13,7 +13,6 @@ namespace Iridium
 	{
 		string              m_filename;
 		UnityEngine.Texture m_texture;
-		int                 m_glow_buffer = -1;
 
 		public Texture() { }
 
@@ -23,14 +22,6 @@ namespace Iridium
 		{
 			m_filename = name;
 			m_texture  = texture;
-		}
-
-		// Stands for one of Game_Window's glow buffers (0 or 1) in the draw list. Render_Backend draws each glow
-		// sequence into render textures of its own, so this has no texture of its own (refactor Phase 2).
-		public Texture( int glow_buffer )
-		{
-			m_filename    = "JEng_Glow_" + glow_buffer;
-			m_glow_buffer = glow_buffer;
 		}
 
 		public bool Initialize( string filename, Texture2D asset )
@@ -43,7 +34,6 @@ namespace Iridium
 
 		public UnityEngine.Texture Get_Texture() { return( m_texture ); }
 		public string    Get_Filename()  { return( m_filename ); }
-		public int       Get_Glow_Buffer() { return( m_glow_buffer ); }
 		public float     Get_Width()     { return( (float)m_texture.width ); }
 		public float     Get_Height()    { return( (float)m_texture.height ); }
 

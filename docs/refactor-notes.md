@@ -49,9 +49,21 @@ The look and the bitmap font stay; gameplay stays identical (the replacements ar
   batches, until stage 6.
   - Fixed on the way: the muzzle glow of turrets and path walkers had not shown in levels since 2026-12-19 (it was
     added to a batch that the world camera does not show).
-- [ ] **Stage 5, tiles:** `TilemapRenderer` drawing normally, the glow outline and heat as shaders.
+- [x] **Stage 5, tiles** (2026-12-27; not yet play-tested or tried in a device build): each tile layer's
+  `TilemapRenderer` draws itself with `Shaders/Tile.shader` (materials in `Materials/Tiles`, `Iridium > Add Tile
+  Materials`), with the heat wobble, the blast light and the scorch marks in the shader. The warning glow is worked
+  out once when the level is set up (`Tile_Glow`, `Tile Glow Bake.shader`) and shown as quads (`Tile Glow.shader`),
+  in place of a 73 sample screen pass every frame. `Window_Glow` and the backend's Tilemap, glow buffer and world
+  draw code are deleted. Play check 0 differences; pictures match but for blinking items; heat checked on levels
+  2-2 and 3-2.
+  - Look: the glow has the same peak and maths but spreads a little differently (about a quarter more red in a
+    close crop at 640 x 360), as the old one was built from a quarter size copy of the screen. `Materials/Tiles/
+    Tile Glow.mat`'s colour sets its strength.
+- [ ] **Rework the tile layer effects** (James, 2026-12-27: "they were always a bit weak"; plan and agree before
+  starting; a look change, its own commit). Heat (water and lava) is on 14 of the maps (stages 2-2, 2-3, 3-2, 3-3,
+  4-2, 4-3, all of 5 and 6 but their fourth stages, tutorials 1 and 3); the warning glow is on every map.
 - [ ] **Stage 6, screens and text:** HUD, menus, console text, title and story screens, video, all in UI Toolkit.
-- [ ] **Stage 7, delete** `Sprite`, `Texture`, `Sprite_Shader`, `Render_Backend`, `Window_Glow`, `UI_Batch`;
+- [ ] **Stage 7, delete** `Sprite`, `Texture`, `Sprite_Shader`, `Render_Backend`, `UI_Batch`;
   ordinary URP cameras. Draw order becomes sorting layers here: until then the new
   renderers take their place from `Render_Backend.Mark`, among the batches still drawn.
 

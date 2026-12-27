@@ -448,7 +448,7 @@ namespace Iridium
 			if( e.m_map == null )
 				App.Error( true, "Unable to load: " + e.m_name );
 
-			m_tiles = new Level_Tiles( e.m_map, e.m_grids, app.m_window );
+			m_tiles = new Level_Tiles( e.m_map, e.m_grids );
 
 			m_seed      = e.m_seed;
 			m_stars     = e.m_stars;

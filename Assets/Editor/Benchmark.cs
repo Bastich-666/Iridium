@@ -52,7 +52,7 @@ namespace Iridium.EditorTools
 		{
 			public double update, draw, sync, cameras, gpu;
 			public double transforms, looks, effects;		// parts of sync
-			public int    allocs, draws, world_draws, world_quads, meshes_built, objects, shots, collections;
+			public int    allocs, draws, tile_layers, halo_quads, meshes_built, objects, shots, collections;
 
 			public double Total() { return( update + draw + sync + cameras + gpu ); }
 		}
@@ -90,7 +90,7 @@ namespace Iridium.EditorTools
 
 			Directory.CreateDirectory( ROOT );
 
-			StringBuilder csv = new StringBuilder( "level,frame,update,draw,sync,cameras,gpu,allocs,draws,world_draws,world_quads,meshes_built,objects,shots,collections\n" );
+			StringBuilder csv = new StringBuilder( "level,frame,update,draw,sync,cameras,gpu,allocs,draws,tile_layers,halo_quads,meshes_built,objects,shots,collections\n" );
 
 			GameObject    go  = new GameObject( "Benchmark App" );
 			RenderTexture rt  = new RenderTexture( s_width, s_height, 24, RenderTextureFormat.ARGB32 );
@@ -295,8 +295,8 @@ namespace Iridium.EditorTools
 					s.allocs       = s_alloc.sampleBlockCount;
 					s.collections  = GC.CollectionCount( 0 ) - collections;
 					s.draws        = Render_Backend.s_draws;
-					s.world_draws  = Render_Backend.s_world_draws;
-					s.world_quads  = Render_Backend.s_world_quads;
+					s.tile_layers  = Render_Backend.s_tile_draws;
+					s.halo_quads   = Tile_Glow.s_shown;
 					s.meshes_built = Render_Backend.s_meshes_built;
 					s.objects      = Objects.Live_Count();
 					s.shots        = Shots( app );
@@ -311,7 +311,7 @@ namespace Iridium.EditorTools
 						Cover();
 
 					csv.Append( string.Format( CultureInfo.InvariantCulture, "{0},{1},{2:0.000},{3:0.000},{4:0.000},{5:0.000},{6:0.000},{7},{8},{9},{10},{11},{12},{13},{14}\n",
-					                           level, frame, s.update, s.draw, s.sync, s.cameras, s.gpu, s.allocs, s.draws, s.world_draws, s.world_quads, s.meshes_built, s.objects, s.shots, s.collections ) );
+					                           level, frame, s.update, s.draw, s.sync, s.cameras, s.gpu, s.allocs, s.draws, s.tile_layers, s.halo_quads, s.meshes_built, s.objects, s.shots, s.collections ) );
 				}
 			}
 
@@ -741,7 +741,7 @@ namespace Iridium.EditorTools
 			           " | cameras " + Stats( samples, s => s.cameras ) +
 			           " | gpu " + Stats( samples, s => s.gpu ) +
 			           " | screen draws " + Stats( samples, s => s.draws ) +
-			           " | world draws " + Stats( samples, s => s.world_draws ) +
+			           " | tile layers " + Stats( samples, s => s.tile_layers ) +
 			           " | meshes built " + Stats( samples, s => s.meshes_built ) +
 			           " | objects " + Stats( samples, s => s.objects ) +
 			           " | shots " + Stats( samples, s => s.shots ) +

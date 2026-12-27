@@ -165,9 +165,10 @@ namespace Iridium
 
 			if( m_burst != null )
 			{
+				Draw_Order.Place blasts = Draw_Order.Top( app.m_gfx[ GFX_Explosion ] );
+
 				m_burst.Show( progress, m_osp, Game_World.Depth_K( m_scale ), m_size.x * LOOK_SIZE, m_rot,
-				              Render_Backend.Sheet_Order( m_glow ),
-				              Render_Backend.Sheet_Order( app.m_gfx[ GFX_Explosion ] ) + 1 );		// over the smoke
+				              Draw_Order.Top( m_glow ), new Draw_Order.Place( blasts.layer, blasts.order + 1 ) );		// over the smoke
 			}
 		}
 

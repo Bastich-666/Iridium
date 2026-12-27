@@ -121,7 +121,7 @@ namespace Iridium
 		public const int Max_SLayers = 6;
 		public const int Max_Stars   = 128;
 
-		public Sprite m_layer;		// its sheet, and its mark in the draw order
+		public Sprite m_layer;		// its sheet
 		public float  m_scale;
 		public v2d    m_pos;
 
@@ -174,7 +174,6 @@ namespace Iridium
 
 		public void Render( int id )
 		{
-			Render_Backend.Mark( m_layer, false );
 			Effect_Looks.Stars( id, m_layer, m_stars, m_cell, STAR_SIZE, -m_pos );
 		}
 	}
@@ -345,8 +344,8 @@ namespace Iridium
 			return( Game_World.BACKGROUND_K - App.app.m_level.m_bottom_offset );
 		}
 
-		// In a level only (App.Render_Game): the nebula, blobs, background objects and star layers, each marked in the
-		// draw order, then shown by their renderers (Effect_Looks)
+		// In a level only (App.Render_Game): the nebula, blobs, background objects and star layers, shown by their
+		// renderers (Effect_Looks); Draw_Order places them
 		public void Render()
 		{
 			App        app  = App.app;
@@ -376,22 +375,17 @@ namespace Iridium
 
 				g.Set_Cell( 0, m_bkg_uv, new v2d(1,1) );
 
-				Render_Backend.Mark( g, false );
 				Effect_Looks.Scrolled( Effect_Set.Background, g, 0, new v2d(0.5f, 0.5f), new v2d(1.0f, 1.0f), 0.0f, RGBA.WHITE, S_Centre,
 				                       S_Alpha|S_Filter|S_Clear, Scale() );
 			}
 
 			// Colour addition nebula effect
-			Render_Backend.Mark( app.m_gfx[ GFX_Background_Blob ], false );
-
 			for( i=0; i<Blob.MAX_BLOBS; i++ )
 			{
 				m_blobs[ i ].Render();
 			}
 
 			// Objects
-			Render_Backend.Mark( app.m_gfx[ GFX_Background_Objects ], false );
-
 			for( i=0; i<BKG_Objects.MAX_Objects; i++ )
 			{
 				m_objects[ i ].Render( i );

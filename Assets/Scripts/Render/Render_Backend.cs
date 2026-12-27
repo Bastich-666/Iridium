@@ -1,9 +1,9 @@
 // --------------------------------------------------------------------------------------------------------------
-// Render backend (refactor Phase 2; what is left of it until rendering stage 7 ends): the frame's draw order, the
-// two cameras and where the screen stands.
+// Render backend (refactor Phase 2; what is left of it until rendering stage 7 ends): the two cameras, where the
+// screen stands, and the frame's tile layers.
 //
-// Called once per frame at the end of the game update (Game_Window.End_Frame), after everything has taken its
-// place in the order, and before Unity's cameras render.
+// Called once per frame at the end of the game update (Game_Window.End_Frame), after the game has drawn and before
+// Unity's cameras render.
 //
 // Screen space
 //   The whole screen is SCREEN_W x SCREEN_H (16 x 9) units centred on the origin, whatever the output size.
@@ -15,8 +15,7 @@
 //   the game's picture (what App.Render_Game shows), and the screen camera is an overlay in its stack for the
 //   rest (the HUD, game over, the quit menu).
 //
-// Draw order (Render_Backend.Commands.cs)
-//   The sheet marks and the tile layers, in the order App renders them, each give their sorting orders.
+// Draw order is Draw_Order's: sorting layers, and an order in each worked out from its lists of sheets.
 // --------------------------------------------------------------------------------------------------------------
 
 using System.Collections.Generic;
@@ -71,7 +70,7 @@ namespace Iridium
 			float h = Mathf.Max( 1.0f, swap.y );
 
 			// Refactor Phase 5 step 2: in a level the world camera shows the game's picture (App.Render_Game)
-			bool world = Game_World.Active() && s_game_picture;
+			bool world = Game_World.Active() && Draw_Order.Game_Drawn;
 
 			Place_Screen();
 			Setup_Cameras( s_viewport_pos, s_viewport_size, world );
@@ -85,29 +84,10 @@ namespace Iridium
 			// The output size in pixels (z, w), for the shaders that light by screen pixel
 			Shader.SetGlobalVector( ID_JSpace, new Vector4( sx, sy, w, h ) );
 
-			var commands = s_commands;
-
-			s_flush++;
-
-			int order = 0;
-
-			for( int i=0; i<commands.Count; i++ )
+			foreach( Tile_Draw t in s_commands )
 			{
-				Command c = commands[ i ];
-
-				switch( c.type )
-				{
-					case Cmd_Type.Mark:
-						Place_Mark( c.sprite, c.shadow, order );
-						// Room after a sheet's mark for the pictures to draw one over another
-						order += c.span;
-						break;
-
-					case Cmd_Type.Tiles:
-						order = c.layer.Show( order, c.halo );
-						s_tiles_drawn.Add( c.layer );
-						break;
-				}
+				t.layer.Show( t.halo );
+				s_tiles_drawn.Add( t.layer );
 			}
 
 			End_Tiles();

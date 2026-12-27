@@ -66,8 +66,8 @@ namespace Iridium
 		}
 
 		// progress 0..1 of the explosion's animation; at screen position osp and depth k; size in screen widths;
-		// angle in radians; order: its place in the world's draw order
-		public void Show( float progress, v2d osp, float k, float size, float angle, int order, int spark_order )
+		// angle in radians; fire, sparks: their places in the world's draw order
+		public void Show( float progress, v2d osp, float k, float size, float angle, Draw_Order.Place fire, Draw_Order.Place sparks )
 		{
 			k *= Game_World.OVER;		// never lost to an assembly's depth
 
@@ -76,7 +76,12 @@ namespace Iridium
 			transform.localScale = Vector3.one * (size * Game_World.Units() / (k * DIAMETER));
 
 			foreach( ParticleSystemRenderer r in m_renderers )
-				r.sortingOrder = (r.gameObject == gameObject) ? order : spark_order;		// the fireball, then its sparks
+			{
+				Draw_Order.Place place = (r.gameObject == gameObject) ? fire : sparks;		// the fireball, then its sparks
+
+				r.sortingLayerID = place.Layer_ID;
+				r.sortingOrder   = place.order;
+			}
 
 			float time = Mathf.Max( Mathf.Clamp01( progress ) * LIFE, 0.001f );
 

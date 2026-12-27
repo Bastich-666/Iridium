@@ -87,10 +87,16 @@ The look and the bitmap font stay; gameplay stays identical (the replacements ar
     `Sprite.shader`, the mesh and material half of `Render_Backend`, the drawing half of `Sprite`, `Custom_Layer`
     (never created), `Anim.Render`, the capture probe. `Draw_Sheet` is now `Mark_Sheet`. Play check 0 differences;
     screen captures match but for what blinks or follows the clock. Android compiles; no device build yet.
-  - [ ] 7b, draw order on sorting layers.
+  - [x] 7b, draw order on sorting layers: `Render/Draw_Order.cs` and five sorting layers; the sheet marks are gone.
+    The play check now also records the draw order (every renderer that would draw, back to front): identical to the
+    order recorded before the change, on all levels, over the usual run and an 8000 frame one (837 dumps). Screen
+    captures match but for what blinks. Android compiles; no device build yet.
   - [ ] 7c, ordinary cameras in the scene; `Render_Backend` goes.
   - [ ] 7d, `Sprite` becomes sheet data only; `Texture` goes. Rename `Sprite` to `Sheet`: James to decide.
   - [ ] 7e, Android compile, benchmark, notes, James's play-test.
+- [ ] **After stage 7 (James, 2026-12-27):** write a plan for replacing the redraw-every-frame passes, where `App`'s
+  `Render` passes have every object and effect show its picture again each frame, with renderers that are set up once
+  and change only when something changes. The passes also take `rand()` numbers that gameplay shares.
 
 Rough time left, not counting play-testing or waits for the Unity editor to be closed (2026-12-27, from what is
 left in the code):
@@ -105,19 +111,20 @@ left in the code):
 
 ### Object pictures in the draw order
 
-How an object's picture takes its place in the draw order (keep this while batches and renderers are mixed):
+How an object's picture takes its place in the draw order (rendering stage 7b, `Render/Draw_Order.cs`):
 
-- Each sheet's draw records a mark (`Render_Backend.Mark`). A frame shown during the draw passes sorts at the
-  sheet's next mark, as it would have waited in the batch: the ground pass also renders the assemblies' parts, and
-  their engines must still go under the hull. It has a shadow only if the shadow pass is that next mark.
-- One shown from `Update_Look` (after the passes) sorts at the sheet's last mark.
-- Effects take their sheet's current mark too (`Sheet_Order`). Before, they could keep a place left over from an
-  earlier frame: smoke from a blast behind a front rock layer sometimes showed over the rock; now it is behind it,
-  as the fireball is.
-- A sheet's mark keeps `Render_Backend.SHEET_SPAN` sorting orders, so what one object shows of a sheet draws in
-  the order shown (the orbs overlap; with one order for all they sorted by distance from the camera). An assembly's
-  mark keeps one for each part.
-- A sheet not drawn in a frame shows nothing, as its batch did not.
+- The world draws by sorting layer (Background, Ground, Assemblies, Air, Foreground, then Ripple) and by an order in
+  the layer worked out from `Draw_Order`'s lists of sheets. A sheet in no list is not drawn: add a new enemy sheet to
+  the list for where it flies or sits.
+- Each sheet has `Draw_Order.SPAN` places, so what one object shows of a sheet draws in the order shown (the orbs
+  overlap; with one place for all they sorted by distance from the camera).
+- Assemblies draw one after another, the one nearest the ground first, each with a block of places (shadow, engine
+  flames, a place for each part, then everything mounted on it). App calls `Draw_Order.Assembly` before each one.
+- What a sheet with places in more than one layer (the mines) draws as goes by what App was drawing when it was shown
+  (`Draw_Order.Now`): the ground pass, an assembly, the air pass, or after the passes. These are the rules the sheet
+  marks had, kept so that nothing moved: among them, what a mounted turret shows from `Update_Look` draws with the
+  last assembly, and engine flames on an assembly show only if some assembly has flames that frame.
+- Nothing shows in a frame where `App.Render_Game` did not run.
 - Some cells have no Unity sprite (the importer leaves a cell its UVs when its rectangle runs off the texture, even
   by a rounding step: among them the ship facing left). `Object_Picture` shows those as that part of the whole
   texture.

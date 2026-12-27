@@ -21,13 +21,14 @@ namespace Iridium
 		float m_built_aspect, m_built_size;		// what the mesh was built with
 		v2d[] m_built_stars;
 
-		Sprite m_sheet;			// the layer's own, whose mark places it in the draw order
+		int    m_id;			// the star layer's number, which places it in the draw order
 		v2d    m_offset;
 		bool   m_show;
 
-		public static Star_Field Make( string name, Transform parent )
+		public static Star_Field Make( int id, Transform parent )
 		{
-			GameObject go = new GameObject( name );
+			string     name = "Background Stars " + id;
+			GameObject go   = new GameObject( name );
 
 			go.hideFlags = HideFlags.DontSave;
 			go.transform.SetParent( parent, false );
@@ -37,6 +38,7 @@ namespace Iridium
 
 			Star_Field f = go.AddComponent<Star_Field>();
 
+			f.m_id             = id;
 			f.m_mesh           = new Mesh();
 			f.m_mesh.name      = name;
 			f.m_mesh.hideFlags = HideFlags.DontSave;
@@ -62,7 +64,6 @@ namespace Iridium
 			if( (stars != m_built_stars) || (aspect != m_built_aspect) || (size != m_built_size) )
 				Build( gfx, stars, cell, size, aspect );
 
-			m_sheet  = gfx;
 			m_offset = offset;
 			m_show   = true;
 		}
@@ -86,7 +87,10 @@ namespace Iridium
 			transform.position   = Game_World.From_Screen( m_offset, k );
 			transform.localScale = new Vector3( g, g * App.app.m_window.Get_Aspect(), 1.0f );
 
-			m_renderer.sortingOrder = Render_Backend.Sheet_Order( m_sheet );
+			Draw_Order.Place place = Draw_Order.Stars( m_id );
+
+			m_renderer.sortingLayerID = place.Layer_ID;
+			m_renderer.sortingOrder   = place.order;
 		}
 
 		void Build( Sprite gfx, v2d[] stars, int cell, float size, float aspect )

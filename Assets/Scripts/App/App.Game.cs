@@ -174,12 +174,6 @@ namespace Iridium
 			}
 		}
 
-		// A sheet's place in the draw order: the objects' own renderers (Object_Picture) sort there
-		void Mark_Sheet( GFX_Types g )
-		{
-			Render_Backend.Mark( m_gfx[ g ], false );
-		}
-
 		// ==========================================================================================================
 		// All ground targets
 		public void Render_Ground_Objs()
@@ -189,6 +183,8 @@ namespace Iridium
 			m_level.Render_Middle_First();
 
 			// Background Engine effects
+			Draw_Order.Set_Stage( Draw_Order.Stage.Flames );
+
 			Object o = m_objects.m_first;
 
 			while( o != null )
@@ -205,8 +201,7 @@ namespace Iridium
 				o = o.m_next;
 			}
 
-			Mark_Sheet( GFX_NME_Engine );
-			Mark_Sheet( GFX_NME_Pusher );
+			Draw_Order.Set_Stage( Draw_Order.Stage.Passes );
 
 			// Render the middle layers
 			m_level.Render_Middle_Remaining();
@@ -260,26 +255,6 @@ namespace Iridium
 				o = o.m_next;
 			}
 
-			// Render bufferd objects
-			Mark_Sheet( GFX_NME_Greeble );
-			Mark_Sheet( GFX_NME_Silo );
-			Mark_Sheet( GFX_NME_Pilon );
-			Mark_Sheet( GFX_Glow_Back );
-			Mark_Sheet( GFX_NME_Homer_Back );
-			Mark_Sheet( GFX_NME_Turret_Single );
-			Mark_Sheet( GFX_NME_Turret_Double );
-			Mark_Sheet( GFX_NME_Turret_Triple );
-			Mark_Sheet( GFX_NME_Turret_Gatling );
-			Mark_Sheet( GFX_NME_Turret_Up );
-			Mark_Sheet( GFX_NME_Turret_Down );
-			Mark_Sheet( GFX_NME_Turret_Left );
-			Mark_Sheet( GFX_NME_Turret_Right );
-			Mark_Sheet( GFX_NME_Silo_b );
-
-			NME_Structure.Render_All( true );
-
-			Mark_Sheet( GFX_Shield_Back );
-			Mark_Sheet( GFX_Explosion_Back );
 		}
 
 		// --------------------------------------------------------------------------------------------------------------
@@ -332,50 +307,13 @@ namespace Iridium
 
 				if( a.m_gfx != null )
 				{
+					// Its places in the draw order: a shadow while it flies, and engine flames under its parts while the
+					// engines run (or it falls)
+					Draw_Order.Assembly( a.m_gfx, (int)a.m_size, a.m_crash > 0.0f,
+					                     (a.m_crash > 0.0f) && (a.m_gravity_crash || (a.m_efficiency > 0.0f)) );
+
 					// The parts' bodies show in the assembly's picture (NME_Asm.Render)
 					a.Render();
-
-					// Its shadow
-					if( a.m_crash > 0.0f )
-					{
-						Render_Backend.Mark( a.m_gfx, true );
-
-						// Render engine effect
-						if( a.m_gravity_crash )
-						{
-							Mark_Sheet( GFX_NME_Engine2 );
-						}
-						else
-						{
-							if( a.m_efficiency > 0.0f )
-							{
-								Mark_Sheet( GFX_NME_Engine2 );
-							}
-						}
-					}
-
-					// The bodies' place in the order, one for each part
-					Render_Backend.Mark( a.m_gfx, false, (int)a.m_size );
-
-					// Remaining assembly items
-					Mark_Sheet( GFX_NME_Greeble2 );
-					Mark_Sheet( GFX_NME_Pilon2 );
-					Mark_Sheet( GFX_NME_Homer_Back2 );
-					Mark_Sheet( GFX_NME_Silo2 );
-					Mark_Sheet( GFX_NME_Mines );
-					Mark_Sheet( GFX_NME_Mines_Homing );
-					Mark_Sheet( GFX_NME_Mines_Metal_Sphere );
-					Mark_Sheet( GFX_NME_Turret_Single_b );
-					Mark_Sheet( GFX_NME_Turret_Double_b );
-					Mark_Sheet( GFX_NME_Turret_Triple_b );
-					Mark_Sheet( GFX_NME_Turret_Gatling_b );
-					Mark_Sheet( GFX_NME_Turret_Up_b );
-					Mark_Sheet( GFX_NME_Turret_Down_b );
-					Mark_Sheet( GFX_NME_Turret_Left_b );
-					Mark_Sheet( GFX_NME_Turret_Right_b );
-					Mark_Sheet( GFX_NME_Silo2_b );
-
-					NME_Structure.Render_All( false );
 				}
 			}
 		}
@@ -389,38 +327,9 @@ namespace Iridium
 
 		// --------------------------------------------------------------------------------------------------------------
 		// All flying targets excluding assemblies as they need a special case becasue of sorting
-		static readonly GFX_Types[] s_air_shadows =
-		{
-			GFX_Player_Rocket, GFX_Player_Orb, GFX_Player_OutRig,
-			GFX_NME_Mines, GFX_NME_Mines_Homing, GFX_NME_Mines_Metal_Sphere,
-			GFX_NME_Rocket, GFX_NME_Rocket2, GFX_NME_Rocket3, GFX_NME_Rocket4,
-			GFX_NME_Scorpion, GFX_NME_GreenViper, GFX_NME_Vulkron, GFX_NME_PacFlyer, GFX_NME_ScorpionRazzor, GFX_NME_Stripper,
-			GFX_NME_StarBlade, GFX_NME_CYD_Spinner, GFX_NME_AngelSpark, GFX_NME_Brooder, GFX_NME_Carper, GFX_NME_SpinSquid,
-			GFX_NME_DeathBride, GFX_NME_DestroyerDrone, GFX_NME_Donny, GFX_NME_Drammer, GFX_NME_Fizzer, GFX_NME_Nork,
-			GFX_NME_FlyingGrazer, GFX_NME_GroundScout, GFX_NME_Hizzorsaur, GFX_NME_Jerry, GFX_NME_KarStinger, GFX_NME_YellowTorpedo,
-			GFX_NME_Krak, GFX_NME_OceanScout, GFX_NME_OctoRan, GFX_NME_Pulsar, GFX_NME_Quadopper, GFX_NME_Vixx_Orton,
-			GFX_NME_QuadSquire, GFX_NME_RingScorn, GFX_NME_RojanZipper, GFX_NME_Vulcar, GFX_NME_Hoarder, GFX_NME_Shelley,
-			GFX_NME_Asteroid, GFX_NME_Asteroid_2, GFX_NME_Asteroid_3,
-			GFX_Player_X360, GFX_Player_Y360, GFX_Player_Enterance
-		};
-
-		static readonly GFX_Types[] s_air_nme =
-		{
-			GFX_NME_Mines, GFX_NME_Mines_Homing, GFX_NME_Mines_Metal_Sphere,
-			GFX_NME_Rocket, GFX_NME_Rocket2, GFX_NME_Rocket3, GFX_NME_Rocket4,
-			GFX_NME_Scorpion, GFX_NME_GreenViper, GFX_NME_Vulkron, GFX_NME_PacFlyer, GFX_NME_ScorpionRazzor, GFX_NME_Stripper,
-			GFX_NME_StarBlade, GFX_NME_CYD_Spinner, GFX_NME_AngelSpark, GFX_NME_Brooder, GFX_NME_Carper, GFX_NME_SpinSquid,
-			GFX_NME_DeathBride, GFX_NME_DestroyerDrone, GFX_NME_Donny, GFX_NME_Drammer, GFX_NME_Fizzer, GFX_NME_Nork,
-			GFX_NME_FlyingGrazer, GFX_NME_GroundScout, GFX_NME_Hizzorsaur, GFX_NME_Jerry, GFX_NME_KarStinger, GFX_NME_YellowTorpedo,
-			GFX_NME_Krak, GFX_NME_OceanScout, GFX_NME_OctoRan, GFX_NME_Pulsar, GFX_NME_Quadopper, GFX_NME_Vixx_Orton,
-			GFX_NME_QuadSquire, GFX_NME_RingScorn, GFX_NME_RojanZipper, GFX_NME_Vulcar, GFX_NME_Hoarder, GFX_NME_Shelley,
-			GFX_NME_Asteroid, GFX_NME_Asteroid_2, GFX_NME_Asteroid_3
-		};
-
 		public void Render_Air_Objs()
 		{
-			// Smoke should be before the assemblies but looks rubish if it does
-			Mark_Sheet( GFX_Smoke_Back );
+			Draw_Order.Set_Stage( Draw_Order.Stage.Air );
 
 			Object o;
 			bool   pass;
@@ -457,38 +366,6 @@ namespace Iridium
 				o = o.m_next;
 			}
 
-			// Where these sheets' shadows go in the draw order (same order as the C++ list); what shows them draws its
-			// own (Object_Picture)
-			foreach( GFX_Types g in s_air_shadows )
-				Render_Backend.Mark( m_gfx[ g ], true );
-
-			// Remaining active items
-			Mark_Sheet( GFX_Player_Blaster );
-			Mark_Sheet( GFX_Player_Plasama );
-			Mark_Sheet( GFX_Player_Laser );
-			Mark_Sheet( GFX_Player_Beam );
-			Mark_Sheet( GFX_Player_Rocket );
-			Mark_Sheet( GFX_Player_Orb );
-
-			foreach( GFX_Types g in s_air_nme )
-				Mark_Sheet( g );
-
-			Mark_Sheet( GFX_Player_OutRig );
-			Mark_Sheet( GFX_Player_Jets );
-			Mark_Sheet( GFX_Player_X360 );
-			Mark_Sheet( GFX_Player_Y360 );
-			Mark_Sheet( GFX_Player_Enterance );
-			Mark_Sheet( GFX_NME_Shot );
-			Mark_Sheet( GFX_NME_OrbOrange );
-			Mark_Sheet( GFX_NME_OrbSilver );
-			Mark_Sheet( GFX_NME_Laser_Wall );
-			Mark_Sheet( GFX_Shield );
-			Mark_Sheet( GFX_Glow );
-			Mark_Sheet( GFX_Explosion );
-			Mark_Sheet( GFX_Bonus );
-			Mark_Sheet( GFX_Smoke );
-			Mark_Sheet( GFX_Shockwave );
-
 			m_level.Render_Foreground();
 		}
 
@@ -502,7 +379,8 @@ namespace Iridium
 		public void Render_Game( Game_Window window )
 		{
 			// Refactor Phase 5 step 2: what this draws is the game's picture, shown in a level by the world camera
-			Render_Backend.Game_Picture();
+			Draw_Order.Game_Picture();
+			Draw_Order.Set_Stage( Draw_Order.Stage.Passes );
 
 			Render_Background();
 
@@ -517,6 +395,9 @@ namespace Iridium
 			Render_Ground_Objs();
 			Render_Assembly_Objs();
 			Render_Air_Objs();
+
+			// What the objects show of their own after the passes (Objects.Sync_Transforms)
+			Draw_Order.Set_Stage( Draw_Order.Stage.After );
 
 			// Demo_Time_Limit game clock is not defined in the release build
 		}

@@ -195,7 +195,7 @@ namespace Iridium.EditorTools
 					Frame( app );
 				}
 
-				Effect_Debris.Tick( shot / 150.0f - s_debris, false, null, 0 );		// (Time stands still here)
+				Effect_Debris.Tick( shot / 150.0f - s_debris, false, null, default );		// (Time stands still here)
 				s_debris = shot / 150.0f;
 				Frame( app );
 				Capture( "boom_" + shot );

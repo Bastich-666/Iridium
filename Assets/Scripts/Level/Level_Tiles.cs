@@ -130,7 +130,7 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Render_Layer( uint layer, float scale, bool glow )
+		public void Render_Layer( uint layer, float scale, bool glow, Draw_Order.Tile_Pass pass )
 		{
 			scale += m_bottom_offset;
 
@@ -138,7 +138,7 @@ namespace Iridium
 			{
 				Level_Tile_Layer l = m_layers[ layer ];
 
-				l.Render( scale, glow );
+				l.Render( scale, glow, pass, (int)layer );
 			}
 		}
 
@@ -153,7 +153,7 @@ namespace Iridium
 				l = m_layers[ i ];
 
 				if( (l != null) && (l.m_scale < 1.0f) )
-					Render_Layer( i, l.m_scale, l.m_glow );
+					Render_Layer( i, l.m_scale, l.m_glow, Draw_Order.Tile_Pass.Far );
 			}
 		}
 
@@ -168,7 +168,7 @@ namespace Iridium
 				l = m_layers[ i ];
 
 				if( (l != null) && (l.m_scale == 1.0f) )
-					Render_Layer( i, l.m_scale, l.m_glow );
+					Render_Layer( i, l.m_scale, l.m_glow, Draw_Order.Tile_Pass.Middle );
 			}
 		}
 
@@ -183,7 +183,7 @@ namespace Iridium
 				l = m_layers[ i ];
 
 				if( (l != null) && (l.m_scale > 1.0f) && (l.m_scale <= 1.04f) )
-					Render_Layer( i, l.m_scale, l.m_glow );
+					Render_Layer( i, l.m_scale, l.m_glow, Draw_Order.Tile_Pass.Near );
 			}
 		}
 
@@ -212,16 +212,16 @@ namespace Iridium
 						if( l.m_glow )
 						{
 							glow--;
-							Render_Layer( i, l.m_scale, true );
+							Render_Layer( i, l.m_scale, true, Draw_Order.Tile_Pass.Front );
 						}
 						else
 						{
-							Render_Layer( i, l.m_scale, false );
+							Render_Layer( i, l.m_scale, false, Draw_Order.Tile_Pass.Front );
 						}
 					}
 					else
 					{
-						Render_Layer( i, l.m_scale, false );
+						Render_Layer( i, l.m_scale, false, Draw_Order.Tile_Pass.Front );
 					}
 				}
 			}

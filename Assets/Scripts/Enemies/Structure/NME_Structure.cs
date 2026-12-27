@@ -167,24 +167,6 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public static void Render_All( bool ground )
-		{
-			uint                idx, i;
-			NME_Structure_Types obj;
-			Sprite              spr;
-
-			idx = ground ? 0u : 1u;
-
-			for(i=0; i<num_structure_types; i++ )
-			{
-				obj = structure_types[ i ];
-				spr = obj.m_gfx[ idx ];
-
-				Render_Backend.Mark( spr, false );
-			}
-		}
-
-		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public static NME_Structure_Types Find( string name )
 		{
 			uint fnd = NME_Structure.Find_Index( name );

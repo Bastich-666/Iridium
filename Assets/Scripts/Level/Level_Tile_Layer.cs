@@ -43,6 +43,7 @@ namespace Iridium
 
 		MaterialPropertyBlock  m_props;				// layers that distort
 		float                  m_heat_time;
+		Draw_Order.Place       m_place, m_glow_place;	// this frame's places in the draw order
 
 		// Refactor Phase 5: the layer in the world copy of the level (Game_World), placed where it is drawn
 		public Transform       m_world;
@@ -265,7 +266,8 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Render( float scale, bool glow )
+		// pass, index: which of the level's tile passes this is, and the layer's number, for its place in the draw order
+		public void Render( float scale, bool glow, Draw_Order.Tile_Pass pass, int index )
 		{
 			App app = App.app;
 
@@ -307,20 +309,18 @@ namespace Iridium
 				Shader.SetGlobalVector( ID_GlowPlayer, new Vector4( pos.x, pos.y, 0.0f, 0.0f ) );
 			}
 
+			Draw_Order.Tiles( pass, index, out m_glow_place, out m_place );
 			Render_Backend.Draw_Tiles( this, halo );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		// The frame's flush: the layer's place in the draw order (the halo just under it). The place after it.
-		public int Show( int order, bool halo )
+		// The frame's flush: the layer at its place in the draw order (the halo just under it)
+		public void Show( bool halo )
 		{
 			if( m_renderer == null )
-				return( order );
+				return;
 
-			m_halo?.Show( halo, order );
-
-			if( halo )
-				order++;
+			m_halo?.Show( halo, m_glow_place );
 
 			if( m_props != null )
 			{
@@ -328,10 +328,9 @@ namespace Iridium
 				m_renderer.SetPropertyBlock( m_props );
 			}
 
-			m_renderer.sortingOrder = Math.Min( order, short.MaxValue );
-			m_renderer.enabled      = true;
-
-			return( order + 1 );
+			m_renderer.sortingLayerID = m_place.Layer_ID;
+			m_renderer.sortingOrder   = m_place.order;
+			m_renderer.enabled        = true;
 		}
 
 		// Not drawn this frame
@@ -340,7 +339,7 @@ namespace Iridium
 			if( m_renderer != null )
 				m_renderer.enabled = false;
 
-			m_halo?.Show( false, 0 );
+			m_halo?.Show( false, default );
 		}
 	}
 }

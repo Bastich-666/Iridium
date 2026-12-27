@@ -10,6 +10,10 @@
 //   -playCompare  a tag recorded earlier; every dump is compared with it line by line
 //   -playLevels   level indices (t0..t2 for the tutorials) or "all"; default 1-1, 2-2, 2-4, 3-1, 5-1
 //   -playFrames   frames per level (default 2000)
+//
+// Rendering stage 7b: each dump also records the draw order (<name>.order.txt.gz): every renderer that would draw,
+// back to front, named by what it shows rather than by its sorting numbers. A run compared with one that has these
+// files is compared on them too.
 //   -playShuffle  a seed: the objects step in their execution order, shuffled within each order (as Unity may run
 //                 them), in place of list order. Differences from a list order run are expected.
 //   -playWorldShot  also save the game's frame beside the world camera's view at each dump, and that view pulled
@@ -54,6 +58,7 @@ namespace Iridium.EditorTools
 		static int      s_frames  = 2000;
 
 		static int      s_differences, s_compared, s_dumps;
+		static int      s_order_differences, s_order_lines, s_order_dumps;
 		static int      s_transforms, s_transform_bad, s_layers, s_at_game_pos;		// Phase 5 world check
 		static bool     s_world_shot;
 		static System.Random s_shuffle;
@@ -83,6 +88,10 @@ namespace Iridium.EditorTools
 			s_differences = 0;
 			s_compared    = 0;
 			s_dumps       = 0;
+
+			s_order_differences = 0;
+			s_order_lines       = 0;
+			s_order_dumps       = 0;
 
 			if( Directory.Exists( ROOT + s_tag ) )
 				Directory.Delete( ROOT + s_tag, true );
@@ -164,6 +173,9 @@ namespace Iridium.EditorTools
 
 			if( s_compare != null )
 				Debug.Log( "PLAYCHECK: " + s_tag + " vs " + s_compare + ": " + s_differences + " differences in " + s_compared + " lines (" + s_dumps + " dumps)" );
+
+			if( s_compare != null )
+				Debug.Log( "PLAYCHECK: draworder vs " + s_compare + ": " + s_order_differences + " differences in " + s_order_lines + " lines (" + s_order_dumps + " dumps)" );
 			else
 				Debug.Log( "PLAYCHECK: recorded " + s_tag + " (" + s_dumps + " dumps), " + s_differences + " errors" );
 		}
@@ -246,7 +258,10 @@ namespace Iridium.EditorTools
 				while( (next < s_dump_frames.Length) && (s_dump_frames[ next ] < frame) )
 					next++;
 
-				if( ((next < s_dump_frames.Length) && (s_dump_frames[ next ] == frame)) || (frame == s_frames) )
+				// (a longer run also dumps every 250 frames past the listed ones, where the assemblies come)
+				bool later = (frame > s_dump_frames[ s_dump_frames.Length-1 ]) && ((frame % 250) == 0);
+
+				if( ((next < s_dump_frames.Length) && (s_dump_frames[ next ] == frame)) || (frame == s_frames) || later )
 					Dump( app, name + "_" + frame.ToString( "0000" ) );
 			}
 
@@ -360,6 +375,8 @@ namespace Iridium.EditorTools
 
 			Write( ROOT + s_tag + "/" + name + ".txt.gz", dump.m_lines );
 
+			Draw_Order_Dump( name );
+
 			if( s_compare != null )
 			{
 				string other = ROOT + s_compare + "/" + name + ".txt.gz";
@@ -373,6 +390,122 @@ namespace Iridium.EditorTools
 
 				Compare( name, Read( other ), dump.m_lines );
 			}
+		}
+
+		// ----------------------------------------------------------------------------------------------------------
+		// The draw order: by camera (the world's first), sorting layer, order in layer, queue and depth, as URP's 2D
+		// renderer sorts. A line starting "=" has nothing to set it apart from the one before (drawn in either order)
+		static void Draw_Order_Dump( string name )
+		{
+			List<(int camera, int layer, int order, int queue, float depth, string what)> list =
+				new List<(int, int, int, int, float, string)>();
+
+			// (FindObjectsByType leaves out what is marked DontSave, as most of these are)
+			foreach( Renderer r in Resources.FindObjectsOfTypeAll<Renderer>() )
+			{
+				if( !r.gameObject.scene.IsValid() || !r.gameObject.activeInHierarchy || !r.enabled || r.forceRenderingOff )
+					continue;
+
+				int   camera = (r.gameObject.layer == Game_World.World_Layer()) ? 0 : 1;
+				float z      = (r is ParticleSystemRenderer) ? r.transform.position.z : r.bounds.center.z;
+
+				list.Add( (camera, SortingLayer.GetLayerValueFromID( r.sortingLayerID ), r.sortingOrder,
+				           (r.sharedMaterial != null) ? r.sharedMaterial.renderQueue : 0, -z, What( r )) );
+			}
+
+			list.Sort( (a, b) =>
+			{
+				int c = a.camera.CompareTo( b.camera );
+
+				if( c == 0 )  c = a.layer.CompareTo( b.layer );
+				if( c == 0 )  c = a.order.CompareTo( b.order );
+				if( c == 0 )  c = a.queue.CompareTo( b.queue );
+				if( c == 0 )  c = a.depth.CompareTo( b.depth );
+				if( c == 0 )  c = string.CompareOrdinal( a.what, b.what );
+
+				return( c );
+			} );
+
+			List<string> lines = new List<string>( list.Count );
+
+			for( int i=0; i<list.Count; i++ )
+			{
+				bool tie = (i > 0) && (list[ i ].camera == list[ i-1 ].camera) && (list[ i ].layer == list[ i-1 ].layer) &&
+				           (list[ i ].order == list[ i-1 ].order) && (list[ i ].queue == list[ i-1 ].queue) &&
+				           (list[ i ].depth == list[ i-1 ].depth);
+
+				lines.Add( (tie ? "= " : "  ") + list[ i ].what );
+			}
+
+			Write( ROOT + s_tag + "/" + name + ".order.txt.gz", lines );
+
+			if( s_compare == null )
+				return;
+
+			string other = ROOT + s_compare + "/" + name + ".order.txt.gz";
+
+			if( !File.Exists( other ) )
+				return;
+
+			List<string> was = Read( other );
+			int          n   = Math.Max( was.Count, lines.Count );
+
+			s_order_dumps++;
+			s_order_lines += n;
+
+			for( int i=0; i<n; i++ )
+			{
+				string la = (i < was.Count)   ? was[ i ]   : "(end)";
+				string lb = (i < lines.Count) ? lines[ i ] : "(end)";
+
+				if( la != lb )
+				{
+					s_differences++;
+
+					if( s_order_differences++ < 20 )
+						Debug.LogWarning( "PLAYCHECK: draw order " + name + ": line " + i + " of " + was.Count + "/" + lines.Count +
+						                  "\n  " + s_compare + ": " + la + "\n  " + s_tag + ": " + lb );
+
+					// Everything after a moved line differs; one report a dump is enough
+					return;
+				}
+			}
+		}
+
+		// What a renderer shows, the same from run to run: not where the charge's flicker (which follows the clock) or
+		// the debris (which has its own random numbers) put theirs
+		static string What( Renderer r )
+		{
+			Transform t      = r.transform;
+			string    shader = (r.sharedMaterial != null) ? r.sharedMaterial.shader.name : "no material";
+			bool      charge = false;
+
+			for( Transform p = t; p != null; p = p.parent )
+				charge |= (p.name == "Charge");
+
+			Bounds b     = r.bounds;
+			string place = " at " + b.center.x.ToString( "F3" ) + "," + b.center.y.ToString( "F3" ) +
+			               " size " + b.size.x.ToString( "F3" ) + "," + b.size.y.ToString( "F3" );
+
+			if( r is SpriteRenderer s )
+			{
+				string picture = (s.sprite != null) ? (s.sprite.texture.name + "/" + s.sprite.name) : "no sprite";
+
+				if( charge )
+					return( "charge " + picture + " " + shader );
+
+				return( "sprite " + picture + " " + shader + " " + ColorUtility.ToHtmlStringRGBA( s.color ) + place );
+			}
+
+			if( r is ParticleSystemRenderer )
+				return( "particles " + t.name + " " + shader + " at " + t.position.x.ToString( "F3" ) + "," + t.position.y.ToString( "F3" ) +
+				        " size " + t.lossyScale.x.ToString( "F3" ) );
+
+			MeshFilter filter = r.GetComponent<MeshFilter>();
+			string     mesh   = ((filter != null) && (filter.sharedMesh != null)) ? filter.sharedMesh.name : r.GetType().Name;
+			string     owner  = (t.parent != null) ? (t.parent.name + "/" + t.name) : t.name;
+
+			return( "mesh " + owner + " " + mesh + " " + shader + ((t.name == "Debris") ? "" : place) );
 		}
 
 		static void Compare( string what, List<string> a, List<string> b )

@@ -8,7 +8,7 @@
 // switched off.
 //
 // The prefabs get their renderers from Iridium > Add Object Pictures (more are made if something shows more).
-// Which sheets draw before which is the order App renders them in (Render_Backend.Mark).
+// Which sheets draw before which is Draw_Order's lists.
 // --------------------------------------------------------------------------------------------------------------
 
 using System.Collections.Generic;
@@ -24,7 +24,7 @@ namespace Iridium
 		static readonly v2d SHADOW_OFFSET = new v2d( 0.05f, 0.06f );
 		const float         SHADOW_ALPHA  = 0.1f;
 
-		// Things at the same place in the sheet order draw in the order they were shown, later ones nearer
+		// Things at the same place in the draw order draw in the order they were shown, later ones nearer
 		const float DEPTH_STEP = 0.00001f;
 		const int   DEPTH_WRAP = 50000;
 
@@ -34,7 +34,7 @@ namespace Iridium
 		[SerializeField] List<SpriteRenderer> m_shadows = new List<SpriteRenderer>();
 
 		// An object made of many parts of one sheet drawn one over another (an assembly): each body sorts over the one
-		// shown before it, however many there are (the sheet's mark keeps room for them all)
+		// shown before it, however many there are (the assembly's places keep room for them all)
 		[SerializeField] bool m_layered;
 
 		// Many separate things (an effect picture): what is shown does not stack over what was shown before it
@@ -51,7 +51,7 @@ namespace Iridium
 			public float  angle, scale;
 			public RGBA   colour;
 			public uint   flags, batch_flags;
-			public int    marks;		// the marks the sheet had had when this was shown
+			public Draw_Order.Moment when;		// what App was drawing as this was shown
 			public bool   scrolled;		// the part of the texture shown is uv_pos, uv_size (the cell's, when shown)
 			public v2d    uv_pos, uv_size;
 			public int    raise;		// places over the sheet's own in the draw order
@@ -115,7 +115,7 @@ namespace Iridium
 
 			if( gfx != null )
 				m_shown.Add( new Shown { gfx = gfx, cell = cell, pos = pos, size = size, angle = angle, scale = scale,
-				                         colour = colour, flags = flags, batch_flags = batch_flags, marks = Render_Backend.Mark_Count( gfx ),
+				                         colour = colour, flags = flags, batch_flags = batch_flags, when = Draw_Order.Now,
 				                         raise = raise, near = 1.0f } );
 		}
 
@@ -208,7 +208,7 @@ namespace Iridium
 					}
 				}
 
-				if( !Render_Backend.Marked_Order( s.gfx, s.marks, out int body_order, out int shadow_order ) )
+				if( !Draw_Order.Of( s.gfx, s.when, out Draw_Order.Place place, out Draw_Order.Place cast, out bool shadowed ) )
 					continue;
 
 				// How many of this object's pictures of the same sheet draw go under this one
@@ -222,17 +222,22 @@ namespace Iridium
 				{
 					for( int k=0; k<i; k++ )
 					{
-						if( (m_shown[ k ].gfx == s.gfx) && (m_shown[ k ].marks == s.marks) )
+						if( Stacks( m_shown[ k ], s, place ) )
 							under++;
 					}
 
-					under = Mathf.Min( under, Render_Backend.SHEET_SPAN - 1 );
+					under = Mathf.Min( under, Draw_Order.SPAN - 1 );
 				}
 
 				under += s.raise;
 
 				if( s.over != null )
-					body_order = Mathf.Max( body_order, Render_Backend.Sheet_Order( s.over ) );
+				{
+					Draw_Order.Place top = Draw_Order.Top( s.over );
+
+					if( top.Over( place ) )
+						place = top;
+				}
 
 				bool  additive = ((s.batch_flags & S_Alpha) == 0) && ((s.batch_flags & S_Addition) != 0);
 				bool  clamped  = ((s.batch_flags & S_Clamp) != 0);
@@ -245,17 +250,19 @@ namespace Iridium
 				SpriteRenderer body = Renderer_At( m_bodies, bodies++ );
 
 				body.sharedMaterial = (s.material != null) ? s.material : m_materials[ (additive ? 2 : 0) + (clamped ? 1 : 0) ];
-				body.sortingOrder   = Mathf.Min( body_order + under, short.MaxValue );
+				body.sortingLayerID = place.Layer_ID;
+				body.sortingOrder   = Mathf.Min( place.order + under, short.MaxValue );
 
 				Place( body, picture, cell, s, new v2d( 0, 0 ), flip_x, flip_y, colour, depth );
 
 				Scroll( body, picture, s );
 
-				if( (shadow_order >= 0) && drop_shadows )
+				if( shadowed && drop_shadows )
 				{
 					SpriteRenderer shadow = Renderer_At( m_shadows, shadows++ );
 
-					shadow.sortingOrder = shadow_order;
+					shadow.sortingLayerID = cast.Layer_ID;
+					shadow.sortingOrder   = cast.order;
 
 					Place( shadow, picture, cell, s, SHADOW_OFFSET * m_shadow_reach, flip_x, flip_y,
 					       new Color( 0.0f, 0.0f, 0.0f, colour.a * SHADOW_ALPHA ), depth );
@@ -269,6 +276,16 @@ namespace Iridium
 			m_count = bodies;
 
 			m_shown.Clear();
+		}
+
+		// An earlier picture of the same sheet at the same place, for s to draw over. The ground engine flames'
+		// first showing is its own: the objects' pass shows them again without stacking on it
+		static bool Stacks( in Shown earlier, in Shown s, Draw_Order.Place place )
+		{
+			if( (earlier.gfx != s.gfx) || ((earlier.when.stage == Draw_Order.Stage.Flames) != (s.when.stage == Draw_Order.Stage.Flames)) )
+				return( false );
+
+			return( Draw_Order.Of( earlier.gfx, earlier.when, out Draw_Order.Place other, out _, out _ ) && other.Same( place ) );
 		}
 
 		static void Hide_From( List<SpriteRenderer> list, int used )

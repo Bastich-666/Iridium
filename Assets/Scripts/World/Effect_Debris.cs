@@ -106,8 +106,8 @@ namespace Iridium
 			}
 		}
 
-		// Once a frame: moves the chunks (not while paused) and rebuilds the mesh, at order in the world's draws
-		public static void Tick( float seconds, bool shown, Transform parent, int order )
+		// Once a frame: moves the chunks (not while paused) and rebuilds the mesh, at its place in the world's draws
+		public static void Tick( float seconds, bool shown, Transform parent, Draw_Order.Place place )
 		{
 			for( int i=s_count-1; i>=0; i-- )
 			{
@@ -170,8 +170,9 @@ namespace Iridium
 			s_mesh.SetTriangles( s_tris, 0 );
 			s_mesh.RecalculateBounds();
 
-			s_renderer.sortingOrder = order;
-			s_renderer.enabled      = true;
+			s_renderer.sortingLayerID = place.Layer_ID;
+			s_renderer.sortingOrder   = place.order;
+			s_renderer.enabled        = true;
 		}
 
 		static bool Make( Transform parent )

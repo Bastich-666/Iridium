@@ -85,8 +85,10 @@ namespace Iridium
 			}
 
 			// Debris goes over the fireballs, as their sparks do
+			Draw_Order.Place blasts = Draw_Order.Top( app.m_gfx[ GFX_Types.GFX_Explosion ] );
+
 			Effect_Debris.Tick( (app.m_mode == IMode.C_Quit) ? 0.0f : Time.deltaTime, shown, Root(),
-			                    Render_Backend.Sheet_Order( app.m_gfx[ GFX_Types.GFX_Explosion ] ) + 1 );
+			                    new Draw_Order.Place( blasts.layer, blasts.order + 1 ) );
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
@@ -178,7 +180,7 @@ namespace Iridium
 		public static void Stars( int id, Sprite gfx, v2d[] stars, int cell, float size, v2d offset )
 		{
 			if( s_stars[ id ] == null )
-				s_stars[ id ] = Star_Field.Make( "Background Stars " + id, Root() );
+				s_stars[ id ] = Star_Field.Make( id, Root() );
 
 			s_stars[ id ].Show( gfx, stars, cell, size, offset );
 		}

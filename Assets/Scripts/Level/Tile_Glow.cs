@@ -161,7 +161,7 @@ namespace Iridium
 
 		// ----------------------------------------------------------------------------------------------------------
 		// This frame: shown at its place in the draw order (just under its layer), or not at all
-		public void Show( bool show, int order )
+		public void Show( bool show, Draw_Order.Place place )
 		{
 			if( !show && !m_shown )
 				return;
@@ -179,7 +179,8 @@ namespace Iridium
 					if( !c.halo.IsCreated() )
 						Bake( c );
 
-					c.renderer.sortingOrder = Mathf.Min( order, short.MaxValue );
+					c.renderer.sortingLayerID = place.Layer_ID;
+					c.renderer.sortingOrder   = place.order;
 					s_shown++;
 				}
 

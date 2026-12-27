@@ -92,6 +92,8 @@ namespace Iridium.EditorTools
 
 			StringBuilder csv = new StringBuilder( "level,frame,update,draw,sync,cameras,gpu,allocs,tile_layers,halo_quads,objects,shots,collections\n" );
 
+			SceneSetup.Open_Main();
+
 			GameObject    go  = new GameObject( "Benchmark App" );
 			RenderTexture rt  = new RenderTexture( s_width, s_height, 24, RenderTextureFormat.ARGB32 );
 			Texture2D     one = new Texture2D( 1, 1, TextureFormat.RGB24, false );
@@ -294,7 +296,7 @@ namespace Iridium.EditorTools
 
 					s.allocs       = s_alloc.sampleBlockCount;
 					s.collections  = GC.CollectionCount( 0 ) - collections;
-					s.tile_layers  = Render_Backend.s_tile_draws;
+					s.tile_layers  = Level_Tiles.s_tile_draws;
 					s.halo_quads   = Tile_Glow.s_shown;
 					s.objects      = Objects.Live_Count();
 					s.shots        = Shots( app );

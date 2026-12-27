@@ -91,7 +91,12 @@ The look and the bitmap font stay; gameplay stays identical (the replacements ar
     The play check now also records the draw order (every renderer that would draw, back to front): identical to the
     order recorded before the change, on all levels, over the usual run and an 8000 frame one (837 dumps). Screen
     captures match but for what blinks. Android compiles; no device build yet.
-  - [ ] 7c, ordinary cameras in the scene; `Render_Backend` goes.
+  - [x] 7c, ordinary cameras in the scene; `Render_Backend` goes: the world, screen and letterbox cameras are in
+    `Main.unity` (`Iridium > Setup Scene`), paired each frame by `Render/Game_Cameras.cs`; the bloom volume is on the
+    world camera there. `Level_Tile_Layer` shows and places its own renderers, `Level_Tiles` hides the ones not drawn,
+    and `Screen_Pictures` has its own root. The shaders' `_JSpace` is now `_OutputSize`. The checks that run the game
+    open `Main.unity` first. The front end's pictures now stay at the origin in the Scene view (they moved over the
+    level before). James: check window resizing and a screen that is not 16:9.
   - [ ] 7d, `Sprite` becomes sheet data only; `Texture` goes. Rename `Sprite` to `Sheet`: James to decide.
   - [ ] 7e, Android compile, benchmark, notes, James's play-test.
 - [ ] **After stage 7 (James, 2026-12-27):** write a plan for replacing the redraw-every-frame passes, where `App`'s

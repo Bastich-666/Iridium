@@ -34,23 +34,12 @@ namespace Iridium.EditorTools
 
 			Directory.CreateDirectory( "Logs/capture" );
 
+			SceneSetup.Open_Main();
+
 			GameObject go = new GameObject( "Capture App" );
 
 			try
 			{
-				s_camera = Camera.main;
-
-				if( s_camera == null )
-				{
-					GameObject cgo = new GameObject( "Capture Camera" );
-					cgo.tag            = "MainCamera";
-					s_camera           = cgo.AddComponent<Camera>();
-					s_camera.clearFlags      = CameraClearFlags.SolidColor;
-					s_camera.backgroundColor = Color.black;
-					s_camera.orthographic    = true;
-					cgo.transform.position   = new Vector3( 0, 0, -10 );
-				}
-
 				// Fixed frame times from here on (see Frame)
 				Timer.s_manual_clock = Timer.Ticks_Per_Second();
 

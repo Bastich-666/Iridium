@@ -20,6 +20,8 @@ namespace Iridium.EditorTools
 	{
 		public static void Run()
 		{
+			SceneSetup.Open_Main();
+
 			GameObject go = new GameObject( "SmokeTest App" );
 
 			try
@@ -89,7 +91,7 @@ namespace Iridium.EditorTools
 					}
 				}
 
-				Debug.Log( "SMOKE: render last frame: tile layers " + Render_Backend.s_tile_draws + " halo quads " + Tile_Glow.s_shown );
+				Debug.Log( "SMOKE: render last frame: tile layers " + Level_Tiles.s_tile_draws + " halo quads " + Tile_Glow.s_shown );
 
 				Debug.Log( "SMOKE: finished " + frame + " frames, right edge " + app.m_right_edge +
 				           " top " + app.m_top_edge + " bottom " + app.m_bottom_edge +

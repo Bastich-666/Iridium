@@ -11,6 +11,7 @@
 // --------------------------------------------------------------------------------------------------------------
 
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -37,6 +38,43 @@ namespace Iridium
 		static Level_Tiles        s_instance_of;
 		static Level_Map          s_world;
 
+		// The layers drawn this frame and in the last (Level_Tile_Layer.Render)
+		static HashSet<Level_Tile_Layer> s_shown = new HashSet<Level_Tile_Layer>();
+		static HashSet<Level_Tile_Layer> s_drawn = new HashSet<Level_Tile_Layer>();
+
+		public static int s_tile_draws;			// tile layers shown in the last frame (smoke test)
+
+		public static void Begin_Frame()
+		{
+			s_drawn.Clear();
+
+			s_tile_draws      = 0;
+			Tile_Glow.s_shown = 0;
+		}
+
+		public static void Drawn( Level_Tile_Layer layer )
+		{
+			s_drawn.Add( layer );
+		}
+
+		// After the frame has drawn: the layers shown before and not in it are hidden
+		public static void End_Frame()
+		{
+			foreach( Level_Tile_Layer l in s_shown )
+			{
+				if( !s_drawn.Contains( l ) )
+					l.Hide();
+			}
+
+			s_tile_draws = s_drawn.Count;
+
+			HashSet<Level_Tile_Layer> t = s_shown;
+
+			s_shown = s_drawn;
+			s_drawn = t;
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public Level_Tiles()
 		{
 			m_map           = null;
@@ -339,6 +377,9 @@ namespace Iridium
 		// The game is closing: the glow halos' textures are no scene objects, so they are freed here
 		public static void Shutdown()
 		{
+			s_shown.Clear();
+			s_drawn.Clear();
+
 			if( s_instance_of == null )
 				return;
 

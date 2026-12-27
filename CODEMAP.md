@@ -42,7 +42,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **Shockwaves**: `new/World/Shockwave.cs`: `Shockwaves`, `Shockwave`. C++: `Shockwave.cpp`
 - **Smoke particles**: `new/World/Smoke.cs`: `Smoke_Handler`, `Smoke_Emitter`. C++: `Smoke.cpp`
 
-- **Game world (Phase 5)**: `new/World/Game_World.cs`: `Game_World`, the one place game and world space meet (the level prefab's space, a perspective world camera that reproduces the game's projection, depth from the scale); the level's one instance, in the world, is made in `Level_Tiles.Instantiate` (World layer), its tile layers placed by `Level_Tile_Layer.Place_World`. The backend's drawing is on the Screen layer.
+- **Game world (Phase 5)**: `new/World/Game_World.cs`: `Game_World`, the one place game and world space meet (the level prefab's space, a perspective world camera that reproduces the game's projection, depth from the scale); the level's one instance, in the world, is made in `Level_Tiles.Instantiate` (World layer), its tile layers placed by `Level_Tile_Layer.Place_World`. The front end's pictures (`Screen_Pictures`) are on the Screen layer.
 
 ## Enemies (port)
 
@@ -107,7 +107,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 
 ## Refactor: rendering (Phase 2, new)
 
-- **Render backend** (being removed, rendering stage 7): `new/Render/Render_Backend.cs`, `Render_Backend.Commands.cs`: `Render_Backend`: the frame's tile layers, the cameras and where the screen stands; in a level the world camera shows the game's picture (`Game_Picture`, `Setup_Cameras`: the screen camera an overlay in its URP stack for the HUD). JEng5: `Sprite.cpp`, `GFX Buffer.cpp`
+- **Cameras** (rendering stage 7c): `new/Render/Game_Cameras.cs`: on the "Game Cameras" object in `Main.unity` (world, screen and letterbox cameras, made by `Iridium > Setup Scene`): the viewport and, in a level, the screen camera as an overlay in the world camera's URP stack. The frame's tile layers are shown by `Level_Tile_Layer.Render`, hidden by `Level_Tiles.End_Frame`. JEng5: `GFX Buffer.cpp`
 - **Draw order (rendering stage 7b)**: `new/Render/Draw_Order.cs`: sorting layers Background, Ground, Assemblies, Air, Foreground (then Ripple), and the lists of sheets that give the order in each (a new enemy sheet goes in one); `Assembly` for each assembly's places, `Now` / `Set_Stage` for what `App` is drawing, `Of`, `Top`, `Tiles`, `Stars`
 - **Object pictures (rendering stages 1 and 2)**: `new/Render/Object_Picture.cs`: `Object_Picture`, `SpriteRenderer`s on the object's prefab (`Show` with a cell, place, size, angle, colour and blend flags, from `Render` or `Object.Update_Look`, `Apply` from `Objects.Sync_Transforms`); draw order from `Draw_Order`; `Assets/Shaders/Object.shader`, `Assets/Materials/Objects`, `Editor/AddObjectPictures.cs`. Rockets, engines, pushers, structures, turrets, silos, mines, launchers, greebles, path walkers, asteroids, laser walls (`Show_Scrolled`), the player, assemblies (their parts' bodies, layered) (`docs/refactor-notes.md` section 0)
 - **Explosion bursts (effects upgrade 1)**: `new/World/Effect_Burst.cs`: the Thrusters 2 particle fireball with sparks as its child (`Prefabs/Effects/Explosion.prefab`, `GameData.m_explosion_burst`) each live explosion shows, simulated to its progress; pooled by `Effect_Looks.Take_Burst`
@@ -162,5 +162,5 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **Render captures**: `Assets/Editor/RenderCapture.cs`
 - **Original data import (port)**: `Assets/Editor/ImportOriginalData.cs`, `DataImporters.cs`
 - **Licences beside a desktop build**: `Assets/Editor/CopyLicences.cs`
-- **Scene setup**: `Assets/Editor/SceneSetup.cs` (scene: `Assets/Scenes/Main.unity`)
+- **Scene setup**: `Assets/Editor/SceneSetup.cs` (scene: `Assets/Scenes/Main.unity`: the App object and the cameras; the checks that run the game open it first, `Open_Main`)
 - **Smoke and tutorial tests**: `Assets/Editor/SmokeTest.cs`, `TutorialTest.cs`

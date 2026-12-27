@@ -104,6 +104,8 @@ namespace Iridium.EditorTools
 				return;
 			}
 
+			SceneSetup.Open_Main();
+
 			GameObject go = new GameObject( "PlayCheck App" );
 
 			try
@@ -272,7 +274,7 @@ namespace Iridium.EditorTools
 
 			Debug.Log( "PLAYCHECK: " + name + " after " + s_frames + " frames: mode " + app.m_mode + " player " + app.m_player.m_pos.x + "," + app.m_player.m_pos.y +
 			           " cam " + app.m_pos.x + "," + app.m_pos.y + " score " + app.m_player.m_score + " objects " + count +
-			           " (live " + Objects.Live_Count() + ", placed " + Objects.Placed_Count() + ", pool GameObjects " + Object_Pool.s_made + ", in use " + Object_Pool.s_in_use + "; effect frames " + Effect_Looks.s_quads + "; tile layers " + Render_Backend.s_tile_draws + ", halo quads " + Tile_Glow.s_shown + ")" );
+			           " (live " + Objects.Live_Count() + ", placed " + Objects.Placed_Count() + ", pool GameObjects " + Object_Pool.s_made + ", in use " + Object_Pool.s_in_use + "; effect frames " + Effect_Looks.s_quads + "; tile layers " + Level_Tiles.s_tile_draws + ", halo quads " + Tile_Glow.s_shown + ")" );
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
@@ -393,31 +395,28 @@ namespace Iridium.EditorTools
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
-		// The draw order: by camera (the world's first), sorting layer, order in layer, queue and depth, as URP's 2D
-		// renderer sorts. A line starting "=" has nothing to set it apart from the one before (drawn in either order)
+		// The world's draw order: by sorting layer, order in layer, queue and depth, as URP's 2D renderer sorts. A line starting "=" has nothing to set it apart from the one before (drawn in either order)
 		static void Draw_Order_Dump( string name )
 		{
-			List<(int camera, int layer, int order, int queue, float depth, string what)> list =
-				new List<(int, int, int, int, float, string)>();
+			List<(int layer, int order, int queue, float depth, string what)> list = new List<(int, int, int, float, string)>();
 
 			// (FindObjectsByType leaves out what is marked DontSave, as most of these are)
 			foreach( Renderer r in Resources.FindObjectsOfTypeAll<Renderer>() )
 			{
-				if( !r.gameObject.scene.IsValid() || !r.gameObject.activeInHierarchy || !r.enabled || r.forceRenderingOff )
+				if( !r.gameObject.scene.IsValid() || !r.gameObject.activeInHierarchy || !r.enabled || r.forceRenderingOff ||
+				    (r.gameObject.layer != Game_World.World_Layer()) )
 					continue;
 
-				int   camera = (r.gameObject.layer == Game_World.World_Layer()) ? 0 : 1;
-				float z      = (r is ParticleSystemRenderer) ? r.transform.position.z : r.bounds.center.z;
+				float z = (r is ParticleSystemRenderer) ? r.transform.position.z : r.bounds.center.z;
 
-				list.Add( (camera, SortingLayer.GetLayerValueFromID( r.sortingLayerID ), r.sortingOrder,
+				list.Add( (SortingLayer.GetLayerValueFromID( r.sortingLayerID ), r.sortingOrder,
 				           (r.sharedMaterial != null) ? r.sharedMaterial.renderQueue : 0, -z, What( r )) );
 			}
 
 			list.Sort( (a, b) =>
 			{
-				int c = a.camera.CompareTo( b.camera );
+				int c = a.layer.CompareTo( b.layer );
 
-				if( c == 0 )  c = a.layer.CompareTo( b.layer );
 				if( c == 0 )  c = a.order.CompareTo( b.order );
 				if( c == 0 )  c = a.queue.CompareTo( b.queue );
 				if( c == 0 )  c = a.depth.CompareTo( b.depth );
@@ -430,7 +429,7 @@ namespace Iridium.EditorTools
 
 			for( int i=0; i<list.Count; i++ )
 			{
-				bool tie = (i > 0) && (list[ i ].camera == list[ i-1 ].camera) && (list[ i ].layer == list[ i-1 ].layer) &&
+				bool tie = (i > 0) && (list[ i ].layer == list[ i-1 ].layer) &&
 				           (list[ i ].order == list[ i-1 ].order) && (list[ i ].queue == list[ i-1 ].queue) &&
 				           (list[ i ].depth == list[ i-1 ].depth);
 
@@ -448,6 +447,8 @@ namespace Iridium.EditorTools
 				return;
 
 			List<string> was = Read( other );
+
+			was.RemoveAll( l => l.Contains( "/Screen Picture " ) );
 			int          n   = Math.Max( was.Count, lines.Count );
 
 			s_order_dumps++;

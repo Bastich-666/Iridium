@@ -13,7 +13,7 @@ namespace Iridium
 	// ==============================================================================================================
 	public class UI_Image : VisualElement
 	{
-		const float ASPECT = Render_Backend.SCREEN_W / Render_Backend.SCREEN_H;
+		const float ASPECT = Game_Cameras.SCREEN_W / Game_Cameras.SCREEN_H;
 
 		public UI_Image()
 		{

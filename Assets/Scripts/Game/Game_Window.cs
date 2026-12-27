@@ -67,7 +67,7 @@ namespace Iridium
 
 			m_viewport_aspect = sz.x / sz.y;
 
-			Render_Backend.Set_Viewport( new v2d(0,0), m_viewport_size );
+			Game_Cameras.Set_Viewport( new v2d(0,0), m_viewport_size );
 		}
 
 		public v2d   Get_Viewport_Size()   { return( m_viewport_size ); }
@@ -151,8 +151,9 @@ namespace Iridium
 		// Called once per frame after the game render (the end of JEng_Window::Update)
 		public void End_Frame()
 		{
-			// The frame's draw order and cameras (in place of the D3D present)
-			Render_Backend.Render_Frame( Get_Size() );
+			// The tile layers not drawn this frame, and the cameras (in place of the D3D present)
+			Level_Tiles.End_Frame();
+			Game_Cameras.Show( Get_Size(), Game_World.Active() && Draw_Order.Game_Drawn );
 
 			Key_States kb = Get_Input().Get_Keyboard();
 
@@ -170,8 +171,9 @@ namespace Iridium
 			m_width  = Screen.width;
 			m_height = Screen.height;
 
-			// New command list for this frame
-			Render_Backend.Begin_Frame();
+			// Nothing drawn yet this frame
+			Draw_Order.Begin_Frame();
+			Level_Tiles.Begin_Frame();
 
 			// Update the timer
 			Update_Timer();

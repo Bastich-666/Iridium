@@ -42,8 +42,6 @@ namespace Iridium
 		public Tile_Glow       m_halo;				// the glow halo (layers that glow)
 
 		MaterialPropertyBlock  m_props;				// layers that distort
-		float                  m_heat_time;
-		Draw_Order.Place       m_place, m_glow_place;	// this frame's places in the draw order
 
 		// Refactor Phase 5: the layer in the world copy of the level (Game_World), placed where it is drawn
 		public Transform       m_world;
@@ -239,12 +237,20 @@ namespace Iridium
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		// Refactor Phase 5: the world copy of this layer goes where the game draws the layer (Game_World). It is still
 		// in the world: the placement only depends on the layer's scale, which the play check confirms (s_layer_drift).
-		void Place_World( Matrix4x4 world, float scale )
+		void Place_World( v2d pos, float scale )
 		{
 			if( (m_world == null) || !Game_World.Active() )
 				return;
 
-			m_world_local = Render_Backend.Tilemap_Local( world, m_tile_map );
+			// The Tilemap's matrix in the C++ section's vertex space: output pixels about the screen's middle, y up.
+			// pos: where the map's origin is drawn, in screens from the top left
+			v2d screen = App.app.m_window.Get_Size();
+
+			pos *= screen;
+			pos -= (screen * 0.5f);
+
+			m_world_local = Matrix4x4.TRS( new Vector3( pos.x + (scale * m_tile_map.z), -pos.y + (scale * m_tile_map.w), 1.0f ),
+			                               Quaternion.identity, new Vector3( scale * m_tile_map.x, scale * m_tile_map.y, 1.0f ) );
 			m_world_scale = scale;
 			m_world_frame = Game_World.s_frame;
 
@@ -294,10 +300,7 @@ namespace Iridium
 			// JSR - DEBUG - GLITCH - gap along the bottom and right edges
 			sp -= (new v2d(app.m_level.m_tile_width, app.m_level.m_tile_height) * 0.5f);
 
-			Place_World( Render_Backend.World_Matrix( app.m_window, -sp, new v2d(scale, scale), 0.0f, 0, 1.0f ), scale );
-
-			if( m_props != null )
-				m_heat_time = app.m_stimer.Elapsed_Seconds() + m_offset;
+			Place_World( -sp, scale );
 
 			// The warning glow, strongest near the player
 			bool halo = glow && m_glow && (m_halo != null);
@@ -309,30 +312,25 @@ namespace Iridium
 				Shader.SetGlobalVector( ID_GlowPlayer, new Vector4( pos.x, pos.y, 0.0f, 0.0f ) );
 			}
 
-			Draw_Order.Tiles( pass, index, out m_glow_place, out m_place );
-			Render_Backend.Draw_Tiles( this, halo );
-		}
+			// Its place in the draw order, the halo just under it
+			Draw_Order.Tiles( pass, index, out Draw_Order.Place glow_place, out Draw_Order.Place place );
 
-		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		// The frame's flush: the layer at its place in the draw order (the halo just under it)
-		public void Show( bool halo )
-		{
-			if( m_renderer == null )
-				return;
-
-			m_halo?.Show( halo, m_glow_place );
+			m_halo?.Show( halo, glow_place );
 
 			if( m_props != null )
 			{
-				m_props.SetFloat( ID_HeatTime, m_heat_time );
+				m_props.SetFloat( ID_HeatTime, app.m_stimer.Elapsed_Seconds() + m_offset );
 				m_renderer.SetPropertyBlock( m_props );
 			}
 
-			m_renderer.sortingLayerID = m_place.Layer_ID;
-			m_renderer.sortingOrder   = m_place.order;
+			m_renderer.sortingLayerID = place.Layer_ID;
+			m_renderer.sortingOrder   = place.order;
 			m_renderer.enabled        = true;
+
+			Level_Tiles.Drawn( this );
 		}
 
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		// Not drawn this frame
 		public void Hide()
 		{

@@ -19,6 +19,8 @@ namespace Iridium.EditorTools
 	{
 		public static void Run()
 		{
+			SceneSetup.Open_Main();
+
 			GameObject go = new GameObject( "TutorialTest App" );
 
 			try

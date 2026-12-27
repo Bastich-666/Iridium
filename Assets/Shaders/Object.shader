@@ -56,8 +56,8 @@ Shader "Iridium/Object"
 			SamplerState sampler_trilinear_repeat;
 			SamplerState sampler_trilinear_clamp;
 
-			// Set for every sprite draw (Render_Backend, Effect_Looks)
-			float4 _JSpace;				// z, w = output size in pixels
+			// Set for every sprite draw (Game_Cameras, Effect_Looks)
+			float4 _OutputSize;			// x, y = output size in pixels
 
 			#define BLASTS 8
 			float4 _Blasts[ BLASTS ];	// x, y = screen pixels, z = radius in pixels, w = strength
@@ -96,9 +96,9 @@ Shader "Iridium/Object"
 
 				ndc.y *= _ProjectionParams.x;
 
-				float2 j = ndc * (_JSpace.zw * 0.5f);
+				float2 j = ndc * (_OutputSize.xy * 0.5f);
 
-				o.pixel = float2( j.x + (_JSpace.z * 0.5f), (_JSpace.w * 0.5f) - j.y );
+				o.pixel = float2( j.x + (_OutputSize.x * 0.5f), (_OutputSize.y * 0.5f) - j.y );
 
 				if( _ShadowDepth > 0.0f )
 				{

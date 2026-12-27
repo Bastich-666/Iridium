@@ -22,11 +22,11 @@
 // assemblies are placed by their owners) stands where the camera sees it at the screen position it was drawn at
 // (From_Screen).
 //
-// In a level the world camera draws the game's picture in the Game view (Phase 5 step 2): Render_Backend turns it
-// on, with the backend's screen camera as an overlay in its URP camera stack for what stays on the screen (the
-// HUD). The play check also projects every object and tile layer through it and compares with what the game drew.
-// The game world is on the "World" layer, which only the world camera draws; the backend's own drawing (its slots
-// and its copy of the level, hidden in a level) is on "Screen", so the Scene view can hide it.
+// In a level the world camera draws the game's picture in the Game view (Phase 5 step 2): Game_Cameras turns it
+// on, with the screen camera as an overlay in its URP camera stack for what goes on top. The play check also
+// projects every object and tile layer through it and compares with what the game drew.
+// The game world is on the "World" layer, which only the world camera draws; the front end's pictures
+// (Screen_Pictures) are on "Screen", so the Scene view can hide them.
 // --------------------------------------------------------------------------------------------------------------
 
 using UnityEngine;
@@ -46,7 +46,6 @@ namespace Iridium
 		public const float BACKGROUND_K = MIN_K;
 
 		static float  s_cell;				// the current level's cell size (world units per tile), 0 with no level
-		static Camera s_camera;
 		static int    s_world_layer  = -2;
 		static int    s_screen_layer = -2;
 
@@ -128,8 +127,8 @@ namespace Iridium
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
-		// Place a tile layer's world copy where the backend draws the layer: local is the backend's Tilemap matrix
-		// (Render_Backend.Tilemap_Local: JEng pixels, centre origin, y up), s the layer's scale, swap the output size
+		// Place a tile layer's world copy where the game draws the layer: local is its Tilemap matrix
+		// (Level_Tile_Layer.Place_World: output pixels, centre origin, y up), s the layer's scale, swap the output size
 		public static void Place_Layer( Transform t, Matrix4x4 local, float s, v2d swap )
 		{
 			Vector3 c = Camera_Position();
@@ -146,35 +145,10 @@ namespace Iridium
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
-		// The perspective camera over the world (Render_Backend.Setup_Cameras turns it on in a level)
+		// The perspective camera over the world, in Main.unity (Game_Cameras turns it on in a level)
 		public static Camera World_Camera()
 		{
-			if( s_camera == null )
-			{
-				GameObject go = new GameObject( "Iridium World Camera" );
-
-				go.hideFlags = HideFlags.DontSave;
-
-				s_camera               = go.AddComponent<Camera>();
-				s_camera.enabled       = false;
-				s_camera.orthographic  = false;
-				s_camera.nearClipPlane = 0.01f;
-				s_camera.farClipPlane  = 100000.0f;
-
-				// Enhancement (James, 2026-12-23): bloom over the game's picture. Only this camera post processes, so
-				// the HUD and the menus stay sharp
-				if( (GameData.Get() != null) && (GameData.Get().m_bloom != null) )
-				{
-					s_camera.GetUniversalAdditionalCameraData().renderPostProcessing = true;
-
-					UnityEngine.Rendering.Volume volume = go.AddComponent<UnityEngine.Rendering.Volume>();
-
-					volume.isGlobal      = true;
-					volume.sharedProfile = GameData.Get().m_bloom;
-				}
-			}
-
-			return( s_camera );
+			return( Game_Cameras.Instance.World_View );
 		}
 
 		// Follow the game camera (once a frame, before the transforms are synced)
@@ -188,18 +162,10 @@ namespace Iridium
 			cam.aspect      = 1.0f / a;
 		}
 
+		// The game has ended
 		public static void Release()
 		{
-			if( s_camera != null )
-			{
-				if( Application.isPlaying )
-					UnityEngine.Object.Destroy( s_camera.gameObject );
-				else
-					UnityEngine.Object.DestroyImmediate( s_camera.gameObject );
-			}
-
-			s_camera = null;
-			s_cell   = 0.0f;
+			s_cell = 0.0f;
 		}
 
 		// ----------------------------------------------------------------------------------------------------------

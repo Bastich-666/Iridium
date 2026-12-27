@@ -1,6 +1,6 @@
 // --------------------------------------------------------------------------------------------------------------
 // The front end's pictures: the video, the backgrounds, the title logo, the level intro's art and name entry's
-// fireworks, each a quad of its own on the screen camera. They draw in the order shown in a frame, and what is not
+// fireworks, each a quad of its own in front of the screen camera (Game_Cameras). They draw in the order shown in a frame, and what is not
 // shown is switched off. Text and widgets are on the UI, over them.
 //
 // App.LateUpdate calls Begin_Frame and End_Frame round Render. Placement is as for a sprite frame: screen
@@ -42,6 +42,7 @@ namespace Iridium
 		static readonly List<Effect>       s_effects = new List<Effect>();		// waiting for Show_Effects
 
 		static int                   s_used;
+		static Transform             s_root;		// at the origin, scaled so the quads are placed in output pixels
 		static Mesh                  s_mesh;
 		static MaterialPropertyBlock s_block;
 
@@ -156,7 +157,7 @@ namespace Iridium
 			if( quad == null )
 				return;
 
-			// In pixels, about the screen's middle with y up, as the screen root has them
+			// In pixels, about the screen's middle with y up, as the root has them
 			v2d   screen = App.app.m_window.Get_Size();
 			float width  = size.x * screen.x;
 			float height = size.y * screen.y;
@@ -210,13 +211,45 @@ namespace Iridium
 				quad.enabled = true;
 		}
 
-		// The frame's next quad, on the screen's root
+		// The quads' root: it spreads the output's pixels over the screen camera's SCREEN_W x SCREEN_H units
+		static Transform Root()
+		{
+			if( s_root == null )
+			{
+				GameObject go = new GameObject( "Iridium Screen" );
+
+				go.hideFlags = HideFlags.DontSave;
+				s_root       = go.transform;
+			}
+
+			v2d screen = App.app.m_window.Get_Size();
+
+			s_root.localScale = new Vector3( Game_Cameras.SCREEN_W / Mathf.Max( 1.0f, screen.x ),
+			                                 Game_Cameras.SCREEN_H / Mathf.Max( 1.0f, screen.y ), 1.0f );
+
+			return( s_root );
+		}
+
+		public static void Shutdown()
+		{
+			if( s_root != null )
+			{
+				if( Application.isPlaying )
+					UnityEngine.Object.Destroy( s_root.gameObject );
+				else
+					UnityEngine.Object.DestroyImmediate( s_root.gameObject );
+			}
+
+			s_root = null;
+			s_used = 0;
+			s_quads.Clear();
+			s_effects.Clear();
+		}
+
+		// The frame's next quad
 		static MeshRenderer Next_Quad()
 		{
-			Transform root = Render_Backend.Screen_Root();
-
-			if( root == null )
-				return( null );
+			Transform root = Root();
 
 			if( s_used < s_quads.Count )
 			{

@@ -180,7 +180,7 @@ namespace Iridium
 			UI_Screen.Begin_Frame();
 			Screen_Pictures.Begin_Frame();
 			Render( m_window );
-			UI_Screen.End_Frame( Render_Backend.Viewport );
+			UI_Screen.End_Frame( Game_Cameras.Viewport );
 			Screen_Pictures.End_Frame();
 
 			// Refactor Phase 5: the GameObjects follow this frame's objects
@@ -354,7 +354,11 @@ namespace Iridium
 		// JEng shutdown: release the sound system (its AudioSources live on their own GameObject)
 		void OnDestroy()
 		{
-			Render_Backend.Shutdown();
+			UI_Screen.Shutdown();
+			Level_Tiles.Shutdown();
+			Screen_Pictures.Shutdown();
+			Game_Cameras.Release();
+			Game_World.Release();
 			m_window?.Get_Console().Close();
 			Effect_Ripple.Screen_Copy( true );		// the renderer asset as it was
 			Rumble.Stop();

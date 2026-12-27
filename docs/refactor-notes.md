@@ -67,19 +67,19 @@ The look and the bitmap font stay; gameplay stays identical (the replacements ar
   ordinary URP cameras. Draw order becomes sorting layers here: until then the new
   renderers take their place from `Render_Backend.Mark`, among the batches still drawn.
 
-Rough time for the work, not counting play-testing or waits for the Unity editor to be closed (estimated
-2026-12-26 from stage 1; James: do stage 2, then see how much time there is):
+Rough time left, not counting play-testing or waits for the Unity editor to be closed (2026-12-27, from what is
+left in the code):
 
 | Stage | Rough time |
 |---|---|
-| 2. Objects, shadows included | 1.5 to 2.5 hours |
-| 3. Any shadows left over | under half an hour |
-| 4. Effects | about 1 hour |
-| 5. Tiles | about 1 hour |
-| 6. Screens and text | 1.5 to 2.5 hours |
-| 7. Delete the old code, sorting layers | about 1 hour |
+| 6. Screens and text | 2 to 3 hours |
+| 7. Delete the old code, sorting layers | 1.5 to 2.5 hours |
 
-In all roughly 5 to 8 hours. Riskiest: assemblies, laser walls, the tile glow, the bitmap font in UI Toolkit.
+- Stage 6, suggested parts, each play-tested: the HUD; then menus, shop, hiscores and name entry; then title,
+  story, video, console and the name entry fireworks. The screens are already UI Toolkit, but their content is
+  still laid out by `Sprite` and copied in through `UI_Batch`.
+- Stage 7 is more than deleting files: the object renderers still take their frame data from `Sprite` sheets, and
+  `Render_Backend` still sets the draw order.
 
 ### Object pictures in the draw order
 

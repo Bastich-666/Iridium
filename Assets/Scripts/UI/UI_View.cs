@@ -49,6 +49,12 @@ namespace Iridium
 			return( Next<UI_Batch>() );
 		}
 
+		// This frame's next set of sheet frames
+		public UI_Quads Next_Quads()
+		{
+			return( Next<UI_Quads>() );
+		}
+
 		// A view keeps to one kind of child, so those of earlier frames are used again
 		T Next<T>() where T : VisualElement, new()
 		{

@@ -346,11 +346,11 @@ namespace Iridium
 		public void Generate( float y, float alpha )
 		{
 			App      app = App.app;
-			Sprite   spr;
+			UI_Hud   hud = app.m_hud;
 			v2d      up, us, us2, us3, us4;
 
 			int      i, credits, l, a, c, max, lvl;
-			int      f, found;
+			int      found;
 			UOption  o;
 			v2d      hilight;
 			RGBA     clr, bclr;
@@ -368,14 +368,12 @@ namespace Iridium
 			hilight = new v2d(0,0);	// Note: uninitialised in the C++, only used when found >= 0 which sets it
 
 			// Cash background
-			spr = app.m_gfx[ GFX_Ugd_Cash ];
-			spr.Add_Frame();
-			spr.Set_Frame( 0, 0, new v2d(0.218f,y), new v2d(0.12f,us.y), 0.0f, bclr, S_Centre );
+			hud.Image( GFX_Ugd_Cash, 0, new v2d(0.218f,y), new v2d(0.12f,us.y), 0.0f, bclr, S_Centre );
 
 			// Cash
 			clr = new RGBA( 1.0f, 1.0f, 0.0f, 1.0f*alpha );
 			txt = app.m_player.Get_Cash().ToString();
-			app.m_font.String( new v2d(0.155f,y-0.03f), new v2d(0.16f,0.06f), 0.03f, clr, S_Centre, txt );
+			hud.Text.Text( app.m_font, new v2d(0.155f,y-0.03f), new v2d(0.16f,0.06f), 0.03f, clr, S_Centre, txt );
 
 			// Find active option
 			found         = Find_Available( false );
@@ -424,16 +422,12 @@ namespace Iridium
 				}
 
 				// Background
-				spr = app.m_gfx[ GFX_Ugd_Bkg ];
-				f = spr.Add_Frame();
-				spr.Set_Frame( f, 0, up, us, 0.0f, bclr, S_Centre );
+				hud.Image( GFX_Ugd_Bkg, 0, up, us, 0.0f, bclr, S_Centre );
 
 				clr = new RGBA( 1.0f, 1.0f, 1.0f, alpha );
 
 				if( a <= credits )
 				{
-					spr = app.m_gfx[ GFX_Ugd_Progress ];
-					f = spr.Add_Frame();
 					not_animating = m_anim.Expired();
 
 					if( (a < credits) || not_animating )
@@ -441,15 +435,11 @@ namespace Iridium
 					else
 						l = (int)(m_anim.Percent_Elapsed() * 20.0f);
 
-					spr.Set_Frame( f, l, up, us, 0.0f, clr, S_Centre );
+					hud.Image( GFX_Ugd_Progress, l, up, us, 0.0f, clr, S_Centre );
 				}
 
-				spr = app.m_gfx[ GFX_Ugd_Panel ];
-				f = spr.Add_Frame();
-				spr.Set_Frame( f, 0, up, us, 0.0f, clr, S_Centre );
+				hud.Image( GFX_Ugd_Panel, 0, up, us, 0.0f, clr, S_Centre );
 
-				spr = app.m_gfx[ GFX_Ugd_Level ];
-				f = spr.Add_Frame();
 				c = (lvl < max) ? (int)o.m_lvl : 3;
 
 				if( max > 0 )
@@ -460,11 +450,9 @@ namespace Iridium
 				if( c > max )
 					c = max;
 
-				spr.Set_Frame( f, c, up, us2, 0.0f, clr, S_Bottom );
+				hud.Image( GFX_Ugd_Level, c, up, us2, 0.0f, clr, S_Bottom );
 
 				// Fade out non available options
-				spr = app.m_gfx[ GFX_Ugd_Icons ];
-				f   = spr.Add_Frame();
 
 				switch( o.m_upgrade.m_type )
 				{
@@ -491,7 +479,7 @@ namespace Iridium
 				else
 					clr = new RGBA( 1.0f, 1.0f, 1.0f, alpha );
 
-				spr.Set_Frame( f, (int)o.m_upgrade.m_type, up, us3, 0.0f, clr, S_Centre );
+				hud.Image( GFX_Ugd_Icons, (int)o.m_upgrade.m_type, up, us3, 0.0f, clr, S_Centre );
 
 				if( i == found )
 				{
@@ -513,11 +501,7 @@ namespace Iridium
 				clr = new RGBA( 1.0f, 1.0f, 1.0f, alpha );
 
 				if( t > 0.5f )
-				{
-					spr = app.m_gfx[ GFX_Ugd_Hilight ];
-					f = spr.Add_Frame();
-					spr.Set_Frame( f, 0, hilight, us, 0.0f, clr, S_Centre );
-				}
+					hud.Image( GFX_Ugd_Hilight, 0, hilight, us, 0.0f, clr, S_Centre );
 
 				if( t > 1.0f )
 				{
@@ -595,13 +579,10 @@ namespace Iridium
 					}
 					else
 					{
-						spr = app.m_gfx[ GFX_Ugd_Flash ];
-
 						p = m_new.Percent_Elapsed();
-						c = (int)(p * (float)(spr.Get_Num_Cells() - 1));
+						c = (int)(p * (float)(app.m_gfx[ GFX_Ugd_Flash ].Get_Num_Cells() - 1));
 
-						f = spr.Add_Frame();
-						spr.Set_Frame( f, c, hilight, us4, 0.0f, clr, S_Centre );
+						hud.Image( GFX_Ugd_Flash, c, hilight, us4, 0.0f, clr, S_Centre );
 					}
 				}
 			}

@@ -634,6 +634,14 @@ namespace Iridium
 			return( m_max_frame );
 		}
 
+		// A font sheet's metrics, in sheet pixels (UI_Quads.Text)
+		public float Base_Line   => m_base_line;
+		public float Centre_Line => m_centre_line;
+		public float Top_Line    => m_top_line;
+		public float Bottom_Line => m_bottom_line;
+		public float Widest      => m_widest;
+		public float Fixed_Width => m_fixed_width;
+
 		// --------------------------------------------------------------------------------------------------------------
 		public uint Weld( float threshold )
 		{

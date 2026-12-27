@@ -3,8 +3,8 @@
 //
 // Original: Iridium (c) J.S.Roberts 2016 - 2019
 //
-// Refactor Phase 6 steps 1 and 2: the stat bars, the rest of the HUD and radar, the level intro's text and game
-// over are drawn on the UI Toolkit panel (UI_Screen).
+// Refactor Phase 6 and rendering stage 6: the stat bars, the HUD and radar (UI_Hud), the level intro's text and
+// game over are drawn on the UI Toolkit panel (UI_Screen).
 // --------------------------------------------------------------------------------------------------------------
 
 using System;
@@ -241,9 +241,8 @@ namespace Iridium
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public void Render_Radar()
 		{
-			Sprite         g;
 			RGBA           clr, fclr;
-			int            f, i, c;
+			int            i, c;
 			float          s, a, ang, dmin, drng, balpha, d;
 			NME            n;
 			v2d            r, sz, p;
@@ -266,7 +265,6 @@ namespace Iridium
 			tsk = m_level.m_current.m_tasks.Current_Task();
 
 			// Homing missiles
-			g   = m_gfx[ GFX_Overlay_Edge ];
 			clr = fclr;
 
 			for( i=0; i<Zap.MAX_Zap; i++ )
@@ -279,17 +277,11 @@ namespace Iridium
 					clr.w = Overlay_Alpha( ref r, new v2d(0.0155f,0.0225f), new v2d(0.12f, 0.2f) );
 
 					if( clr.w > 0.0f )
-					{
-						f = g.Add_Frame();
-
-						g.Set_Frame( f, 4, r, new v2d(0.03f, -1.0f), 0.0f, clr, S_Centre );
-					}
+						m_hud.Image( GFX_Overlay_Edge, 4, r, new v2d(0.03f, -1.0f), 0.0f, clr, S_Centre );
 				}
 			}
 
 			// NME types
-			g = m_gfx[ GFX_Overlay_Edge ];
-
 			for( i=0; i<MAX_NME; i++ )
 			{
 				n = m_spawner.m_nme[ i ];
@@ -374,7 +366,6 @@ namespace Iridium
 
 				balpha = Overlay_Alpha( ref r, new v2d(0.017f,0.03f), new v2d(0.06f, 0.1f) );
 
-				g    = m_gfx[ GFX_Overlay_Edge ];
 				clr  = RGBA.CYAN;
 				edge = true;
 
@@ -449,41 +440,33 @@ namespace Iridium
 						continue;
 				}
 
-				// Valid graphic?
-				if( g != null )
+				if( d < dmin )
 				{
-					if( d < dmin )
-					{
-						clr.w = balpha;
-					}
-					else
-					{
-						clr.w = balpha - ((d - dmin) / (drng - dmin));
-					}
-
-					f = g.Add_Frame();
-
-					if( edge )
-					{
-						if( c != 2 )
-						{
-							ang = 0.0f;
-						}
-					}
-
-					g.Set_Frame( f, c, r, new v2d(s, -1.0f), ang, clr, S_Centre );
+					clr.w = balpha;
 				}
+				else
+				{
+					clr.w = balpha - ((d - dmin) / (drng - dmin));
+				}
+
+				if( edge )
+				{
+					if( c != 2 )
+					{
+						ang = 0.0f;
+					}
+				}
+
+				m_hud.Image( GFX_Overlay_Edge, c, r, new v2d(s, -1.0f), ang, clr, S_Centre );
 			}
 
 			// End of level edge hi-light
 			if( m_level.m_current.m_tasks.Exit_Level() )
 			{
-				g = m_gfx[ GFX_Overlay_Edge ];
 				p = new v2d( 1.0f, 0.0f );
 
 				for( i=0; i<=20; i++ )
 				{
-					f = g.Add_Frame();
 					s = m_timer.Elapsed_Seconds();
 					a = s - (float)i * 0.035f;
 
@@ -500,7 +483,7 @@ namespace Iridium
 
 					p.x = 1.0f - (sz.x * 0.5f);
 
-					g.Set_Frame( f, 8, p, sz, ang, clr, S_Centre );
+					m_hud.Image( GFX_Overlay_Edge, 8, p, sz, ang, clr, S_Centre );
 
 					p.y += 0.05f;
 				}
@@ -531,9 +514,7 @@ namespace Iridium
 
 							sz  = new v2d(0.08f, -1.0f);
 							ang = m_timer.Elapsed_Seconds() * D45;
-							g   = m_gfx[ GFX_Overlay_Edge ];
-							f   = g.Add_Frame();
-							g.Set_Frame( f, 3, r, sz, ang, clr, S_Centre );
+							m_hud.Image( GFX_Overlay_Edge, 3, r, sz, ang, clr, S_Centre );
 
 							// On screen EXTRA obvious icon
 							if( n.m_type != O_NME_Asm )
@@ -546,9 +527,7 @@ namespace Iridium
 									if( (p.y > -sz.x) && (p.y < (1.0f + sz.x)) )
 									{
 										ang = app.m_game_timer.Elapsed_Seconds() * 0.75f;
-										g   = m_gfx[ GFX_Overlay_Highlight ];
-										f   = g.Add_Frame();
-										g.Set_Frame( f, 0, p, sz, ang, fclr, S_Centre );
+										m_hud.Image( GFX_Overlay_Highlight, 0, p, sz, ang, fclr, S_Centre );
 									}
 								}
 							}
@@ -559,7 +538,6 @@ namespace Iridium
 
 
 			// Assembly critical systems highlight
-			g   = m_gfx[ GFX_Overlay_Highlight ];
 			ang = app.m_game_timer.Elapsed_Seconds() * 0.75f;
 
 			for( i=0; i<MAX_NME; i++ )
@@ -590,8 +568,7 @@ namespace Iridium
 				{
 					if( (p.y > -sz.x) && (p.y < (1.0f + sz.x)) )
 					{
-						f   = g.Add_Frame();
-						g.Set_Frame( f, 0, p, sz, ang, fclr, S_Centre );
+						m_hud.Image( GFX_Overlay_Highlight, 0, p, sz, ang, fclr, S_Centre );
 					}
 				}
 			}
@@ -600,7 +577,8 @@ namespace Iridium
 		// ==========================================================================================================
 		// Refactor Phase 6: the HUD, the level intro's text and game over on the UI
 		// ==========================================================================================================
-		UI_View m_hud_view, m_intro_view, m_over_view;
+		public UI_Hud m_hud;
+		UI_View       m_intro_view, m_over_view;
 
 		// The view for this frame, emptied and put over those shown before it
 		static UI_View Show_View( ref UI_View view )
@@ -618,10 +596,17 @@ namespace Iridium
 			return( view );
 		}
 
-		// A HUD batch, on the UI
-		void Draw_HUD_Batch( Sprite gfx, uint flags )
+		// The HUD's elements, emptied for this frame
+		void Clear_HUD()
 		{
-			m_hud_view.Next_Batch().Set( gfx, flags );
+			if( (m_hud == null) || (m_hud.panel == null) )
+			{
+				m_hud = new UI_Hud();
+
+				UI_Screen.Add( m_hud );
+			}
+
+			m_hud.Clear_Frame();
 		}
 
 		// ==========================================================================================================
@@ -646,32 +631,25 @@ namespace Iridium
 				bfade = 1.0f;
 
 
+			Clear_HUD();
+
+			// Anything left in the font's batch is not drawn (as the original)
+			m_font.Clear_Frames();
+
+			// The upgrades still run (voices, the new option flash), but the HUD is not shown
 			if( (m_cheats & Cheat_No_GUI) != 0 )
 			{
 				m_player.m_upgrades.Generate( 0, bfade );
-
-				m_gfx[ GFX_Ugd_Cash     ].Clear_Frames();
-				m_gfx[ GFX_Ugd_Bkg      ].Clear_Frames();
-				m_gfx[ GFX_Ugd_Progress ].Clear_Frames();
-				m_gfx[ GFX_Ugd_Panel    ].Clear_Frames();
-				m_gfx[ GFX_Ugd_Level    ].Clear_Frames();
-				m_gfx[ GFX_Ugd_Icons    ].Clear_Frames();
-				m_gfx[ GFX_Ugd_Hilight  ].Clear_Frames();
-				m_gfx[ GFX_Ugd_Flash    ].Clear_Frames();
-
-				m_font.Clear_Frames();
 				return;
 			}
 
-			Show_View( ref m_hud_view );
+			m_hud.Show_Frame();
 
 			RGBA  clr, bclr;
 			v2d   p;
 
 			// Buffer text
 			string txt = "";
-
-			m_font.Clear_Frames();
 
 			p.x = 0.0f;
 			p.y = 0.9325f;
@@ -680,14 +658,12 @@ namespace Iridium
 
 			// Score background
 			bclr = new RGBA( 1.0f, 1.0f, 1.0f, bfade );
-			spr = app.m_gfx[ GFX_Score ];
-			spr.Add_Frame();
-			spr.Set_Frame( 0, 0, new v2d(0,p.y+0.03f), new v2d(0.152f,0.08f), 0.0f, bclr, S_Left );
+			m_hud.Image( GFX_Score, 0, new v2d(0,p.y+0.03f), new v2d(0.152f,0.08f), 0.0f, bclr, S_Left );
 
 			// Current multiplier
 			clr = new RGBA( 1.0f, 1.0f, 0.0f, bfade );
 			txt = m_player.m_multiplier.ToString( "F1", System.Globalization.CultureInfo.InvariantCulture );
-			m_font.String( new v2d(0.002f,p.y), new v2d(0.028f, 0.06f), 0.02f, clr, S_Centre, txt );
+			m_hud.Text.Text( m_font, new v2d(0.002f,p.y), new v2d(0.028f, 0.06f), 0.02f, clr, S_Centre, txt );
 
 			// Time
 			if( m_gmode == GM_Speed )
@@ -729,7 +705,7 @@ namespace Iridium
 			}
 
 			clr = new RGBA( 0.0f, 1.0f, 1.0f, bfade );
-			m_font.String( new v2d(0.035f,p.y), new v2d(0.1f,0.06f), 0.03f, clr, S_Right|S_Centre|S_Fixed_Width, txt );
+			m_hud.Text.Text( m_font, new v2d(0.035f,p.y), new v2d(0.1f,0.06f), 0.03f, clr, S_Right|S_Centre|S_Fixed_Width, txt );
 
 			// Lives background
 			spr = app.m_gfx[ GFX_Lives ];
@@ -747,13 +723,12 @@ namespace Iridium
 			{
 				m_turbo_cell = 0;
 			}
-			spr.Add_Frame();
-			spr.Set_Frame( 0, (int)m_turbo_cell, new v2d(1,p.y+0.03f), new v2d(0.065f,0.08f), 0.0f, bclr, S_Right );
+			m_hud.Image( GFX_Lives, (int)m_turbo_cell, new v2d(1,p.y+0.03f), new v2d(0.065f,0.08f), 0.0f, bclr, S_Right );
 
 			// Lives
 			clr = new RGBA( 1.0f, 1.0f, 1.0f, bfade );
 			txt = m_player.m_lives.ToString();
-			m_font.String( new v2d(0.98f,p.y), new v2d(0.02f, 0.06f), 0.05f, clr, S_Centre, txt );
+			m_hud.Text.Text( m_font, new v2d(0.98f,p.y), new v2d(0.02f, 0.06f), 0.05f, clr, S_Centre, txt );
 
 			// Upgrades
 			p.y += 0.03f;
@@ -767,28 +742,10 @@ namespace Iridium
 			// Render_Radar only adds frames (it draws nothing and uses no rand()), so it now runs first.
 			Render_Radar();
 
-			Draw_HUD_Batch( m_gfx[ GFX_Overlay_Highlight ], S_Alpha|S_Filter|S_Clear );
-			Draw_HUD_Batch( m_gfx[ GFX_Overlay_Edge      ], S_Alpha|S_Filter|S_Clear );
-
-
 			Render_Task_Info( tfade );
 			m_stat_bars.Generate( tfade );
 
-			Draw_HUD_Batch( m_gfx[ GFX_Score        ], S_Alpha|S_Clamp|S_Filter|S_Clear );
-			Draw_HUD_Batch( m_gfx[ GFX_Lives        ], S_Alpha|S_Clamp|S_Filter|S_Clear );
-			Draw_HUD_Batch( m_gfx[ GFX_Ugd_Cash     ], S_Alpha|S_Clamp|S_Filter|S_Clear );
-			Draw_HUD_Batch( m_gfx[ GFX_Ugd_Bkg      ], S_Alpha|S_Clamp|S_Filter|S_Clear );
-			Draw_HUD_Batch( m_gfx[ GFX_Ugd_Progress ], S_Alpha|S_Clamp|S_Filter|S_Clear );
-			Draw_HUD_Batch( m_gfx[ GFX_Ugd_Panel    ], S_Alpha|S_Clamp|S_Filter|S_Clear );
-			Draw_HUD_Batch( m_gfx[ GFX_Ugd_Level    ], S_Alpha|S_Clamp|S_Filter|S_Clear );
-			Draw_HUD_Batch( m_gfx[ GFX_Ugd_Icons    ], S_Alpha|S_Clamp|S_Filter|S_Clear );
-			Draw_HUD_Batch( m_gfx[ GFX_Ugd_Hilight  ], S_Alpha|S_Clamp|S_Filter|S_Clear );
-			Draw_HUD_Batch( m_gfx[ GFX_Ugd_Flash    ], S_Alpha|S_Clamp|S_Filter|S_Clear );
-
-			Draw_HUD_Batch( m_font, S_Alpha|S_Filter|S_Clear );
-
-
-			m_stat_bars.Render();
+			m_stat_bars.Render();		// over the rest of the HUD
 		}
 
 		// ==========================================================================================================
@@ -862,7 +819,7 @@ namespace Iridium
 			clr.w *= alpha;
 
 			// Add text
-			m_task_font.String( new v2d(0.01f,0.03f), new v2d(1.0f,0.05f), 0.04f, clr, S_Left, m_task_buffer );
+			m_hud.Task.Text( m_task_font, new v2d(0.01f,0.03f), new v2d(1.0f,0.05f), 0.04f, clr, S_Left, m_task_buffer );
 
 			// Add flashing cursor?
 			if( m_task_flash.Expired() )
@@ -874,11 +831,8 @@ namespace Iridium
 			if( m_task_cursor )
 			{
 				tl = m_task_font.Length( m_task_buffer, 0.04f, false );
-				m_task_font.String( new v2d(0.01f+tl,0.02f), new v2d(1.0f,0.05f), 0.04f, clr, S_Left, "_" );
+				m_hud.Task.Text( m_task_font, new v2d(0.01f+tl,0.02f), new v2d(1.0f,0.05f), 0.04f, clr, S_Left, "_" );
 			}
-
-			// Render
-			Draw_HUD_Batch( m_task_font, S_Alpha|S_Filter|S_Clear );
 		}
 
 		// ==========================================================================================================
@@ -910,8 +864,8 @@ namespace Iridium
 				// Refactor Phase 6: the UI is over everything, so it fades as the background comes in over it
 				m_stat_bars.Render( 1.0f - clr.w );
 
-				if( m_hud_view != null )
-					m_hud_view.style.opacity = 1.0f - clr.w;
+				if( m_hud != null )
+					m_hud.style.opacity = 1.0f - clr.w;
 			}
 
 			// Background
@@ -1053,10 +1007,14 @@ namespace Iridium
 		// ==========================================================================================================
 		public void Render_Game_Over()
 		{
-			int    f, i;
-			Sprite s = null;
+			int    i;
 			float  t, sz, a;
 			RGBA   clr;
+			Sprite gfx = m_gfx[ GFX_Game_Over ];
+
+			UI_Quads quads = Show_View( ref m_over_view ).Next_Quads();
+
+			quads.Clear_Quads();
 
 			for( i=0, clr=RGBA.WHITE; i<16; i++ )
 			{
@@ -1079,14 +1037,10 @@ namespace Iridium
 
 				clr.w = (float)i / 15.0f;
 
-				s = m_gfx[ GFX_Game_Over ];
-				f = s.Add_Frame();
 				a = (float)Math.Sin((t * D90) - D90) * D360;
 
-				s.Set_Frame( f, 0, new v2d(0.5f,0.5f), new v2d(sz,-1), a, clr, S_Centre );
+				quads.Image( gfx, 0, new v2d(0.5f,0.5f), new v2d(sz,-1), a, clr, S_Centre );
 			}
-
-			Show_View( ref m_over_view ).Next_Batch().Set( s, S_Alpha|S_Filter|S_Clear );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

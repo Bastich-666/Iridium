@@ -63,6 +63,12 @@ The look and the bitmap font stay; gameplay stays identical (the replacements ar
   starting; a look change, its own commit). Heat (water and lava) is on 14 of the maps (stages 2-2, 2-3, 3-2, 3-3,
   4-2, 4-3, all of 5 and 6 but their fourth stages, tutorials 1 and 3); the warning glow is on every map.
 - [ ] **Stage 6, screens and text:** HUD, menus, console text, title and story screens, video, all in UI Toolkit.
+  - [x] 6a, the HUD (2026-12-27; not yet play-tested): score, lives, upgrade panels, task text, edge radar,
+    highlights and game over feed their own elements (`UI_Hud`, `UI_Quads`); `Sprite` is only read for cells and
+    font metrics. Play check 0 differences; pictures differ only in blinking items; corners, texture coordinates
+    and colours match the old sprite code in 4,509 test cases.
+  - [ ] 6b, menus, shop, hiscores, name entry.
+  - [ ] 6c, level intro, title, story, video, console, name entry fireworks.
 - [ ] **Stage 7, delete** `Sprite`, `Texture`, `Sprite_Shader`, `Render_Backend`, `UI_Batch`;
   ordinary URP cameras. Draw order becomes sorting layers here: until then the new
   renderers take their place from `Render_Backend.Mark`, among the batches still drawn.
@@ -75,9 +81,8 @@ left in the code):
 | 6. Screens and text | 2 to 3 hours |
 | 7. Delete the old code, sorting layers | 1.5 to 2.5 hours |
 
-- Stage 6, suggested parts, each play-tested: the HUD; then menus, shop, hiscores and name entry; then title,
-  story, video, console and the name entry fireworks. The screens are already UI Toolkit, but their content is
-  still laid out by `Sprite` and copied in through `UI_Batch`.
+- Stage 6 goes in the three parts above, each play-tested. The screens left are already UI Toolkit, but their
+  content is still laid out by `Sprite` and copied in through `UI_Batch`.
 - Stage 7 is more than deleting files: the object renderers still take their frame data from `Sprite` sheets, and
   `Render_Backend` still sets the draw order.
 

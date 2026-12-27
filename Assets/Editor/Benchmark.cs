@@ -262,7 +262,9 @@ namespace Iridium.EditorTools
 					long heap1 = GC.GetTotalMemory( false );
 
 					w.Restart();
+					Screen_Pictures.Begin_Frame();		// as App.LateUpdate
 					app.Render( window );
+					Screen_Pictures.End_Frame();
 					s.draw = w.Elapsed.TotalMilliseconds;
 
 					long heap2 = GC.GetTotalMemory( false );

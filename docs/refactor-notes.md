@@ -100,21 +100,18 @@ The look and the bitmap font stay; gameplay stays identical (the replacements ar
   - [x] 7d, `Sprite` holds sheet data only: its textures are Unity's own (`Texture.cs` and `Texture_Manager` are gone)
     and it no longer holds the window (`Length` takes the screen size). Not renamed: whether `Sprite` becomes `Sheet` is
     James's to decide.
-  - [ ] 7e, Android compile, benchmark, notes, James's play-test.
-- [ ] **After stage 7 (James, 2026-12-27):** write a plan for replacing the redraw-every-frame passes, where `App`'s
-  `Render` passes have every object and effect show its picture again each frame, with renderers that are set up once
-  and change only when something changes. The passes also take `rand()` numbers that gameplay shares.
-
-Rough time left, not counting play-testing or waits for the Unity editor to be closed (2026-12-27, from what is
-left in the code):
-
-| Stage | Rough time |
-|---|---|
-| 7. Delete the old code, sorting layers | 1.5 to 2.5 hours |
+  - [ ] 7e. Done: Android compile (scripts only, no device build), benchmark, notes. To come: James's play-test
+    (front and behind across the levels, shadows, blast light, ripples, the front end including stage 6, window
+    resizing and a screen that is not 16:9).
+    Benchmark (editor, all levels, 1080p, 2026-12-27; the machine had other work on it, the untouched game update read
+    0.23 ms against 0.21) against 2026-12-25, which is before rendering stages 1 to 7: average frame 4.5 ms (was 5.0),
+    95th percentile 7.4 (7.4); `Render` passes 0.22 (0.37), looks 0.51 (0.47), effects 0.39 (0.47), cameras 2.0 (1.8).
+    Memory taken a frame: `Render` 0.5 KB (15), transforms 7 KB (13). Renderers on screen 146 on average (94): worth
+    watching on the Odin, where each draw costs more.
+- [ ] **After stage 7 (James, 2026-12-27):** replace the redraw-every-frame passes with renderers that are set up once
+  and change only when something changes. Plan written, not yet agreed: `docs/redraw-plan.md`.
 
 - Stage 6 is done in code; its three parts still want James's play-test.
-- Stage 7 is more than deleting files: the object renderers still take their frame data from `Sprite` sheets, and
-  `Render_Backend` still sets the draw order.
 
 ### Object pictures in the draw order
 

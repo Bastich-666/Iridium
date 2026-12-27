@@ -1,0 +1,71 @@
+# Ending the redraw-every-frame passes
+
+Plan written 2026-12-27, asked for by James. **Not agreed yet: no code has changed for it.**
+
+## Where things stand
+
+Stage 7 left Unity doing all the drawing: SpriteRenderers, sorting layers, scene cameras and Unity textures. What is
+still the old engine's way of working:
+
+- Each frame `App`'s `Render` passes call `Render()` on every object, in a fixed order.
+- An object answers with `m_picture.Show( sheet, cell, position, size, angle, colour, flags )`.
+- `Objects.Sync_Transforms` then has each `Object_Picture` set its renderers up again from that list, working out
+  sprite, material and place in the draw order every time.
+- Effects, shots, awards, shields and the background do the same through `Effect_Looks`.
+
+The aim: a prefab's renderers are set up once, when the object appears. After that the object changes only what
+changes (its frame, colour, mirroring, on or off), and Unity moves, sorts and culls it.
+
+## What makes it more than a tidy-up
+
+Some `Render()` methods are part of the game, not only the picture:
+
+| Where | What its `Render()` also does |
+|---|---|
+| Turret | picks a wreck frame with `rand()` and changes its sheet when destroyed |
+| Structure | picks destroyed frames with `rand()` |
+| Player | uses `rand()` and sets the invulnerable flag |
+| Silo | works out its frame from its timer |
+| Launcher, greeble | set `m_clipped`, which the game reads |
+| Mine | changes its size |
+
+`rand()` is shared with gameplay, so moving or reordering any of these would change what happens in a level. Step 1
+separates them out first, keeping the order of calls, so that the later steps only touch pictures.
+
+## Steps (one commit each, the game working after each)
+
+1. **Split game from picture.** What `Render()` changes moves into a `Pose()` called from the same passes, in the same
+   order. `Render()` then only reads. Check: play check 0 differences, draw order unchanged.
+2. **Simple enemies:** greebles, mines, silos, asteroids, engines, pushers, rockets. Renderers set up when the object
+   appears; only changes are written after that.
+3. **Turrets, launchers, structures, path walkers, laser walls.** Path walkers are the ones that slowed the Odin 3.
+4. **Assemblies and what is mounted on them,** including the parts that are drawn twice and the highlights.
+5. **The player, its shields and charge.**
+6. **Shots, awards, explosions, smoke, shockwaves, stars and background:** pooled things that look after themselves.
+7. **The front end's pictures** (video, backgrounds, logo, level intro art, fireworks) become objects in the scene.
+8. **Delete** the `Render` passes, `Object_Picture`'s list of what to show, `Draw_Order`'s stages and the old blend and
+   alignment flags. Benchmark, notes, and your play-test.
+
+## Checks
+
+- Play check: the game does exactly what it did (0 differences) at every step.
+- Draw order: the same things in the same order, against a record made before step 2. The check compares the order
+  itself, so renumbering does not matter.
+- Screen captures, and your play-test after steps 3, 4 and 8.
+
+## One thing that may differ
+
+Where two things from the same sheet overlap, the one shown later in a frame is on top. With renderers set up once, the
+order comes from when each appeared. That is nearly always the same, but not guaranteed. The draw order check will show
+where it is not, and I will bring those to you before accepting them.
+
+## What it should gain
+
+In the editor on the PC (2026-12-25 benchmark) the three parts this removes or shrinks, the passes, the object looks
+and the effect looks, were about 1.3 ms of an average 5.0 ms frame. It will not remove all of that. A handheld's CPU is
+slower, so it should matter more there, but that is not measured. It does nothing for the GPU: the same pixels are
+drawn.
+
+A smaller choice: stop after step 3, which takes in the busiest families, and measure on the Odin 3 before going on.
+
+Rough time: 3 to 5 hours of my work, much of it waiting for check runs, not counting play-testing.

@@ -297,7 +297,7 @@ namespace Iridium.EditorTools
 		static TileBase[] Make_Tiles( TMX_Tileset ts )
 		{
 			string    name  = ts.m_gfx.Get_Name();
-			Texture2D tex   = ts.m_gfx.Get_Texture( 0 ).Get_Texture() as Texture2D;
+			Texture2D tex   = ts.m_gfx.Get_Texture( 0 );
 			string    path  = AssetDatabase.GetAssetPath( tex );
 			int       px    = tex.width / (int)ts.m_columns;
 			int       tw    = tex.width  / px;
@@ -473,7 +473,7 @@ namespace Iridium.EditorTools
 			string name = Disk_Name( filename );
 			string path = LEVEL_FOLDER + "/" + name + ".prefab";
 
-			Texture2D tex  = tmx.m_tileset[ 0 ].m_gfx.Get_Texture( 0 ).Get_Texture() as Texture2D;
+			Texture2D tex  = tmx.m_tileset[ 0 ].m_gfx.Get_Texture( 0 );
 			float     cell = (tex.width / (int)tmx.m_tileset[ 0 ].m_columns) / Texture_PPU( tex );
 
 			GameObject root = new GameObject( name );

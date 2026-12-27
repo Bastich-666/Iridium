@@ -54,7 +54,7 @@ namespace Iridium.EditorTools
 					continue;
 				}
 
-				Sprite loaded = new Sprite( null );
+				Sprite loaded = new Sprite();
 
 				if( !loaded.Load( name ) )
 				{
@@ -94,7 +94,7 @@ namespace Iridium.EditorTools
 		static void Compare( string sheet, string path, object a, object b, Type type )
 		{
 			// Not state from the file
-			if( (path == ".m_window") || (path == ".m_version") )
+			if( path == ".m_version" )
 				return;
 
 			if( (a == null) || (b == null) )
@@ -107,7 +107,7 @@ namespace Iridium.EditorTools
 				return;
 			}
 
-			if( typeof( UnityEngine.Object ).IsAssignableFrom( type ) || (type == typeof( Texture )) )
+			if( typeof( UnityEngine.Object ).IsAssignableFrom( type ) )
 			{
 				s_compared++;
 

@@ -527,7 +527,7 @@ namespace Iridium
 
 		public static Sprite Safe_GFX_Loader( string filename )
 		{
-			Sprite gfx = new Sprite( app.m_window );
+			Sprite gfx = new Sprite();
 
 			if( gfx.Load( filename ) )
 				return( gfx );

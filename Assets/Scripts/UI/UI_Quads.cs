@@ -92,8 +92,8 @@ namespace Iridium
 				return;
 
 			bool  fixed_width = (flags & S_Fixed_Width) != 0;
-			float len         = font.Length( str, scale, true, fixed_width );
 			v2d   screen      = App.app.m_window.Get_Size();
+			float len         = font.Length( str, scale, screen, true, fixed_width );
 
 			scale *= screen.y / ((font.Bottom_Line - font.Top_Line) * 1.25f);
 
@@ -266,9 +266,7 @@ namespace Iridium
 			if( (m_points.Count / 4) >= gfx.Get_Num_Frames() )
 				return;
 
-			Iridium.Texture texture = gfx.Get_Texture( index );
-
-			m_texture = (texture != null) ? texture.Get_Texture() : null;
+			m_texture = gfx.Get_Texture( index );
 
 			float w = Mathf.Max( 1.0f, screen.x );
 			float h = Mathf.Max( 1.0f, screen.y );

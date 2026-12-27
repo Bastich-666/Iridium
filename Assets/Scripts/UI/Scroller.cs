@@ -44,7 +44,7 @@ namespace Iridium
 		{
 			App app = App.app;
 
-			m_gfx = new Sprite( app.m_window );
+			m_gfx = new Sprite();
 
 			if( (m_gfx == null) || !m_gfx.Load( font ) )
 			{

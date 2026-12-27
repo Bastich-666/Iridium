@@ -364,7 +364,7 @@ namespace Iridium.EditorTools
 
 				if( !string.IsNullOrEmpty( s.m_gfx ) )
 				{
-					t.m_gfx = new Sprite( null );
+					t.m_gfx = new Sprite();
 
 					if( !t.m_gfx.Load( s.m_gfx ) )
 						Report( map.name, "unable to load tileset sprite " + s.m_gfx );

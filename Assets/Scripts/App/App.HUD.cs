@@ -827,7 +827,7 @@ namespace Iridium
 
 			if( m_task_cursor )
 			{
-				tl = m_task_font.Length( m_task_buffer, 0.04f, false );
+				tl = m_task_font.Length( m_task_buffer, 0.04f, m_window.Get_Size(), false );
 				m_hud.Task.Text( m_task_font, new v2d(0.01f+tl,0.02f), new v2d(1.0f,0.05f), 0.04f, clr, S_Left, "_" );
 			}
 		}
@@ -918,7 +918,7 @@ namespace Iridium
 
 			spr = m_level.m_current.m_preview;
 			x   = (float)Math.Sin( (m_timer.Percent_Elapsed() * D360) + D90 );
-			sz  = new v2d( spr.Get_Texture(0).Get_Width(), spr.Get_Texture(0).Get_Height() );
+			sz  = new v2d( spr.Get_Texture(0).width, spr.Get_Texture(0).height );
 			a   = sz.x / sz.y;
 
 			sz.y = 1.0f;

@@ -1,5 +1,5 @@
 // --------------------------------------------------------------------------------------------------------------
-// A sprite sheet's data (from JEng5 Sprite.cpp / Sprite.h): its textures, its cells, a font's metrics and the most
+// A sprite sheet's data (from JEng5 Sprite.cpp / Sprite.h): its textures (Unity's own), its cells, a font's metrics and the most
 // pictures of it that are shown at once. Unity renderers do the drawing (Object_Picture, Effect_Looks, UI_Quads,
 // Screen_Pictures).
 //
@@ -81,15 +81,14 @@ namespace Iridium
 	// ==============================================================================================================
 	public partial class Sprite
 	{
-		Game_Window     m_window;
-
 		string          m_sprite_name;
 
 		public string Name => m_sprite_name;
 		int             m_max_frame;		// -1: the sheet sets none
 
 		int             m_num_textures;
-		Texture[]       m_textures;
+		UnityEngine.Texture2D[] m_textures;
+		string[]        m_texture_names;	// as the .spr gives them
 
 		int             m_num_cells;
 		Sprite_Cell[]   m_cells;
@@ -104,16 +103,15 @@ namespace Iridium
 		int             m_cb_max;
 
 		// --------------------------------------------------------------------------------------------------------------
-		public Sprite( Game_Window window )
+		public Sprite()
 		{
-			m_window            = window;
-
 			m_sprite_name     = null;
 
 			m_max_frame       = -1;
 
 			m_num_textures    = 0;
 			m_textures        = null;
+			m_texture_names   = null;
 
 			m_num_cells       = 0;
 			m_cells           = null;
@@ -166,11 +164,13 @@ namespace Iridium
 		public bool Allocate_Textures( int num )
 		{
 			// Store old
-			Texture[] old   = m_textures;
-			int       count = m_num_textures;
+			UnityEngine.Texture2D[] old       = m_textures;
+			string[]                old_names = m_texture_names;
+			int                     count     = m_num_textures;
 
-			m_num_textures = num;
-			m_textures     = new Texture[ m_num_textures ];
+			m_num_textures  = num;
+			m_textures      = new UnityEngine.Texture2D[ m_num_textures ];
+			m_texture_names = new string[ m_num_textures ];
 
 			// Add exisiting if any
 			if( old != null )
@@ -179,7 +179,8 @@ namespace Iridium
 
 				for( i=0; i<copy; i++ )
 				{
-					m_textures[i] = old[i];
+					m_textures[i]      = old[i];
+					m_texture_names[i] = old_names[i];
 				}
 			}
 
@@ -197,25 +198,23 @@ namespace Iridium
 		// --------------------------------------------------------------------------------------------------------------
 		// Setup
 		// --------------------------------------------------------------------------------------------------------------
-		// The name is the key sheets share a texture by (and what log messages show)
 		public bool Load_Texture( int index, string filename, UnityEngine.Texture2D asset )
 		{
 			if( (m_textures != null) && (index < m_num_textures) )
 			{
-				Texture tex = Texture_Manager.Load( filename, asset );
-
-				if( tex == null )
+				if( asset == null )
 				{
 					return( false );
 				}
 
-				m_textures[ index ] = tex;
+				m_textures[ index ]      = asset;
+				m_texture_names[ index ] = filename;
 			}
 
 			return( true );
 		}
 
-		public Texture Get_Texture( int index )
+		public UnityEngine.Texture2D Get_Texture( int index )
 		{
 			if( (m_textures != null) && (index < m_num_textures) )
 			{
@@ -251,10 +250,10 @@ namespace Iridium
 				c.pos  = pos;
 				c.size = size;
 
-				Texture t = Get_Texture( 0 );
+				UnityEngine.Texture2D t = Get_Texture( 0 );
 
 				if( t != null )
-					c.psize = size * t.Get_Size();
+					c.psize = size * new v2d( t.width, t.height );
 
 				c.aspect  = size.x / size.y;
 				c.paspect = c.psize.x / c.psize.y;
@@ -340,8 +339,8 @@ namespace Iridium
 			return( (i < (uint)s.Length) ? (byte)s[ (int)i ] : (byte)0 );
 		}
 
-		// Returns scaled length in pixels
-		public float Length( string str, float scale, bool pixels, bool fixed_width = false )
+		// Returns scaled length in pixels, or as a share of the screen's width. screen: the output's size
+		public float Length( string str, float scale, v2d screen, bool pixels, bool fixed_width = false )
 		{
 			uint  l, i, ti;
 			float len, ts, st, w;
@@ -351,7 +350,7 @@ namespace Iridium
 			l   = (uint)str.Length;
 			i   = 0;
 			len = 0.0f;
-			sz  = m_window.Get_Size();
+			sz  = screen;
 
 			{
 				// Adjust scale so 1.0 give a full screen height letter

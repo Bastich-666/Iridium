@@ -295,7 +295,10 @@ namespace Iridium.EditorTools
 				Step_Shuffled( app );
 
 			app.Late_Update( window );
+
+			Screen_Pictures.Begin_Frame();		// as App.LateUpdate
 			app.Render( window );
+			Screen_Pictures.End_Frame();
 
 			Objects.Sync_Transforms();
 

@@ -148,7 +148,7 @@ namespace Iridium
 			lmin   = 0.01f;
 			ldepth = (1.0f - lmin) / (float)Max_SLayers;
 
-			spr = m_layer = new Sprite( App.app.m_window );
+			spr = m_layer = new Sprite();
 			spr.Load( "Background Stars" );
 
 			m_scale = lmin + ((float)(id+1) * ldepth);

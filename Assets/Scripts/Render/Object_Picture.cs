@@ -321,7 +321,7 @@ namespace Iridium
 		// A sprite of all of gfx's texture
 		static UnityEngine.Sprite Whole( Sprite gfx )
 		{
-			Texture2D texture = (gfx.Get_Texture( 0 )?.Get_Texture()) as Texture2D;
+			Texture2D texture = gfx.Get_Texture( 0 );
 
 			if( texture == null )
 				return( null );

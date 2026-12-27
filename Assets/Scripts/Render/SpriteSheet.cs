@@ -37,7 +37,7 @@ namespace Iridium
 		public int                  m_cb_max;             // cbi_size (unused by Iridium)
 
 		public int                  m_texture_count = -1;
-		public string[]             m_textures;           // texture file names per slot (loaded through Texture_Manager)
+		public string[]             m_textures;           // texture file names per slot (as the .spr gives them)
 		public Texture2D[]          m_texture_assets;     // the same textures as assets
 
 		public int                  m_cell_count = -1;

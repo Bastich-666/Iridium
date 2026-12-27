@@ -97,7 +97,9 @@ The look and the bitmap font stay; gameplay stays identical (the replacements ar
     and `Screen_Pictures` has its own root. The shaders' `_JSpace` is now `_OutputSize`. The checks that run the game
     open `Main.unity` first. The front end's pictures now stay at the origin in the Scene view (they moved over the
     level before). James: check window resizing and a screen that is not 16:9.
-  - [ ] 7d, `Sprite` becomes sheet data only; `Texture` goes. Rename `Sprite` to `Sheet`: James to decide.
+  - [x] 7d, `Sprite` holds sheet data only: its textures are Unity's own (`Texture.cs` and `Texture_Manager` are gone)
+    and it no longer holds the window (`Length` takes the screen size). Not renamed: whether `Sprite` becomes `Sheet` is
+    James's to decide.
   - [ ] 7e, Android compile, benchmark, notes, James's play-test.
 - [ ] **After stage 7 (James, 2026-12-27):** write a plan for replacing the redraw-every-frame passes, where `App`'s
   `Render` passes have every object and effect show its picture again each frame, with renderers that are set up once

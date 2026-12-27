@@ -8,7 +8,7 @@
 // GameData; any other sheet is saved to Assets/Sprites/<name>.asset with what the sprites cannot hold. After the
 // first import the sprites and sheets are the master copy: importing again replaces them.
 //
-// Textures are looked up as the game does (Texture_Manager, by file name in the editor), so cell pixel sizes use the
+// Textures are found by file name, as the original looked them up (Sprite.Find_Texture), so cell pixel sizes use the
 // same texture sizes as the run time parse did.
 //
 // Batch: -executeMethod Iridium.EditorTools.ImportSpriteSheets.Import
@@ -71,7 +71,7 @@ namespace Iridium.EditorTools
 
 			try
 			{
-				Sprite spr = new Sprite( null );
+				Sprite spr = new Sprite();
 
 				return( spr.Parse( name, errors ) ? spr : null );
 			}

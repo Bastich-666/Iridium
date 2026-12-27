@@ -19,7 +19,7 @@ namespace Iridium
 			sheet.m_frames = m_max_frame;
 			sheet.m_cb_max = m_cb_max;
 
-			// Textures (by file name, so Texture_Manager still shares them)
+			// Textures, with the file names the .spr gave them
 			if( m_textures != null )
 			{
 				sheet.m_texture_count  = m_num_textures;
@@ -28,10 +28,8 @@ namespace Iridium
 
 				for( int i=0; i<m_num_textures; i++ )
 				{
-					Texture t = m_textures[ i ];
-
-					sheet.m_textures[ i ]       = (t != null) ? t.Get_Filename() : "";
-					sheet.m_texture_assets[ i ] = (t != null) ? t.Get_Texture() as Texture2D : null;
+					sheet.m_textures[ i ]       = m_texture_names[ i ] ?? "";
+					sheet.m_texture_assets[ i ] = m_textures[ i ];
 				}
 			}
 			else

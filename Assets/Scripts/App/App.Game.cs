@@ -65,7 +65,7 @@ namespace Iridium
 
 			// Scroll rate fixed regardless of map length
 			Sprite spr = m_level.m_current.m_preview;
-			v2d    sz  = new v2d( spr.Get_Texture(0).Get_Width(), spr.Get_Texture(0).Get_Height() );
+			v2d    sz  = new v2d( spr.Get_Texture(0).width, spr.Get_Texture(0).height );
 			float  a   = sz.x / sz.y;
 
 			m_timer.Set_Seconds( a * 4.0f );

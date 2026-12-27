@@ -96,7 +96,7 @@ namespace Iridium
 
 			uint  n, x, xc, y, yc, gi;
 			v2d   t, s, bs, tps, off;
-			Texture tx;
+			UnityEngine.Texture2D tx;
 
 			ignore = 0;
 			gi     = 0;
@@ -171,7 +171,7 @@ namespace Iridium
 						if( Load_Texture( (int)n, buf, Find_Texture( buf ) ) )
 						{
 							tx  = m_textures[ n ];
-							tps = tx.Get_Size();
+							tps = new v2d( tx.width, tx.height );
 						}
 						break;
 

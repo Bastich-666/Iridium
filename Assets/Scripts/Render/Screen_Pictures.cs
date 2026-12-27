@@ -128,7 +128,7 @@ namespace Iridium
 				return;
 
 			Sprite_Cell         c       = gfx.Clamped_Cell( cell );
-			UnityEngine.Texture texture = gfx.Get_Texture( 0 )?.Get_Texture();
+			UnityEngine.Texture texture = gfx.Get_Texture( 0 );
 
 			if( (c == null) || (texture == null) )
 				return;

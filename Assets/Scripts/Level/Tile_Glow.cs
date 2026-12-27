@@ -39,7 +39,7 @@ namespace Iridium
 		readonly Tilemap     m_map;
 		readonly Vector2     m_radius;		// the halo's width in tiles, across and down
 		readonly Material    m_bake;
-		UnityEngine.Texture  m_texture;		// the tile sheet (Texture alone is the port's)
+		UnityEngine.Texture  m_texture;		// the tile sheet
 		bool                 m_shown;
 
 		static Mesh s_quad;					// (0, 0) to (1, 1)

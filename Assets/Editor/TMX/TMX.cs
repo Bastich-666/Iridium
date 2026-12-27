@@ -1354,7 +1354,7 @@ namespace Iridium
 							{
 								fname = TMX.Split_Name( t_set.m_filename );
 
-								t_set.m_gfx = new Sprite( window );
+								t_set.m_gfx = new Sprite();
 								if( !t_set.m_gfx.Load( fname ) )
 									App.Error( false, "Unable to load texture \"" + fname + "\"\n" );
 							}

@@ -513,14 +513,13 @@ namespace Iridium
 
 			Render_Logo( new v2d(0.5f, 0.5f), RGBA.WHITE );
 
-			m_gfx[ GFX_Name_Entry_Background ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clamp );
+			Screen_Pictures.Show( m_gfx[ GFX_Name_Entry_Background ], 0, new v2d(0.5f,0.5f), new v2d(1.0f,1.0f), 0.0f, RGBA.WHITE, S_Centre|S_Clamp );
 
+			// The fireworks: all the glows, then the explosions over them, then the shockwaves
 			m_explosions.Render();
 			m_shockwaves.Render();
 
-			m_gfx[ GFX_Glow      ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Addition|S_Filter|S_Clear );
-			m_gfx[ GFX_Explosion ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Addition|S_Filter|S_Clear );
-			m_gfx[ GFX_Shockwave ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Addition|S_Filter|S_Clear );
+			Screen_Pictures.Show_Effects( m_gfx[ GFX_Glow ], m_gfx[ GFX_Explosion ], m_gfx[ GFX_Shockwave ] );
 
 			// The key highlight and the text are on the UI
 			UI_Sheets view = Show_View( ref m_entry_view );

@@ -48,6 +48,8 @@ namespace Iridium
 		public Material       m_tile_add;            // and the additive ones
 		public Material       m_tile_glow;           // the warning glow of a tile layer (Iridium/Tile Glow)
 		public Material       m_tile_glow_bake;      // makes that glow's halo when a level is set up
+		public Material       m_screen;              // the front end's pictures (Iridium/Screen, Screen_Pictures)
+		public Material       m_screen_add;          // and the additive ones
 		public UnityEngine.Rendering.VolumeProfile m_bloom;   // the bloom over the game world
 		public UnityEngine.InputSystem.InputActionAsset m_input_actions;   // the game and menu controls (Game_Input)
 		public UnityEngine.Audio.AudioMixer m_mixer;  // Music, Effects and Voice groups under Master (Game_Audio)

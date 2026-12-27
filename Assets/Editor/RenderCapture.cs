@@ -133,6 +133,7 @@ namespace Iridium.EditorTools
 				app.m_mode = IMode.C_Dead;
 				Frame( app );
 				Capture( "game_over" );
+				Capture_Screens( app );
 			}
 			catch( Exception e )
 			{
@@ -253,6 +254,52 @@ namespace Iridium.EditorTools
 
 				Capture( "smoke_" + shot );
 			}
+		}
+
+		// The scrolling text pages part way through, and name entry's fireworks
+		static void Capture_Screens( App app )
+		{
+			app.Setup_Frontend( C_Main_Menu );
+			app.m_splash_fade.Set_Seconds( 0.0f );
+
+			app.Start_Story();
+			app.m_story.m_pos = -0.2f;
+			Step( app, 2 );
+			Capture( "story" );
+			app.Start_Backers();
+			app.m_backer.m_pos = -0.4f;
+			Step( app, 2 );
+			Capture( "backers" );
+			app.Start_Instructions();
+			app.m_instructions.m_pos = -0.2f;
+			Step( app, 2 );
+			Capture( "instructions" );
+			app.Start_Credits();
+			app.m_credits.m_pos = -0.3f;
+			Step( app, 2 );
+			Capture( "credits" );
+			app.m_mode = C_Complete;
+			app.m_completion.Start( -120.0f );
+			app.m_completion.m_pos = -0.1f;
+			Step( app, 2 );
+			Capture( "complete" );
+
+			app.m_gmode        = GMode.GM_Normal;
+			app.m_hisc_index   = 2;
+			app.m_continue_gid = 0;
+			app.Setup_Name_Entry();
+			for( int i=0; i<8; i++ )
+			{
+				v2d v = new v2d( 0.0f, 0.001f );
+				v.Rotate( i * 0.8f );
+				app.m_explosions.Add( GFX_Types.GFX_Explosion, GFX_Types.GFX_Glow, 1.0f / 60.0f, new v2d(0.5f,0.5f) + (v * 60.0f),
+				                      new v2d(0.2f,-1), v, 1.0f, 0.0f, false );
+			}
+			app.m_shockwaves.Add( GFX_Types.GFX_Shockwave, 0.6f, new v2d(0.5f,0.5f), new v2d(0,0), new v2d(1.0f,-1), 0.1f, false );
+			Step( app, 6 );
+			Capture( "fireworks_1" );
+			Step( app, 12 );
+			Capture( "fireworks_2" );
 		}
 
 		// The options screen and the pause menu (their item lists)

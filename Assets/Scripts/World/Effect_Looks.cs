@@ -4,7 +4,7 @@
 //   - one picture per kind of effect (Effect_Set), a pooled copy of the Effect Picture prefab (Object_Picture): the
 //     shots, shields, shockwaves, awards, explosion glows, smoke, charge and level background show their frames with
 //     it, a SpriteRenderer each. An effect calls Frame where it used to add a sprite batch frame, in its Render;
-//     out of a level (the name entry fireworks) Frame still adds it to the batch
+//     out of a level (the name entry fireworks) Frame passes it to Screen_Pictures
 //   - the background's star layers, a still mesh each that only moves (Star_Field): Stars
 //   - explosions (the Thrusters 2 upgrade): one pooled particle burst per live explosion (Effect_Burst):
 //     Take_Burst / Give_Back_Burst
@@ -92,15 +92,13 @@ namespace Iridium
 		// ----------------------------------------------------------------------------------------------------------
 		// One frame of gfx for an effect of kind set, as gfx.Set_Frame( f, cell, pos, size, angle, colour, flags )
 		// adds it to a batch rendered with batch_flags, at the depth of game scale scale. raise: places over the
-		// sheet's own in the draw order. Out of a level it goes into the batch
+		// sheet's own in the draw order. Out of a level it is a screen picture
 		public static void Frame( Effect_Set set, Sprite gfx, int cell, v2d pos, v2d size, float angle, RGBA colour, uint flags,
 		                          uint batch_flags, float scale, int raise = 0 )
 		{
 			if( !Game_World.Active() )
 			{
-				int f = gfx.Add_Frame();
-
-				gfx.Set_Frame( f, cell, pos, size, angle, colour, flags );
+				Screen_Pictures.Add_Effect( gfx, cell, pos, size, angle, colour, flags );
 				return;
 			}
 

@@ -1,12 +1,12 @@
 // --------------------------------------------------------------------------------------------------------------
-// A video drawn as a sprite (from JEng5 VLC Stream.cpp), on Unity's VideoPlayer
+// A full screen video (from JEng5 VLC Stream.cpp), on Unity's VideoPlayer
 //
 // J-Eng-5 game libraries (c) J.S.Roberts 2002 - 2019
 //
 // The original decodes with libvlc into a system memory buffer (the Lock / Unlock / Display callbacks) and copies
 // that buffer into a dynamic texture in Update(), so the texture only changes when Update() is called. Here the
-// VideoPlayer decodes into m_source and Update() copies it into m_texture, which the sprite draws, keeping the
-// same "refreshed by Update" behaviour.
+// VideoPlayer decodes into m_source and Update() copies it into m_target, which Render shows, keeping the same
+// "refreshed by Update" behaviour.
 //
 // Audio: James confirmed the shipped game plays only the title music over the menus, so the video's own audio
 // track is not output (audioOutputMode None).
@@ -28,9 +28,7 @@ namespace Iridium
 		public string        m_filename;
 
 		RenderTexture        m_source;					// Decoder output (the libvlc buffer)
-		RenderTexture        m_target;					// What the sprite draws (the TF_Access texture)
-		Texture              m_texture;
-		Sprite               m_sprite;
+		RenderTexture        m_target;					// What is shown (the TF_Access texture)
 
 		public ulong         m_duration, m_position;
 		public uint          m_width, m_height;
@@ -43,8 +41,6 @@ namespace Iridium
 		{
 			m_window    = null;
 			m_mp      = null;
-			m_texture = null;
-			m_sprite  = null;
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -113,24 +109,6 @@ namespace Iridium
 			RenderTexture.active = prev;
 
 			m_mp.targetTexture = m_source;
-
-			m_texture = new Texture( m_target, m_filename );
-
-			// Setup sprite
-			if( m_sprite == null )
-			{
-				m_sprite = new Sprite( m_window );
-
-				m_sprite.Allocate_Textures( 1 );
-				m_sprite.Set_Texture( 0, m_texture );
-
-				m_sprite.Allocate_Cells( 1 );
-				m_sprite.Set_Cell( 0, new v2d(0,0), new v2d(1,1) );
-
-				m_sprite.Allocate_Frames( 1 );
-			}
-
-			m_sprite.Set_Texture( 0, m_texture );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -143,58 +121,22 @@ namespace Iridium
 			if( m_wanted && m_mp.isLooping && m_mp.isPrepared && !m_mp.isPlaying )
 				m_mp.Play();
 
-			if( m_sprite != null )
-			{
-				// Map / memcpy / Unmap of the decoded frame
-				Graphics.Blit( m_source, m_target );
-			}
+			// Map / memcpy / Unmap of the decoded frame
+			Graphics.Blit( m_source, m_target );
 
 			m_position = (ulong)(m_mp.time * 1000.0);
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Setup_Sprite( v2d pos, v2d sz, float angle, RGBA colour, uint flags )
+		// Across the screen, in the middle of it, in the video's own shape
+		public void Render()
 		{
-			if( m_sprite != null )
-			{
-				sz.x  = 1.0f;
-				sz.y  = (float)m_height / (float)m_width;
-				sz.y /= m_window.Get_Aspect();
-
-				m_sprite.Add_Frame();
-				m_sprite.Set_Frame( 0, 0, pos, sz, angle, colour, flags );
-			}
-		}
-
-		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		// The full screen frame again, for a new output size (as App.Video sets it up)
-		public void Layout()
-		{
-			if( m_sprite == null )
+			if( m_target == null )
 				return;
 
-			v2d sz = new v2d( 1.0f, ((float)m_height / (float)m_width) / m_window.Get_Aspect() );
+			v2d size = new v2d( 1.0f, ((float)m_height / (float)m_width) / m_window.Get_Aspect() );
 
-			m_sprite.Set_Frame( 0, 0, new v2d(0.5f,0.5f), sz, 0.0f, RGBA.WHITE, S_Centre );
-		}
-
-		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Render( v2d pos, v2d sz, float angle, RGBA colour, uint flags )
-		{
-			if( m_sprite != null )
-			{
-				Setup_Sprite( pos, sz, angle, colour, flags );
-				m_sprite.Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clamp|S_Clear );
-			}
-		}
-
-		public void Render( bool clear )
-		{
-			if( m_sprite != null )
-				if( clear )
-					m_sprite.Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clamp|S_Clear );
-				else
-					m_sprite.Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clamp );
+			Screen_Pictures.Show( m_target, new v2d(0.5f,0.5f), size, S_Centre|S_Clamp );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

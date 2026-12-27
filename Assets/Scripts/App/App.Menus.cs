@@ -1050,7 +1050,7 @@ namespace Iridium
 		// Refactor Phase 6: the menus and pause menu on the UI, with the page arrows and the splash fade, which
 		// are drawn over them
 		UI_Sheets m_menu_view;
-		UI_View   m_arrow_view, m_splash_view;
+		UI_View   m_arrow_view, m_splash_view, m_version_view;
 
 		// The menu, a sheet's frames over those of the ones before it
 		void Draw_Menu()
@@ -1071,8 +1071,11 @@ namespace Iridium
 				float p   = m_splash_fade.Percent_Remaining();
 				RGBA  clr = new RGBA(1,1,1,p);
 
-				// Refactor Phase 6: on the UI, over everything else
-				Show_View( ref m_splash_view ).Next_Batch().Set( m_splash, S_Alpha|S_Filter|S_Top_Left, 1, clr );
+				// On the UI, over everything else: the loading picture (the sheet's second texture)
+				UI_Quads quads = Show_View( ref m_splash_view ).Next_Quads();
+
+				quads.Clear_Quads();
+				quads.Image( m_splash, 0, new v2d(0,0), new v2d(1,-1), 0.0f, clr, S_Top_Left, 1 );
 			}
 		}
 
@@ -1097,8 +1100,7 @@ namespace Iridium
 				m_logo_pos -= vec;
 			}
 
-			Sprite g;
-			float  t;
+			float t;
 
 			t = m_stimer.Elapsed_Seconds() * 0.6f;
 
@@ -1136,23 +1138,16 @@ namespace Iridium
 				}
 			}
 
-			Sprite_Shader.Set_Time(t);
-			Sprite_Shader.Set_Pixel_Parameters();
-			Sprite_Shader.Set_Pixel_Shader( Spr_PShaders.SPS_Distort );
-			Sprite_Shader.Set_Size( m_logo_sz.x, m_logo_sz.y );
-			Sprite_Shader.Set_Values( m_logo_v1, m_logo_v2, m_logo_v3, new v2d(0,0) );
+			// The logo, 0.8 of the screen wide at 1.35 times
+			Screen_Pictures.Distortion wobble = new Screen_Pictures.Distortion { size = m_logo_sz, v1 = m_logo_v1, v2 = m_logo_v2, v3 = m_logo_v3, time = t };
 
-			g = m_gfx[GFX_Title];
-			g.Render( m_logo_pos, new v2d(1.35f, 1.35f), 0.0f, 0, S_Alpha | S_Filter | S_Clamp, clr );
-
-			Sprite_Shader.Set_Pixel_Shader( Spr_PShaders.SPS_Normal );
+			Screen_Pictures.Show( m_gfx[ GFX_Title ], m_logo_pos, new v2d(0.8f * 1.35f, -1.0f), clr, S_Centre|S_Clamp, wobble );
 
 			// version info
-			m_font.Clear_Frames();
+			UI_Quads text = Show_View( ref m_version_view ).Next_Quads();
 
-			m_font.String( new v2d(0.0f, 0.0f), new v2d(1.0f, 1.0f), 0.03f, clr*new RGBA(1,1,1,0.75f), S_Top_Right, version );
-
-			m_font.Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
+			text.Clear_Quads();
+			text.Text( m_font, new v2d(0.0f, 0.0f), new v2d(1.0f, 1.0f), 0.03f, clr*new RGBA(1,1,1,0.75f), S_Top_Right, version );
 		}
 
 		// ==========================================================================================================
@@ -1163,9 +1158,6 @@ namespace Iridium
 			m_video.Render();
 
 			Render_Logo( new v2d(0.5f, 0.5f), RGBA.WHITE );
-
-			m_gfx[ GFX_Black ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
-			m_font.Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
 
 			Show_Directions( false, false, true, true );
 

@@ -23,6 +23,7 @@ namespace Iridium
 		readonly List<Color32> m_colours = new List<Color32>();
 
 		UnityEngine.Texture m_texture;
+		float               m_offset;								// all moved down the screen by this
 
 		public UI_Quads()
 		{
@@ -42,13 +43,25 @@ namespace Iridium
 			m_points.Clear();
 			m_uvs.Clear();
 			m_colours.Clear();
+			m_offset = 0.0f;
+
+			MarkDirtyRepaint();
+		}
+
+		// What has been added, moved down the screen by y (0..1; scrolling text is laid out once)
+		public void Set_Offset( float y )
+		{
+			if( y == m_offset )
+				return;
+
+			m_offset = y;
 
 			MarkDirtyRepaint();
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		// A cell of the sheet (clamped to those it has)
-		public void Image( Sprite gfx, int cell, v2d pos, v2d size, float angle, RGBA clr, uint flags = S_Centre )
+		// A cell of the sheet (clamped to those it has). index: which of the sheet's textures
+		public void Image( Sprite gfx, int cell, v2d pos, v2d size, float angle, RGBA clr, uint flags = S_Centre, int index = 0 )
 		{
 			if( gfx == null )
 				return;
@@ -67,7 +80,7 @@ namespace Iridium
 				size.y *= window.Get_Viewport_Aspect();
 			}
 
-			Add( gfx, c, pos, size, angle, clr, flags, window.Get_Size() );
+			Add( gfx, c, pos, size, angle, clr, flags, window.Get_Size(), index );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -247,13 +260,13 @@ namespace Iridium
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		// One quad. size is in screen units (pixels with S_Pixels, as pos then is)
-		void Add( Sprite gfx, Sprite_Cell cell, v2d pos, v2d size, float angle, RGBA clr, uint flags, v2d screen )
+		void Add( Sprite gfx, Sprite_Cell cell, v2d pos, v2d size, float angle, RGBA clr, uint flags, v2d screen, int index = 0 )
 		{
 			// The sheet's frame capacity: the most it shows at once
 			if( (m_points.Count / 4) >= gfx.Get_Num_Frames() )
 				return;
 
-			Iridium.Texture texture = gfx.Get_Texture( 0 );
+			Iridium.Texture texture = gfx.Get_Texture( index );
 
 			m_texture = (texture != null) ? texture.Get_Texture() : null;
 
@@ -329,7 +342,7 @@ namespace Iridium
 			{
 				mesh.SetNextVertex( new Vertex()
 				{
-					position = new Vector3( m_points[ i ].x * width, m_points[ i ].y * height, Vertex.nearZ ),
+					position = new Vector3( m_points[ i ].x * width, (m_points[ i ].y + m_offset) * height, Vertex.nearZ ),
 					uv       = atlas.position + Vector2.Scale( m_uvs[ i ], atlas.size ),
 					tint     = m_colours[ i ],
 				} );

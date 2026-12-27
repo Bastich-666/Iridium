@@ -581,7 +581,7 @@ namespace Iridium
 		UI_View       m_intro_view, m_over_view;
 
 		// The view for this frame, emptied and put over those shown before it
-		static T Show_View<T>( ref T view ) where T : UI_View, new()
+		public static T Show_View<T>( ref T view ) where T : UI_View, new()
 		{
 			if( (view == null) || (view.panel == null) )
 			{
@@ -844,7 +844,6 @@ namespace Iridium
 			uint   l, s, i, j;
 			float  x, y, a, alpha, yo;
 			Sprite spr;
-			int    f;
 			v2d    sz, p, msz;
 			RGBA   clr;
 
@@ -869,7 +868,12 @@ namespace Iridium
 			}
 
 			// Background
-			m_gfx[ GFX_Preview_Bkg ].Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter, clr );
+			Screen_Pictures.Show( m_gfx[ GFX_Preview_Bkg ], 0, new v2d(0.5f,0.5f), new v2d(1.0f,1.0f), 0.0f, clr, S_Centre );
+
+			// The text is on the UI, over the pictures
+			UI_Quads text = Show_View( ref m_intro_view ).Next_Quads();
+
+			text.Clear_Quads();
 
 			// Setup level info
 			l = (uint)app.m_player.m_level / 4;
@@ -877,19 +881,19 @@ namespace Iridium
 
 			// Level
 			txt = m_level.m_current.m_desc[ 0 ];
-			m_font.String( new v2d(0.021f, 0.046f), 0.05f, clr, S_Left|S_Base|S_Format, txt );
+			text.Text( m_font, new v2d(0.021f, 0.046f), 0.05f, clr, S_Left|S_Base|S_Format, txt );
 
 			// Mission
 			txt = m_level.m_current.m_desc[ 2 ];
-			m_font.String( new v2d(0.41f, 0.046f), 0.05f, clr, S_Left|S_Base|S_Format, txt );
+			text.Text( m_font, new v2d(0.41f, 0.046f), 0.05f, clr, S_Left|S_Base|S_Format, txt );
 
 			// System
 			txt = m_level.m_current.m_desc[ 1 ];
-			m_font.String( new v2d(0.355f, 0.796f), 0.038f, clr, S_Left|S_Base|S_Format, txt );
+			text.Text( m_font, new v2d(0.355f, 0.796f), 0.038f, clr, S_Left|S_Base|S_Format, txt );
 
 			// Stage
 			txt = m_level.m_current.m_desc[ 3 ];
-			m_font.String( new v2d(0.66f, 0.796f), 0.038f, clr, S_Left|S_Base|S_Format, txt );
+			text.Text( m_font, new v2d(0.66f, 0.796f), 0.038f, clr, S_Left|S_Base|S_Format, txt );
 
 			j = m_level.m_current.m_desc_lines - 5;
 			yo = 0.145f / (float)j;
@@ -907,7 +911,7 @@ namespace Iridium
 			for( i=4; i<m_level.m_current.m_desc_lines; i++ )
 			{
 				txt = m_level.m_current.m_desc[ i ];
-				m_font.String( new v2d(0.03f, y), 0.034f, clr, S_Left|S_Base|S_Format, txt );
+				text.Text( m_font, new v2d(0.03f, y), 0.034f, clr, S_Left|S_Base|S_Format, txt );
 				y += yo;
 			}
 
@@ -916,7 +920,6 @@ namespace Iridium
 				m_timer.Restart();
 
 			spr = m_level.m_current.m_preview;
-			f   = spr.Add_Frame();
 			x   = (float)Math.Sin( (m_timer.Percent_Elapsed() * D360) + D90 );
 			sz  = new v2d( spr.Get_Texture(0).Get_Width(), spr.Get_Texture(0).Get_Height() );
 			a   = sz.x / sz.y;
@@ -932,8 +935,7 @@ namespace Iridium
 
 			p = new v2d(x, 0.5f);
 
-			spr.Set_Frame( f, 0, p, sz, 0.0f, clr, S_Centre|S_Alpha );
-			spr.Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
+			Screen_Pictures.Show( spr, 0, p, sz, 0.0f, clr, S_Centre );
 
 			// Add task locations
 			// Flash colour
@@ -956,10 +958,8 @@ namespace Iridium
 
 				for( j=0; j<task.m_count; j++ )
 				{
-					f = spr.Add_Frame();
-
 					// screen size relative
-					// NOTE: a task with no object leaves an unset frame (as the original)
+					// NOTE: a task with no object shows nothing (the original leaves an unset frame)
 					if( task.m_obs[ j ] != null )
 					{
 						p = task.m_obs[ j ].m_ipos + (new v2d(0.5f,0.5f) * m_level.m_tile_width);
@@ -975,29 +975,17 @@ namespace Iridium
 						// offset
 						p.x += x;
 
-						spr.Set_Frame( f, 0, p, new v2d( 0.08f, -1 ), 0.0f, clr, S_Centre|S_Alpha );
+						Screen_Pictures.Show( spr, 0, p, new v2d( 0.08f, -1 ), 0.0f, clr, S_Centre );
 					}
 				}
 			}
-			spr.Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
 
 			// Text background
 			clr   = RGBA.WHITE;
 			clr.w = alpha;
 
-			spr = m_gfx[ GFX_Preview_Bottom ];
-			spr.Add_Frame();
-			spr.Set_Frame( 0, 0, new v2d(0.0f,0.0f), new v2d(1.0f, -1), 0.0f, RGBA.WHITE, S_Top_Left );
-			spr.Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear, clr );
-
-			spr = m_gfx[ GFX_Preview_Top ];
-			spr.Add_Frame();
-			spr.Set_Frame( 0, 0, new v2d(0.0f,1.0f), new v2d(1.0f, -1), 0.0f, RGBA.WHITE, S_Bottom_Left );
-			spr.Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear, clr );
-
-
-			// Render text
-			Show_View( ref m_intro_view ).Next_Batch().Set( m_font, S_Alpha|S_Filter|S_Clear );
+			Screen_Pictures.Show( m_gfx[ GFX_Preview_Bottom ], 0, new v2d(0.0f,0.0f), new v2d(1.0f, -1), 0.0f, clr, S_Top_Left );
+			Screen_Pictures.Show( m_gfx[ GFX_Preview_Top    ], 0, new v2d(0.0f,1.0f), new v2d(1.0f, -1), 0.0f, clr, S_Bottom_Left );
 
 			Render_Logo( new v2d(0.5f, 0.4f), clr );
 		}

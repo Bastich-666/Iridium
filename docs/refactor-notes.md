@@ -71,21 +71,32 @@ The look and the bitmap font stay; gameplay stays identical (the replacements ar
     each screen fills one element per sheet (`UI_Sheets`). Play check 0 differences; the screens are pixel for
     pixel as before (the arrows blink on the wall clock). Left for 6c on these screens: their backgrounds, the
     logo, the video, the name entry fireworks and the splash fade.
-  - [ ] 6c, level intro, title, story, video, console, name entry fireworks.
-- [ ] **Stage 7, delete** `Sprite`, `Texture`, `Sprite_Shader`, `Render_Backend`, `UI_Batch`;
+  - [x] 6c, level intro, title, story, credits and the other scrolling pages, video, splash fade, name entry
+    fireworks (2026-12-27; not yet play-tested). Text and dims are on the UI (the scrolling text is laid out once
+    and moved). Pictures (video, backgrounds, logo, level intro art, fireworks) are quads of their own on the
+    screen camera (`Screen_Pictures`, `Shaders/Screen.shader`, materials in `Materials/Screen`), not UI Toolkit:
+    it has no additive blend for the fireworks and takes no ordinary shader for the logo's wobble, and the
+    fireworks lie between the logo and the text. The console was already UI Toolkit. `UI_Batch` is deleted, and so
+    is `Splash_Screen`, whose draws were cleared before a frame was ever shown.
+    Play check 0 differences; pictures match but for blinking items and the scrolling pages, which are a touch
+    crisper (same places and colours; now sampled as the menu text is). The video does not decode in batch captures,
+    so its path was checked with its surface painted red: play-test the real video.
+- [ ] **Stage 7, delete** `Sprite`, `Texture`, `Sprite_Shader`, `Render_Backend`;
   ordinary URP cameras. Draw order becomes sorting layers here: until then the new
   renderers take their place from `Render_Backend.Mark`, among the batches still drawn.
+  World draws still going through the sprite batches: `App.Draw_Sheet` (`App.Game.cs`), the marks in
+  `World/Background.cs`, the level's overlay (`Level/Level.cs`), `NME_Structure`'s `spr.Render`, and the frames
+  `Game/Object.cs` adds. `Screen_Pictures` still takes its cells and textures from `Sprite`, and its place from
+  `Render_Backend.Screen_Root`.
 
 Rough time left, not counting play-testing or waits for the Unity editor to be closed (2026-12-27, from what is
 left in the code):
 
 | Stage | Rough time |
 |---|---|
-| 6. Screens and text | 2 to 3 hours |
 | 7. Delete the old code, sorting layers | 1.5 to 2.5 hours |
 
-- Stage 6 goes in the three parts above, each play-tested. The screens left are already UI Toolkit, but their
-  content is still laid out by `Sprite` and copied in through `UI_Batch`.
+- Stage 6 is done in code; its three parts still want James's play-test.
 - Stage 7 is more than deleting files: the object renderers still take their frame data from `Sprite` sheets, and
   `Render_Backend` still sets the draw order.
 

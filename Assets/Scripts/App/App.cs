@@ -48,7 +48,6 @@ namespace Iridium
 		public int              m_device, m_display, m_hz;
 		public Resolutions      m_resolutions;
 		public Mode             m_res;
-		public uint             m_splash_frame;
 		public Sprite           m_splash;
 		public Timer            m_splash_fade;
 		public GFX_Array        m_gfx;
@@ -169,33 +168,6 @@ namespace Iridium
 			Update( m_window );
 		}
 
-		// --------------------------------------------------------------------------------------------------------------
-		// Sprites whose one frame is set at load time are laid out in pixels, for the output size of that moment.
-		// The original's window never changed size; the editor's Game view and a Unity window can
-		v2d m_layout_size;
-
-		void Check_Layout()
-		{
-			v2d size = m_window.Get_Size();
-
-			if( (size.x == m_layout_size.x) && (size.y == m_layout_size.y) )
-				return;
-
-			m_layout_size = size;
-
-			v2d  centre = new v2d(0.5f,0.5f), full = new v2d(1.0f, 1.0f);
-
-			if( m_splash != null )
-				m_splash.Set_Frame( 0, 0, new v2d(0,0), new v2d(1,-1), 0.0f, RGBA.WHITE, S_Top_Left );
-
-			m_gfx[ GFX_Title                 ]?.Set_Frame( 0, 0, new v2d(0,0), new v2d(0.8f, -1.0f), 0.0f, RGBA.WHITE, S_Centre );
-			m_gfx[ GFX_Name_Entry_Background ]?.Set_Frame( 0, 0, centre, full, 0.0f, RGBA.WHITE, S_Centre );
-			m_gfx[ GFX_Preview_Bkg           ]?.Set_Frame( 0, 0, centre, full, 0.0f, RGBA.WHITE, S_Centre );
-			m_gfx[ GFX_Shop_Bkg              ]?.Set_Frame( 0, 0, centre, full, 0.0f, RGBA.WHITE, S_Centre );
-
-			m_video?.Layout();
-		}
-
 		// ==========================================================================================================
 		void LateUpdate()
 		{
@@ -204,12 +176,12 @@ namespace Iridium
 
 			Late_Update( m_window );
 
-			Check_Layout();
-
 			// Refactor Phase 6: the views shown while rendering are the ones on the UI
 			UI_Screen.Begin_Frame();
+			Screen_Pictures.Begin_Frame();
 			Render( m_window );
 			UI_Screen.End_Frame( Render_Backend.Viewport );
+			Screen_Pictures.End_Frame();
 
 			// Refactor Phase 5: the GameObjects follow this frame's objects
 			Objects.Sync_Transforms();
@@ -312,7 +284,6 @@ namespace Iridium
                 urp.msaaSampleCount = Game_Files.Get_MSAA() ? 4 : 1;
         #endif
         }
-
 
 		// --------------------------------------------------------------------------------------------------------------
 		// ~App()
@@ -443,7 +414,6 @@ namespace Iridium
 			m_display      = 0;
 			m_hz           = 60;
 			m_res          = null;
-			m_splash_frame = 0;
 			m_splash       = null;
 			m_gmode        = GM_Unset;
 			m_shake_screen = 2;
@@ -561,25 +531,6 @@ namespace Iridium
 			Error( false, "Faital Error!!!\nUnable to load sprite \"" + filename + "\"\n" );
 
 			return( null );
-		}
-
-		// ==========================================================================================================
-		public void Splash_Screen( uint frame = 0xffffffff )
-		{
-			if( frame != 0xffffffff )
-				m_splash_frame = frame;
-
-			// The C++ sets the viewport, renders and presents immediately (loading screen). Unity can't present
-			// mid frame, so the draw is queued and replaced by the first real frame.
-			if( m_splash != null )
-				m_splash.Render( new v2d(0,0), new v2d(1,1), 0.0f, m_splash_frame, S_Filter|S_Top_Left );
-
-			m_splash_frame++;
-
-			uint nt = (m_splash != null) ? (uint)m_splash.Get_Num_Textures() : 1;
-
-			if( m_splash_frame >= nt )
-				m_splash_frame = nt-1;
 		}
 
 		// ==========================================================================================================
@@ -777,12 +728,6 @@ namespace Iridium
 
 			// Loading screen
 			m_splash = Safe_GFX_Loader( "splash" );
-			if( m_splash != null )
-			{
-				m_splash.Add_Frame();
-				m_splash.Set_Frame( 0, 0, new v2d(0,0), new v2d(1,-1), 0.0f, RGBA.WHITE, S_Top_Left );
-			}
-			Splash_Screen( 0 );
 
 			m_controls.Load();
 
@@ -794,15 +739,9 @@ namespace Iridium
 
 			m_shop_sel = 0;
 
-			Splash_Screen(0);
-
 			m_sounds.Init();
 
-			Splash_Screen(1);
-
 			m_voice.Init();
-
-			Splash_Screen(1);
 
 			param = config.Find( "voice_bank" );
 			if( param != null )
@@ -818,8 +757,6 @@ namespace Iridium
 			m_stat_bars.Init( m_gfx[ GFX_Stats ] );
 			Log( "::Init - 4\n" );
 
-			Splash_Screen(1);
-
 			m_stimer.Reset();
 
 			Log( "::Init - 5\n" );
@@ -834,8 +771,6 @@ namespace Iridium
 			m_level.m_current = null;
 
 			Log( "::Init - 6\n" );
-
-			Splash_Screen(1);
 
 			// Setup OGG
 			m_music.Init();
@@ -1172,8 +1107,6 @@ namespace Iridium
 			m_gfx[ GFX_Background_Stars        ] = Load_GFX( GFX_Background_Stars );
 			m_gfx[ GFX_Background_Objects      ] = Load_GFX( GFX_Background_Objects );
 
-			Splash_Screen(0);
-
 			m_gfx[ GFX_Player_Jets             ] = Load_GFX( GFX_Player_Jets );
 			m_gfx[ GFX_Player_X360             ] = Load_GFX( GFX_Player_X360 );
 			m_gfx[ GFX_Player_Y360             ] = Load_GFX( GFX_Player_Y360 );
@@ -1193,8 +1126,6 @@ namespace Iridium
 			m_gfx[ GFX_NME_ScorpionRazzor      ] = Load_GFX( GFX_NME_ScorpionRazzor );
 			m_gfx[ GFX_NME_Stripper            ] = Load_GFX( GFX_NME_Stripper );
 
-			Splash_Screen(0);
-
 			m_gfx[ GFX_NME_StarBlade           ] = Load_GFX( GFX_NME_StarBlade );
 			m_gfx[ GFX_NME_CYD_Spinner         ] = Load_GFX( GFX_NME_CYD_Spinner );
 			m_gfx[ GFX_NME_AngelSpark          ] = Load_GFX( GFX_NME_AngelSpark );
@@ -1213,8 +1144,6 @@ namespace Iridium
 			m_gfx[ GFX_NME_Jerry               ] = Load_GFX( GFX_NME_Jerry );
 			m_gfx[ GFX_NME_KarStinger          ] = Load_GFX( GFX_NME_KarStinger );
 			m_gfx[ GFX_NME_YellowTorpedo       ] = Load_GFX( GFX_NME_YellowTorpedo );
-
-			Splash_Screen(0);
 
 			m_gfx[ GFX_NME_Krak                ] = Load_GFX( GFX_NME_Krak );
 			m_gfx[ GFX_NME_OceanScout          ] = Load_GFX( GFX_NME_OceanScout );
@@ -1236,8 +1165,6 @@ namespace Iridium
 			m_gfx[ GFX_NME_Silo_b              ] = Load_GFX( GFX_NME_Silo_b );
 			m_gfx[ GFX_NME_Silo2               ] = Load_GFX( GFX_NME_Silo2 );
 			m_gfx[ GFX_NME_Silo2_b             ] = Load_GFX( GFX_NME_Silo2_b );
-
-			Splash_Screen(0);
 
 			m_gfx[ GFX_NME_Turret_Single       ] = Load_GFX( GFX_NME_Turret_Single );
 			m_gfx[ GFX_NME_Turret_Double       ] = Load_GFX( GFX_NME_Turret_Double );
@@ -1263,8 +1190,6 @@ namespace Iridium
 			m_gfx[ GFX_NME_OrbOrange           ] = Load_GFX( GFX_NME_OrbOrange );
 			m_gfx[ GFX_NME_OrbSilver           ] = Load_GFX( GFX_NME_OrbSilver );
 
-			Splash_Screen(0);
-
 			m_gfx[ GFX_NME_Homer_Back          ] = Load_GFX( GFX_NME_Homer_Back );
 			m_gfx[ GFX_NME_Homer_Back2         ] = Load_GFX( GFX_NME_Homer_Back2 );
 			m_gfx[ GFX_NME_Homer_Back3         ] = Load_GFX( GFX_NME_Homer_Back3 );
@@ -1286,8 +1211,6 @@ namespace Iridium
 			m_gfx[ GFX_NME_Rocket3             ] = Load_GFX( GFX_NME_Rocket3 );
 			m_gfx[ GFX_NME_Rocket4             ] = Load_GFX( GFX_NME_Rocket4 );
 
-			Splash_Screen(0);
-
 			m_gfx[ GFX_NME_Greeble             ] = Load_GFX( GFX_NME_Greeble );
 			m_gfx[ GFX_NME_Greeble2            ] = Load_GFX( GFX_NME_Greeble2 );
 
@@ -1300,10 +1223,6 @@ namespace Iridium
 			m_gfx[ GFX_Glow_Back               ] = Load_GFX( GFX_Glow_Back );
 			m_gfx[ GFX_Stats                   ] = Load_GFX( GFX_Stats );
 			m_gfx[ GFX_Title                   ] = Load_GFX( GFX_Title );
-			m_gfx[ GFX_Title                   ].Add_Frame();
-			m_gfx[ GFX_Title                   ].Set_Frame( 0, 0, new v2d(0,0), new v2d(0.8f, -1.0f), 0.0f, RGBA.WHITE, S_Centre );
-
-			Splash_Screen(0);
 
 			m_gfx[ GFX_Menu_Buttons            ] = Load_GFX( GFX_Menu_Buttons );
 			m_gfx[ GFX_Menu_Buttons_Wide       ] = Load_GFX( GFX_Menu_Buttons_Wide );
@@ -1313,8 +1232,6 @@ namespace Iridium
 			m_gfx[ GFX_Directions              ] = Load_GFX( GFX_Directions );
 			m_gfx[ GFX_Game_Over               ] = Load_GFX( GFX_Game_Over );
 			m_gfx[ GFX_Name_Entry_Background   ] = Load_GFX( GFX_Name_Entry_Background );
-			m_gfx[ GFX_Name_Entry_Background   ].Add_Frame();
-			m_gfx[ GFX_Name_Entry_Background   ].Set_Frame( 0, 0, new v2d(0.5f,0.5f), new v2d(1.0f, 1.0f), 0.0f, RGBA.WHITE, S_Centre );
 			m_gfx[ GFX_Name_Entry_L1           ] = Load_GFX( GFX_Name_Entry_L1 );
 			m_gfx[ GFX_Name_Entry_L3           ] = Load_GFX( GFX_Name_Entry_L3 );
 
@@ -1324,8 +1241,6 @@ namespace Iridium
 			m_gfx[ GFX_Bonus                   ] = Load_GFX( GFX_Bonus );
 			m_gfx[ GFX_Explosion               ] = Load_GFX( GFX_Explosion );
 			m_gfx[ GFX_Explosion_Back          ] = Load_GFX( GFX_Explosion_Back );
-
-			Splash_Screen(0);
 
 			m_gfx[ GFX_Smoke                   ] = Load_GFX( GFX_Smoke );
 			m_gfx[ GFX_Smoke_Back              ] = Load_GFX( GFX_Smoke_Back );
@@ -1344,20 +1259,14 @@ namespace Iridium
 			m_gfx[ GFX_Ugd_Icons               ] = Load_GFX( GFX_Ugd_Icons );
 			m_gfx[ GFX_Ugd_Flash               ] = Load_GFX( GFX_Ugd_Flash );
 
-			Splash_Screen(0);
-
 			// Build level previewbackground
 			m_gfx[ GFX_Preview_Bkg             ] = Load_GFX( GFX_Preview_Bkg );
-			m_gfx[ GFX_Preview_Bkg             ].Add_Frame();
-			m_gfx[ GFX_Preview_Bkg             ].Set_Frame( 0, 0, new v2d(0.5f,0.5f), new v2d(1.0f, 1.0f), 0.0f, RGBA.WHITE, S_Centre );
 
 			m_gfx[ GFX_Preview_Top             ] = Load_GFX( GFX_Preview_Top );
 			m_gfx[ GFX_Preview_Bottom          ] = Load_GFX( GFX_Preview_Bottom );
 
 			// Build shop background
 			m_gfx[ GFX_Shop_Bkg                ] = Load_GFX( GFX_Shop_Bkg );
-			m_gfx[ GFX_Shop_Bkg                ].Add_Frame();
-			m_gfx[ GFX_Shop_Bkg                ].Set_Frame( 0, 0, new v2d(0.5f,0.5f), new v2d(1.0f, 1.0f), 0.0f, RGBA.WHITE, S_Centre );
 
 			m_gfx[ GFX_Shop_Levels             ] = Load_GFX( GFX_Shop_Levels );
 		}

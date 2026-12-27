@@ -43,12 +43,6 @@ namespace Iridium
 			return( Next<UI_Image>() );
 		}
 
-		// This frame's next sprite batch
-		public UI_Batch Next_Batch()
-		{
-			return( Next<UI_Batch>() );
-		}
-
 		// This frame's next set of sheet frames
 		public UI_Quads Next_Quads()
 		{

@@ -5,8 +5,11 @@
 // Description: Frontend Scroller controller
 //
 // Note: Make into a starwars scroller
+//
+// On the UI: the dim behind the text, then the text, laid out once and moved as it scrolls.
 // --------------------------------------------------------------------------------------------------------------
 
+using System.Collections.Generic;
 using static Iridium.SpriteDefs;
 using static Iridium.GFX_Types;
 
@@ -14,8 +17,20 @@ namespace Iridium
 {
 	public class Scroller
 	{
-		public Sprite m_gfx;
+		struct Line
+		{
+			public string text;
+			public float  scale, y;
+		}
+
+		public Sprite m_gfx;								// the font
 		public float  m_pos, m_spd, m_ispd, m_y, m_l, m_scale;
+
+		readonly List<Line> m_lines = new List<Line>();
+
+		UI_View  m_view;
+		UI_Quads m_laid_out;								// the element the lines are laid out in
+		v2d      m_laid_size;								// and the output size they were laid out for
 
 		public Scroller()
 		{
@@ -44,10 +59,11 @@ namespace Iridium
 			}
 
 			string txt, t, tmp;
-			v2d    pos;
-			float  s, l, v;
+			float  s, l, v, y;
 
-			pos = new v2d(0.5f, 0);
+			m_lines.Clear();
+			m_laid_out = null;
+			y          = 0.0f;
 
 			while( f.Get_Line( out txt, 256 ) != 0 )
 			{
@@ -68,11 +84,11 @@ namespace Iridium
 					l = line_h;
 				}
 
-				m_gfx.String( pos, s, RGBA.WHITE, S_Top|S_Centre|S_Format, t );
-				pos.y += l;
+				m_lines.Add( new Line { text = t, scale = s, y = y } );
+				y += l;
 			}
 
-			m_l = pos.y;
+			m_l = y;
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -105,12 +121,17 @@ namespace Iridium
 				app.Render_Logo( new v2d(0.5f, y), RGBA.WHITE );
 			}
 
+			App.Show_View( ref m_view );
+
+			UI_Quads dim  = m_view.Next_Quads();
+			UI_Quads text = m_view.Next_Quads();
+
+			dim.Clear_Quads();
+
 			if( background )
 			{
-				Sprite gfx = app.m_gfx[ GFX_Black ];
-				int    f   = gfx.Add_Frame();
-				RGBA   clr = new RGBA(1,1,1,0.75f);
-				float  h, y;
+				RGBA  clr = new RGBA(1,1,1,0.75f);
+				float h, y;
 
 				y = m_y - 0.05f;
 				if( y > 1.0f ) y = 1.0f;
@@ -119,12 +140,31 @@ namespace Iridium
 				h = m_y + m_l + 0.025f;
 				if( h > 1.0f ) h = 1.0f;
 				if( h < 0.0f ) h = 0.0f;
-				gfx.Set_Frame( f, 0, new v2d(0.0f,y), new v2d( 1.0f, h), 0.0f, clr, S_Left|S_Top );
-				gfx.Render( new v2d(0,0), new v2d(1,1), 0.0f, 0, S_Alpha|S_Filter|S_Clear );
+
+				dim.Image( app.m_gfx[ GFX_Black ], 0, new v2d(0.0f,y), new v2d( 1.0f, h), 0.0f, clr, S_Left|S_Top );
 			}
 
 			m_y = m_pos;
-			m_gfx.Render( new v2d(0.0f, m_y), new v2d(1.0f, 1.0f), 0.0f, 0, S_Alpha | S_Filter | S_Clamp );
+
+			Lay_Out( text );
+			text.Set_Offset( m_y );
+		}
+
+		// The lines, laid out from the top of the screen (again if the output changed size)
+		void Lay_Out( UI_Quads text )
+		{
+			v2d size = App.app.m_window.Get_Size();
+
+			if( (text == m_laid_out) && (size.x == m_laid_size.x) && (size.y == m_laid_size.y) )
+				return;
+
+			m_laid_out  = text;
+			m_laid_size = size;
+
+			text.Clear_Quads();
+
+			foreach( Line line in m_lines )
+				text.Text( m_gfx, new v2d(0.5f, line.y), line.scale, RGBA.WHITE, S_Top|S_Centre|S_Format, line.text );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

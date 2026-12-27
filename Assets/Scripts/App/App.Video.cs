@@ -5,7 +5,6 @@
 // --------------------------------------------------------------------------------------------------------------
 
 using static Iridium.MiscMath;
-using static Iridium.SpriteDefs;
 
 namespace Iridium
 {
@@ -40,19 +39,10 @@ namespace Iridium
 
 			m_attract = new Video_Stream();
 			m_attract.Initialize( app.m_window, GameData.Get().m_attract_video, "data\\demo.mp4", true );
-			m_attract.Setup_Sprite( new v2d(0.5f, 0.5f), new v2d(1.0f, 1.0f), 0.0f, RGBA.WHITE, S_Centre );
 
 			// Demo_Version is not defined
 			m_completion = new Video_Stream();
 			m_completion.Initialize( app.m_window, GameData.Get().m_completion_video, "data\\end.mp4", true );
-			m_completion.Setup_Sprite( new v2d(0.5f, 0.5f), new v2d(1.0f, 1.0f), 0.0f, RGBA.WHITE, S_Centre );
-		}
-
-		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Layout()
-		{
-			m_attract?.Layout();
-			m_completion?.Layout();
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -114,7 +104,7 @@ namespace Iridium
 		public void Render()
 		{
 			if( m_current != null )
-				m_current.Render( false );
+				m_current.Render();
 		}
 	}
 }

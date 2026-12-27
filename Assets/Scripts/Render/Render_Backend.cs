@@ -150,6 +150,12 @@ namespace Iridium
 			return( s_screen_origin + new Vector3( (pos.x - 0.5f) * SCREEN_W * s_screen_scale, (0.5f - pos.y) * SCREEN_H * s_screen_scale, z ) );
 		}
 
+		// What screen space is drawn under, in pixels about the screen's middle (Screen_Pictures)
+		public static Transform Screen_Root()
+		{
+			return( Setup() ? s_root : null );
+		}
+
 		public static Camera Get_Camera()
 		{
 			return( s_camera );

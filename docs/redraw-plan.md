@@ -29,13 +29,16 @@ Some `Render()` methods are part of the game, not only the picture:
 | Launcher, greeble | set `m_clipped`, which the game reads |
 | Mine | changes its size |
 
-`rand()` is shared with gameplay, so moving or reordering any of these would change what happens in a level. Step 1
-separates them out first, keeping the order of calls, so that the later steps only touch pictures.
+The exact run of random numbers does not need to be kept (James, 2026-12-27: most enemies are placed and follow
+splines or stay put, and the seed never mattered). So these can simply move into each object's update, in any order. The
+one cost: the play check cannot compare across that move, because every random number after it differs. So it is done
+once, first, and a new record is taken.
 
 ## Steps (one commit each, the game working after each)
 
-1. **Split game from picture.** What `Render()` changes moves into a `Pose()` called from the same passes, in the same
-   order. `Render()` then only reads. Check: play check 0 differences, draw order unchanged.
+1. **Take the game out of the drawing.** What `Render()` changes, and the random picks, move into each object's
+   update; `Render()` then only reads. Then record a new play check. Check: your play-test of wrecks, dying structures
+   and the engine flicker.
 2. **Simple enemies:** greebles, mines, silos, asteroids, engines, pushers, rockets. Renderers set up when the object
    appears; only changes are written after that.
 3. **Turrets, launchers, structures, path walkers, laser walls.** Path walkers are the ones that slowed the Odin 3.
@@ -48,7 +51,7 @@ separates them out first, keeping the order of calls, so that the later steps on
 
 ## Checks
 
-- Play check: the game does exactly what it did (0 differences) at every step.
+- Play check: from step 2 on, the game does exactly what it did after step 1 (0 differences).
 - Draw order: the same things in the same order, against a record made before step 2. The check compares the order
   itself, so renumbering does not matter.
 - Screen captures, and your play-test after steps 3, 4 and 8.

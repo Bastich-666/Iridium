@@ -132,8 +132,9 @@ The look and the bitmap font stay; gameplay stays identical (the replacements ar
     starts or stops drawing; only the order moved (13 records). **Record for step 3 is now `Logs/playcheck/s25`.**
     James to check by eye.
   - [ ] Step 3 done in code: turrets, launchers, structures, path walkers and laser walls keep their renderers. Against
-    `s25`: game 0 differences; draw order identical in 180 of 189 records, the rest rounding 0.001 apart and one debris
-    line. Tutorial test passes; captures differ only in blinking and timed items. **Record for step 4:
+    `s25`: game 0 differences; draw order identical in 180 of 189 records. The other 9: four rounding 0.001 apart, one
+    debris line, and four with two pictures of one sheet changing places (mostly too far apart to overlap, at nearly
+    the same distance from the camera). Smoke and tutorial tests pass; captures differ only in blinking and timed items. **Record for step 4:
     `Logs/playcheck/s26`.** James's play-test (wrecks, dying structures, engine flicker, laser walls, walkers).
 
 - Stage 6 is done in code; its three parts still want James's play-test.

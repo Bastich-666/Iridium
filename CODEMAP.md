@@ -143,7 +143,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 
 ## Refactor: front end and HUD (Phase 6, new)
 
-- `new/UI/UI_Screen.cs` (the UI Toolkit panel over the game's viewport; `App.LateUpdate` calls `Begin_Frame` / `End_Frame` round `Render`), `UI_View.cs` (one part of the screen, shown only on the frames it asks to be), `UI_Image.cs` (a sprite cell placed in screen coordinates), `UI_Quads.cs` (one sheet's frames as one mesh: images, rotated and mirrored, and bitmap font text), `UI_Hud.cs` (the HUD's `UI_Quads`, one per sheet, in draw order), `UI_Sheets.cs` (the same for one front end screen: menus, shop, hiscores, name entry). The front end's pictures are not on the panel: `new/Render/Screen_Pictures.cs` (quads on the screen camera: video, backgrounds, title logo, level intro art, name entry fireworks; `Assets/Shaders/Screen.shader`, `Assets/Materials/Screen`, `Editor/AddScreenMaterials.cs`).
+- `new/UI/UI_Screen.cs` (the UI Toolkit panel over the game's viewport; `App.LateUpdate` calls `Begin_Frame` / `End_Frame` round `Render`), `UI_View.cs` (one part of the screen, shown only on the frames it asks to be), `UI_Image.cs` (a sprite cell placed in screen coordinates), `UI_Quads.cs` (one sheet's frames as one mesh: images, rotated and mirrored, and bitmap font text), `UI_Hud.cs` (the HUD's `UI_Quads`, one per sheet, in draw order), `UI_Sheets.cs` (the same for one front end screen: menus, shop, hiscores, name entry). The front end's pictures are not on the panel: `new/Render/Screen_Pictures.cs` (video, backgrounds, title logo, level intro art, name entry's fireworks: each a named object in the scene under "Iridium Screen", with its own place in the draw order; `Screen_Picture.cs` is one of them, shown by the screen that wants it, writing only changes, off when not shown).
 - `Assets/UI/Game Panel.asset` (`GameData.m_ui_panel`) and its theme. The stat bars (`Stat_Bars` in `App.HUD.cs`) are the first on it.
 
 ## Editor tools and checks
@@ -162,5 +162,5 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **Render captures**: `Assets/Editor/RenderCapture.cs`
 - **Original data import (port)**: `Assets/Editor/ImportOriginalData.cs`, `DataImporters.cs`
 - **Licences beside a desktop build**: `Assets/Editor/CopyLicences.cs`
-- **Scene setup**: `Assets/Editor/SceneSetup.cs` (scene: `Assets/Scenes/Main.unity`: the App object and the cameras; the checks that run the game open it first, `Open_Main`)
+- **Scene setup**: `Assets/Editor/SceneSetup.cs` (scene: `Assets/Scenes/Main.unity`: the App object, the cameras and the front end's pictures; the checks that run the game open it first, `Open_Main`)
 - **Smoke and tutorial tests**: `Assets/Editor/SmokeTest.cs`, `TutorialTest.cs`

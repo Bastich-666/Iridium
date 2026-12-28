@@ -1,8 +1,8 @@
 // --------------------------------------------------------------------------------------------------------------
 // Iridium > Setup Scene
 //
-// Puts the single App driver and the three cameras (Game_Cameras) into the Main scene. The checks that run the
-// game open that scene first (Open_Main).
+// Puts the single App driver, the three cameras (Game_Cameras) and the front end's pictures (Screen_Pictures) into
+// the Main scene. The checks that run the game open that scene first (Open_Main).
 // Batch entry point (Unity editor closed):
 //   Unity.exe -batchmode -nographics -projectPath <project> -executeMethod Iridium.EditorTools.SceneSetup.Batch_All -quit
 // --------------------------------------------------------------------------------------------------------------
@@ -140,6 +140,9 @@ namespace Iridium.EditorTools
 			}
 
 			Setup_Cameras();
+
+			if( UnityEngine.Object.FindFirstObjectByType<Screen_Pictures>() == null )
+				Screen_Pictures.Make();
 
 			EditorSceneManager.MarkSceneDirty( scene );
 			EditorSceneManager.SaveScene( scene );

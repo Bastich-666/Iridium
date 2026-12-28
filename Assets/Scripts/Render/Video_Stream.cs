@@ -136,7 +136,7 @@ namespace Iridium
 
 			v2d size = new v2d( 1.0f, ((float)m_height / (float)m_width) / m_window.Get_Aspect() );
 
-			Screen_Pictures.Show( m_target, new v2d(0.5f,0.5f), size, S_Centre|S_Clamp );
+			Screen_Pictures.Video.Show( m_target, new v2d(0.5f,0.5f), size, S_Centre|S_Clamp );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

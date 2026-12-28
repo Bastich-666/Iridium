@@ -45,7 +45,7 @@ namespace Iridium
 			m_menu.Render( ui );
 
 			// Background
-			Screen_Pictures.Show( m_gfx[ GFX_Shop_Bkg ], 0, new v2d(0.5f,0.5f), new v2d(1.0f,1.0f), 0.0f, RGBA.WHITE, S_Centre );
+			Screen_Pictures.Shop_Background.Show( m_gfx[ GFX_Shop_Bkg ], 0, new v2d(0.5f,0.5f), new v2d(1.0f,1.0f), 0.0f, RGBA.WHITE, S_Centre );
 			Render_Logo( new v2d(0.5f, 0.2f), RGBA.WHITE );
 
 			// Colour

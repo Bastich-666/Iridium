@@ -1,6 +1,6 @@
 # Ending the redraw-every-frame passes
 
-Plan written 2026-12-27, asked for by James. Started 2026-12-28: steps 1 to 6 are done in code (see below).
+Plan written 2026-12-27, asked for by James. Started 2026-12-28: steps 1 to 7 are done in code (see below).
 
 ## Where things stand
 
@@ -64,6 +64,11 @@ under it) and written only where it differs.
 flash use `Keep`, so `Show` and the path that set a renderer up again each frame are gone. An effect's picture still
 takes its depth from the order it is shown in within the frame, as before (by when the renderer appeared, pictures of
 one sheet could change places, which shows on smoke). The stars were already still meshes that only move.
+
+**As built (step 7):** the front end's pictures are named objects in `Main.unity` under "Iridium Screen" (made by
+`Iridium > Setup Scene`): video, shop, level intro (background, map, highlights, top, bottom), title logo, name entry
+background and fireworks. Each has its own place in the draw order, is shown by the screen that wants it, writes only
+what changed and is switched off when not shown. The highlights and fireworks copy the first one as more are wanted.
 
 ## Steps (one commit each, the game working after each)
 

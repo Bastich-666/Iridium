@@ -150,6 +150,9 @@ The look and the bitmap font stay; gameplay stays identical (the replacements ar
     their renderers; `Object_Picture.Show` is gone. Against `s29`: game 0 differences; draw order identical in 182 of
     189 records, the rest pictures of one sheet changing places and one debris line. Smoke and tutorial tests pass;
     captures differ only in blinking items. **Record for step 7: `Logs/playcheck/s31`.**
+  - [ ] Step 7 done in code: the front end's pictures are objects in the scene (`Screen_Picture`, under "Iridium
+    Screen"). Against `s31`: game 0 differences; draw order identical but for one debris line; every front end capture
+    pixel-identical apart from the blinking menu arrows. **Record for step 8: `Logs/playcheck/s33`.**
 
 - Stage 6 is done in code; its three parts still want James's play-test.
 

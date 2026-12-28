@@ -161,7 +161,7 @@ namespace Iridium
 			p.x -= 0.06f;
 
 			// The entrance is the player's picture (and casts its shadow)
-			m_player.m_picture.Show( spr, (int)c, p, s, 0.0f, RGBA.WHITE, S_Centre|S_Alpha, S_Alpha|S_Filter|S_Clear, m_player.m_scale );
+			m_player.m_picture.Keep( spr, (int)c, p, s, 0.0f, RGBA.WHITE, S_Centre|S_Alpha, S_Alpha|S_Filter|S_Clear );
 
 			m_player.m_invulnerable_t.Set_Seconds( 2.0f );
 

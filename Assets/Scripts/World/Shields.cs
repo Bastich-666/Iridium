@@ -4,7 +4,7 @@
 // Original: Iridium (c) J.S.Roberts 2016 - 2019
 // Description: Shield bubble effect
 //
-// Render shows the shields through their renderers (Effect_Looks.Frame).
+// Render shows the shields through their renderers (Effect_Looks.Keep).
 // --------------------------------------------------------------------------------------------------------------
 
 using System.Collections.Generic;
@@ -55,7 +55,7 @@ namespace Iridium
 
 				v2d sz = new v2d( m_location.m_size.x * 1.5f, -1 );
 
-				Effect_Looks.Frame( Effect_Set.Shields, m_gfx, 0, m_location.m_osp, sz, 0.0f, clr, S_Addition|S_Centre,
+				Effect_Looks.Keep( Effect_Set.Shields, m_gfx, 0, m_location.m_osp, sz, 0.0f, clr, S_Addition|S_Centre,
 				                    S_Addition|S_Filter|S_Clear, m_location.m_scale );
 			}
 		}

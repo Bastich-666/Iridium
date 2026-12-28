@@ -3,7 +3,7 @@
 //
 //   - one picture per kind of effect (Effect_Set), a pooled copy of the Effect Picture prefab (Object_Picture): the
 //     shots, shields, shockwaves, awards, explosion glows, smoke, charge and level background show their frames with
-//     it, a SpriteRenderer each. An effect calls Frame with what it shows, in its Render;
+//     it, a SpriteRenderer each. An effect calls Keep or Frame with what it shows, in its Render;
 //     out of a level (the name entry fireworks) Frame passes it to Screen_Pictures
 //   - the background's star layers, a still mesh each that only moves (Star_Field): Stars
 //   - explosions (the Thrusters 2 upgrade): one pooled particle burst per live explosion (Effect_Burst):
@@ -107,6 +107,22 @@ namespace Iridium
 
 			if( p != null )
 				p.Show( gfx, cell, pos, size, angle, colour, flags, batch_flags, scale, raise );
+		}
+
+		// Frame for an effect whose renderers are set up once, and written only where they differ (Object_Picture.Keep)
+		public static void Keep( Effect_Set set, Sprite gfx, int cell, v2d pos, v2d size, float angle, RGBA colour, uint flags,
+		                         uint batch_flags, float scale, int raise = 0 )
+		{
+			if( !Game_World.Active() )
+			{
+				Screen_Pictures.Add_Effect( gfx, cell, pos, size, angle, colour, flags );
+				return;
+			}
+
+			Object_Picture p = Picture( set );
+
+			if( p != null )
+				p.Keep( gfx, cell, pos, size, angle, colour, flags, batch_flags, scale, raise );
 		}
 
 		// Frame for a cell the effect has moved over its texture (Sprite.Set_Cell); in a level only

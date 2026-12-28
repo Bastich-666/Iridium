@@ -150,7 +150,7 @@ namespace Iridium
 					if( c >= nc )
 						c -= nc;
 
-					player.m_picture.Show( g, (int)c, p, sz, 0.0f, clr, S_Centre, S_Alpha|S_Addition|S_Filter|S_Clear, player.m_scale );
+					player.m_picture.Keep( g, (int)c, p, sz, 0.0f, clr, S_Centre, S_Alpha|S_Addition|S_Filter|S_Clear );
 				}
 			}
 		}
@@ -372,7 +372,7 @@ namespace Iridium
 				}
 				c = nc + (int)(uint)(15.0f * t);
 
-				player.m_picture.Show( g, c, p, sz, 0.0f, clr, S_Centre, S_Alpha|S_Filter|S_Clear, player.m_scale );
+				player.m_picture.Keep( g, c, p, sz, 0.0f, clr, S_Centre, S_Alpha|S_Filter|S_Clear );
 			}
 			else
 			{
@@ -383,7 +383,7 @@ namespace Iridium
 					c += nc;
 				}
 
-				player.m_picture.Show( g, c, p, sz, 0.0f, clr, S_Centre, S_Alpha|S_Filter|S_Clear, player.m_scale );
+				player.m_picture.Keep( g, c, p, sz, 0.0f, clr, S_Centre, S_Alpha|S_Filter|S_Clear );
 
 				if( m_anim.Elapsed_Seconds() > m_anim_rate )
 				{
@@ -1614,7 +1614,7 @@ namespace Iridium
 
 							clr.w = v;
 
-							m_picture.Show( g, 0, m_osp, m_size, 0.0f, clr, S_Centre, BATCH, m_scale );
+							m_picture.Keep( g, 0, m_osp, m_size, 0.0f, clr, S_Centre, BATCH );
 						}
 						break;
 
@@ -1683,9 +1683,9 @@ namespace Iridium
 							v = (v*0.5f) * (sz.x*0.1f);
 
 							if( app.m_player.m_facing_left )
-								m_picture.Show( g, c, m_osp-new v2d(v,0.0f), sz, 0.0f, clr, S_Left|S_Mirror_X, BATCH, m_scale );
+								m_picture.Keep( g, c, m_osp-new v2d(v,0.0f), sz, 0.0f, clr, S_Left|S_Mirror_X, BATCH );
 							else
-								m_picture.Show( g, c, m_osp+new v2d(v,0.0f), sz, 0.0f, clr, S_Right, BATCH, m_scale );
+								m_picture.Keep( g, c, m_osp+new v2d(v,0.0f), sz, 0.0f, clr, S_Right, BATCH );
 
 							// Setup player frame
 							g = app.m_gfx[ GFX_Player_X360 ];
@@ -1702,7 +1702,7 @@ namespace Iridium
 								c += 36;
 						}
 
-						m_picture.Show( g, c, m_osp, m_size, 0.0f, clr, S_Centre, BATCH, m_scale );
+						m_picture.Keep( g, c, m_osp, m_size, 0.0f, clr, S_Centre, BATCH );
 						break;
 				}
 

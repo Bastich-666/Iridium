@@ -140,6 +140,12 @@ The look and the bitmap font stay; gameplay stays identical (the replacements ar
     in 184 of 189 records, the rest one debris line and pictures of one sheet changing places (mines mostly, not
     overlapping). Smoke and tutorial tests pass; captures differ only in the blinking warning markers. **Record for step
     5: `Logs/playcheck/s28`.** James's play-test (assemblies flying, crashing and coming apart).
+  - [ ] Step 5 done in code: the player, its shields and charge keep their renderers. Against `s28`: game 0 differences;
+    draw order identical in 171 of 189 records. The other 18: ten with the outrigger shadows one step of 255 fainter (an
+    alpha of exactly 25.5 rounding the other way), and pictures of one sheet changing places (mines; the shields and the
+    charge, both added light, so it cannot be seen) and one debris line. Smoke and tutorial tests pass; captures differ
+    only in blinking items. **Record for step 6: `Logs/playcheck/s29`.** The smoke test's Unity hung at start-up once;
+    `Logs/run_checks.ps1` now gives up on a run after ten minutes.
 
 - Stage 6 is done in code; its three parts still want James's play-test.
 

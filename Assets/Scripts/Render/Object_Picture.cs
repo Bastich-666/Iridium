@@ -7,10 +7,11 @@
 // calls Apply after the frame's draws are ordered and the camera is in place; what was not kept or shown that frame
 // is switched off.
 //
-// Keep (redraw plan step 2) is for a picture that stays with its object: the renderer is set up as the picture
-// appears, after that only what changes is written, and it sits beside the object's transform (Object.Sync_Transform),
-// so Unity moves and turns it with the object. Show sets a renderer up again from nothing each time, for what lasts a
-// frame (the flash as a shot is fired), the families not yet moved to Keep and the effects.
+// Keep (redraw plan step 2) is for a picture that stays: the renderer is set up as the picture appears and after that
+// only what changes is written. An object's picture sits beside the object's transform (Object.Sync_Transform), so
+// Unity moves and turns it with the object; an effect's (no object) is placed in the world. Show sets a renderer up
+// again from nothing each time, for what lasts a frame (the flash as a shot is fired) and what is not yet moved to
+// Keep.
 //
 // What is mounted on an assembly draws as part of it: the assembly pass marks what is on each assembly it draws
 // (Drawn_On_Assembly), and what such a thing shows after the passes takes its places on that assembly. What was not
@@ -64,7 +65,7 @@ namespace Iridium
 			public RGBA   colour;
 			public uint   flags, batch_flags;
 			public Draw_Order.Moment when;		// what App was drawing as this was shown
-			public bool   kept;			// Keep: at the object's depth, whatever scale says
+			public bool   kept;			// Keep: written only where it differs (an object's is at its depth, not scale's)
 			public bool   scrolled;		// the part of the texture shown is uv_pos, uv_size (the cell's, when shown)
 			public v2d    uv_pos, uv_size;
 			public int    raise;		// places over the sheet's own in the draw order
@@ -186,11 +187,12 @@ namespace Iridium
 			m_assembly_frame = Game_World.s_frame;
 		}
 
-		// A picture that stays with its object: as Show, at the depth of the object's m_scale, but the renderer is set
-		// up as the picture appears and after that only what changes is written
-		public void Keep( Sprite gfx, int cell, v2d pos, v2d size, float angle, RGBA colour, uint flags, uint batch_flags )
+		// A picture that stays: as Show, but the renderer is set up as the picture appears and after that only what
+		// changes is written. An object's stands at the depth of its m_scale; scale is for a picture with no object
+		public void Keep( Sprite gfx, int cell, v2d pos, v2d size, float angle, RGBA colour, uint flags, uint batch_flags,
+		                  float scale = 1.0f, int raise = 0 )
 		{
-			Show( gfx, cell, pos, size, angle, colour, flags, batch_flags, 1.0f );
+			Show( gfx, cell, pos, size, angle, colour, flags, batch_flags, scale, raise );
 
 			if( gfx != null )
 				Keep_Last();
@@ -263,7 +265,7 @@ namespace Iridium
 			Apply( owner, !(owner.m_parent is NME_Asm_Object) );
 		}
 
-		// A picture with no object (an effect): shown only, never kept
+		// A picture with no object (an effect)
 		public void Apply( bool drop_shadows )
 		{
 			Apply( null, drop_shadows );
@@ -437,7 +439,7 @@ namespace Iridium
 
 		// ----------------------------------------------------------------------------------------------------------
 		// A kept picture on body renderer 'slot' (and shadow renderer 'shadow_slot', -1: no shadow). state has what the
-		// renderer should look like; its place beside the object is added here
+		// renderer should look like; its place (beside the object, or in the world with no object) is added here
 		void Put_Kept( Object owner, in Shown s, Sprite_Cell cell, ref Kept state, int slot, int shadow_slot, Draw_Order.Place cast )
 		{
 			while( m_kept.Count <= slot )
@@ -452,18 +454,26 @@ namespace Iridium
 
 			state.depth = (appears || !was.set) ? -DEPTH_STEP * (s_appeared++ % APPEARED_WRAP) : was.depth;
 
-			// Where it sits beside the object, worked out again only when something it comes from has changed
+			// Where it sits: beside the object, worked out again only when something it comes from has changed; with no
+			// object, in the world, which moves under it as the camera does
 			Game_Window window = App.app.m_window;
+			bool        free   = ReferenceEquals( owner, null );
 
 			From from = new From
 			{
-				picture = state.picture, offset = s.pos - owner.m_osp, size = s.size, screen = window.Get_Size(),
-				angle = s.angle, rot = owner.m_rot, k = Game_World.Depth_K( owner.m_scale ), units = Game_World.Units(),
-				aspect = window.Get_Aspect(), tall = window.Get_Viewport_Aspect(), paspect = cell.paspect,
-				flags = s.flags, flip_x = state.flip_x, flip_y = state.flip_y
+				picture = state.picture, offset = free ? s.pos : s.pos - owner.m_osp, size = s.size, screen = window.Get_Size(),
+				angle = s.angle, rot = free ? 0.0f : owner.m_rot,
+				k = free ? Game_World.Depth_K( s.scale ) * s.near : Game_World.Depth_K( owner.m_scale ),
+				units = Game_World.Units(), aspect = window.Get_Aspect(), tall = window.Get_Viewport_Aspect(),
+				paspect = cell.paspect, flags = s.flags, flip_x = state.flip_x, flip_y = state.flip_y
 			};
 
-			if( was.set && from.Same( m_from[ slot ] ) )
+			if( free )
+			{
+				Stand( state.picture, cell, s, new v2d( 0, 0 ), state.flip_x, state.flip_y, out state.at, out state.turn,
+				       out state.scale );
+			}
+			else if( was.set && from.Same( m_from[ slot ] ) )
 			{
 				state.at    = was.at;
 				state.turn  = was.turn;
@@ -677,9 +687,10 @@ namespace Iridium
 			r.SetPropertyBlock( s_block );
 		}
 
-		// Where the batch quad would be (Sprite.Quad), as a sprite's transform in the game world
-		static void Place( SpriteRenderer r, UnityEngine.Sprite picture, Sprite_Cell cell, in Shown s, v2d offset,
-		                   bool flip_x, bool flip_y, Color colour, float depth )
+		// Where the batch quad would be (Sprite.Quad), as a sprite's place in the game world: moved offset across the
+		// screen, turn in degrees
+		static void Stand( UnityEngine.Sprite picture, Sprite_Cell cell, in Shown s, v2d offset, bool flip_x, bool flip_y,
+		                   out Vector3 at, out float turn, out Vector3 scale )
 		{
 			Game_Window window = App.app.m_window;
 			v2d         screen = window.Get_Size();
@@ -699,16 +710,22 @@ namespace Iridium
 			float width  = size.x * g;
 			float height = size.y * window.Get_Aspect() * g;
 
-			Vector3    scale = Scale_Of( picture, width, height );
-			Quaternion turn  = Quaternion.Euler( 0.0f, 0.0f, s.angle * Mathf.Rad2Deg );
+			scale = Scale_Of( picture, width, height );
+			turn  = s.angle * Mathf.Rad2Deg;
+			at    = Game_World.From_Screen( osp, k ) -
+			        (Quaternion.Euler( 0.0f, 0.0f, turn ) * Vector3.Scale( Middle( picture, flip_x, flip_y ), scale ));
+		}
 
-			Vector3 at = Game_World.From_Screen( osp, k ) - (turn * Vector3.Scale( Middle( picture, flip_x, flip_y ), scale ));
+		static void Place( SpriteRenderer r, UnityEngine.Sprite picture, Sprite_Cell cell, in Shown s, v2d offset,
+		                   bool flip_x, bool flip_y, Color colour, float depth )
+		{
+			Stand( picture, cell, s, offset, flip_x, flip_y, out Vector3 at, out float turn, out Vector3 scale );
 
 			at.z += depth;
 
 			Transform t = r.transform;
 
-			t.SetPositionAndRotation( at, turn );
+			t.SetPositionAndRotation( at, Quaternion.Euler( 0.0f, 0.0f, turn ) );
 			t.localScale = scale;
 
 			r.sprite = picture;

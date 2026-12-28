@@ -74,7 +74,7 @@ namespace Iridium
 
 		static void Show( Sprite glow, v2d pos, v2d size, float angle, RGBA colour )
 		{
-			Effect_Looks.Frame( Effect_Set.Charge, glow, 0, pos, size, angle, colour, S_Centre, GLOW, App.app.m_player.m_scale );
+			Effect_Looks.Keep( Effect_Set.Charge, glow, 0, pos, size, angle, colour, S_Centre, GLOW, App.app.m_player.m_scale );
 		}
 	}
 }

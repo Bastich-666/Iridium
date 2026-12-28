@@ -160,19 +160,29 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public override void Render()
+		// A beam of the wall, as Settle leaves it for Render
+		struct Beam
 		{
-			// The flags App draws the laser wall sheet with
-			const uint BATCH = S_Addition|S_Filter|S_Clear;
+			public v2d   osp;
+			public float rot, length;
+		}
 
+		readonly System.Collections.Generic.List<Beam> m_beams = new System.Collections.Generic.List<Beam>();
+
+		// Places each beam in turn: the barrier hum from the nearest, and the beams on screen for Render. It stops at
+		// the first that is off the screen, as the original did
+		public override void Settle()
+		{
 			App app = App.app;
+
+			m_beams.Clear();
 
 			// Clipped assembly is any
 			if( (m_parent != null) && m_parent.m_disable )
 				return;
 
-			v2d   rp, a, b, v, osp, sz1, sz2, sz3,sz;
-			float rng, vol, et;
+			v2d   rp, a, b, v;
+			float rng, vol;
 			uint  i, np;
 
 			if( m_gfx != null )
@@ -225,54 +235,82 @@ namespace Iridium
 					if( m_clipped )
 						return;
 
-					// PORT FIX (James, 2026-12-20): the shipped game's beams reached the wall's end points. By the source
-					// they fall short: Set_Frame_Ex scales an explicit size.y by the screen height, while Get_OSP spaces
-					// the ends in screen widths and by the wall's depth (scale + bottom offset). The beam length gets the
-					// same projection as its ends. m_size.y stays |v|, so the texture scroll is unchanged.
-					float len = (m_scale + app.m_level.m_bottom_offset) / app.m_window.Get_Aspect();
+					m_beams.Add( new Beam { osp = m_osp, rot = m_rot, length = m_size.y } );
 
-					osp = m_osp;
-					sz1 = new v2d(m_size.x*0.8f, m_size.y*len);
-					sz2 = new v2d(m_size.x*1.6f, m_size.y*len);
-					sz3 = new v2d(m_size.x*3.6f, m_size.y*len);
-					et  = m_timer.Elapsed_Seconds();
-
-					m_gfx.Set_Cell( 0, new v2d(0.0f,et*2.0f), new v2d(1.0f, 1.0f / m_size.y) );
-					m_osp = osp * 1.045f;
+					// Where the drawing's last layer left the wall's screen position
+					m_osp  = m_osp * 1.06f;
 					m_osp += new v2d(0.5f,0.5f);
-					sz = sz3 * 1.045f;
-					m_picture.Show_Scrolled( m_gfx, 0, m_osp, sz, m_rot, new RGBA(0.6f,0,0,0.5f), S_Centre, BATCH, m_scale );
-
-					m_gfx.Set_Cell( 0, new v2d(0.0f,et*2.4f), new v2d(1.0f, 2.4f / m_size.y) );
-					m_osp = osp * 1.03f;
-					m_osp += new v2d(0.5f,0.5f);
-					sz = sz2 * 1.03f;
-					m_picture.Show_Scrolled( m_gfx, 0, m_osp, sz, m_rot, RGBA.RED, S_Centre, BATCH, m_scale );
-
-					m_gfx.Set_Cell( 0, new v2d(0.0f,et*1.2f), new v2d(1.0f, 1.0f / m_size.y) );
-					m_osp = osp * 1.06f;
-					m_osp += new v2d(0.5f,0.5f);
-					sz = sz1 * 1.06f;
-					m_picture.Show_Scrolled( m_gfx, 0, m_osp, sz, m_rot, RGBA.CYAN, S_Centre, BATCH, m_scale );
-
-					m_gfx.Set_Cell( 0, new v2d(0.0f,-et*1.33f), new v2d(1.0f, 1.0f / m_size.y) );
-					m_osp = osp * 1.045f;
-					m_osp += new v2d(0.5f,0.5f);
-					sz = sz3 * 1.045f;
-					m_picture.Show_Scrolled( m_gfx, 0, m_osp, sz3, m_rot, new RGBA(1,0,0,0.35f), S_Centre, BATCH, m_scale );
-
-					m_gfx.Set_Cell( 0, new v2d(0.0f,-et*1.66f), new v2d(1.0f, 4.2f / m_size.y) );
-					m_osp = osp * 1.03f;
-					m_osp += new v2d(0.5f,0.5f);
-					sz = sz2 * 1.03f;
-					m_picture.Show_Scrolled( m_gfx, 0, m_osp, sz, m_rot, new RGBA(0.2f,0.6f,0,1), S_Centre, BATCH, m_scale );
-
-					m_gfx.Set_Cell( 0, new v2d(0.0f,-et*2.1f), new v2d(1.0f, 3.3f / m_size.y) );
-					m_osp = osp * 1.06f;
-					m_osp += new v2d(0.5f,0.5f);
-					sz = sz1 * 1.06f;
-					m_picture.Show_Scrolled( m_gfx, 0, m_osp, sz, m_rot, new RGBA(0,0.5f,0.5f,1), S_Centre, BATCH, m_scale );
 				}
+			}
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		public override void Render()
+		{
+			// The flags App draws the laser wall sheet with
+			const uint BATCH = S_Addition|S_Filter|S_Clear;
+
+			App app = App.app;
+
+			// Clipped assembly is any
+			if( (m_parent != null) && m_parent.m_disable )
+				return;
+
+			v2d   at, osp, sz1, sz2, sz3, sz;
+			float et, rot, length;
+
+			foreach( Beam beam in m_beams )
+			{
+				osp    = beam.osp;
+				rot    = beam.rot;
+				length = beam.length;
+
+				// PORT FIX (James, 2026-12-20): the shipped game's beams reached the wall's end points. By the source
+				// they fall short: Set_Frame_Ex scales an explicit size.y by the screen height, while Get_OSP spaces
+				// the ends in screen widths and by the wall's depth (scale + bottom offset). The beam length gets the
+				// same projection as its ends. The texture scroll goes by |v|.
+				float len = (m_scale + app.m_level.m_bottom_offset) / app.m_window.Get_Aspect();
+
+				sz1 = new v2d(m_size.x*0.8f, length*len);
+				sz2 = new v2d(m_size.x*1.6f, length*len);
+				sz3 = new v2d(m_size.x*3.6f, length*len);
+				et  = m_timer.Elapsed_Seconds();
+
+				m_gfx.Set_Cell( 0, new v2d(0.0f,et*2.0f), new v2d(1.0f, 1.0f / length) );
+				at = osp * 1.045f;
+				at += new v2d(0.5f,0.5f);
+				sz = sz3 * 1.045f;
+				m_picture.Show_Scrolled( m_gfx, 0, at, sz, rot, new RGBA(0.6f,0,0,0.5f), S_Centre, BATCH, m_scale );
+
+				m_gfx.Set_Cell( 0, new v2d(0.0f,et*2.4f), new v2d(1.0f, 2.4f / length) );
+				at = osp * 1.03f;
+				at += new v2d(0.5f,0.5f);
+				sz = sz2 * 1.03f;
+				m_picture.Show_Scrolled( m_gfx, 0, at, sz, rot, RGBA.RED, S_Centre, BATCH, m_scale );
+
+				m_gfx.Set_Cell( 0, new v2d(0.0f,et*1.2f), new v2d(1.0f, 1.0f / length) );
+				at = osp * 1.06f;
+				at += new v2d(0.5f,0.5f);
+				sz = sz1 * 1.06f;
+				m_picture.Show_Scrolled( m_gfx, 0, at, sz, rot, RGBA.CYAN, S_Centre, BATCH, m_scale );
+
+				m_gfx.Set_Cell( 0, new v2d(0.0f,-et*1.33f), new v2d(1.0f, 1.0f / length) );
+				at = osp * 1.045f;
+				at += new v2d(0.5f,0.5f);
+				sz = sz3 * 1.045f;
+				m_picture.Show_Scrolled( m_gfx, 0, at, sz3, rot, new RGBA(1,0,0,0.35f), S_Centre, BATCH, m_scale );
+
+				m_gfx.Set_Cell( 0, new v2d(0.0f,-et*1.66f), new v2d(1.0f, 4.2f / length) );
+				at = osp * 1.03f;
+				at += new v2d(0.5f,0.5f);
+				sz = sz2 * 1.03f;
+				m_picture.Show_Scrolled( m_gfx, 0, at, sz, rot, new RGBA(0.2f,0.6f,0,1), S_Centre, BATCH, m_scale );
+
+				m_gfx.Set_Cell( 0, new v2d(0.0f,-et*2.1f), new v2d(1.0f, 3.3f / length) );
+				at = osp * 1.06f;
+				at += new v2d(0.5f,0.5f);
+				sz = sz1 * 1.06f;
+				m_picture.Show_Scrolled( m_gfx, 0, at, sz, rot, new RGBA(0,0.5f,0.5f,1), S_Centre, BATCH, m_scale );
 			}
 		}
 

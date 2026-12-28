@@ -195,8 +195,9 @@ namespace Iridium.EditorTools
 			{
 				foreach( FieldInfo f in b.GetFields( BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly ) )
 				{
-					// Nor how the object is driven (Phase 5 step 5)
-					if( (b == typeof( Object )) && ((f.Name == "m_listed") || (f.Name == "m_ticked") || (f.Name == "m_picture")) )
+					// Nor how the object is driven (Phase 5 step 5), nor what a laser wall keeps for its drawing
+					if( ((b == typeof( Object )) && ((f.Name == "m_listed") || (f.Name == "m_ticked") || (f.Name == "m_picture"))) ||
+					    (f.Name == "m_beams") )
 						continue;
 
 					Inline( path + "." + f.Name, f.GetValue( v ) );

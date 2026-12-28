@@ -79,7 +79,7 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public override void Render()
+		public override void Settle()
 		{
 			// Clipped
 			if( m_clipped )

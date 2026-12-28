@@ -38,7 +38,7 @@ namespace Iridium
 			m_size      =
 			m_expansion =
 			m_scale     = 0.0f;
-			m_bang      = frand() * D360;
+			m_bang      = look_frand() * D360;
 
 			m_timer.Reset();
 		}
@@ -240,8 +240,8 @@ namespace Iridium
 				{
 					float noise = 0.00025f;
 
-					vec.x += frand( -noise, noise );
-					vec.y += frand( -noise, noise );
+					vec.x += look_frand( -noise, noise );
+					vec.y += look_frand( -noise, noise );
 
 					p.m_active    = true;
 					p.m_pos       = location;

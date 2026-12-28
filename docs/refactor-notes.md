@@ -109,7 +109,13 @@ The look and the bitmap font stay; gameplay stays identical (the replacements ar
     Memory taken a frame: `Render` 0.5 KB (15), transforms 7 KB (13). Renderers on screen 146 on average (94): worth
     watching on the Odin, where each draw costs more.
 - [ ] **After stage 7 (James, 2026-12-27):** replace the redraw-every-frame passes with renderers that are set up once
-  and change only when something changes. Plan written, not yet agreed: `docs/redraw-plan.md`.
+  and change only when something changes. Plan: `docs/redraw-plan.md` (started 2026-12-28).
+  - [ ] Step 1, the game out of the drawing (done in code, James's play-test to come). What `Render()` set and the game
+    reads (what is off the screen, the player's invulnerability, the laser wall's hum, a turret's wreck) is in
+    `Object.Settle()`, which `App.Settle_Objects` calls before the frame is drawn, in the order the passes reach the
+    objects; `Render()` only reads. What only the picture uses at random (engine, structure, jet, shot and explosion
+    flicker, smoke, wreck frames, hiscore colours) has its own stream, `look_rand()` / `look_frand()`, seeded with the
+    level's, so the steps after this cannot move the game's `rand()`. New play check record: `Logs/playcheck/s15`.
 
 - Stage 6 is done in code; its three parts still want James's play-test.
 

@@ -376,11 +376,66 @@ namespace Iridium
 		}
 
 		// --------------------------------------------------------------------------------------------------------------
+		// Every object's Settle (Object.Settle), in the order the drawing passes reach them: a part of an assembly
+		// follows the parts and systems it hangs from
+		void Settle_Objects()
+		{
+			Object o;
+			int    c;
+
+			// The ground objects
+			for( o = m_objects.m_first; o != null; o = o.m_next )
+			{
+				if( o.m_parent != null )
+				{
+					if( (o.m_parent.m_type == O_NME_Asm_Object) ||
+					    ((o.m_parent.m_type == O_NME_Silo) && (o.m_parent.m_parent != null)) )
+						continue;
+				}
+				else if( (o.m_type == O_NME_Path) || (o.m_type == O_NME_Path_Walker) || (o.m_type == O_NME_Laser_Wall) ||
+				         (o.m_type == O_NME_Asm) )
+				{
+					continue;
+				}
+
+				o.Settle();
+			}
+
+			// The assemblies, as many as are drawn
+			for( o = m_objects.m_first, c = 0; (o != null) && (c < MAX_ASSEMBLY); o = o.m_next )
+			{
+				if( o.m_type == O_NME_Asm )
+				{
+					c++;
+
+					if( o.m_gfx != null )
+						o.Settle();
+				}
+			}
+
+			// The air objects
+			for( o = m_objects.m_first; o != null; o = o.m_next )
+			{
+				if( o.m_parent != null )
+				{
+					if( o.m_parent.m_type != O_NME_Asm_Object )
+						o.Settle();
+				}
+				else if( (o.m_type == O_NME_Laser_Wall) || (o.m_type == O_NME_Mine) )
+				{
+					o.Settle();
+				}
+			}
+		}
+
+		// --------------------------------------------------------------------------------------------------------------
 		public void Render_Game( Game_Window window )
 		{
 			// Refactor Phase 5 step 2: what this draws is the game's picture, shown in a level by the world camera
 			Draw_Order.Game_Picture();
 			Draw_Order.Set_Stage( Draw_Order.Stage.Passes );
+
+			Settle_Objects();
 
 			Render_Background();
 
@@ -495,6 +550,7 @@ namespace Iridium
 			Setup_Level( index );
 
 			srand( 2103 );
+			look_srand( 2103 );
 
 			m_hisc_index = -1;
 			m_awarded    = 0;
@@ -533,6 +589,7 @@ namespace Iridium
 			}
 
 			srand( 2103 );
+			look_srand( 2103 );
 
 			m_hisc_index = -1;
 			m_awarded    = 0;
@@ -642,7 +699,7 @@ namespace Iridium
 		// ==========================================================================================================
 		public void Sparkle( ref RGBA colour )
 		{
-			switch( rand() % 7 )
+			switch( look_rand() % 7 )
 			{
 				case 0:    colour = new RGBA( 1.0f, 0.0f, 0.0f, 1.0f );    break;
 				case 1:    colour = new RGBA( 0.0f, 1.0f, 0.0f, 1.0f );    break;

@@ -127,7 +127,7 @@ namespace Iridium
 					Screen_Pictures.Add_Effect( m_gfx, m_frame, m_osp, m_size, m_rot, RGBA.WHITE, S_Centre );
 
 				// Glow Effect
-				float r = m_size.x + frand( m_size.x * 2.0f, m_size.x * 6.0f );
+				float r = m_size.x + look_frand( m_size.x * 2.0f, m_size.x * 6.0f );
 
 				if( world )
 					r *= LOOK_SIZE;

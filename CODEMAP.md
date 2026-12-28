@@ -27,7 +27,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 
 ## Gameplay (port)
 
-- **Base game object, animation**: `new/Game/Object.cs`: `Object`, `Anim`. A MonoBehaviour (comparing by reference); constructors are `On_Make()`, `Update( float )` is `Tick( float )` (4c); `Sync_Transform()` stands the GameObject in the game world (Phase 5, called by `Objects.Sync_Transforms` from `App.Update`). C++: `Object.cpp`
+- **Base game object, animation**: `new/Game/Object.cs`: `Object`, `Anim`. A MonoBehaviour (comparing by reference); constructors are `On_Make()`, `Update( float )` is `Tick( float )` (4c); `Sync_Transform()` stands the GameObject in the game world (Phase 5, called by `Objects.Sync_Transforms` from `App.Update`); `Settle()` is the game state that follows the updates and collisions (called by `App.Settle_Objects` before drawing), `Render()` only reads. C++: `Object.cpp`
 - **Player, orbs, outriggers**: `new/Player/Player.cs`: `Player`, `Orbs`, `OutRig`, `OutRiggers`; `Player` is the component on `Assets/Prefabs/Player.prefab` (4c). C++: `Player.cpp`
 - **Controls**: `new/Input/Controls.cs`: `Controls`. C++: `Controls.cpp`
 - **Weapons and shots**: `new/World/Zap.cs`: `Zap`, `Weapons`, `ZType`, `ZMode`. C++: `Zap.cpp`
@@ -76,7 +76,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 
 ## Maths (Phase 8e, kept as ported)
 
-- **Maths, CRT rand**: `new/Maths/MiscMath.cs`: `MiscMath`. JEng5: `Math/Misc Math.cpp`
+- **Maths, CRT rand**: `new/Maths/MiscMath.cs`: `MiscMath`. `rand()` is the game's; `look_rand()` is for what only the picture uses. JEng5: `Math/Misc Math.cpp`
 - **Vectors**: `new/Maths/Vector.cs`: `v2d`, `v3d`. JEng5: `Math/Vector.cpp`
 - **Bounds, planes**: `new/Maths/Bounds.cs`: `AABB`, `CPlane`. JEng5: `Math/Bounds.cpp`, `Math/Plane.cpp`
 - **Polygons**: `new/Maths/Poly.cs`: `Poly`. JEng5: `Math/Poly.cpp`

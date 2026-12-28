@@ -1570,6 +1570,19 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// The arrival and respawn invulnerability, and the size the drawing and the game go by
+		public override void Settle()
+		{
+			App app = App.app;
+
+			if( (m_health > 0.0f) && ((app.m_mode == C_Quit) || (app.m_mode == C_Active)) )
+			{
+				m_invulnerable = !m_invulnerable_t.Expired();
+				m_size.y       = -1;
+			}
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public override void Render()
 		{
 			// The flags App draws the player's sheets with
@@ -1608,14 +1621,8 @@ namespace Iridium
 					case C_Quit:
 					case C_Active:
 						// setup retro m_invulnerable_t flicker
-						if( m_invulnerable_t.Expired() )
+						if( m_invulnerable )
 						{
-							m_invulnerable = false;
-						}
-						else
-						{
-							m_invulnerable = true;
-
 							p = m_invulnerable_t.Percent_Remaining();
 							f = (int)(p / 0.01f);
 
@@ -1660,7 +1667,7 @@ namespace Iridium
 							p  = (float)Math.Abs(m_vec.x);
 							v  = (p < l) ? (p / l) : 1;
 							c  = (int)(uint)(4.0f * v);
-							c += rand()&1;
+							c += look_rand()&1;
 
 							v     = (v * 2.5f) + 1.0f;
 							sz.x *= v;
@@ -1694,8 +1701,6 @@ namespace Iridium
 							if( m_facing_left )
 								c += 36;
 						}
-
-						m_size.y = -1;
 
 						m_picture.Show( g, c, m_osp, m_size, 0.0f, clr, S_Centre, BATCH, m_scale );
 						break;

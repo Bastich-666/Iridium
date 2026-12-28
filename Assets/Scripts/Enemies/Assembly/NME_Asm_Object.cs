@@ -586,20 +586,27 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public override void Render()
+		// Hidden, or a bare part of an assembly that is out of action: neither it nor what is on it is drawn or settled
+		bool Part_Hidden()
+		{
+			if( m_hidden_by_obj != null )
+				return( true );
+
+			if( m_part.m_hide )
+				return( true );
+
+			return( (m_num_systems == 0) && ((m_assembly.m_mode == BLM_Disabled) || (m_assembly.m_mode == BLM_Destroyed)) );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Whether the part is on the screen and the cell for its damage, then what is on it
+		public override void Settle()
 		{
 			int   f;
 			float r;
 
-			if( m_hidden_by_obj != null )
+			if( Part_Hidden() )
 				return;
-
-			if( m_part.m_hide )
-				return;
-
-			if( m_num_systems == 0 )
-				if( (m_assembly.m_mode == BLM_Disabled) || (m_assembly.m_mode == BLM_Destroyed) )
-					return;
 
 			if( m_gfx != null )
 			{
@@ -624,6 +631,29 @@ namespace Iridium
 					if( m_assembly.m_dlvl_sz > 0 )
 						m_cell += (int)(m_dlvl * m_assembly.m_dlvl_sz);
 				}
+			}
+
+			for( f=0; f<m_num_systems; f++ )
+			{
+				m_systems[ f ].Settle();
+
+				if( m_systems[ f ].m_type == O_NME_Silo )
+					((NME_Silo)m_systems[ f ]).Settle_Children();
+			}
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		public override void Render()
+		{
+			int f;
+
+			if( Part_Hidden() )
+				return;
+
+			if( m_gfx != null )
+			{
+				if( m_clipped )
+					return;
 
 				if( NME_Asm.s_drawing )
 					m_assembly.m_picture.Show( m_gfx, m_cell, m_osp, m_size * m_scale, m_rot, m_colour, S_Centre,

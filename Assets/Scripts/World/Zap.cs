@@ -382,7 +382,7 @@ namespace Iridium
 			{
 				// Vary size of standard nme shots so they sparkle a little
 				case Z_Enemy:
-					sz.x *= frand( 0.9f, 1.1f );
+					sz.x *= look_frand( 0.9f, 1.1f );
 					break;
 
 				// Stretch out effect using 16 frames
@@ -410,11 +410,11 @@ namespace Iridium
 
 			if( (m_type == Z_Rocket) || (m_type == Z_Missile) )
 			{
-				r = m_size.x * frand(0.05f, 0.5f);
+				r = m_size.x * look_frand(0.05f, 0.5f);
 
 				Show( s, 0, new v2d(r*2.0f,r), -m_rot, new RGBA(1,0.5f,0,1), S_Right|S_Centre, GLOW );
 
-				r = m_size.x * frand(0.5f, 1.0f);
+				r = m_size.x * look_frand(0.5f, 1.0f);
 
 				Show( s, 0, new v2d(r*2.0f,r), -m_rot, new RGBA(1,0.5f,0,1), S_Right|S_Centre, GLOW );
 			}
@@ -461,7 +461,7 @@ namespace Iridium
 				if( d >= 0.2f )
 				{
 					t  = d * 0.2f;
-					r  = frand( 0.5f, 1.0f) * t;
+					r  = look_frand( 0.5f, 1.0f) * t;
 
 					Show( s, 0, new v2d(r*xm, r), -m_rot, clr, cmode, GLOW );
 				}

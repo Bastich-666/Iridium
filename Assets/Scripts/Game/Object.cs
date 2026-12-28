@@ -271,6 +271,14 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// The object's game state that follows the frame's updates and collisions, and that the radar, the smoke and
+		// the next updates read: what counts as off the screen, the invulnerability. App.Settle_Objects calls it
+		// before the frame is drawn; Render only reads
+		public virtual void Settle()
+		{
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public virtual void Remove( Object nme )
 		{
 		}

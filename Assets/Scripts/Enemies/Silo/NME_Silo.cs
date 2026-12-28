@@ -607,38 +607,11 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		// The cell the silo is at (Update_Look shows it)
-		public override void Render()
+		// The silo's height follows its picture once it has been on the screen (Update_Look shows it)
+		public override void Settle()
 		{
-			// Clipped
-			if( m_clipped )
-				return;
-
-			uint   nc;
-
-			nc  = (uint)(m_gfx.Get_Num_Cells() - 5);
-
-			switch( m_silo_mode )
-			{
-				case SM_Open:
-					m_cell = (int)(uint)(m_timer.Percent_Elapsed() * (float)nc);
-					break;
-
-				case SM_Wait:
-					m_cell = (int)(nc-1);
-					break;
-
-				case SM_Close:
-					m_cell = (int)(uint)(m_timer.Percent_Remaining() * (float)nc);
-					break;
-
-				case SM_Regenerate:
-				case SM_Idle:
-					m_cell = 0;
-					break;
-			}
-
-			m_size.y = -1;
+			if( !m_clipped )
+				m_size.y = -1;
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -647,6 +620,14 @@ namespace Iridium
 			for( uint i=0; i<MAX_SDendancies; i++ )
 				if( m_children[i] != null )
 					m_children[i].Render();
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		public void Settle_Children()
+		{
+			for( uint i=0; i<MAX_SDendancies; i++ )
+				if( m_children[i] != null )
+					m_children[i].Settle();
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

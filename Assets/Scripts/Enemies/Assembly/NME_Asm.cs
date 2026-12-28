@@ -1625,6 +1625,19 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		public override void Settle()
+		{
+			if( m_clipped || (m_delayed_by != null) )
+				return;
+
+			for( uint i=0; i<m_size; i++ )
+			{
+				if( m_flat_list[ i ] != null )
+					m_flat_list[ i ].Settle();
+			}
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public override void Render()
 		{
 			if( m_clipped )

@@ -670,8 +670,8 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		// The cell and sheet the turret is at (Update_Look shows them)
-		public override void Render()
+		// A wreck's cell and sheet, and an animated turret's size (Update_Look shows the turret)
+		public override void Settle()
 		{
 			App app = App.app;
 
@@ -701,25 +701,19 @@ namespace Iridium
 						r  = Wrap_Angle( (m_rot + m_aim) - (br + m_irot) );
 						n  = m_gfx.Get_Num_Cells() - 5;
 
-						if( m_health > 0.0f )
+						// A wreck picks its frame once (a live turret's frame is worked out as it is shown)
+						if( (m_health <= 0.0f) && (m_cell <= n) )
 						{
-							m_cell = n - (int)((Wrap_Angle(r-D90) / D360 ) * (float)n);
-						}
-						else
-						{
-							if( m_cell <= n )
-							{
-								m_cell = n + 1 + (rand() % 4);
+							m_cell = n + 1 + (look_rand() % 4);
 
-								n = (int)m_sub_type.m_spr_index;
+							n = (int)m_sub_type.m_spr_index;
 
-								if( Ground_Based() )
-									n += (int)GFX_NME_Turret_Single;
-								else
-									n += (int)GFX_NME_Turret_Single_b;
+							if( Ground_Based() )
+								n += (int)GFX_NME_Turret_Single;
+							else
+								n += (int)GFX_NME_Turret_Single_b;
 
-								m_gfx = app.m_gfx[ n ];
-							}
+							m_gfx = app.m_gfx[ n ];
 						}
 						break;
 

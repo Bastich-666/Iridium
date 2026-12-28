@@ -157,6 +157,33 @@ namespace Iridium
 			return( (int)((s_holdrand >> 16) & 0x7fff) );
 		}
 
+		// ----------------------------------------------------------------------------------------------------------
+		// The same generator with a state of its own, for what only the picture uses (flicker, sparkle, smoke), so
+		// that the drawing can be rearranged without moving what the game's rand() gives next
+		static uint s_lookrand = 1;
+
+		public static void look_srand( uint seed )
+		{
+			s_lookrand = seed;
+		}
+
+		public static int look_rand()
+		{
+			s_lookrand = (s_lookrand * 214013u) + 2531011u;
+
+			return( (int)((s_lookrand >> 16) & 0x7fff) );
+		}
+
+		public static float look_frand()
+		{
+			return( (float)(look_rand() % 16284) / 16284.0f );
+		}
+
+		public static float look_frand( float min, float max )
+		{
+			return( (look_frand() * (max - min)) + min );
+		}
+
 		public const int RAND_MAX = 0x7fff;
 
 		// ----------------------------------------------------------------------------------------------------------

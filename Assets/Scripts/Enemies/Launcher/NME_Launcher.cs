@@ -372,8 +372,8 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		// Whether the launcher is on the screen (Update_Look shows it)
-		public override void Render()
+		// Whether the launcher itself is on the screen, once its detection range has had its say
+		public override void Settle()
 		{
 			App app = App.app;
 

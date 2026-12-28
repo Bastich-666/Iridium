@@ -110,6 +110,13 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		public override void Settle()
+		{
+			if( !m_clipped && Clipped() )
+				m_clipped = true;
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public override void Render()
 		{
 			App app = App.app;
@@ -118,21 +125,12 @@ namespace Iridium
 			if( m_clipped )
 				return;
 
-			// Clipped by any parent?
-			if( Clipped() )
-			{
-				m_clipped = true;
-				return;
-			}
-
 			if( m_gfx != null )
 			{
 				float s = app.m_level.m_bottom_offset + m_scale;
+				uint  c = (uint)(app.m_game_timer.Elapsed_Seconds() * 20.0f);
 
-				m_picture.Show( m_gfx, m_cell, m_osp, m_size * s, m_rot, m_colour, S_Centre, S_Addition|S_Filter|S_Clamp, m_scale );
-
-				uint c = (uint)(app.m_game_timer.Elapsed_Seconds() * 20.0f);
-				m_cell = (int)(c & 7);
+				m_picture.Show( m_gfx, (int)(c & 7), m_osp, m_size * s, m_rot, m_colour, S_Centre, S_Addition|S_Filter|S_Clamp, m_scale );
 			}
 		}
 

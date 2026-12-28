@@ -1,6 +1,6 @@
 # Ending the redraw-every-frame passes
 
-Plan written 2026-12-27, asked for by James. **Not agreed yet: no code has changed for it.**
+Plan written 2026-12-27, asked for by James. Started 2026-12-28: step 1 is done in code (see below).
 
 ## Where things stand
 
@@ -33,6 +33,12 @@ The exact run of random numbers does not need to be kept (James, 2026-12-27: mos
 splines or stay put, and the seed never mattered). So these can simply move into each object's update, in any order. The
 one cost: the play check cannot compare across that move, because every random number after it differs. So it is done
 once, first, and a new record is taken.
+
+**As built (step 1):** two changes from the wording above. The state did not move into the updates: much of it has to
+follow the collisions, so it is `Object.Settle()`, called by `App.Settle_Objects` before the frame is drawn. It was more
+than the table lists: what counts as off the screen for most families, and the player's invulnerability. The random
+picks that only affect the picture did not move either; they have their own stream (`look_rand()`), so where they are
+called from no longer matters to the game.
 
 ## Steps (one commit each, the game working after each)
 

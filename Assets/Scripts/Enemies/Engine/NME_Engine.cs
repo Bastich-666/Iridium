@@ -208,7 +208,7 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public override void Render()
+		public override void Settle()
 		{
 			// Clipped
 			if( m_clipped )
@@ -221,20 +221,26 @@ namespace Iridium
 				return;
 			}
 
+			// Off screen
+			if( (m_gfx != null) && (m_efficiency > 0.0f) )
+				m_clipped = App.Clip_Screen( m_osp, new v2d(m_size.x, m_size.x) );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		public override void Render()
+		{
+			// Clipped
+			if( m_clipped )
+				return;
+
 			if( (m_gfx != null) && (m_efficiency > 0.0f) )
 			{
-				// Off screen
-				m_clipped = App.Clip_Screen( m_osp, new v2d(m_size.x, m_size.x) );
-
-				if( m_clipped )
-					return;
-
 				// Render
 				float v, s;
 				v2d   p, o;
 
 				p = m_osp;
-				s = frand( 0.9f, 1.1f ) * m_efficiency;
+				s = look_frand( 0.9f, 1.1f ) * m_efficiency;
 
 				v = (m_size.x - (s * m_size.x)) * 0.5f;
 				o = new v2d( v, 0.0f );

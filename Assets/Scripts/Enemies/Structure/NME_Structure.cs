@@ -406,7 +406,7 @@ namespace Iridium
 						if( nf == 1 )
 							e -= 1;
 						else
-							e -= (rand() % nf);
+							e -= (look_rand() % nf);
 
 						clr = new RGBA(1,1,1,t);
 						m_picture.Show( m_gfx, e, m_osp, m_size, m_rot, clr, S_Centre, S_Alpha|S_Filter|S_Clamp, m_scale );

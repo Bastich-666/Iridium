@@ -16,7 +16,7 @@ namespace Iridium
 		}
 #endif
 
-		// Previews (NME_Engine.Setup / Render): NME Engine cell 0, the box's size, its handle the frame's right edge
+		// Previews (NME_Engine.Setup / Show): NME Engine cell 0, the box's size, its handle the frame's right edge
 		// (S_Right) at the end centring offset, turned by rot + 180 degrees, so it fills the box
 		public override bool Preview( out Preview_Frame f )
 		{

@@ -131,7 +131,7 @@ namespace Iridium
 		// --------------------------------------------------------------------------------------------------------------
 		public void Render_Get_Ready()
 		{
-			// Render game
+			// The game's picture
 			Render_Game( m_window );
 			Render_HUD();
 		}
@@ -160,8 +160,12 @@ namespace Iridium
 
 			p.x -= 0.06f;
 
-			// The entrance is the player's picture (and casts its shadow)
-			m_player.m_picture.Keep( spr, (int)c, p, s, 0.0f, RGBA.WHITE, S_Centre|S_Alpha, S_Alpha|S_Filter|S_Clear );
+			// Shown with the frame (Show_Entrance)
+			m_entrance_gfx   = spr;
+			m_entrance_cell  = (int)c;
+			m_entrance_pos   = p;
+			m_entrance_size  = s;
+			m_entrance_frame = Game_World.s_frame;
 
 			m_player.m_invulnerable_t.Set_Seconds( 2.0f );
 
@@ -175,90 +179,130 @@ namespace Iridium
 		}
 
 		// ==========================================================================================================
-		// All ground targets
-		public void Render_Ground_Objs()
+		// The game's picture, once the camera is in place (Objects.Sync_Transforms): the tile layers, the effects and
+		// every object set their renderers
+		public void Show_Game()
 		{
-			// Render Background
-			m_level.Render_Background();
-			m_level.Render_Middle_First();
+			Object  o;
+			NME_Asm a;
 
-			// Background Engine effects
-			Draw_Order.Set_Stage( Draw_Order.Stage.Flames );
+			// The assemblies take their places in the draw order first, as other things may draw among them
+			Order_Assemblies();
 
-			Object o = m_objects.m_first;
+			m_level.Show_Background();
+			m_level.Show_Middle_First();
+			m_level.Show_Middle_Remaining();
+			m_level.Show_Foreground();
 
-			while( o != null )
+			// (in Effect_Set's order, which decides which of two effects' pictures at one place is over)
+			m_background.Show();
+			m_weapons.Show();
+			m_shields.Show();
+			m_shockwaves.Show();
+			m_awards.Show();
+			m_explosions.Show();
+			m_smoke.Show();
+			Effect_Charge.Show();
+
+			Show_Entrance();
+
+			// Each object wherever it is seen: what is both on the ground and in the air keeps a picture for each, as the
+			// original drew it twice
+			for( o = m_objects.m_first; o != null; o = o.m_next )
 			{
-				if( o.m_parent == null )
+				if( o.m_type == O_NME_Asm )
 				{
-					if( o.m_type == O_NME_Engine )
-						o.Render();
+					a = (NME_Asm)o;
 
-					if( o.m_type == O_NME_Pusher )
-						o.Render();
-				}
-
-				o = o.m_next;
-			}
-
-			Draw_Order.Set_Stage( Draw_Order.Stage.Passes );
-
-			// Render the middle layers
-			m_level.Render_Middle_Remaining();
-
-			// Buffer all ground objects
-			bool pass;
-
-			o = m_objects.m_first;
-
-			while( o != null )
-			{
-				pass = true;
-
-				if( o.m_parent != null )
-				{
-					switch( o.m_parent.m_type )
+					if( a.m_block >= 0 )
 					{
-						// Ground silo???
-						case O_NME_Silo:
-							// Double parent can only mean its on an assembly
-							if( o.m_parent.m_parent != null )
-							{
-								pass = false;
-							}
-							break;
-
-						// On an assembly
-						case O_NME_Asm_Object:
-							pass = false;
-							break;
+						a.m_picture.Drawn_On_Assembly( a.m_block );
+						a.Show_As( Draw_Order.View.Assembly );		// its parts, and what is mounted on them
 					}
-				}
-				else
-				{
-					switch( o.m_type )
-					{
-						case O_NME_Path:
-						case O_NME_Path_Walker:
-						case O_NME_Laser_Wall:
-						case O_NME_Asm:
-							pass = false;
-							break;
-					}
+
+					continue;
 				}
 
-				if( pass )
-				{
-					o.Render();
-				}
+				if( Shows_Flames( o ) )
+					o.Show_As( Draw_Order.View.Flames );
 
-				o = o.m_next;
+				if( Shows_On_Ground( o ) )
+					o.Show_As( Draw_Order.View.Ground );
+
+				if( Shows_In_Air( o ) )
+					o.Show_As( Draw_Order.View.Air );
 			}
-
 		}
 
 		// --------------------------------------------------------------------------------------------------------------
-		// qsort_asm_objs_zlist
+		// Where an object is seen. What is mounted on an assembly is shown by the assembly
+		static bool Shows_Flames( Object o )
+		{
+			return( (o.m_parent == null) && ((o.m_type == O_NME_Engine) || (o.m_type == O_NME_Pusher)) );
+		}
+
+		static bool Shows_On_Ground( Object o )
+		{
+			if( o.m_parent != null )
+			{
+				// (a silo with a parent of its own can only be on an assembly)
+				if( o.m_parent.m_type == O_NME_Silo )
+					return( o.m_parent.m_parent == null );
+
+				return( o.m_parent.m_type != O_NME_Asm_Object );
+			}
+
+			return( (o.m_type != O_NME_Path) && (o.m_type != O_NME_Path_Walker) && (o.m_type != O_NME_Laser_Wall) );
+		}
+
+		static bool Shows_In_Air( Object o )
+		{
+			if( o.m_parent != null )
+				return( o.m_parent.m_type != O_NME_Asm_Object );
+
+			return( (o.m_type == O_NME_Laser_Wall) || (o.m_type == O_NME_Mine) );
+		}
+
+		// --------------------------------------------------------------------------------------------------------------
+		// The assemblies, the one nearest the ground first: each takes its places in the draw order
+		const int MAX_ASSEMBLY = 64;
+
+		readonly NME_Asm[] m_asm_order = new NME_Asm[ MAX_ASSEMBLY ];
+
+		void Order_Assemblies()
+		{
+			Object  o;
+			NME_Asm a;
+			int     i, c = 0;
+
+			for( o = m_objects.m_first; o != null; o = o.m_next )
+			{
+				if( o.m_type != O_NME_Asm )
+					continue;
+
+				a         = (NME_Asm)o;
+				a.m_block = -1;
+
+				if( c < MAX_ASSEMBLY )
+					m_asm_order[ c++ ] = a;
+			}
+
+			// NOTE: qsort is not a stable sort, Array.Sort (introsort) is not either, ties may order differently
+			Array.Sort( m_asm_order, 0, c, Comparer_Asm.s_instance );
+
+			for( i=0; i<c; i++ )
+			{
+				a = m_asm_order[ i ];
+
+				// A shadow while it flies, and engine flames under its parts while the engines run (or it falls)
+				if( a.m_gfx != null )
+					a.m_block = Draw_Order.Assembly( a.m_gfx, (int)a.m_size, a.m_crash > 0.0f,
+					                                 (a.m_crash > 0.0f) && (a.m_gravity_crash || (a.m_efficiency > 0.0f)) );
+			}
+
+			Array.Clear( m_asm_order, 0, c );
+		}
+
 		static int qsort_asm_objs_zlist( NME_Asm g1, NME_Asm g2 )
 		{
 			if( g1.m_crash < g2.m_crash )
@@ -270,54 +314,6 @@ namespace Iridium
 			return( 0 );
 		}
 
-		const int MAX_ASSEMBLY = 64;
-
-		public void Render_Assembly_Objs()
-		{
-			Object    o;
-			NME_Asm   a;
-			NME_Asm[] buf = new NME_Asm[ MAX_ASSEMBLY ];
-			int       i, c;
-
-			o = m_objects.m_first;
-			c = 0;
-
-			while( (o != null) && (c<MAX_ASSEMBLY) )
-			{
-				if( o.m_type == O_NME_Asm )
-				{
-					buf[ c++ ] = (NME_Asm)o;
-				}
-
-				o = o.m_next;
-			}
-
-			if( c == 0 )
-				return;
-
-			// NOTE: qsort is not a stable sort, Array.Sort (introsort) is not either, ties may order differently
-			Array.Sort( buf, 0, c, Comparer_Asm.s_instance );
-
-			for( i=0; i<c; i++ )
-			{
-				o = buf[ i ];
-
-				// Render base layer
-				a = (NME_Asm)o;
-
-				if( a.m_gfx != null )
-				{
-					// Its places in the draw order: a shadow while it flies, and engine flames under its parts while the
-					// engines run (or it falls)
-					Draw_Order.Assembly( a.m_gfx, (int)a.m_size, a.m_crash > 0.0f,
-					                     (a.m_crash > 0.0f) && (a.m_gravity_crash || (a.m_efficiency > 0.0f)) );
-
-					// The parts' bodies show in the assembly's picture (NME_Asm.Render)
-					a.Render();
-				}
-			}
-		}
-
 		class Comparer_Asm : System.Collections.Generic.IComparer<NME_Asm>
 		{
 			public static readonly Comparer_Asm s_instance = new Comparer_Asm();
@@ -326,57 +322,25 @@ namespace Iridium
 		}
 
 		// --------------------------------------------------------------------------------------------------------------
-		// All flying targets excluding assemblies as they need a special case becasue of sorting
-		public void Render_Air_Objs()
+		// The player's entrance, worked out in the update that runs it and shown with that frame
+		Sprite m_entrance_gfx;
+		int    m_entrance_cell;
+		v2d    m_entrance_pos, m_entrance_size;
+		int    m_entrance_frame = -1;
+
+		void Show_Entrance()
 		{
-			Draw_Order.Set_Stage( Draw_Order.Stage.Air );
+			if( m_entrance_frame != Game_World.s_frame )
+				return;
 
-			Object o;
-			bool   pass;
-
-			o = m_objects.m_first;
-
-			while( o != null )
-			{
-				if( o.m_parent != null )
-				{
-					pass = true;
-
-					if( o.m_parent.m_type == O_NME_Asm_Object )
-						pass = false;
-				}
-				else
-				{
-					pass = false;
-
-					switch( o.m_type )
-					{
-						case O_NME_Laser_Wall:
-						case O_NME_Mine:
-							pass = true;
-							break;
-					}
-				}
-
-				if( pass )
-				{
-					o.Render();
-				}
-
-				o = o.m_next;
-			}
-
-			m_level.Render_Foreground();
-		}
-
-		// ==========================================================================================================
-		public void Render_Background()
-		{
-			m_background.Render();
+			// The entrance is the player's picture (and casts its shadow)
+			m_player.m_picture.m_view = Draw_Order.View.Own;
+			m_player.m_picture.Keep( m_entrance_gfx, m_entrance_cell, m_entrance_pos, m_entrance_size, 0.0f, RGBA.WHITE,
+			                         Anchor.Centre, Blend.Alpha );
 		}
 
 		// --------------------------------------------------------------------------------------------------------------
-		// Every object's Settle (Object.Settle), in the order the drawing passes reach them: a part of an assembly
+		// Every object's Settle (Object.Settle), in the order the original's drawing passes reached them: a part of an assembly
 		// follows the parts and systems it hangs from
 		void Settle_Objects()
 		{
@@ -431,28 +395,11 @@ namespace Iridium
 		// --------------------------------------------------------------------------------------------------------------
 		public void Render_Game( Game_Window window )
 		{
-			// Refactor Phase 5 step 2: what this draws is the game's picture, shown in a level by the world camera
+			// Refactor Phase 5 step 2: what this frame shows is the game's picture, seen in a level by the world camera.
+			// The renderers are set once the camera is in place (Show_Game)
 			Draw_Order.Game_Picture();
-			Draw_Order.Set_Stage( Draw_Order.Stage.Passes );
 
 			Settle_Objects();
-
-			Render_Background();
-
-			m_weapons.Render();
-			m_awards.Render();
-			m_explosions.Render();
-			m_smoke.Render();
-			m_shields.Render();
-			m_shockwaves.Render();
-			Effect_Charge.Render();
-
-			Render_Ground_Objs();
-			Render_Assembly_Objs();
-			Render_Air_Objs();
-
-			// What the objects show of their own after the passes (Objects.Sync_Transforms)
-			Draw_Order.Set_Stage( Draw_Order.Stage.After );
 
 			// Demo_Time_Limit game clock is not defined in the release build
 		}

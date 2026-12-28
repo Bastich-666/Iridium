@@ -133,6 +133,10 @@ namespace Iridium
 			{
 				Game_World.Update_Camera();
 
+				// The level, the effects and the objects where they are seen
+				if( Draw_Order.Game_Drawn )
+					App.app.Show_Game();
+
 				foreach( Object o in s_live )
 				{
 					// Gone with its scene (Unity's null test, not Object's)
@@ -141,12 +145,18 @@ namespace Iridium
 
 					o.Sync_Transform();
 
+					// From here on it is what the object shows of its own
+					if( !ReferenceEquals( o.m_picture, null ) )
+						o.m_picture.m_view = Draw_Order.View.Own;
+
+					o.Show_Flash();
+
 					// Far off the screen nothing is shown
 					if( !o.Off_Screen() )
 						o.Update_Look();
 
 					if( !ReferenceEquals( o.m_picture, null ) )
-						o.m_picture.Apply( o );
+						o.m_picture.End_Frame();
 				}
 			}
 

@@ -198,7 +198,7 @@ namespace Iridium
 			base.On_Make();
 
 			m_picture = GetComponent<Object_Picture>();
-			m_picture.Clear();
+			m_picture.Clear( this );
 
 			App app = App.app;
 
@@ -374,11 +374,9 @@ namespace Iridium
 
 			// Gun Glow Effect
 			// ORIGINAL BUG: ( 0.075f, 0.1f ) is a comma expression, so this is m_size.x + 0.1f
-			Sprite s = app.m_gfx[ GFX_Glow ];
 			float  r = m_size.x + ( 0.1f );
 
-			if( m_picture != null )
-				m_picture.Keep( s, 0, m_osp, new v2d(r,r), 0.0f, RGBA.RED, S_Centre, S_Addition|S_Filter|S_Clear );
+			Flash( r );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -753,7 +751,7 @@ namespace Iridium
 						else
 							c = (m_cell <= n) ? n + 1 : m_cell;
 
-						m_picture.Keep( m_gfx, c, m_osp, m_size, br + m_irot, m_colour, S_Centre, S_Alpha|S_Filter|S_Clear );
+						m_picture.Keep( m_gfx, c, m_osp, m_size, br + m_irot, m_colour, Anchor.Centre, Blend.Alpha );
 						break;
 
 					case TT_Up:
@@ -763,7 +761,7 @@ namespace Iridium
 						if( m_anims != null )
 						{
 							br = (m_parent != null) ? D180+m_rot : 0.0f;
-							m_picture.Keep( m_anims.m_gfx, m_anims.m_frame, m_osp, new v2d( m_size.x, -1.0f ), br, m_colour, S_Centre, S_Alpha|S_Filter|S_Clear );
+							m_picture.Keep( m_anims.m_gfx, m_anims.m_frame, m_osp, new v2d( m_size.x, -1.0f ), br, m_colour, Anchor.Centre, Blend.Alpha );
 						}
 						break;
 				}

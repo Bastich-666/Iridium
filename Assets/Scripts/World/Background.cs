@@ -36,7 +36,7 @@ namespace Iridium
 
 		// place: its place among the objects, later ones over earlier (their order in the draw order: so far back the
 		// depth cannot tell them apart)
-		public void Render( int place )
+		public void Show( int place )
 		{
 			App    app = App.app;
 			Sprite b;
@@ -53,8 +53,8 @@ namespace Iridium
 
 				if( !App.Clip_Screen( p, m_size ) )
 				{
-					Effect_Looks.Keep( Effect_Set.Background, b, (int)m_index, p, new v2d(m_size.x,-1), 0.0f, RGBA.WHITE, S_Centre,
-					                    S_Alpha|S_Filter|S_Clear, Background.Scale(), place );
+					Effect_Looks.Keep( Effect_Set.Background, b, (int)m_index, p, new v2d(m_size.x,-1), 0.0f, RGBA.WHITE, Anchor.Centre,
+					                    Blend.Alpha, Background.Scale(), place );
 				}
 			}
 		}
@@ -87,7 +87,7 @@ namespace Iridium
 			m_size   = size;
 		}
 
-		public void Render()
+		public void Show()
 		{
 			App    app = App.app;
 			Sprite b;
@@ -104,8 +104,8 @@ namespace Iridium
 
 				if( !App.Clip_Screen( p, m_size ) )
 				{
-					Effect_Looks.Keep( Effect_Set.Background, b, 0, p, new v2d(m_size.x,-1), 0.0f, m_colour, S_Centre,
-					                    S_Addition|S_Filter|S_Clear, Background.Scale() );
+					Effect_Looks.Keep( Effect_Set.Background, b, 0, p, new v2d(m_size.x,-1), 0.0f, m_colour, Anchor.Centre,
+					                    Blend.Add, Background.Scale() );
 				}
 			}
 		}
@@ -172,7 +172,7 @@ namespace Iridium
 			if( m_pos.y >= 1.0f )  m_pos.y -= 1.0f;
 		}
 
-		public void Render( int id )
+		public void Show( int id )
 		{
 			Effect_Looks.Stars( id, m_layer, m_stars, m_cell, STAR_SIZE, -m_pos );
 		}
@@ -344,9 +344,9 @@ namespace Iridium
 			return( Game_World.BACKGROUND_K - App.app.m_level.m_bottom_offset );
 		}
 
-		// In a level only (App.Render_Game): the nebula, blobs, background objects and star layers, shown by their
+		// In a level only (App.Show_Game): the nebula, blobs, background objects and star layers, shown by their
 		// renderers (Effect_Looks); Draw_Order places them
-		public void Render()
+		public void Show()
 		{
 			App        app  = App.app;
 			Level_Data ldat = app.m_level.m_current;
@@ -375,20 +375,20 @@ namespace Iridium
 
 				g.Set_Cell( 0, m_bkg_uv, new v2d(1,1) );
 
-				Effect_Looks.Keep_Scrolled( Effect_Set.Background, g, 0, new v2d(0.5f, 0.5f), new v2d(1.0f, 1.0f), 0.0f, RGBA.WHITE, S_Centre,
-				                       S_Alpha|S_Filter|S_Clear, Scale() );
+				Effect_Looks.Keep_Scrolled( Effect_Set.Background, g, 0, new v2d(0.5f, 0.5f), new v2d(1.0f, 1.0f), 0.0f, RGBA.WHITE, Anchor.Centre,
+				                       Blend.Alpha, Scale() );
 			}
 
 			// Colour addition nebula effect
 			for( i=0; i<Blob.MAX_BLOBS; i++ )
 			{
-				m_blobs[ i ].Render();
+				m_blobs[ i ].Show();
 			}
 
 			// Objects
 			for( i=0; i<BKG_Objects.MAX_Objects; i++ )
 			{
-				m_objects[ i ].Render( i );
+				m_objects[ i ].Show( i );
 			}
 
 			// Stars
@@ -396,7 +396,7 @@ namespace Iridium
 			{
 				for( i=0; i<Star_Layer.Max_SLayers; i++ )
 				{
-					m_layer[ i ].Render( i );
+					m_layer[ i ].Show( i );
 				}
 			}
 		}

@@ -705,24 +705,24 @@ namespace Iridium
 			return( m_current.m_tasks.Exit_Level( pos ) );
 		}
 
-		public void Render_Background()
+		public void Show_Background()
 		{
-			m_tiles.Render_Background();
+			m_tiles.Show_Background();
 		}
 
-		public void Render_Middle_First()
+		public void Show_Middle_First()
 		{
-			m_tiles.Render_Middle_First();
+			m_tiles.Show_Middle_First();
 		}
 
-		public void Render_Middle_Remaining()
+		public void Show_Middle_Remaining()
 		{
-			m_tiles.Render_Middle_Remaining();
+			m_tiles.Show_Middle_Remaining();
 		}
 
-		public void Render_Foreground()
+		public void Show_Foreground()
 		{
-			m_tiles.Render_Foreground();
+			m_tiles.Show_Foreground();
 		}
 
 		public v2d Get_Checkpoint( uint index )

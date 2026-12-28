@@ -83,7 +83,7 @@ namespace Iridium.EditorTools
 					Frame( app );
 				app.m_controls.m_overload_charging = true;
 				app.m_controls.m_overload_value    = 1.0f;
-				Effect_Charge.Render();		// shown here: the frame's controls let the charge go
+				Effect_Charge.Show();		// shown here: the frame's controls let the charge go
 				app.m_pause = true;			// drawn without moving on
 				Frame( app );
 				Capture( "charge_full" );

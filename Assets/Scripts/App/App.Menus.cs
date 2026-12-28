@@ -1141,7 +1141,7 @@ namespace Iridium
 			// The logo, 0.8 of the screen wide at 1.35 times
 			Screen_Pictures.Distortion wobble = new Screen_Pictures.Distortion { size = m_logo_sz, v1 = m_logo_v1, v2 = m_logo_v2, v3 = m_logo_v3, time = t };
 
-			Screen_Pictures.Logo.Show( m_gfx[ GFX_Title ], m_logo_pos, new v2d(0.8f * 1.35f, -1.0f), clr, S_Centre|S_Clamp, wobble );
+			Screen_Pictures.Logo.Show( m_gfx[ GFX_Title ], m_logo_pos, new v2d(0.8f * 1.35f, -1.0f), clr, Anchor.Centre, Blend.Alpha_Clamp, wobble );
 
 			// version info
 			UI_Quads text = Show_View( ref m_version_view ).Next_Quads();

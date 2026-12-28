@@ -1,8 +1,8 @@
 # Ending the redraw-every-frame passes
 
-Plan written 2026-12-27, asked for by James. Started 2026-12-28: steps 1 to 7 are done in code (see below).
+Plan written 2026-12-27, asked for by James. Started 2026-12-28: steps 1 to 8 are done in code (see below).
 
-## Where things stand
+## Where things stood when this was written
 
 Stage 7 left Unity doing all the drawing: SpriteRenderers, sorting layers, scene cameras and Unity textures. What is
 still the old engine's way of working:
@@ -69,6 +69,15 @@ one sheet could change places, which shows on smoke). The stars were already sti
 `Iridium > Setup Scene`): video, shop, level intro (background, map, highlights, top, bottom), title logo, name entry
 background and fireworks. Each has its own place in the draw order, is shown by the screen that wants it, writes only
 what changed and is switched off when not shown. The highlights and fireworks copy the first one as more are wanted.
+
+**As built (step 8):** the `Render` passes are gone. `App.Show_Game` walks the game's list once, after the camera is in
+place: the tile layers, the effects, then each object in every view it is seen in (`Object.Show_As`: ground, the
+first showing of ground engine flames, air; an assembly shows its parts and what is mounted on them). The view goes
+down with the call and is kept by the picture (`Object_Picture.m_view`), so `Draw_Order` has no stage of its own.
+`Keep` writes its renderer there and then, with no list; `End_Frame` switches off what was not kept. World and front
+end pictures take `Anchor` and `Blend` in place of the `S_` flags; the UI's text and images still use their `S_`
+alignment flags. A shot's firing flash is held on the object for its frame (`Object.Flash`), and the player's
+entrance picture on `App`.
 
 ## Steps (one commit each, the game working after each)
 

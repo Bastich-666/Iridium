@@ -80,7 +80,7 @@ namespace Iridium
 			base.On_Make();
 
 			m_picture = GetComponent<Object_Picture>();
-			m_picture.Clear();
+			m_picture.Clear( this );
 
 			m_type            = O_NME_Silo;
 
@@ -615,21 +615,21 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public virtual void Render_Children()
+		public virtual void Show_Children( Draw_Order.View view )
 		{
 			for( uint i=0; i<MAX_SDendancies; i++ )
 				if( m_children[i] != null )
-					m_children[i].Render();
+					m_children[i].Show_As( view );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		// For a silo on an assembly: what it holds is on that assembly too
-		public void Mark_Children()
+		public void Mark_Children( int block )
 		{
 			for( uint i=0; i<MAX_SDendancies; i++ )
 			{
 				if( (m_children[i] != null) && !ReferenceEquals( m_children[i].m_picture, null ) )
-					m_children[i].m_picture.Drawn_On_Assembly();
+					m_children[i].m_picture.Drawn_On_Assembly( block );
 			}
 		}
 
@@ -663,7 +663,7 @@ namespace Iridium
 				Sprite spr = (m_silo_mode == SM_Wait) ? m_gfx : m_pre;
 
 				if( spr != null )
-					m_picture.Keep( spr, c, m_osp, new v2d( m_size.x, -1.0f ) * s, m_rot+m_irot, m_colour, S_Centre, S_Alpha|S_Filter|S_Clear );
+					m_picture.Keep( spr, c, m_osp, new v2d( m_size.x, -1.0f ) * s, m_rot+m_irot, m_colour, Anchor.Centre, Blend.Alpha );
 			}
 		}
 

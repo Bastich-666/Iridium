@@ -3,7 +3,7 @@
 // It was App's m_active with Update_Objects, Find_Object, Add_Object and Clear_Objects (C++ App.cpp).
 //
 // The list is the C++ one: a linked list through Object.m_next in the order the objects joined it, the player
-// first (Set_Player). The draw passes walk it from m_first. Since Phase 5 step 5 the objects in it update
+// first (Set_Player). App.Show_Game walks it from m_first. Since Phase 5 step 5 the objects in it update
 // themselves (Object.Update), and Finish_Frame steps any that have not (those that joined during the frame, and
 // all of them in the editor checks, where Unity calls no Update). An object flagged m_remove leaves the list on
 // its step (Unlink) and is given back after the objects have run (Release_Removed). Tick walks the whole list at

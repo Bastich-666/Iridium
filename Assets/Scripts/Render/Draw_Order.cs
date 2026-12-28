@@ -8,8 +8,8 @@
 // draw one after another (the one nearest the ground first), each with its own shadow, engine flames, parts and
 // everything mounted on it, so those places depend on the frame's assemblies (Assembly).
 //
-// Where a picture draws can depend on when it was shown (Now): a sheet with places on the ground, on an assembly
-// and in the air (the mines) goes by which of those the object was being drawn for.
+// Where a picture draws can depend on what it is being shown as (Moment): a sheet with places on the ground, on an
+// assembly and in the air (the mines) goes by which of those the object is being shown as.
 // --------------------------------------------------------------------------------------------------------------
 
 using System.Collections.Generic;
@@ -177,26 +177,24 @@ namespace Iridium
 		static int                  s_next_block;
 		static int                  s_mounted_count;
 
-		// What App is drawing as a picture is shown
-		public enum Stage
+		// What a picture is being shown as (Object_Picture.m_view, App.Show_Game)
+		public enum View
 		{
-			Passes,		// the effects, the ground pass, and what the objects show as they update
-			Flames,		// the ground engine flames, shown once before the objects
+			Ground,		// the effects, and what is seen on the ground (a picture starts so)
+			Flames,		// the first of a ground engine's two showings of its flames
 			Assembly,	// an assembly's parts and what is mounted on it
-			Air,		// the air pass
-			After,		// after the passes (the objects' own looks, Update_Look)
+			Air,		// what is seen in the air
+			Own,		// what the objects show of their own (Update_Look)
 		}
 
 		public struct Moment
 		{
-			public Stage stage;
-			public int   assembly;
-			public int   mounted_on;	// shown after the passes by what is on an assembly: which, counted from 1 (0: none)
+			public View view;
+			public int  assembly;	// View.Assembly: which of the frame's, as Assembly returned it
+			public int   mounted_on;	// shown of its own by what is on an assembly: which, counted from 1 (0: none)
 		}
 
-		public static Moment Now { get; private set; }
-
-		// App.Render_Game ran this frame: without it no object or effect picture draws
+		// App.Render_Game ran this frame (a level's picture is wanted): without it no object or effect picture draws
 		public static bool Game_Drawn { get; private set; }
 
 		public static void Begin_Frame()
@@ -205,7 +203,6 @@ namespace Iridium
 
 			s_next_block = 0;
 			Game_Drawn   = false;
-			Now          = new Moment { stage = Stage.Passes };
 		}
 
 		public static void Game_Picture()
@@ -213,13 +210,9 @@ namespace Iridium
 			Game_Drawn = true;
 		}
 
-		public static void Set_Stage( Stage stage )
-		{
-			Now = new Moment { stage = stage };
-		}
-
-		// The next assembly of the frame: its sheet, its parts, and whether it casts a shadow and shows engine flames
-		public static void Assembly( Sprite gfx, int parts, bool shadow, bool engine )
+		// The next assembly of the frame: its sheet, its parts, and whether it casts a shadow and shows engine flames.
+		// Returns its number, for Object_Picture.Drawn_On_Assembly
+		public static int Assembly( Sprite gfx, int parts, bool shadow, bool engine )
 		{
 			Build();
 
@@ -228,7 +221,8 @@ namespace Iridium
 			s_blocks.Add( new Block { gfx = gfx, first = s_next_block, parts = parts, shadow = shadow, engine = engine } );
 
 			s_next_block += BLOCK_PARTS + parts + (s_mounted_count * SPAN);
-			Now           = new Moment { stage = Stage.Assembly, assembly = s_blocks.Count - 1 };
+
+			return( s_blocks.Count - 1 );
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
@@ -412,7 +406,7 @@ namespace Iridium
 			Place        place;
 			int          found;
 
-			if( when.stage == Stage.Assembly )
+			if( when.view == View.Assembly )
 			{
 				// The assembly's own parts, with their shadow
 				if( (when.assembly < s_blocks.Count) && (sheet == s_blocks[ when.assembly ].gfx) )
@@ -444,7 +438,7 @@ namespace Iridium
 				return( p.has_ground );
 			}
 
-			if( (when.stage == Stage.After) || (when.stage == Stage.Air) )
+			if( (when.view == View.Own) || (when.view == View.Air) )
 			{
 				// What is mounted: on its own assembly. Anything else: on the top one
 				int from = (when.mounted_on > 0) ? when.mounted_on - 1 : int.MaxValue;

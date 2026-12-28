@@ -107,7 +107,7 @@ namespace Iridium
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
-		// Previews (NME_Silo.Init_* / Launch / Render): the closed lid (NME Silo_b cell 0, centred in the box, the
+		// Previews (NME_Silo.Init_* / Launch / Show): the closed lid (NME Silo_b cell 0, centred in the box, the
 		// "Tile centring"), sized as the silo sizes itself from its child (the child's type size, x1.5 for turrets
 		// and mines, x2.5 for launchers and rockets); with no child, twice the box as Init_* sets it. The child's
 		// frame is drawn over it.

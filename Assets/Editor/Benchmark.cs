@@ -16,7 +16,7 @@
 // them with each other, not with a frame budget.
 //
 //   update   App.Update and Late_Update (the game)
-//   draw     App.Render (the sprite frames, the render backend and the object looks)
+//   draw     App.Render (the menus and HUD), then the sync below (the renderers)
 //   sync     the objects' transforms
 //   cameras  the cameras' culling and draw submission
 //   gpu      waiting for the GPU to finish the frame (a one pixel read back)
@@ -670,6 +670,9 @@ namespace Iridium.EditorTools
 
 				w.Restart();
 
+				if( Draw_Order.Game_Drawn )
+					App.app.Show_Game();
+
 				foreach( Object o in Objects.Live() )
 				{
 					if( (UnityEngine.Object)o == null )
@@ -677,11 +680,16 @@ namespace Iridium.EditorTools
 
 					long t0 = Stopwatch.GetTimestamp();
 
+					if( !ReferenceEquals( o.m_picture, null ) )
+						o.m_picture.m_view = Draw_Order.View.Own;
+
+					o.Show_Flash();
+
 					if( !o.Off_Screen() )
 						o.Update_Look();
 
 					if( !ReferenceEquals( o.m_picture, null ) )
-						o.m_picture.Apply( o );
+						o.m_picture.End_Frame();
 
 					Type kind = o.GetType();
 

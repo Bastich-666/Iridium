@@ -4,7 +4,7 @@
 // changed, and is switched off at the end of a frame that did not show it.
 //
 // Placement is as for a sprite frame: screen coordinates 0..1 from the top left, pos the point of the picture the
-// S_ flags name, a negative height taking it from the cell's shape, angles turning about that point in pixels.
+// Anchor names, a negative height taking it from the cell's shape, angles turning about that point in pixels.
 // --------------------------------------------------------------------------------------------------------------
 
 using System;
@@ -56,23 +56,23 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		// A cell of a sheet (clamped to those it has). flags: S_Addition adds it, S_Clamp clamps the texture
-		public void Show( Sprite gfx, int cell, v2d pos, v2d size, float angle, RGBA colour, uint flags )
+		// A cell of a sheet (clamped to those it has)
+		public void Show( Sprite gfx, int cell, v2d pos, v2d size, float angle, RGBA colour, Anchor anchor, Blend blend = Blend.Alpha )
 		{
-			Show_Cell( gfx, cell, pos, size, angle, colour, flags, false, default );
+			Show_Cell( gfx, cell, pos, size, angle, colour, anchor, blend, false, default );
 		}
 
 		// The first cell of a sheet, wobbling
-		public void Show( Sprite gfx, v2d pos, v2d size, RGBA colour, uint flags, Screen_Pictures.Distortion wobble )
+		public void Show( Sprite gfx, v2d pos, v2d size, RGBA colour, Anchor anchor, Blend blend, Screen_Pictures.Distortion wobble )
 		{
-			Show_Cell( gfx, 0, pos, size, 0.0f, colour, flags, true, wobble );
+			Show_Cell( gfx, 0, pos, size, 0.0f, colour, anchor, blend, true, wobble );
 		}
 
 		// All of a texture (a video frame)
-		public void Show( UnityEngine.Texture texture, v2d pos, v2d size, uint flags )
+		public void Show( UnityEngine.Texture texture, v2d pos, v2d size, Anchor anchor, Blend blend )
 		{
 			if( texture != null )
-				Put( texture, new Vector4( 0, 0, 1, 1 ), pos, size, 0.0f, RGBA.WHITE, flags, false, default );
+				Put( texture, new Vector4( 0, 0, 1, 1 ), pos, size, 0.0f, RGBA.WHITE, anchor, blend, false, default );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -93,7 +93,7 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		void Show_Cell( Sprite gfx, int cell, v2d pos, v2d size, float angle, RGBA colour, uint flags, bool wobbles,
+		void Show_Cell( Sprite gfx, int cell, v2d pos, v2d size, float angle, RGBA colour, Anchor anchor, Blend blend, bool wobbles,
 		                Screen_Pictures.Distortion wobble )
 		{
 			if( gfx == null )
@@ -114,13 +114,13 @@ namespace Iridium
 
 			Vector4 uv = new Vector4( c.pos.x, c.pos.y, c.size.x, c.size.y );
 
-			if( c.mirror_u || ((flags & S_Mirror_X) != 0) )   { uv.x += uv.z; uv.z = -uv.z; }
-			if( c.mirror_v || ((flags & S_Mirror_Y) != 0) )   { uv.y += uv.w; uv.w = -uv.w; }
+			if( c.mirror_u || ((anchor & Anchor.Mirror_X) != 0) )   { uv.x += uv.z; uv.z = -uv.z; }
+			if( c.mirror_v || ((anchor & Anchor.Mirror_Y) != 0) )   { uv.y += uv.w; uv.w = -uv.w; }
 
-			Put( texture, uv, pos, size, angle, colour, flags, wobbles, wobble );
+			Put( texture, uv, pos, size, angle, colour, anchor, blend, wobbles, wobble );
 		}
 
-		void Put( UnityEngine.Texture texture, Vector4 uv, v2d pos, v2d size, float angle, RGBA colour, uint flags, bool wobbles,
+		void Put( UnityEngine.Texture texture, Vector4 uv, v2d pos, v2d size, float angle, RGBA colour, Anchor anchor, Blend blend, bool wobbles,
 		          Screen_Pictures.Distortion wobble )
 		{
 			GameData data = GameData.Get();
@@ -130,13 +130,13 @@ namespace Iridium
 			float width  = size.x * screen.x;
 			float height = size.y * screen.y;
 
-			// The picture's middle from the point the flags put at pos, turned with it
+			// The picture's middle from the point the anchor puts at pos, turned with it
 			float cx = 0.0f, cy = 0.0f;
 
-			if( (flags & S_Top)    != 0 )   cy -= height * 0.5f;
-			if( (flags & S_Bottom) != 0 )   cy += height * 0.5f;
-			if( (flags & S_Left)   != 0 )   cx += width * 0.5f;
-			if( (flags & S_Right)  != 0 )   cx -= width * 0.5f;
+			if( (anchor & Anchor.Top)    != 0 )   cy -= height * 0.5f;
+			if( (anchor & Anchor.Bottom) != 0 )   cy += height * 0.5f;
+			if( (anchor & Anchor.Left)   != 0 )   cx += width * 0.5f;
+			if( (anchor & Anchor.Right)  != 0 )   cx -= width * 0.5f;
 
 			float s = MathF.Sin( angle );
 			float c = MathF.Cos( angle );
@@ -148,10 +148,10 @@ namespace Iridium
 			{
 				set      = true,
 				texture  = texture,
-				material = ((flags & S_Addition) != 0) ? data.m_screen_add : data.m_screen,
+				material = ((blend == Blend.Add) || (blend == Blend.Add_Clamp)) ? data.m_screen_add : data.m_screen,
 				uv       = uv,
 				colour   = new Vector4( colour.x, colour.y, colour.z, colour.w ),
-				clamped  = ((flags & S_Clamp) != 0),
+				clamped  = ((blend == Blend.Alpha_Clamp) || (blend == Blend.Add_Clamp)),
 				wobbles  = wobbles,
 				wobble   = wobble,
 				at       = new Vector3( x - (screen.x * 0.5f), (screen.y * 0.5f) - y, 0.0f ),

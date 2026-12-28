@@ -153,6 +153,14 @@ The look and the bitmap font stay; gameplay stays identical (the replacements ar
   - [ ] Step 7 done in code: the front end's pictures are objects in the scene (`Screen_Picture`, under "Iridium
     Screen"). Against `s31`: game 0 differences; draw order identical but for one debris line; every front end capture
     pixel-identical apart from the blinking menu arrows. **Record for step 8: `Logs/playcheck/s33`.**
+  - [ ] Step 8 done in code, James's play-test to come: the `Render` passes, the picture's list, `Draw_Order`'s stages
+    and the old picture flags are gone (`docs/redraw-plan.md`, as built). `s33` was recorded with the flicker's random
+    numbers held still (`-steadyLooks`, `run_checks.ps1 -steady`), since taking the passes out changes which effect
+    gets which number. Against it: game 0 differences (the dumps gain `m_flash_size`, `m_flash_frame` and `m_block`);
+    draw order identical in 188 of 189 records, the other a sparks line changing places; captures differ only in
+    blinking items. Smoke and tutorial tests pass. A first run caught mounted turrets and silos taking the lowest
+    assembly's places: the ground view of an assembly part marked them again. Only the assembly view marks now.
+    **Record from here: `Logs/playcheck/s35`.**
 
 - Stage 6 is done in code; its three parts still want James's play-test.
 

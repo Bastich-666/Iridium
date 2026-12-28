@@ -4,7 +4,7 @@
 // Original: Iridium (c) J.S.Roberts 2016 - 2019
 // Description: Expolision effects
 //
-// In a level Render shows the glow through the explosion glows' renderers (Effect_Looks.Keep), and Update_Look
+// In a level Show shows the glow through the explosion glows' renderers (Effect_Looks.Keep), and Update_Look
 // sets the explosion itself, a particle burst (Effect_Burst, the effects upgrade) in place of the sprite's
 // animation. Out of a level both are screen pictures.
 // --------------------------------------------------------------------------------------------------------------
@@ -113,7 +113,7 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Render()
+		public void Show()
 		{
 			if( m_delayed )
 				return;
@@ -124,7 +124,7 @@ namespace Iridium
 
 				// (in a level the explosion itself is its burst, Update_Look)
 				if( !world )
-					Screen_Pictures.Add_Effect( m_gfx, m_frame, m_osp, m_size, m_rot, RGBA.WHITE, S_Centre );
+					Screen_Pictures.Add_Effect( m_gfx, m_frame, m_osp, m_size, m_rot, RGBA.WHITE, Anchor.Centre );
 
 				// Glow Effect
 				float r = m_size.x + look_frand( m_size.x * 2.0f, m_size.x * 6.0f );
@@ -133,7 +133,7 @@ namespace Iridium
 					r *= LOOK_SIZE;
 
 				Effect_Looks.Keep( Effect_Set.Explosion_Glows, m_glow, 0, m_osp, new v2d(r,r), 0.0f,
-				                    new RGBA(1.0f,0.2f,0.1f,0.2f), S_Centre, S_Addition|S_Filter|S_Clear, m_scale );
+				                    new RGBA(1.0f,0.2f,0.1f,0.2f), Anchor.Centre, Blend.Add, m_scale );
 			}
 		}
 
@@ -267,17 +267,17 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Render()
+		public void Show()
 		{
 			uint      i;
 			Explosion e;
 
-			// Render Explosions
+			// Show Explosions
 			for( i=0; i<MAX_EXPLOSIONS; i++ )
 			{
 				e = m_explosions[ i ];
 				if( e.m_gfx != null )
-					m_explosions[ i ].Render();
+					m_explosions[ i ].Show();
 			}
 		}
 

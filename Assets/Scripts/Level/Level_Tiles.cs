@@ -38,7 +38,7 @@ namespace Iridium
 		static Level_Tiles        s_instance_of;
 		static Level_Map          s_world;
 
-		// The layers drawn this frame and in the last (Level_Tile_Layer.Render)
+		// The layers drawn this frame and in the last (Level_Tile_Layer.Show)
 		static HashSet<Level_Tile_Layer> s_shown = new HashSet<Level_Tile_Layer>();
 		static HashSet<Level_Tile_Layer> s_drawn = new HashSet<Level_Tile_Layer>();
 
@@ -168,7 +168,7 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Render_Layer( uint layer, float scale, bool glow, Draw_Order.Tile_Pass pass )
+		public void Show_Layer( uint layer, float scale, bool glow, Draw_Order.Tile_Pass pass )
 		{
 			scale += m_bottom_offset;
 
@@ -176,12 +176,12 @@ namespace Iridium
 			{
 				Level_Tile_Layer l = m_layers[ layer ];
 
-				l.Render( scale, glow, pass, (int)layer );
+				l.Show( scale, glow, pass, (int)layer );
 			}
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Render_Background()
+		public void Show_Background()
 		{
 			uint             i;
 			Level_Tile_Layer l;
@@ -191,12 +191,12 @@ namespace Iridium
 				l = m_layers[ i ];
 
 				if( (l != null) && (l.m_scale < 1.0f) )
-					Render_Layer( i, l.m_scale, l.m_glow, Draw_Order.Tile_Pass.Far );
+					Show_Layer( i, l.m_scale, l.m_glow, Draw_Order.Tile_Pass.Far );
 			}
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Render_Middle_First()
+		public void Show_Middle_First()
 		{
 			uint             i;
 			Level_Tile_Layer l;
@@ -206,12 +206,12 @@ namespace Iridium
 				l = m_layers[ i ];
 
 				if( (l != null) && (l.m_scale == 1.0f) )
-					Render_Layer( i, l.m_scale, l.m_glow, Draw_Order.Tile_Pass.Middle );
+					Show_Layer( i, l.m_scale, l.m_glow, Draw_Order.Tile_Pass.Middle );
 			}
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Render_Middle_Remaining()
+		public void Show_Middle_Remaining()
 		{
 			uint             i;
 			Level_Tile_Layer l;
@@ -221,12 +221,12 @@ namespace Iridium
 				l = m_layers[ i ];
 
 				if( (l != null) && (l.m_scale > 1.0f) && (l.m_scale <= 1.04f) )
-					Render_Layer( i, l.m_scale, l.m_glow, Draw_Order.Tile_Pass.Near );
+					Show_Layer( i, l.m_scale, l.m_glow, Draw_Order.Tile_Pass.Near );
 			}
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Render_Foreground()
+		public void Show_Foreground()
 		{
 			App              app = App.app;
 			uint             i, glow;
@@ -250,16 +250,16 @@ namespace Iridium
 						if( l.m_glow )
 						{
 							glow--;
-							Render_Layer( i, l.m_scale, true, Draw_Order.Tile_Pass.Front );
+							Show_Layer( i, l.m_scale, true, Draw_Order.Tile_Pass.Front );
 						}
 						else
 						{
-							Render_Layer( i, l.m_scale, false, Draw_Order.Tile_Pass.Front );
+							Show_Layer( i, l.m_scale, false, Draw_Order.Tile_Pass.Front );
 						}
 					}
 					else
 					{
-						Render_Layer( i, l.m_scale, false, Draw_Order.Tile_Pass.Front );
+						Show_Layer( i, l.m_scale, false, Draw_Order.Tile_Pass.Front );
 					}
 				}
 			}

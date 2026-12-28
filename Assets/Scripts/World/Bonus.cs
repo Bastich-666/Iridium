@@ -4,7 +4,7 @@
 // Original: Iridium (c) J.S.Roberts 2016 - 2019
 // Description: Player bonus pickups
 //
-// Render shows the pickups through their renderers (Effect_Looks.Keep).
+// Show shows the pickups through their renderers (Effect_Looks.Keep).
 // --------------------------------------------------------------------------------------------------------------
 
 using static Iridium.MiscMath;
@@ -140,7 +140,7 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Render()
+		public void Show()
 		{
 			App app = App.app;
 
@@ -189,9 +189,9 @@ namespace Iridium
 				m_clr.w = t;
 			}
 
-			// Render (at the depth of game scale 1, as the position was projected)
-			Effect_Looks.Keep( Effect_Set.Awards, m_gfx, c+m_frame, m_osp, m_size, 0.0f, m_clr, S_Centre,
-			                    S_Alpha|S_Filter|S_Clear, 1.0f );
+			// Show (at the depth of game scale 1, as the position was projected)
+			Effect_Looks.Keep( Effect_Set.Awards, m_gfx, c+m_frame, m_osp, m_size, 0.0f, m_clr, Anchor.Centre,
+			                    Blend.Alpha, 1.0f );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -288,7 +288,7 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Render()
+		public void Show()
 		{
 			int   i;
 			Bonus b;
@@ -299,7 +299,7 @@ namespace Iridium
 
 				if( b.m_gfx != null )
 				{
-					b.Render();
+					b.Show();
 				}
 			}
 		}

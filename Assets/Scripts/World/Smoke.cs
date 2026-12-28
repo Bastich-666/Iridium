@@ -4,7 +4,7 @@
 // Original: Iridium (c) J.S.Roberts 2016 - 2019
 // Description: Smoke effect
 //
-// Render shows the particles through the smoke's renderers (Effect_Looks), as puffs of its flipbook.
+// Show shows the particles through the smoke's renderers (Effect_Looks), as puffs of its flipbook.
 // --------------------------------------------------------------------------------------------------------------
 
 using System;
@@ -44,7 +44,7 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Render()
+		public void Show()
 		{
 			App    app = App.app;
 			float  pct, scl, rot;
@@ -78,10 +78,10 @@ namespace Iridium
 						clr = new RGBA( 1,1,1, (float)Math.Sin( pct*D180 ) * 0.3f );
 
 						// Effects upgrade: the puff flipbook, where its texture is there (it is not in git)
-						if( !Game_World.Active() || !Effect_Looks.Puff( pct, spr, m_osp, sz, rot, clr, S_Alpha|S_Centre, scl ) )
+						if( !Game_World.Active() || !Effect_Looks.Puff( pct, spr, m_osp, sz, rot, clr, Anchor.Centre, scl ) )
 						{
-							Effect_Looks.Keep( Effect_Set.Smoke, spr, 0, m_osp, new v2d(sz,-1), rot, clr, S_Alpha|S_Centre,
-							                    S_Alpha|S_Filter|S_Clear, scl );
+							Effect_Looks.Keep( Effect_Set.Smoke, spr, 0, m_osp, new v2d(sz,-1), rot, clr, Anchor.Centre,
+							                    Blend.Alpha, scl );
 						}
 					}
 				}
@@ -314,7 +314,7 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Render()
+		public void Show()
 		{
 			if( m_clipped )
 				return;
@@ -327,7 +327,7 @@ namespace Iridium
 				p = m_particles[ i ];
 
 				if( p.m_active )
-					p.Render();
+					p.Show();
 			}
 		}
 
@@ -404,12 +404,12 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Render()
+		public void Show()
 		{
 			uint i;
 
 			for( i=0; i<m_emitter_max; i++ )
-				m_emitters[ i ].Render();
+				m_emitters[ i ].Show();
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

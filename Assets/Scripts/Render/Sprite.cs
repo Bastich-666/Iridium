@@ -26,25 +26,12 @@ namespace Iridium
 
 		public const uint S_Top_Left     = S_Left|S_Top;
 		public const uint S_Top_Right    = S_Right|S_Top;
-		public const uint S_Bottom_Left  = S_Left|S_Bottom;
-		public const uint S_Bottom_Right = S_Right|S_Bottom;
 
-		// Rendering flags
-		public const uint S_Clamp        = 0x40;
-		public const uint S_Filter       = 0x80;
+		// Text and quad flags (the UI)
 		public const uint S_Pixels       = 0x100;
 
-		public const uint S_Alpha        = 0X200;
-		public const uint S_Addition     = 0X400;
-		public const uint S_Subtraction  = 0X800;
-		public const uint S_Lightmap     = 0X1000;
-
-		public const uint S_Clear        = 0X4000;
-		public const uint S_Use_Z        = 0X8000;
-		public const uint S_Reverse_Z    = 0X10000;
 		public const uint S_Mirror_X     = 0X20000;
 		public const uint S_Mirror_Y     = 0X40000;
-		public const uint S_Mirror       = 0X60000;
 
 		public const uint S_Format       = 0x2000;
 		public const uint S_Fixed_Width  = 0X80000;

@@ -45,7 +45,7 @@ namespace Iridium
 			m_score     = 1500;
 
 			m_picture = GetComponent<Object_Picture>();
-			m_picture.Clear();
+			m_picture.Clear( this );
 
 			Clear();
 		}
@@ -160,7 +160,7 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		// A beam of the wall, as Settle leaves it for Render
+		// A beam of the wall, as Settle leaves it for Show
 		struct Beam
 		{
 			public v2d   osp;
@@ -169,7 +169,7 @@ namespace Iridium
 
 		readonly System.Collections.Generic.List<Beam> m_beams = new System.Collections.Generic.List<Beam>();
 
-		// Places each beam in turn: the barrier hum from the nearest, and the beams on screen for Render. It stops at
+		// Places each beam in turn: the barrier hum from the nearest, and the beams on screen for Show. It stops at
 		// the first that is off the screen, as the original did
 		public override void Settle()
 		{
@@ -245,10 +245,10 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public override void Render()
+		protected override void Show( Draw_Order.View view )
 		{
-			// The flags App draws the laser wall sheet with
-			const uint BATCH = S_Addition|S_Filter|S_Clear;
+			// The blend of the laser wall sheet
+			const Blend BATCH = Blend.Add;
 
 			App app = App.app;
 
@@ -280,37 +280,37 @@ namespace Iridium
 				at = osp * 1.045f;
 				at += new v2d(0.5f,0.5f);
 				sz = sz3 * 1.045f;
-				m_picture.Keep_Scrolled( m_gfx, 0, at, sz, rot, new RGBA(0.6f,0,0,0.5f), S_Centre, BATCH );
+				m_picture.Keep_Scrolled( m_gfx, 0, at, sz, rot, new RGBA(0.6f,0,0,0.5f), Anchor.Centre, BATCH );
 
 				m_gfx.Set_Cell( 0, new v2d(0.0f,et*2.4f), new v2d(1.0f, 2.4f / length) );
 				at = osp * 1.03f;
 				at += new v2d(0.5f,0.5f);
 				sz = sz2 * 1.03f;
-				m_picture.Keep_Scrolled( m_gfx, 0, at, sz, rot, RGBA.RED, S_Centre, BATCH );
+				m_picture.Keep_Scrolled( m_gfx, 0, at, sz, rot, RGBA.RED, Anchor.Centre, BATCH );
 
 				m_gfx.Set_Cell( 0, new v2d(0.0f,et*1.2f), new v2d(1.0f, 1.0f / length) );
 				at = osp * 1.06f;
 				at += new v2d(0.5f,0.5f);
 				sz = sz1 * 1.06f;
-				m_picture.Keep_Scrolled( m_gfx, 0, at, sz, rot, RGBA.CYAN, S_Centre, BATCH );
+				m_picture.Keep_Scrolled( m_gfx, 0, at, sz, rot, RGBA.CYAN, Anchor.Centre, BATCH );
 
 				m_gfx.Set_Cell( 0, new v2d(0.0f,-et*1.33f), new v2d(1.0f, 1.0f / length) );
 				at = osp * 1.045f;
 				at += new v2d(0.5f,0.5f);
 				sz = sz3 * 1.045f;
-				m_picture.Keep_Scrolled( m_gfx, 0, at, sz3, rot, new RGBA(1,0,0,0.35f), S_Centre, BATCH );
+				m_picture.Keep_Scrolled( m_gfx, 0, at, sz3, rot, new RGBA(1,0,0,0.35f), Anchor.Centre, BATCH );
 
 				m_gfx.Set_Cell( 0, new v2d(0.0f,-et*1.66f), new v2d(1.0f, 4.2f / length) );
 				at = osp * 1.03f;
 				at += new v2d(0.5f,0.5f);
 				sz = sz2 * 1.03f;
-				m_picture.Keep_Scrolled( m_gfx, 0, at, sz, rot, new RGBA(0.2f,0.6f,0,1), S_Centre, BATCH );
+				m_picture.Keep_Scrolled( m_gfx, 0, at, sz, rot, new RGBA(0.2f,0.6f,0,1), Anchor.Centre, BATCH );
 
 				m_gfx.Set_Cell( 0, new v2d(0.0f,-et*2.1f), new v2d(1.0f, 3.3f / length) );
 				at = osp * 1.06f;
 				at += new v2d(0.5f,0.5f);
 				sz = sz1 * 1.06f;
-				m_picture.Keep_Scrolled( m_gfx, 0, at, sz, rot, new RGBA(0,0.5f,0.5f,1), S_Centre, BATCH );
+				m_picture.Keep_Scrolled( m_gfx, 0, at, sz, rot, new RGBA(0,0.5f,0.5f,1), Anchor.Centre, BATCH );
 			}
 		}
 

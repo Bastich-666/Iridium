@@ -1,7 +1,7 @@
 // --------------------------------------------------------------------------------------------------------------
 // Enhancement (James, 2026-12-23): while the main weapon charges, a light builds at the ship's nose, growing
 // and flickering, with sparks drawn in to it. Look only: it reads the charge the HUD bar shows, and uses no
-// game random numbers. App.Render_Game calls it once a frame.
+// game random numbers. App.Show_Game calls it once a frame.
 // --------------------------------------------------------------------------------------------------------------
 
 using UnityEngine;
@@ -13,7 +13,7 @@ namespace Iridium
 	{
 		const int   SPARKS     = 7;
 		const float SPARK_RATE = 2.2f;		// times a second each spark falls in
-		const uint  GLOW       = S_Addition|S_Filter|S_Clear;
+		const Blend GLOW       = Blend.Add;
 
 		// Where the nose is across the ship: 1 at the right tip, -1 at the left. A flip turns the ship round in its
 		// first half (the Y360 frames), so the nose swings through the middle to the other side. The second half
@@ -30,7 +30,7 @@ namespace Iridium
 			return( -facing * Mathf.Cos( turn * Mathf.PI ) );
 		}
 
-		public static void Render()
+		public static void Show()
 		{
 			App   app    = App.app;
 			float charge = 0.0f;
@@ -74,7 +74,7 @@ namespace Iridium
 
 		static void Show( Sprite glow, v2d pos, v2d size, float angle, RGBA colour )
 		{
-			Effect_Looks.Keep( Effect_Set.Charge, glow, 0, pos, size, angle, colour, S_Centre, GLOW, App.app.m_player.m_scale );
+			Effect_Looks.Keep( Effect_Set.Charge, glow, 0, pos, size, angle, colour, Anchor.Centre, GLOW, App.app.m_player.m_scale );
 		}
 	}
 }

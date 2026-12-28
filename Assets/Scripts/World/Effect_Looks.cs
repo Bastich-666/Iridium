@@ -3,18 +3,18 @@
 //
 //   - one picture per kind of effect (Effect_Set), a pooled copy of the Effect Picture prefab (Object_Picture): the
 //     shots, shields, shockwaves, awards, explosion glows, smoke, charge and level background show their frames with
-//     it, a SpriteRenderer each. An effect calls Keep with what it shows, in its Render;
+//     it, a SpriteRenderer each. An effect calls Keep with what it shows, in its Show;
 //     out of a level (the name entry fireworks) Keep passes it to Screen_Pictures
 //   - the background's star layers, a still mesh each that only moves (Star_Field): Stars
 //   - explosions (the Thrusters 2 upgrade): one pooled particle burst per live explosion (Effect_Burst):
 //     Take_Burst / Give_Back_Burst
 //   - the screen ripple over each shockwave (Effect_Ripple): Take_Ripple / Give_Back_Ripple
 //
-// Update runs once a frame from Objects.Sync_Transforms, after the frame is drawn and ordered and the camera is in
-// place: the pictures put their renderers there, the bursts and ripples are set from their effects' fields. Out of a
-// level everything is hidden.
+// Update runs once a frame from Objects.Sync_Transforms, after the effects have kept their pictures: what was not
+// kept is switched off, the bursts and ripples are set from their effects' fields. Out of a level everything is
+// hidden.
 //
-// Nothing here calls the game's rand(): the effects' Render picks what it needs.
+// Nothing here calls the game's rand(): the effects' Show picks what it needs.
 //
 // Outside play mode (the editor checks) the root is not saved with the scene.
 // --------------------------------------------------------------------------------------------------------------
@@ -71,7 +71,7 @@ namespace Iridium
 
 				if( shown )
 				{
-					p.Apply( true );
+					p.End_Frame();
 					s_quads += p.m_count;
 				}
 				else
@@ -92,31 +92,31 @@ namespace Iridium
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
-		// One picture of a cell of gfx for an effect of kind set, blended as batch_flags say, at the depth of game
+		// One picture of a cell of gfx for an effect of kind set, blended as blend says, at the depth of game
 		// scale scale. raise: places over the sheet's own in the draw order. Out of a level it is a screen picture
-		public static void Keep( Effect_Set set, Sprite gfx, int cell, v2d pos, v2d size, float angle, RGBA colour, uint flags,
-		                         uint batch_flags, float scale, int raise = 0 )
+		public static void Keep( Effect_Set set, Sprite gfx, int cell, v2d pos, v2d size, float angle, RGBA colour, Anchor anchor,
+		                         Blend blend, float scale, int raise = 0 )
 		{
 			if( !Game_World.Active() )
 			{
-				Screen_Pictures.Add_Effect( gfx, cell, pos, size, angle, colour, flags );
+				Screen_Pictures.Add_Effect( gfx, cell, pos, size, angle, colour, anchor );
 				return;
 			}
 
 			Object_Picture p = Picture( set );
 
 			if( p != null )
-				p.Keep( gfx, cell, pos, size, angle, colour, flags, batch_flags, scale, raise );
+				p.Keep( gfx, cell, pos, size, angle, colour, anchor, blend, scale, raise );
 		}
 
 		// Keep for a cell the effect has moved over its texture (Sprite.Set_Cell); in a level only
-		public static void Keep_Scrolled( Effect_Set set, Sprite gfx, int cell, v2d pos, v2d size, float angle, RGBA colour, uint flags,
-		                                  uint batch_flags, float scale )
+		public static void Keep_Scrolled( Effect_Set set, Sprite gfx, int cell, v2d pos, v2d size, float angle, RGBA colour, Anchor anchor,
+		                                  Blend blend, float scale )
 		{
 			Object_Picture p = Picture( set );
 
 			if( p != null )
-				p.Keep_Scrolled( gfx, cell, pos, size, angle, colour, flags, batch_flags, scale );
+				p.Keep_Scrolled( gfx, cell, pos, size, angle, colour, anchor, blend, scale );
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
@@ -130,7 +130,7 @@ namespace Iridium
 
 		// One smoke particle of sheet gfx as a puff, at progress 0..1 of its life, over the fireballs (James,
 		// 2026-12-23), ground smoke too; their sparks go over the smoke. False: no flipbook (it is not in git)
-		public static bool Puff( float progress, Sprite gfx, v2d pos, float size, float angle, RGBA colour, uint flags, float scale )
+		public static bool Puff( float progress, Sprite gfx, v2d pos, float size, float angle, RGBA colour, Anchor anchor, float scale )
 		{
 			Material material = GameData.Get().m_smoke_puff;
 
@@ -145,7 +145,7 @@ namespace Iridium
 			int frame = PUFF_FIRST + (int)(Mathf.Clamp01( progress ) * (PUFF_LAST - PUFF_FIRST) + 0.5f);
 
 			p.Keep_Picture( Puff_Frames( texture )[ frame ], material, gfx, App.app.m_gfx[ GFX_Types.GFX_Explosion ], pos,
-			                new v2d( size * PUFF_SIZE, -1 ), angle, colour, flags, Game_World.OVER, scale );
+			                new v2d( size * PUFF_SIZE, -1 ), angle, colour, anchor, Game_World.OVER, scale );
 			return( true );
 		}
 

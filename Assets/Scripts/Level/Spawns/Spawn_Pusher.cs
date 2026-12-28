@@ -16,7 +16,7 @@ namespace Iridium
 		}
 #endif
 
-		// Previews (NME_Pusher.Tick / Render): NME Pusher cell 0 (the first of its animation), the box's size,
+		// Previews (NME_Pusher.Tick / Show): NME Pusher cell 0 (the first of its animation), the box's size,
 		// centred at half the box turned by rot (the screen position Tick works out), turned by rot
 		public override bool Preview( out Preview_Frame f )
 		{

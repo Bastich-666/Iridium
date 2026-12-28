@@ -865,7 +865,7 @@ namespace Iridium
 			}
 
 			// Background
-			Screen_Pictures.Intro_Background.Show( m_gfx[ GFX_Preview_Bkg ], 0, new v2d(0.5f,0.5f), new v2d(1.0f,1.0f), 0.0f, clr, S_Centre );
+			Screen_Pictures.Intro_Background.Show( m_gfx[ GFX_Preview_Bkg ], 0, new v2d(0.5f,0.5f), new v2d(1.0f,1.0f), 0.0f, clr, Anchor.Centre );
 
 			// The text is on the UI, over the pictures
 			UI_Quads text = Show_View( ref m_intro_view ).Next_Quads();
@@ -932,7 +932,7 @@ namespace Iridium
 
 			p = new v2d(x, 0.5f);
 
-			Screen_Pictures.Intro_Map.Show( spr, 0, p, sz, 0.0f, clr, S_Centre );
+			Screen_Pictures.Intro_Map.Show( spr, 0, p, sz, 0.0f, clr, Anchor.Centre );
 
 			// Add task locations
 			// Flash colour
@@ -972,7 +972,7 @@ namespace Iridium
 						// offset
 						p.x += x;
 
-						Screen_Pictures.Next_Highlight().Show( spr, 0, p, new v2d( 0.08f, -1 ), 0.0f, clr, S_Centre );
+						Screen_Pictures.Next_Highlight().Show( spr, 0, p, new v2d( 0.08f, -1 ), 0.0f, clr, Anchor.Centre );
 					}
 				}
 			}
@@ -981,8 +981,8 @@ namespace Iridium
 			clr   = RGBA.WHITE;
 			clr.w = alpha;
 
-			Screen_Pictures.Intro_Bottom.Show( m_gfx[ GFX_Preview_Bottom ], 0, new v2d(0.0f,0.0f), new v2d(1.0f, -1), 0.0f, clr, S_Top_Left );
-			Screen_Pictures.Intro_Top.Show( m_gfx[ GFX_Preview_Top    ], 0, new v2d(0.0f,1.0f), new v2d(1.0f, -1), 0.0f, clr, S_Bottom_Left );
+			Screen_Pictures.Intro_Bottom.Show( m_gfx[ GFX_Preview_Bottom ], 0, new v2d(0.0f,0.0f), new v2d(1.0f, -1), 0.0f, clr, Anchor.Left|Anchor.Top );
+			Screen_Pictures.Intro_Top.Show( m_gfx[ GFX_Preview_Top    ], 0, new v2d(0.0f,1.0f), new v2d(1.0f, -1), 0.0f, clr, Anchor.Left|Anchor.Bottom );
 
 			Render_Logo( new v2d(0.5f, 0.4f), clr );
 		}

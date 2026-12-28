@@ -225,7 +225,25 @@ namespace Iridium
 		// The renderers on the object's prefab, for the families that draw with them
 		[System.NonSerialized] public Object_Picture m_picture;
 
-		// An object whose picture does not depend on the draw passes shows it here, every frame it is near the screen
+		// The glow as a shot is fired (turrets, path walkers). A shot is fired in an update, before the frame is shown,
+		// so it is held for that frame
+		float m_flash_size;
+		int   m_flash_frame = -1;
+
+		public void Flash( float size )
+		{
+			m_flash_size  = size;
+			m_flash_frame = Game_World.s_frame;
+		}
+
+		public void Show_Flash()
+		{
+			if( (m_flash_frame == Game_World.s_frame) && !ReferenceEquals( m_picture, null ) )
+				m_picture.Keep( App.app.m_gfx[ GFX_Glow ], 0, m_osp, new v2d( m_flash_size, m_flash_size ), 0.0f, RGBA.RED, Anchor.Centre,
+				                Blend.Add );
+		}
+
+		// An object whose picture is the same wherever it is seen shows it here, every frame it is near the screen
 		// (after Sync_Transform, from Objects.Sync_Transforms)
 		public virtual void Update_Look()
 		{
@@ -266,14 +284,26 @@ namespace Iridium
 #endif
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public virtual void Render()
+		// Keeps the object's pictures as they are seen in view: on the ground, as part of an assembly, in the air
+		// (App.Show_Game calls it for each view the object is seen in, and an assembly for its parts and what is
+		// mounted on them)
+		public void Show_As( Draw_Order.View view )
+		{
+			if( !ReferenceEquals( m_picture, null ) )
+				m_picture.m_view = view;
+
+			Show( view );
+		}
+
+		// The pictures of an object that has any to keep for where it is seen
+		protected virtual void Show( Draw_Order.View view )
 		{
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		// The object's game state that follows the frame's updates and collisions, and that the radar, the smoke and
 		// the next updates read: what counts as off the screen, the invulnerability. App.Settle_Objects calls it
-		// before the frame is drawn; Render only reads
+		// before the frame is shown; showing only reads
 		public virtual void Settle()
 		{
 		}

@@ -4,7 +4,7 @@
 // Original: Iridium (c) J.S.Roberts 2016 - 2019
 // Description: Projectile / Missile allocation and controller
 //
-// Render shows the shot and its glows through the shots' renderers (Effect_Looks.Keep).
+// Show shows the shot and its glows through the shots' renderers (Effect_Looks.Keep).
 // --------------------------------------------------------------------------------------------------------------
 
 using System;
@@ -353,11 +353,11 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Render()
+		public void Show()
 		{
 			App   app = App.app;
 			v2d   sz;
-			uint  cmode;
+			Anchor cmode;
 			float t, rot;
 
 			if( m_gfx == null )
@@ -375,7 +375,7 @@ namespace Iridium
 
 			// Standard graphic
 			sz    = m_size;
-			cmode = S_Centre;
+			cmode = Anchor.Centre;
 			rot   = -m_rot;
 
 			switch( m_type )
@@ -400,7 +400,7 @@ namespace Iridium
 			sz.y = sz.y;
 
 			// Normal shot
-			Show( m_gfx, m_frame, sz, rot, m_clr, cmode, Batch_Flags() );
+			Show( m_gfx, m_frame, sz, rot, m_clr, cmode, Own_Blend() );
 
 			// Glow Effect
 			Sprite s = app.m_gfx[ GFX_Glow ];
@@ -412,11 +412,11 @@ namespace Iridium
 			{
 				r = m_size.x * look_frand(0.05f, 0.5f);
 
-				Show( s, 0, new v2d(r*2.0f,r), -m_rot, new RGBA(1,0.5f,0,1), S_Right|S_Centre, GLOW );
+				Show( s, 0, new v2d(r*2.0f,r), -m_rot, new RGBA(1,0.5f,0,1), Anchor.Right, GLOW );
 
 				r = m_size.x * look_frand(0.5f, 1.0f);
 
-				Show( s, 0, new v2d(r*2.0f,r), -m_rot, new RGBA(1,0.5f,0,1), S_Right|S_Centre, GLOW );
+				Show( s, 0, new v2d(r*2.0f,r), -m_rot, new RGBA(1,0.5f,0,1), Anchor.Right, GLOW );
 			}
 			else
 			{
@@ -472,29 +472,29 @@ namespace Iridium
 			if( Game_World.Active() && m_hot && (m_mode == Z_Player) &&
 			    ((m_type == Z_Blaster) || (m_type == Z_Plasma) || (m_type == Z_Laser) || (m_type == Z_Beam)) )
 			{
-				Show( m_gfx, m_frame, size, rot, new RGBA(0.55f,0.9f,1,1.0f), S_Centre, GLOW, 1 );
-				Show( s, 0, new v2d( size.x * 2.1f, size.x * 1.2f ), -m_rot, new RGBA(0.3f,0.75f,1,0.7f), S_Centre, GLOW );
-				Show( s, 0, new v2d( size.x * 0.9f, size.x * 0.45f ), -m_rot, new RGBA(0.85f,0.95f,1,0.6f), S_Centre, GLOW );
+				Show( m_gfx, m_frame, size, rot, new RGBA(0.55f,0.9f,1,1.0f), Anchor.Centre, GLOW, 1 );
+				Show( s, 0, new v2d( size.x * 2.1f, size.x * 1.2f ), -m_rot, new RGBA(0.3f,0.75f,1,0.7f), Anchor.Centre, GLOW );
+				Show( s, 0, new v2d( size.x * 0.9f, size.x * 0.45f ), -m_rot, new RGBA(0.85f,0.95f,1,0.6f), Anchor.Centre, GLOW );
 			}
 		}
 
-		const uint GLOW = S_Addition|S_Filter|S_Clear;		// the glow sheet's blend
+		const Blend GLOW = Blend.Add;		// the glow sheet's blend
 
 		// One frame at the shot's screen position (Update places a shot at the depth of game scale 1)
-		void Show( Sprite gfx, int cell, v2d size, float angle, RGBA colour, uint flags, uint batch_flags, int raise = 0 )
+		void Show( Sprite gfx, int cell, v2d size, float angle, RGBA colour, Anchor anchor, Blend blend, int raise = 0 )
 		{
-			Effect_Looks.Keep( Effect_Set.Shots, gfx, cell, m_osp, size, angle, colour, flags, batch_flags, 1.0f, raise );
+			Effect_Looks.Keep( Effect_Set.Shots, gfx, cell, m_osp, size, angle, colour, anchor, blend, 1.0f, raise );
 		}
 
-		// The flags App.Render_Game draws this shot's sprite batch with
-		uint Batch_Flags()
+		// The blend of this shot's sheet
+		Blend Own_Blend()
 		{
 			App app = App.app;
 
 			if( (m_gfx == app.m_gfx[ GFX_Player_Beam ]) || (m_gfx == app.m_gfx[ GFX_NME_Shot ]) )
-				return( S_Addition|S_Filter|S_Clear );
+				return( Blend.Add );
 
-			return( S_Alpha|S_Filter|S_Clear );
+			return( Blend.Alpha );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -670,7 +670,7 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Render()
+		public void Show()
 		{
 			int i;
 			Zap z;
@@ -681,7 +681,7 @@ namespace Iridium
 
 				if( z.m_gfx != null )
 				{
-					z.Render();
+					z.Show();
 				}
 			}
 		}

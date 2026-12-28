@@ -772,10 +772,6 @@ namespace Iridium
 	[UnityEngine.DefaultExecutionOrder( -30 )]
 	public class NME_Asm : NME
 	{
-		// An assembly is rendering its parts (App's assembly pass): their bodies show. The ground pass renders some
-		// parts too, for their systems; their bodies were cleared again before being drawn
-		public static bool s_drawing;
-
 		public const uint MAX_DLevel = 16;
 
 		// Used for export
@@ -804,6 +800,7 @@ namespace Iridium
 		public float            m_efficiency;
 		public Path_Curve       m_spline = new Path_Curve();
 		public float            m_spos, m_speed, m_crash, m_cscale;
+		[System.NonSerialized] public int m_block = -1;	// its number among the frame's assemblies (Draw_Order), -1: not shown
 		public float            m_slen, m_unit;
 
 		public bool             m_loop, m_gravity_crash, m_ground_based, m_reverse;
@@ -820,7 +817,7 @@ namespace Iridium
 			base.On_Make();
 
 			m_picture = GetComponent<Object_Picture>();
-			m_picture.Clear();
+			m_picture.Clear( this );
 
 			m_type               = O_NME_Asm;
 
@@ -1638,7 +1635,7 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public override void Render()
+		protected override void Show( Draw_Order.View view )
 		{
 			if( m_clipped )
 				return;
@@ -1651,7 +1648,6 @@ namespace Iridium
 
 			// The parts' bodies are the assembly's picture, one over another in this order
 			m_picture.m_shadow_reach = m_crash;
-			s_drawing                = true;
 
 			for( i=0; i<m_size; i++ )
 			{
@@ -1659,11 +1655,9 @@ namespace Iridium
 
 				if( ao != null )
 				{
-					ao.Render();
+					ao.Show_As( view );
 				}
 			}
-
-			s_drawing = false;
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

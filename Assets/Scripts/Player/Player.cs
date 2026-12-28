@@ -111,7 +111,7 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Render( uint lvl )
+		public void Show( uint lvl )
 		{
 			App app = App.app;
 
@@ -150,7 +150,7 @@ namespace Iridium
 					if( c >= nc )
 						c -= nc;
 
-					player.m_picture.Keep( g, (int)c, p, sz, 0.0f, clr, S_Centre, S_Alpha|S_Addition|S_Filter|S_Clear );
+					player.m_picture.Keep( g, (int)c, p, sz, 0.0f, clr, Anchor.Centre, Blend.Alpha );
 				}
 			}
 		}
@@ -325,7 +325,7 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Render()
+		public void Show()
 		{
 			App    app = App.app;
 			Sprite g;
@@ -372,7 +372,7 @@ namespace Iridium
 				}
 				c = nc + (int)(uint)(15.0f * t);
 
-				player.m_picture.Keep( g, c, p, sz, 0.0f, clr, S_Centre, S_Alpha|S_Filter|S_Clear );
+				player.m_picture.Keep( g, c, p, sz, 0.0f, clr, Anchor.Centre, Blend.Alpha );
 			}
 			else
 			{
@@ -383,7 +383,7 @@ namespace Iridium
 					c += nc;
 				}
 
-				player.m_picture.Keep( g, c, p, sz, 0.0f, clr, S_Centre, S_Alpha|S_Filter|S_Clear );
+				player.m_picture.Keep( g, c, p, sz, 0.0f, clr, Anchor.Centre, Blend.Alpha );
 
 				if( m_anim.Elapsed_Seconds() > m_anim_rate )
 				{
@@ -556,7 +556,7 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Render()
+		public void Show()
 		{
 			uint   i;
 			OutRig o;
@@ -566,7 +566,7 @@ namespace Iridium
 				o = m_unit[ i ];
 
 				if( o.m_type != ORT_None )
-					m_unit[ i ].Render();
+					m_unit[ i ].Show();
 			}
 		}
 
@@ -678,7 +678,7 @@ namespace Iridium
 			m_focus        = true;
 
 			m_picture = GetComponent<Object_Picture>();
-			m_picture.Clear();
+			m_picture.Clear( this );
 
 			Clear();
 		}
@@ -1583,10 +1583,10 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public override void Render()
+		protected override void Show( Draw_Order.View view )
 		{
-			// The flags App draws the player's sheets with
-			const uint BATCH = S_Alpha|S_Filter|S_Clear;
+			// The blend of the player's sheets
+			const Blend BATCH = Blend.Alpha;
 
 			App     app = App.app;
 			Sprite  g;
@@ -1614,7 +1614,7 @@ namespace Iridium
 
 							clr.w = v;
 
-							m_picture.Keep( g, 0, m_osp, m_size, 0.0f, clr, S_Centre, BATCH );
+							m_picture.Keep( g, 0, m_osp, m_size, 0.0f, clr, Anchor.Centre, BATCH );
 						}
 						break;
 
@@ -1683,9 +1683,9 @@ namespace Iridium
 							v = (v*0.5f) * (sz.x*0.1f);
 
 							if( app.m_player.m_facing_left )
-								m_picture.Keep( g, c, m_osp-new v2d(v,0.0f), sz, 0.0f, clr, S_Left|S_Mirror_X, BATCH );
+								m_picture.Keep( g, c, m_osp-new v2d(v,0.0f), sz, 0.0f, clr, Anchor.Left|Anchor.Mirror_X, BATCH );
 							else
-								m_picture.Keep( g, c, m_osp+new v2d(v,0.0f), sz, 0.0f, clr, S_Right, BATCH );
+								m_picture.Keep( g, c, m_osp+new v2d(v,0.0f), sz, 0.0f, clr, Anchor.Right, BATCH );
 
 							// Setup player frame
 							g = app.m_gfx[ GFX_Player_X360 ];
@@ -1702,7 +1702,7 @@ namespace Iridium
 								c += 36;
 						}
 
-						m_picture.Keep( g, c, m_osp, m_size, 0.0f, clr, S_Centre, BATCH );
+						m_picture.Keep( g, c, m_osp, m_size, 0.0f, clr, Anchor.Centre, BATCH );
 						break;
 				}
 
@@ -1718,9 +1718,9 @@ namespace Iridium
 						o = m_upgrades.Get_Option( UT_Orb );
 
 						if( o != null )
-							m_orbs.Render( o.m_lvl );
+							m_orbs.Show( o.m_lvl );
 
-						m_outriggers.Render();
+						m_outriggers.Show();
 						break;
 				}
 			}

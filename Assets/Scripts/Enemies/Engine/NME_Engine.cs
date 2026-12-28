@@ -27,7 +27,7 @@ namespace Iridium
 			base.On_Make();
 
 			m_picture = GetComponent<Object_Picture>();
-			m_picture.Clear();
+			m_picture.Clear( this );
 
 			m_type       = O_NME_Engine;
 			m_max_health =
@@ -227,7 +227,7 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public override void Render()
+		protected override void Show( Draw_Order.View view )
 		{
 			// Clipped
 			if( m_clipped )
@@ -235,7 +235,7 @@ namespace Iridium
 
 			if( (m_gfx != null) && (m_efficiency > 0.0f) )
 			{
-				// Render
+				// The flames
 				float v, s;
 				v2d   p, o;
 
@@ -246,8 +246,8 @@ namespace Iridium
 				o = new v2d( v, 0.0f );
 				o.Rotate( -m_rot );
 
-				m_picture.Keep( m_gfx, 0, p, new v2d(s*m_size.x, m_size.y), m_rot, m_colour, S_Centre|S_Right,
-				                S_Addition|S_Filter|S_Clamp );
+				m_picture.Keep( m_gfx, 0, p, new v2d(s*m_size.x, m_size.y), m_rot, m_colour, Anchor.Right,
+				                Blend.Add_Clamp );
 			}
 		}
 

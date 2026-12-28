@@ -4,7 +4,7 @@
 // Original: Iridium (c) J.S.Roberts 2016 - 2019
 // Description: Shockwave effect
 //
-// Render shows the rings through their renderers (Effect_Looks.Keep); Update_Look sets the screen ripple over each.
+// Show shows the rings through their renderers (Effect_Looks.Keep); Update_Look sets the screen ripple over each.
 // --------------------------------------------------------------------------------------------------------------
 
 using static Iridium.SpriteDefs;
@@ -66,7 +66,7 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Render()
+		public void Show()
 		{
 			App app = App.app;
 
@@ -88,13 +88,13 @@ namespace Iridium
 
 				v2d sz = new v2d( m_size.x * s, -1 );
 
-				Effect_Looks.Keep( Effect_Set.Shockwaves, m_gfx, 0, m_osp, sz, 0.0f, clr, S_Centre,
-				                    S_Addition|S_Filter|S_Clear, m_scale );
+				Effect_Looks.Keep( Effect_Set.Shockwaves, m_gfx, 0, m_osp, sz, 0.0f, clr, Anchor.Centre,
+				                    Blend.Add, m_scale );
 			}
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		// Effects upgrade: the screen ripple over the ring (the Distortion option), at the screen position Render
+		// Effects upgrade: the screen ripple over the ring (the Distortion option), at the screen position Show
 		// worked out
 		public void Update_Look( bool shown )
 		{
@@ -174,12 +174,12 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Render()
+		public void Show()
 		{
-			// Render Shockwaves
+			// Show Shockwaves
 			for( uint i=0; i<MAX_Shockwaves; i++ )
 			{
-				m_shockwaves[ i ].Render();
+				m_shockwaves[ i ].Show();
 			}
 		}
 

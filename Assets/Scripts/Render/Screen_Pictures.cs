@@ -31,7 +31,7 @@ namespace Iridium
 			public v2d    pos, size;
 			public float  angle;
 			public RGBA   colour;
-			public uint   flags;
+			public Anchor anchor;
 		}
 
 		// The draw order, back to front. The highlights and fireworks are several pictures, one after another
@@ -127,11 +127,11 @@ namespace Iridium
 		}
 
 		// A firework's frame, held until Show_Effects (as many of a sheet as the sheet has frames)
-		public static void Add_Effect( Sprite gfx, int cell, v2d pos, v2d size, float angle, RGBA colour, uint flags )
+		public static void Add_Effect( Sprite gfx, int cell, v2d pos, v2d size, float angle, RGBA colour, Anchor anchor )
 		{
 			if( gfx != null )
 				Scene().m_effects.Add( new Effect { gfx = gfx, cell = cell, pos = pos, size = size, angle = angle, colour = colour,
-				                                    flags = flags } );
+				                                    anchor = anchor } );
 		}
 
 		// The fireworks, added: a sheet's frames over those of the sheets named before it
@@ -149,7 +149,7 @@ namespace Iridium
 						continue;
 
 					Next( scene.m_fireworks, ref scene.m_fireworks_used, ORDER_FIREWORKS )
-						.Show( e.gfx, e.cell, e.pos, e.size, e.angle, e.colour, e.flags | S_Addition );
+						.Show( e.gfx, e.cell, e.pos, e.size, e.angle, e.colour, e.anchor, Blend.Add );
 					shown++;
 				}
 			}

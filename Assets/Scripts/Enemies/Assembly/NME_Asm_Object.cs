@@ -643,35 +643,37 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public override void Render()
+		protected override void Show( Draw_Order.View view )
 		{
 			int f;
 
 			if( Part_Hidden() )
 				return;
 
-			// What is mounted here is part of this assembly, with the part in view or not
-			Mark_Mounted();
+			// What is mounted here is part of this assembly, with the part in view or not. (A part's ground and air views
+			// are only for what is mounted on it, and mark nothing)
+			if( view == Draw_Order.View.Assembly )
+				Mark_Mounted();
 
 			if( m_gfx != null )
 			{
 				if( m_clipped )
 					return;
 
-				if( NME_Asm.s_drawing )
-					m_assembly.m_picture.Keep( m_gfx, m_cell, m_osp, m_size * m_scale, m_rot, m_colour, S_Centre,
-					                           S_Alpha|S_Filter|S_Clamp );
+				if( view == Draw_Order.View.Assembly )
+					m_assembly.m_picture.Keep( m_gfx, m_cell, m_osp, m_size * m_scale, m_rot, m_colour, Anchor.Centre,
+					                           Blend.Alpha_Clamp );
 			}
 
 			for( f=0; f<m_num_systems; f++ )
 			{
-				m_systems[ f ].Render();
+				m_systems[ f ].Show_As( view );
 
 				if( m_systems[ f ].m_type == O_NME_Silo )
 				{
 					NME_Silo silo = (NME_Silo)m_systems[ f ];
 
-					silo.Render_Children();
+					silo.Show_Children( view );
 				}
 			}
 		}
@@ -683,10 +685,10 @@ namespace Iridium
 			for( int f=0; f<m_num_systems; f++ )
 			{
 				if( !ReferenceEquals( m_systems[ f ].m_picture, null ) )
-					m_systems[ f ].m_picture.Drawn_On_Assembly();
+					m_systems[ f ].m_picture.Drawn_On_Assembly( m_assembly.m_block );
 
 				if( m_systems[ f ].m_type == O_NME_Silo )
-					((NME_Silo)m_systems[ f ]).Mark_Children();
+					((NME_Silo)m_systems[ f ]).Mark_Children( m_assembly.m_block );
 			}
 		}
 

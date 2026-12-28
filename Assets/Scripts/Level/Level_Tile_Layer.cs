@@ -7,7 +7,7 @@
 // and, for the two collision layers only, the TMX values (Check_Coll).
 //
 // The layer is drawn by its own TilemapRenderer in the level's instance, with an Iridium/Tile material (alpha or
-// additive; heat distortion set on the renderer). Each frame the game says whether it shows (Render), which places
+// additive; heat distortion set on the renderer). Each frame the game says whether it shows (Show), which places
 // it in the world; the frame's flush gives it its place in the draw order (Show), and hides the layers not drawn.
 // A glowing layer has its halo as well (Tile_Glow). The C++ section limits are kept (m_section_used, and tiles
 // past the last section's margin are cleared from the instance).
@@ -273,7 +273,7 @@ namespace Iridium
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		// pass, index: which of the level's tile passes this is, and the layer's number, for its place in the draw order
-		public void Render( float scale, bool glow, Draw_Order.Tile_Pass pass, int index )
+		public void Show( float scale, bool glow, Draw_Order.Tile_Pass pass, int index )
 		{
 			App app = App.app;
 

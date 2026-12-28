@@ -27,7 +27,7 @@ namespace Iridium
 		}
 #endif
 
-		// Previews (NME_Greeble.Init / Render): NME Greeble, the undamaged cell (m_cell * 2), the box's width, the
+		// Previews (NME_Greeble.Init / Show): NME Greeble, the undamaged cell (m_cell * 2), the box's width, the
 		// sheet's aspect, centred in the box ("Tile centring"), drawn at m_rot + m_irot (both the object's rot)
 		public override bool Preview( out Preview_Frame f )
 		{

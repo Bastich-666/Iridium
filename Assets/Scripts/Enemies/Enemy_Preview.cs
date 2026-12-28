@@ -13,7 +13,7 @@
 // object's scale (its depth). The previews are flat: an object is drawn where it sits in its layer, not where the
 // game's depth projection moves it.
 //
-// Laser walls: the beam between each pair of handles, the six layers NME_Laser_Wall.Render draws (widths and
+// Laser walls: the beam between each pair of handles, the six layers NME_Laser_Wall.Show draws (widths and
 // colours), added as the game adds them. Still: the cell is stretched along the beam, not scrolled or tiled.
 //
 // Paths, formations and assemblies: every ship where it is at the time slider's time (s_seconds, set by
@@ -33,7 +33,7 @@ namespace Iridium
 		public float              m_width;		// screen widths, or pixels if m_pixels
 		public float              m_height;		// the same units, 0 to keep the sprite's aspect
 		public bool               m_pixels;
-		public bool               m_right;		// S_Right: the handle is the frame's right edge (before rotation), else its centre
+		public bool               m_right;		// Anchor.Right: the handle is the frame's right edge (before rotation), else its centre
 	}
 
 	public static class Enemy_Preview
@@ -72,7 +72,7 @@ namespace Iridium
 		static Dictionary<UnityEngine.Sprite, Mesh>   s_meshes = new Dictionary<UnityEngine.Sprite, Mesh>();
 		static List<Path_Ship>                        s_ships  = new List<Path_Ship>();
 
-		// NME_Laser_Wall.Render's layers, in its draw order: width over m_size.x (0.05), and colour
+		// NME_Laser_Wall.Show's layers, in its draw order: width over m_size.x (0.05), and colour
 		const float     BEAM_WIDTH = 0.05f;
 		static readonly float[] BEAM_LAYER_W = { 3.6f * 1.045f, 1.6f * 1.03f, 0.8f * 1.06f, 3.6f, 1.6f * 1.03f, 0.8f * 1.06f };
 		static readonly Color[] BEAM_LAYER_C =
@@ -216,7 +216,7 @@ namespace Iridium
 					if( !string.IsNullOrEmpty( ship.m_object.m_hidden_by ) )
 						continue;
 
-					// NME_Asm_Object.Render: the undamaged cell, size x scale (a height is in screen heights, 16:9)
+					// NME_Asm_Object.Show: the undamaged cell, size x scale (a height is in screen heights, 16:9)
 					f.m_sprite = Cell( sheet, Mathf.Max( ship.m_object.m_spridx, 0 ) );
 					f.m_width  = ship.m_object.m_size.x * zoom * ship.m_object.m_scale;
 					f.m_height = Mathf.Max( ship.m_object.m_size.y, 0.0f ) * zoom * ship.m_object.m_scale * 9.0f / 16.0f;
@@ -246,7 +246,7 @@ namespace Iridium
 			Vector3    c      = new Vector3( b.center.x * sx, b.center.y * sy, 0.0f );
 			Vector3    centre = at;
 
-			// S_Right: the frame stands to the left of its handle, so its centre is half its width further left
+			// Anchor.Right: the frame stands to the left of its handle, so its centre is half its width further left
 			if( right )
 				centre += q * new Vector3( -b.size.x * sx * 0.5f, 0.0f, 0.0f );
 
@@ -295,7 +295,7 @@ namespace Iridium
 			return( s_material );
 		}
 
-		// Added, as the game draws the wall (S_Addition); alpha blended with the sprite shader if the legacy additive
+		// Added, as the game draws the wall (Blend.Add); alpha blended with the sprite shader if the legacy additive
 		// shader is missing
 		static Material Get_Additive()
 		{

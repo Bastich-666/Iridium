@@ -4,7 +4,7 @@
 // scrolling by up to a screen in x and y never runs out; its GameObject is scaled to the screen's size at the back
 // of the world (Game_World.BACKGROUND_K).
 //
-// Made and kept by Effect_Looks, which Star_Layer.Render tells what to show (Stars).
+// Made and kept by Effect_Looks, which Star_Layer.Show tells what to show (Stars).
 // --------------------------------------------------------------------------------------------------------------
 
 using System.Collections.Generic;

@@ -513,11 +513,11 @@ namespace Iridium
 
 			Render_Logo( new v2d(0.5f, 0.5f), RGBA.WHITE );
 
-			Screen_Pictures.Name_Entry_Background.Show( m_gfx[ GFX_Name_Entry_Background ], 0, new v2d(0.5f,0.5f), new v2d(1.0f,1.0f), 0.0f, RGBA.WHITE, S_Centre|S_Clamp );
+			Screen_Pictures.Name_Entry_Background.Show( m_gfx[ GFX_Name_Entry_Background ], 0, new v2d(0.5f,0.5f), new v2d(1.0f,1.0f), 0.0f, RGBA.WHITE, Anchor.Centre, Blend.Alpha_Clamp );
 
 			// The fireworks: all the glows, then the explosions over them, then the shockwaves
-			m_explosions.Render();
-			m_shockwaves.Render();
+			m_explosions.Show();
+			m_shockwaves.Show();
 
 			Screen_Pictures.Show_Effects( m_gfx[ GFX_Glow ], m_gfx[ GFX_Explosion ], m_gfx[ GFX_Shockwave ] );
 

@@ -23,7 +23,7 @@ namespace Iridium
 			base.On_Make();
 
 			m_picture = GetComponent<Object_Picture>();
-			m_picture.Clear();
+			m_picture.Clear( this );
 
 			m_type       = O_NME_Pusher;
 			m_max_health =
@@ -117,7 +117,7 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public override void Render()
+		protected override void Show( Draw_Order.View view )
 		{
 			App app = App.app;
 
@@ -130,7 +130,7 @@ namespace Iridium
 				float s = app.m_level.m_bottom_offset + m_scale;
 				uint  c = (uint)(app.m_game_timer.Elapsed_Seconds() * 20.0f);
 
-				m_picture.Keep( m_gfx, (int)(c & 7), m_osp, m_size * s, m_rot, m_colour, S_Centre, S_Addition|S_Filter|S_Clamp );
+				m_picture.Keep( m_gfx, (int)(c & 7), m_osp, m_size * s, m_rot, m_colour, Anchor.Centre, Blend.Add_Clamp );
 			}
 		}
 

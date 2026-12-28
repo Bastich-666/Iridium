@@ -120,7 +120,7 @@ namespace Iridium
 			base.On_Make();
 
 			m_picture = GetComponent<Object_Picture>();
-			m_picture.Clear();
+			m_picture.Clear( this );
 
 			m_type       = O_NME_Structure;
 			m_max_health =
@@ -376,7 +376,7 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public override void Render()
+		protected override void Show( Draw_Order.View view )
 		{
 			// Clipped
 			if( m_clipped )
@@ -393,7 +393,7 @@ namespace Iridium
 			if( m_gfx != null )
 			{
 				// Destroyed frame
-				m_picture.Keep( m_gfx, m_cell, m_osp, m_size, m_rot, m_colour, S_Centre, S_Alpha|S_Filter|S_Clamp );
+				m_picture.Keep( m_gfx, m_cell, m_osp, m_size, m_rot, m_colour, Anchor.Centre, Blend.Alpha_Clamp );
 
 				// Fade out glow
 				nf = (int)m_sub_type.m_glow_frames;
@@ -409,7 +409,7 @@ namespace Iridium
 							e -= (look_rand() % nf);
 
 						clr = new RGBA(1,1,1,t);
-						m_picture.Keep( m_gfx, e, m_osp, m_size, m_rot, clr, S_Centre, S_Alpha|S_Filter|S_Clamp );
+						m_picture.Keep( m_gfx, e, m_osp, m_size, m_rot, clr, Anchor.Centre, Blend.Alpha_Clamp );
 					}
 				}
 			}

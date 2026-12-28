@@ -116,6 +116,16 @@ The look and the bitmap font stay; gameplay stays identical (the replacements ar
     objects; `Render()` only reads. What only the picture uses at random (engine, structure, jet, shot and explosion
     flicker, smoke, wreck frames, hiscore colours) has its own stream, `look_rand()` / `look_frand()`, seeded with the
     level's, so the steps after this cannot move the game's `rand()`. New play check record: `Logs/playcheck/s15`.
+  - [ ] Step 2, the simple enemies (greebles, mines, silos, asteroids, engines, pushers, rockets), done in code,
+    James's play-test comes with step 3's. `Object_Picture.Keep` sets a renderer up as its picture appears, then writes
+    only what differs, beside the object's transform. The draw order check now sorts by distance from the camera, as
+    Unity does (tested), not by depth: records made before 2026-12-28 cannot be compared for draw order. The small
+    depth step per picture therefore only orders pictures at the very same place; it can be looked at in step 8.
+    Checks against step 1 (`s21`, step 1's code with the corrected check): game 0 differences; draw order identical in
+    185 of 189 records, the rest two positions rounding 0.001 apart, two equal mine shadows changing places, and debris
+    against sparks (debris places its pieces with its own random numbers, so its line can move between runs). Smoke and
+    tutorial tests pass; screen captures differ only in clock-driven items. **Record for step 3: `Logs/playcheck/s23`.**
+    Unity crashed once, in its own allocator while loading level 1-12's tilemap; the repeat run went through.
 
 - Stage 6 is done in code; its three parts still want James's play-test.
 

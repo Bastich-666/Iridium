@@ -1,6 +1,6 @@
 # Ending the redraw-every-frame passes
 
-Plan written 2026-12-27, asked for by James. Started 2026-12-28: step 1 is done in code (see below).
+Plan written 2026-12-27, asked for by James. Started 2026-12-28: steps 1 and 2 are done in code (see below).
 
 ## Where things stand
 
@@ -40,6 +40,13 @@ than the table lists: what counts as off the screen for most families, and the p
 picks that only affect the picture did not move either; they have their own stream (`look_rand()`), so where they are
 called from no longer matters to the game.
 
+**As built (step 2):** `Object_Picture.Keep` is `Show` for a picture that stays with its object. The renderer is set up
+as the picture appears and after that only what differs is written. It is placed beside the object's transform, so Unity
+moves and turns it with the object. The seven families use it; the call takes the place of `Show`, and it is resolved in
+`Apply`, at the same moment `Show` is (a mounted engine also shows in the ground pass, before any assembly has its
+places, so it cannot be resolved sooner). Engines, pushers and rockets are still told to show by the `Render` passes;
+that goes in step 8.
+
 ## Steps (one commit each, the game working after each)
 
 1. **Take the game out of the drawing.** What `Render()` changes, and the random picks, move into each object's
@@ -64,9 +71,10 @@ called from no longer matters to the game.
 
 ## One thing that may differ
 
-Where two things from the same sheet overlap, the one shown later in a frame is on top. With renderers set up once, the
-order comes from when each appeared. That is nearly always the same, but not guaranteed. The draw order check will show
-where it is not, and I will bring those to you before accepting them.
+This section first said that of two overlapping things from one sheet, the one shown later is on top, so that setting
+renderers up once might change which. Tested 2026-12-28: it is not so. With a perspective camera Unity draws the one
+nearer the camera on top, whatever the small depth step or the order they were made in say. So where each thing stands
+decides it, as before, and nothing differs. The draw order check now sorts the same way.
 
 ## What it should gain
 

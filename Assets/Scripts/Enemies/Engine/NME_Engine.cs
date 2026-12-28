@@ -246,8 +246,8 @@ namespace Iridium
 				o = new v2d( v, 0.0f );
 				o.Rotate( -m_rot );
 
-				m_picture.Show( m_gfx, 0, p, new v2d(s*m_size.x, m_size.y), m_rot, m_colour, S_Centre|S_Right,
-				                S_Addition|S_Filter|S_Clamp, m_scale );
+				m_picture.Keep( m_gfx, 0, p, new v2d(s*m_size.x, m_size.y), m_rot, m_colour, S_Centre|S_Right,
+				                S_Addition|S_Filter|S_Clamp );
 			}
 		}
 

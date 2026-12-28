@@ -104,7 +104,7 @@ namespace Iridium
 			{
 				int c = (m_cell * 2) + ((m_health <= 0.0f) ? 1 : 0);
 
-				m_picture.Show( m_gfx, c, m_osp, new v2d( m_size.x, -1.0f ), m_rot+m_irot, m_colour, S_Centre, S_Alpha|S_Filter|S_Clear, m_scale );
+				m_picture.Keep( m_gfx, c, m_osp, new v2d( m_size.x, -1.0f ), m_rot+m_irot, m_colour, S_Centre, S_Alpha|S_Filter|S_Clear );
 			}
 		}
 

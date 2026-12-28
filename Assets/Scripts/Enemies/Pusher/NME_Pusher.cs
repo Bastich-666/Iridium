@@ -130,7 +130,7 @@ namespace Iridium
 				float s = app.m_level.m_bottom_offset + m_scale;
 				uint  c = (uint)(app.m_game_timer.Elapsed_Seconds() * 20.0f);
 
-				m_picture.Show( m_gfx, (int)(c & 7), m_osp, m_size * s, m_rot, m_colour, S_Centre, S_Addition|S_Filter|S_Clamp, m_scale );
+				m_picture.Keep( m_gfx, (int)(c & 7), m_osp, m_size * s, m_rot, m_colour, S_Centre, S_Addition|S_Filter|S_Clamp );
 			}
 		}
 

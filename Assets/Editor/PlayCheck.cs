@@ -398,10 +398,14 @@ namespace Iridium.EditorTools
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
-		// The world's draw order: by sorting layer, order in layer, queue and depth, as URP's 2D renderer sorts. A line starting "=" has nothing to set it apart from the one before (drawn in either order)
+		// The world's draw order, as URP's 2D renderer sorts it with a perspective camera: by sorting layer, order in
+		// layer, queue, then distance from the camera (not depth alone), farthest first. A line starting "=" has
+		// nothing to set it apart from the one before (drawn in either order)
 		static void Draw_Order_Dump( string name )
 		{
 			List<(int layer, int order, int queue, float depth, string what)> list = new List<(int, int, int, float, string)>();
+
+			Vector3 eye = Game_World.World_Camera().transform.position;
 
 			// (FindObjectsByType leaves out what is marked DontSave, as most of these are)
 			foreach( Renderer r in Resources.FindObjectsOfTypeAll<Renderer>() )
@@ -410,10 +414,10 @@ namespace Iridium.EditorTools
 				    (r.gameObject.layer != Game_World.World_Layer()) )
 					continue;
 
-				float z = (r is ParticleSystemRenderer) ? r.transform.position.z : r.bounds.center.z;
+				Vector3 middle = (r is ParticleSystemRenderer) ? r.transform.position : r.bounds.center;
 
 				list.Add( (SortingLayer.GetLayerValueFromID( r.sortingLayerID ), r.sortingOrder,
-				           (r.sharedMaterial != null) ? r.sharedMaterial.renderQueue : 0, -z, What( r )) );
+				           (r.sharedMaterial != null) ? r.sharedMaterial.renderQueue : 0, -(middle - eye).sqrMagnitude, What( r )) );
 			}
 
 			list.Sort( (a, b) =>

@@ -2,10 +2,15 @@
 // A thing's own SpriteRenderers: a body and a shadow for each picture it shows in a frame. Every game object has one
 // on its prefab, and each kind of effect has one (Effect_Looks, a pooled copy of the Effect Picture prefab).
 //
-// The object calls Show with what it shows: a cell of a sheet, where, how big and how it blends. An object that both
-// the ground and the air pass render shows two copies, as the original drew it twice. Objects.Sync_Transforms
-// calls Apply after the frame's draws are ordered and the camera is in place; what was not shown that frame is
-// switched off.
+// The object calls Keep or Show with what it shows: a cell of a sheet, where, how big and how it blends. An object
+// that both the ground and the air pass render shows two copies, as the original drew it twice. Objects.Sync_Transforms
+// calls Apply after the frame's draws are ordered and the camera is in place; what was not kept or shown that frame
+// is switched off.
+//
+// Keep (redraw plan step 2) is for a picture that stays with its object: the renderer is set up as the picture
+// appears, after that only what changes is written, and it sits beside the object's transform (Object.Sync_Transform),
+// so Unity moves and turns it with the object. Show sets a renderer up again from nothing each time, for the families
+// not yet moved to Keep and for the effects.
 //
 // The prefabs get their renderers from Iridium > Add Object Pictures (more are made if something shows more).
 // Which sheets draw before which is Draw_Order's lists.
@@ -27,6 +32,9 @@ namespace Iridium
 		// Things at the same place in the draw order draw in the order they were shown, later ones nearer
 		const float DEPTH_STEP = 0.00001f;
 		const int   DEPTH_WRAP = 50000;
+
+		// A kept picture is instead nearer than what appeared before it (round a range too small to be seen as size)
+		const int APPEARED_WRAP = 2000;
 
 		// The body materials: alpha, alpha clamped, additive, additive clamped
 		[SerializeField] Material[]           m_materials;
@@ -52,6 +60,7 @@ namespace Iridium
 			public RGBA   colour;
 			public uint   flags, batch_flags;
 			public Draw_Order.Moment when;		// what App was drawing as this was shown
+			public bool   kept;			// Keep: at the object's depth, whatever scale says
 			public bool   scrolled;		// the part of the texture shown is uv_pos, uv_size (the cell's, when shown)
 			public v2d    uv_pos, uv_size;
 			public int    raise;		// places over the sheet's own in the draw order
@@ -63,13 +72,52 @@ namespace Iridium
 			public float              near;		// placed this many times nearer, and as much smaller
 		}
 
+		// What a kept picture's renderer was last set to
+		struct Kept
+		{
+			public bool               set;			// false: the renderer holds nothing to go by
+			public UnityEngine.Sprite picture;
+			public Material           material;
+			public Color              colour;
+			public int                layer, order;
+			public bool               flip_x, flip_y;
+			public bool               scrolled;
+			public v2d                uv_pos, uv_size;
+			public Vector3            at, scale;	// beside the object's transform
+			public float              turn;			// degrees, from the object's own
+			public float              depth;
+		}
+
+		// What a kept picture's place beside its object is worked out from
+		struct From
+		{
+			public UnityEngine.Sprite picture;
+			public v2d                offset;		// from the object, in screens
+			public v2d                size, screen;
+			public float              angle, rot, k, units, aspect, tall, paspect;
+			public uint               flags;
+			public bool               flip_x, flip_y;
+
+			public bool Same( in From o ) =>
+				ReferenceEquals( picture, o.picture ) && (offset.x == o.offset.x) && (offset.y == o.offset.y) &&
+				(size.x == o.size.x) && (size.y == o.size.y) && (screen.x == o.screen.x) && (screen.y == o.screen.y) &&
+				(angle == o.angle) && (rot == o.rot) && (k == o.k) && (units == o.units) && (aspect == o.aspect) &&
+				(tall == o.tall) && (paspect == o.paspect) && (flags == o.flags) && (flip_x == o.flip_x) && (flip_y == o.flip_y);
+		}
+
 		readonly List<Shown> m_shown = new List<Shown>( 2 );
 		int                  m_frame;
+
+		// For each body and shadow renderer that holds a kept picture
+		readonly List<Kept> m_kept        = new List<Kept>( 2 );
+		readonly List<Kept> m_kept_shadow = new List<Kept>( 1 );
+		readonly List<From> m_from        = new List<From>( 2 );
 
 		[System.NonSerialized] public int m_count;		// pictures the last Apply put out
 
 		static int s_sequence;
 		static int s_sequence_frame;
+		static int s_appeared;
 
 		static readonly int      UV_TRANSFORM = Shader.PropertyToID( "_UVTransform" );
 		static MaterialPropertyBlock s_block;
@@ -90,6 +138,9 @@ namespace Iridium
 		public void Clear()
 		{
 			m_shown.Clear();
+			m_kept.Clear();
+			m_kept_shadow.Clear();
+			m_from.Clear();
 
 			m_count = 0;
 
@@ -117,6 +168,22 @@ namespace Iridium
 				m_shown.Add( new Shown { gfx = gfx, cell = cell, pos = pos, size = size, angle = angle, scale = scale,
 				                         colour = colour, flags = flags, batch_flags = batch_flags, when = Draw_Order.Now,
 				                         raise = raise, near = 1.0f } );
+		}
+
+		// A picture that stays with its object: as Show, at the depth of the object's m_scale, but the renderer is set
+		// up as the picture appears and after that only what changes is written
+		public void Keep( Sprite gfx, int cell, v2d pos, v2d size, float angle, RGBA colour, uint flags, uint batch_flags )
+		{
+			Show( gfx, cell, pos, size, angle, colour, flags, batch_flags, 1.0f );
+
+			if( gfx == null )
+				return;
+
+			Shown s = m_shown[ m_shown.Count - 1 ];
+
+			s.kept = true;
+
+			m_shown[ m_shown.Count - 1 ] = s;
 		}
 
 		// Show with another picture and material in the cell's place: gfx's cell 0 gives the shape and the place in
@@ -165,10 +232,16 @@ namespace Iridium
 		{
 			// What sits on an assembly has no dropped shadow (the original's assembly pass drew and cleared their
 			// frames before the shadow pass)
-			Apply( !(owner.m_parent is NME_Asm_Object) );
+			Apply( owner, !(owner.m_parent is NME_Asm_Object) );
 		}
 
+		// A picture with no object (an effect): shown only, never kept
 		public void Apply( bool drop_shadows )
+		{
+			Apply( null, drop_shadows );
+		}
+
+		void Apply( Object owner, bool drop_shadows )
 		{
 			if( s_sequence_frame != Game_World.s_frame )
 			{
@@ -239,26 +312,51 @@ namespace Iridium
 						place = top;
 				}
 
-				bool  additive = ((s.batch_flags & S_Alpha) == 0) && ((s.batch_flags & S_Addition) != 0);
-				bool  clamped  = ((s.batch_flags & S_Clamp) != 0);
-				float depth    = -DEPTH_STEP * (s_sequence++ % DEPTH_WRAP);
-				Color colour   = new Color( s.colour.x, s.colour.y, s.colour.z, s.colour.w );
+				bool     additive = ((s.batch_flags & S_Alpha) == 0) && ((s.batch_flags & S_Addition) != 0);
+				bool     clamped  = ((s.batch_flags & S_Clamp) != 0);
+				Material material = (s.material != null) ? s.material : m_materials[ (additive ? 2 : 0) + (clamped ? 1 : 0) ];
+				Color    colour   = new Color( s.colour.x, s.colour.y, s.colour.z, s.colour.w );
+				int      order    = Mathf.Min( place.order + under, short.MaxValue );
 
 				flip_x ^= ((s.flags & S_Mirror_X) != 0);
 				flip_y ^= ((s.flags & S_Mirror_Y) != 0);
 
+				shadowed &= drop_shadows;
+
+				if( s.kept )
+				{
+					Kept body_state = new Kept
+					{
+						picture  = picture, material = material, colour = colour, layer = place.Layer_ID, order = order,
+						flip_x   = flip_x, flip_y = flip_y, scrolled = s.scrolled,
+						uv_pos   = s.scrolled ? s.uv_pos  : default,
+						uv_size  = s.scrolled ? s.uv_size : default
+					};
+
+					int shadow_slot = shadowed ? shadows++ : -1;
+
+					Put_Kept( owner, s, cell, ref body_state, bodies++, shadow_slot, cast );
+					continue;
+				}
+
+				float depth = -DEPTH_STEP * (s_sequence++ % DEPTH_WRAP);
+
+				Forget( m_kept, bodies );
+
 				SpriteRenderer body = Renderer_At( m_bodies, bodies++ );
 
-				body.sharedMaterial = (s.material != null) ? s.material : m_materials[ (additive ? 2 : 0) + (clamped ? 1 : 0) ];
+				body.sharedMaterial = material;
 				body.sortingLayerID = place.Layer_ID;
-				body.sortingOrder   = Mathf.Min( place.order + under, short.MaxValue );
+				body.sortingOrder   = order;
 
 				Place( body, picture, cell, s, new v2d( 0, 0 ), flip_x, flip_y, colour, depth );
 
-				Scroll( body, picture, s );
+				Scroll( body, picture, s.scrolled, s.uv_pos, s.uv_size );
 
-				if( shadowed && drop_shadows )
+				if( shadowed )
 				{
+					Forget( m_kept_shadow, shadows );
+
 					SpriteRenderer shadow = Renderer_At( m_shadows, shadows++ );
 
 					shadow.sortingLayerID = cast.Layer_ID;
@@ -266,7 +364,7 @@ namespace Iridium
 
 					Place( shadow, picture, cell, s, SHADOW_OFFSET * m_shadow_reach, flip_x, flip_y,
 					       new Color( 0.0f, 0.0f, 0.0f, colour.a * SHADOW_ALPHA ), depth );
-					Scroll( shadow, picture, s );
+					Scroll( shadow, picture, s.scrolled, s.uv_pos, s.uv_size );
 				}
 			}
 
@@ -278,6 +376,170 @@ namespace Iridium
 			m_shown.Clear();
 		}
 
+		// A renderer written without going through Put_Kept no longer holds what was kept
+		static void Forget( List<Kept> kept, int slot )
+		{
+			if( slot < kept.Count )
+				kept[ slot ] = default;
+		}
+
+		// ----------------------------------------------------------------------------------------------------------
+		// A kept picture on body renderer 'slot' (and shadow renderer 'shadow_slot', -1: no shadow). state has what the
+		// renderer should look like; its place beside the object is added here
+		void Put_Kept( Object owner, in Shown s, Sprite_Cell cell, ref Kept state, int slot, int shadow_slot, Draw_Order.Place cast )
+		{
+			while( m_kept.Count <= slot )
+				m_kept.Add( default );
+
+			while( m_from.Count <= slot )
+				m_from.Add( default );
+
+			bool           appears = (slot >= m_bodies.Count) || !m_bodies[ slot ].enabled;
+			SpriteRenderer body    = Renderer_At( m_bodies, slot );
+			Kept           was     = m_kept[ slot ];
+
+			state.depth = (appears || !was.set) ? -DEPTH_STEP * (s_appeared++ % APPEARED_WRAP) : was.depth;
+
+			// Where it sits beside the object, worked out again only when something it comes from has changed
+			Game_Window window = App.app.m_window;
+
+			From from = new From
+			{
+				picture = state.picture, offset = s.pos - owner.m_osp, size = s.size, screen = window.Get_Size(),
+				angle = s.angle, rot = owner.m_rot, k = Game_World.Depth_K( owner.m_scale ), units = Game_World.Units(),
+				aspect = window.Get_Aspect(), tall = window.Get_Viewport_Aspect(), paspect = cell.paspect,
+				flags = s.flags, flip_x = state.flip_x, flip_y = state.flip_y
+			};
+
+			if( was.set && from.Same( m_from[ slot ] ) )
+			{
+				state.at    = was.at;
+				state.turn  = was.turn;
+				state.scale = was.scale;
+			}
+			else
+			{
+				Beside( from, out state.at, out state.turn, out state.scale );
+				m_from[ slot ] = from;
+			}
+
+			Write( body, was, state );
+
+			state.set      = true;
+			m_kept[ slot ] = state;
+
+			if( shadow_slot < 0 )
+				return;
+
+			// Its shadow: the same picture, a fixed way across and down the screen whichever way the object is turned
+			while( m_kept_shadow.Count <= shadow_slot )
+				m_kept_shadow.Add( default );
+
+			SpriteRenderer shadow = Renderer_At( m_shadows, shadow_slot );
+			Kept           old    = m_kept_shadow[ shadow_slot ];
+			Kept           next   = state;
+
+			float   g      = from.units / from.k;
+			v2d     reach  = SHADOW_OFFSET * m_shadow_reach;
+			Vector3 across = new Vector3( reach.x * g, -reach.y * from.aspect * g, 0.0f );
+
+			next.material = old.set ? old.material : shadow.sharedMaterial;		// the prefab's own
+			next.colour   = new Color( 0.0f, 0.0f, 0.0f, state.colour.a * SHADOW_ALPHA );
+			next.layer    = cast.Layer_ID;
+			next.order    = cast.order;
+			next.at       = state.at + (Quaternion.Euler( 0.0f, 0.0f, -from.rot * Mathf.Rad2Deg ) * across);
+
+			Write( shadow, old, next );
+
+			m_kept_shadow[ shadow_slot ] = next;
+		}
+
+		// Writes to r what differs between was (what it holds) and now
+		static void Write( SpriteRenderer r, in Kept was, in Kept now )
+		{
+			bool all = !was.set;
+
+			if( all || !ReferenceEquals( now.material, was.material ) )   r.sharedMaterial = now.material;
+			if( all || (now.layer != was.layer) )                         r.sortingLayerID = now.layer;
+			if( all || (now.order != was.order) )                         r.sortingOrder   = now.order;
+			if( all || !ReferenceEquals( now.picture, was.picture ) )     r.sprite         = now.picture;
+			if( all || (now.flip_x != was.flip_x) )                       r.flipX          = now.flip_x;
+			if( all || (now.flip_y != was.flip_y) )                       r.flipY          = now.flip_y;
+			if( all || (now.colour != was.colour) )                       r.color          = now.colour;
+
+			if( all || (now.depth != was.depth) || !now.at.Equals( was.at ) || (now.turn != was.turn) )
+				r.transform.SetLocalPositionAndRotation( now.at + new Vector3( 0.0f, 0.0f, now.depth ),
+				                                         Quaternion.Euler( 0.0f, 0.0f, now.turn ) );
+
+			if( all || !now.scale.Equals( was.scale ) )
+				r.transform.localScale = now.scale;
+
+			if( all || (now.scrolled != was.scrolled) || !ReferenceEquals( now.picture, was.picture ) ||
+			    (now.uv_pos.x != was.uv_pos.x) || (now.uv_pos.y != was.uv_pos.y) ||
+			    (now.uv_size.x != was.uv_size.x) || (now.uv_size.y != was.uv_size.y) )
+				Scroll( r, now.picture, now.scrolled, now.uv_pos, now.uv_size );
+		}
+
+		// Where a kept picture goes beside its object's transform, which stands at the object's m_osp turned by m_rot
+		static void Beside( in From f, out Vector3 at, out float turn, out Vector3 scale )
+		{
+			v2d size = f.size;
+
+			// Height from the cell
+			if( size.y < 0.0f )
+				size.y = size.x / f.paspect * f.tall;
+
+			v2d handle = Handle( f.flags, size, f.screen, f.angle );
+
+			// World units: a screen's width is units / k of them at this depth
+			float g = f.units / f.k;
+
+			scale = Scale_Of( f.picture, size.x * g, size.y * f.aspect * g );
+			turn  = (f.angle - f.rot) * Mathf.Rad2Deg;
+
+			Vector3 from_object = new Vector3( (f.offset.x + (handle.x / f.screen.x)) * g,
+			                                   -(f.offset.y - (handle.y / f.screen.y)) * f.aspect * g, 0.0f );
+
+			at = (Quaternion.Euler( 0.0f, 0.0f, -f.rot * Mathf.Rad2Deg ) * from_object) -
+			     (Quaternion.Euler( 0.0f, 0.0f, turn ) * Vector3.Scale( Middle( f.picture, f.flip_x, f.flip_y ), scale ));
+		}
+
+		// The handle the flags put at the position, turned with the picture (in pixels, y up)
+		static v2d Handle( uint flags, v2d size, v2d screen, float angle )
+		{
+			v2d handle = new v2d( 0.0f, 0.0f );
+
+			if( (flags & S_Left)   != 0 )  handle.x += size.x * screen.x * 0.5f;
+			if( (flags & S_Right)  != 0 )  handle.x -= size.x * screen.x * 0.5f;
+			if( (flags & S_Top)    != 0 )  handle.y -= size.y * screen.y * 0.5f;
+			if( (flags & S_Bottom) != 0 )  handle.y += size.y * screen.y * 0.5f;
+
+			handle.Rotate( angle );
+
+			return( handle );
+		}
+
+		// The transform scale that makes picture width by height world units
+		static Vector3 Scale_Of( UnityEngine.Sprite picture, float width, float height )
+		{
+			Rect  rect = picture.rect;
+			float ppu  = picture.pixelsPerUnit;
+
+			return( new Vector3( width / (rect.width / ppu), height / (rect.height / ppu), 1.0f ) );
+		}
+
+		// From the sprite's pivot to the middle of its cell, which goes on the position wherever the pivot is
+		static Vector3 Middle( UnityEngine.Sprite picture, bool flip_x, bool flip_y )
+		{
+			Vector2 middle = ((picture.rect.size * 0.5f) - picture.pivot) / picture.pixelsPerUnit;
+
+			if( flip_x )  middle.x = -middle.x;
+			if( flip_y )  middle.y = -middle.y;
+
+			return( middle );
+		}
+
+		// ----------------------------------------------------------------------------------------------------------
 		// An earlier picture of the same sheet at the same place, for s to draw over. The ground engine flames'
 		// first showing is its own: the objects' pass shows them again without stacking on it
 		static bool Stacks( in Shown earlier, in Shown s, Draw_Order.Place place )
@@ -341,9 +603,9 @@ namespace Iridium
 
 		// For a scrolled picture, moves the renderer's texture coordinates from the sprite's own rectangle to the
 		// picture's (v down); otherwise leaves them as the sprite has them
-		static void Scroll( SpriteRenderer r, UnityEngine.Sprite picture, in Shown s )
+		static void Scroll( SpriteRenderer r, UnityEngine.Sprite picture, bool scrolled, v2d pos, v2d size )
 		{
-			if( !s.scrolled )
+			if( !scrolled )
 			{
 				if( r.HasPropertyBlock() )
 					r.SetPropertyBlock( null );
@@ -351,8 +613,6 @@ namespace Iridium
 				return;
 			}
 
-			v2d     pos    = s.uv_pos;
-			v2d     size   = s.uv_size;
 			Vector4 own    = UnityEngine.Sprites.DataUtility.GetOuterUV( picture );		// min x, y, max x, y
 			Vector2 scale  = new Vector2( size.x / (own.z - own.x), size.y / (own.w - own.y) );
 			Vector2 offset = new Vector2( pos.x - (own.x * scale.x), (1.0f - pos.y - size.y) - (own.y * scale.y) );
@@ -377,15 +637,7 @@ namespace Iridium
 			if( size.y < 0.0f )
 				size.y = size.x / cell.paspect * window.Get_Viewport_Aspect();
 
-			// The handle the flags put at the position, turned with the picture (in pixels, y up)
-			v2d handle = new v2d( 0.0f, 0.0f );
-
-			if( (s.flags & S_Left)   != 0 )  handle.x += size.x * screen.x * 0.5f;
-			if( (s.flags & S_Right)  != 0 )  handle.x -= size.x * screen.x * 0.5f;
-			if( (s.flags & S_Top)    != 0 )  handle.y -= size.y * screen.y * 0.5f;
-			if( (s.flags & S_Bottom) != 0 )  handle.y += size.y * screen.y * 0.5f;
-
-			handle.Rotate( s.angle );
+			v2d handle = Handle( s.flags, size, screen, s.angle );
 
 			v2d osp = new v2d( s.pos.x + offset.x + (handle.x / screen.x), s.pos.y + offset.y - (handle.y / screen.y) );
 
@@ -395,18 +647,10 @@ namespace Iridium
 			float width  = size.x * g;
 			float height = size.y * window.Get_Aspect() * g;
 
-			Rect    rect  = picture.rect;
-			float   ppu   = picture.pixelsPerUnit;
-			Vector3 scale = new Vector3( width / (rect.width / ppu), height / (rect.height / ppu), 1.0f );
+			Vector3    scale = Scale_Of( picture, width, height );
+			Quaternion turn  = Quaternion.Euler( 0.0f, 0.0f, s.angle * Mathf.Rad2Deg );
 
-			// The middle of the cell goes on the position, wherever the sprite's pivot is
-			Quaternion turn   = Quaternion.Euler( 0.0f, 0.0f, s.angle * Mathf.Rad2Deg );
-			Vector2    middle = ((rect.size * 0.5f) - picture.pivot) / ppu;
-
-			if( flip_x )  middle.x = -middle.x;
-			if( flip_y )  middle.y = -middle.y;
-
-			Vector3 at = Game_World.From_Screen( osp, k ) - (turn * Vector3.Scale( middle, scale ));
+			Vector3 at = Game_World.From_Screen( osp, k ) - (turn * Vector3.Scale( Middle( picture, flip_x, flip_y ), scale ));
 
 			at.z += depth;
 

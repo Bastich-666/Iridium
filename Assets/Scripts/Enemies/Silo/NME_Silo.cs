@@ -652,7 +652,7 @@ namespace Iridium
 				Sprite spr = (m_silo_mode == SM_Wait) ? m_gfx : m_pre;
 
 				if( spr != null )
-					m_picture.Show( spr, c, m_osp, new v2d( m_size.x, -1.0f ) * s, m_rot+m_irot, m_colour, S_Centre, S_Alpha|S_Filter|S_Clear, m_scale );
+					m_picture.Keep( spr, c, m_osp, new v2d( m_size.x, -1.0f ) * s, m_rot+m_irot, m_colour, S_Centre, S_Alpha|S_Filter|S_Clear );
 			}
 		}
 

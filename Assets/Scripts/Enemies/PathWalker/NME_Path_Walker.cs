@@ -393,8 +393,8 @@ namespace Iridium
 			{
 				// Twice, as both of the original's passes drew a walker (its soft edges are the stronger for it)
 				for( int i=0; i<2; i++ )
-					m_picture.Show( m_anims.m_gfx, m_anims.m_frame, m_osp, new v2d( m_size.x, -1.0f ), m_rot, m_colour, S_Centre,
-					                S_Alpha|S_Filter|S_Clear, m_scale );
+					m_picture.Keep( m_anims.m_gfx, m_anims.m_frame, m_osp, new v2d( m_size.x, -1.0f ), m_rot, m_colour, S_Centre,
+					                S_Alpha|S_Filter|S_Clear );
 			}
 		}
 

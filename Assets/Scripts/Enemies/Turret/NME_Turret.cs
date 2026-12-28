@@ -753,7 +753,7 @@ namespace Iridium
 						else
 							c = (m_cell <= n) ? n + 1 : m_cell;
 
-						m_picture.Show( m_gfx, c, m_osp, m_size, br + m_irot, m_colour, S_Centre, S_Alpha|S_Filter|S_Clear, m_scale );
+						m_picture.Keep( m_gfx, c, m_osp, m_size, br + m_irot, m_colour, S_Centre, S_Alpha|S_Filter|S_Clear );
 						break;
 
 					case TT_Up:
@@ -763,7 +763,7 @@ namespace Iridium
 						if( m_anims != null )
 						{
 							br = (m_parent != null) ? D180+m_rot : 0.0f;
-							m_picture.Show( m_anims.m_gfx, m_anims.m_frame, m_osp, new v2d( m_size.x, -1.0f ), br, m_colour, S_Centre, S_Alpha|S_Filter|S_Clear, m_scale );
+							m_picture.Keep( m_anims.m_gfx, m_anims.m_frame, m_osp, new v2d( m_size.x, -1.0f ), br, m_colour, S_Centre, S_Alpha|S_Filter|S_Clear );
 						}
 						break;
 				}

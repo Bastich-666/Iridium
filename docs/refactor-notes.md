@@ -131,6 +131,10 @@ The look and the bitmap font stay; gameplay stays identical (the replacements ar
     (`Object_Picture.Drawn_On_Assembly`), and the lowest if that assembly is out of view. Game unchanged and nothing
     starts or stops drawing; only the order moved (13 records). **Record for step 3 is now `Logs/playcheck/s25`.**
     James to check by eye.
+  - [ ] Step 3 done in code: turrets, launchers, structures, path walkers and laser walls keep their renderers. Against
+    `s25`: game 0 differences; draw order identical in 180 of 189 records, the rest rounding 0.001 apart and one debris
+    line. Tutorial test passes; captures differ only in blinking and timed items. **Record for step 4:
+    `Logs/playcheck/s26`.** James's play-test (wrecks, dying structures, engine flicker, laser walls, walkers).
 
 - Stage 6 is done in code; its three parts still want James's play-test.
 

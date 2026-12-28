@@ -9,8 +9,8 @@
 //
 // Keep (redraw plan step 2) is for a picture that stays with its object: the renderer is set up as the picture
 // appears, after that only what changes is written, and it sits beside the object's transform (Object.Sync_Transform),
-// so Unity moves and turns it with the object. Show sets a renderer up again from nothing each time, for the families
-// not yet moved to Keep and for the effects.
+// so Unity moves and turns it with the object. Show sets a renderer up again from nothing each time, for what lasts a
+// frame (the flash as a shot is fired), the families not yet moved to Keep and the effects.
 //
 // What is mounted on an assembly draws as part of it: the assembly pass marks what is on each assembly it draws
 // (Drawn_On_Assembly), and what such a thing shows after the passes takes its places on that assembly. What was not
@@ -192,9 +192,21 @@ namespace Iridium
 		{
 			Show( gfx, cell, pos, size, angle, colour, flags, batch_flags, 1.0f );
 
-			if( gfx == null )
-				return;
+			if( gfx != null )
+				Keep_Last();
+		}
 
+		// Keep for a cell the object has moved over its texture (as Show_Scrolled)
+		public void Keep_Scrolled( Sprite gfx, int cell, v2d pos, v2d size, float angle, RGBA colour, uint flags, uint batch_flags )
+		{
+			Show_Scrolled( gfx, cell, pos, size, angle, colour, flags, batch_flags, 1.0f );
+
+			if( gfx != null )
+				Keep_Last();
+		}
+
+		void Keep_Last()
+		{
 			Shown s = m_shown[ m_shown.Count - 1 ];
 
 			s.kept = true;
@@ -224,7 +236,7 @@ namespace Iridium
 		}
 
 		// Show for a cell the object has moved over its texture (Sprite.Set_Cell, v down, repeating): what the cell
-		// covers now is kept with the frame. Not to be mixed with Show on the same object
+		// covers now goes with the picture. Not to be mixed with Show on the same object
 		public void Show_Scrolled( Sprite gfx, int cell, v2d pos, v2d size, float angle, RGBA colour, uint flags, uint batch_flags, float scale )
 		{
 			Show( gfx, cell, pos, size, angle, colour, flags, batch_flags, scale );

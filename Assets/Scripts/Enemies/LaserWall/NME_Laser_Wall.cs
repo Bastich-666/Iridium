@@ -280,37 +280,37 @@ namespace Iridium
 				at = osp * 1.045f;
 				at += new v2d(0.5f,0.5f);
 				sz = sz3 * 1.045f;
-				m_picture.Show_Scrolled( m_gfx, 0, at, sz, rot, new RGBA(0.6f,0,0,0.5f), S_Centre, BATCH, m_scale );
+				m_picture.Keep_Scrolled( m_gfx, 0, at, sz, rot, new RGBA(0.6f,0,0,0.5f), S_Centre, BATCH );
 
 				m_gfx.Set_Cell( 0, new v2d(0.0f,et*2.4f), new v2d(1.0f, 2.4f / length) );
 				at = osp * 1.03f;
 				at += new v2d(0.5f,0.5f);
 				sz = sz2 * 1.03f;
-				m_picture.Show_Scrolled( m_gfx, 0, at, sz, rot, RGBA.RED, S_Centre, BATCH, m_scale );
+				m_picture.Keep_Scrolled( m_gfx, 0, at, sz, rot, RGBA.RED, S_Centre, BATCH );
 
 				m_gfx.Set_Cell( 0, new v2d(0.0f,et*1.2f), new v2d(1.0f, 1.0f / length) );
 				at = osp * 1.06f;
 				at += new v2d(0.5f,0.5f);
 				sz = sz1 * 1.06f;
-				m_picture.Show_Scrolled( m_gfx, 0, at, sz, rot, RGBA.CYAN, S_Centre, BATCH, m_scale );
+				m_picture.Keep_Scrolled( m_gfx, 0, at, sz, rot, RGBA.CYAN, S_Centre, BATCH );
 
 				m_gfx.Set_Cell( 0, new v2d(0.0f,-et*1.33f), new v2d(1.0f, 1.0f / length) );
 				at = osp * 1.045f;
 				at += new v2d(0.5f,0.5f);
 				sz = sz3 * 1.045f;
-				m_picture.Show_Scrolled( m_gfx, 0, at, sz3, rot, new RGBA(1,0,0,0.35f), S_Centre, BATCH, m_scale );
+				m_picture.Keep_Scrolled( m_gfx, 0, at, sz3, rot, new RGBA(1,0,0,0.35f), S_Centre, BATCH );
 
 				m_gfx.Set_Cell( 0, new v2d(0.0f,-et*1.66f), new v2d(1.0f, 4.2f / length) );
 				at = osp * 1.03f;
 				at += new v2d(0.5f,0.5f);
 				sz = sz2 * 1.03f;
-				m_picture.Show_Scrolled( m_gfx, 0, at, sz, rot, new RGBA(0.2f,0.6f,0,1), S_Centre, BATCH, m_scale );
+				m_picture.Keep_Scrolled( m_gfx, 0, at, sz, rot, new RGBA(0.2f,0.6f,0,1), S_Centre, BATCH );
 
 				m_gfx.Set_Cell( 0, new v2d(0.0f,-et*2.1f), new v2d(1.0f, 3.3f / length) );
 				at = osp * 1.06f;
 				at += new v2d(0.5f,0.5f);
 				sz = sz1 * 1.06f;
-				m_picture.Show_Scrolled( m_gfx, 0, at, sz, rot, new RGBA(0,0.5f,0.5f,1), S_Centre, BATCH, m_scale );
+				m_picture.Keep_Scrolled( m_gfx, 0, at, sz, rot, new RGBA(0,0.5f,0.5f,1), S_Centre, BATCH );
 			}
 		}
 

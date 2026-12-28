@@ -398,18 +398,18 @@ namespace Iridium
 			{
 				if( m_health > 0.0f )
 				{
-					m_picture.Show( m_gfx, 0, m_osp, m_size, m_rot, m_colour, S_Centre, S_Alpha|S_Filter|S_Clear, m_scale );
+					m_picture.Keep( m_gfx, 0, m_osp, m_size, m_rot, m_colour, S_Centre, S_Alpha|S_Filter|S_Clear );
 
 					float scl = m_timer.Percent_Elapsed();
 
 					if( (m_pre != null) && (scl > 0.5f) )
-						m_picture.Show( m_pre, 0, m_osp, m_zsize, 0.0f, new RGBA( 1.0f, 1.0f, 1.0f, (scl - 0.5f) * 2.0f ), S_Centre, S_Alpha|S_Filter|S_Clear, m_scale );
+						m_picture.Keep( m_pre, 0, m_osp, m_zsize, 0.0f, new RGBA( 1.0f, 1.0f, 1.0f, (scl - 0.5f) * 2.0f ), S_Centre, S_Alpha|S_Filter|S_Clear );
 
-					m_picture.Show( App.app.m_gfx[ GFX_Glow ], 0, m_osp, new v2d( 0.25f, 0.25f ) * scl, 0.0f, new RGBA( 1, 0, 0, 0.25f ), S_Centre, S_Addition|S_Filter|S_Clear, m_scale );
+					m_picture.Keep( App.app.m_gfx[ GFX_Glow ], 0, m_osp, new v2d( 0.25f, 0.25f ) * scl, 0.0f, new RGBA( 1, 0, 0, 0.25f ), S_Centre, S_Addition|S_Filter|S_Clear );
 				}
 				else
 				{
-					m_picture.Show( m_gfx, 1, m_osp, m_size, m_rot, m_colour, S_Centre, S_Alpha|S_Filter|S_Clear, m_scale );
+					m_picture.Keep( m_gfx, 1, m_osp, m_size, m_rot, m_colour, S_Centre, S_Alpha|S_Filter|S_Clear );
 				}
 			}
 		}

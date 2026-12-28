@@ -1,6 +1,6 @@
 # Ending the redraw-every-frame passes
 
-Plan written 2026-12-27, asked for by James. Started 2026-12-28: steps 1 and 2 are done in code (see below).
+Plan written 2026-12-27, asked for by James. Started 2026-12-28: steps 1 to 3 are done in code (see below).
 
 ## Where things stand
 
@@ -46,6 +46,11 @@ moves and turns it with the object. The seven families use it; the call takes th
 `Apply`, at the same moment `Show` is (a mounted engine also shows in the ground pass, before any assembly has its
 places, so it cannot be resolved sooner). Engines, pushers and rockets are still told to show by the `Render` passes;
 that goes in step 8.
+
+**As built (step 3):** turrets, launchers, structures, path walkers and laser walls use `Keep`; laser walls use
+`Keep_Scrolled`, for a beam's moving texture. The one-frame flash as a turret or walker fires is still `Show`. Path
+walkers still draw two copies, as the original did, so what they cost the graphics chip is unchanged: only the work of
+setting them up each frame has gone.
 
 ## Steps (one commit each, the game working after each)
 

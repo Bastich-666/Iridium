@@ -146,6 +146,10 @@ The look and the bitmap font stay; gameplay stays identical (the replacements ar
     charge, both added light, so it cannot be seen) and one debris line. Smoke and tutorial tests pass; captures differ
     only in blinking items. **Record for step 6: `Logs/playcheck/s29`.** The smoke test's Unity hung at start-up once;
     `Logs/run_checks.ps1` now gives up on a run after ten minutes.
+  - [ ] Step 6 done in code: shots, awards, explosion glows, smoke, shockwaves, background and the firing flash keep
+    their renderers; `Object_Picture.Show` is gone. Against `s29`: game 0 differences; draw order identical in 182 of
+    189 records, the rest pictures of one sheet changing places and one debris line. Smoke and tutorial tests pass;
+    captures differ only in blinking items. **Record for step 7: `Logs/playcheck/s31`.**
 
 - Stage 6 is done in code; its three parts still want James's play-test.
 

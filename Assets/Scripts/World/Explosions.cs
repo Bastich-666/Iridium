@@ -4,7 +4,7 @@
 // Original: Iridium (c) J.S.Roberts 2016 - 2019
 // Description: Expolision effects
 //
-// In a level Render shows the glow through the explosion glows' renderers (Effect_Looks.Frame), and Update_Look
+// In a level Render shows the glow through the explosion glows' renderers (Effect_Looks.Keep), and Update_Look
 // sets the explosion itself, a particle burst (Effect_Burst, the effects upgrade) in place of the sprite's
 // animation. Out of a level both are screen pictures.
 // --------------------------------------------------------------------------------------------------------------
@@ -132,7 +132,7 @@ namespace Iridium
 				if( world )
 					r *= LOOK_SIZE;
 
-				Effect_Looks.Frame( Effect_Set.Explosion_Glows, m_glow, 0, m_osp, new v2d(r,r), 0.0f,
+				Effect_Looks.Keep( Effect_Set.Explosion_Glows, m_glow, 0, m_osp, new v2d(r,r), 0.0f,
 				                    new RGBA(1.0f,0.2f,0.1f,0.2f), S_Centre, S_Addition|S_Filter|S_Clear, m_scale );
 			}
 		}

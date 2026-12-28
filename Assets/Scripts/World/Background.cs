@@ -53,7 +53,7 @@ namespace Iridium
 
 				if( !App.Clip_Screen( p, m_size ) )
 				{
-					Effect_Looks.Frame( Effect_Set.Background, b, (int)m_index, p, new v2d(m_size.x,-1), 0.0f, RGBA.WHITE, S_Centre,
+					Effect_Looks.Keep( Effect_Set.Background, b, (int)m_index, p, new v2d(m_size.x,-1), 0.0f, RGBA.WHITE, S_Centre,
 					                    S_Alpha|S_Filter|S_Clear, Background.Scale(), place );
 				}
 			}
@@ -104,7 +104,7 @@ namespace Iridium
 
 				if( !App.Clip_Screen( p, m_size ) )
 				{
-					Effect_Looks.Frame( Effect_Set.Background, b, 0, p, new v2d(m_size.x,-1), 0.0f, m_colour, S_Centre,
+					Effect_Looks.Keep( Effect_Set.Background, b, 0, p, new v2d(m_size.x,-1), 0.0f, m_colour, S_Centre,
 					                    S_Addition|S_Filter|S_Clear, Background.Scale() );
 				}
 			}
@@ -375,7 +375,7 @@ namespace Iridium
 
 				g.Set_Cell( 0, m_bkg_uv, new v2d(1,1) );
 
-				Effect_Looks.Scrolled( Effect_Set.Background, g, 0, new v2d(0.5f, 0.5f), new v2d(1.0f, 1.0f), 0.0f, RGBA.WHITE, S_Centre,
+				Effect_Looks.Keep_Scrolled( Effect_Set.Background, g, 0, new v2d(0.5f, 0.5f), new v2d(1.0f, 1.0f), 0.0f, RGBA.WHITE, S_Centre,
 				                       S_Alpha|S_Filter|S_Clear, Scale() );
 			}
 

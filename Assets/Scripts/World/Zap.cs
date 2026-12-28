@@ -4,7 +4,7 @@
 // Original: Iridium (c) J.S.Roberts 2016 - 2019
 // Description: Projectile / Missile allocation and controller
 //
-// Render shows the shot and its glows through the shots' renderers (Effect_Looks.Frame).
+// Render shows the shot and its glows through the shots' renderers (Effect_Looks.Keep).
 // --------------------------------------------------------------------------------------------------------------
 
 using System;
@@ -483,7 +483,7 @@ namespace Iridium
 		// One frame at the shot's screen position (Update places a shot at the depth of game scale 1)
 		void Show( Sprite gfx, int cell, v2d size, float angle, RGBA colour, uint flags, uint batch_flags, int raise = 0 )
 		{
-			Effect_Looks.Frame( Effect_Set.Shots, gfx, cell, m_osp, size, angle, colour, flags, batch_flags, 1.0f, raise );
+			Effect_Looks.Keep( Effect_Set.Shots, gfx, cell, m_osp, size, angle, colour, flags, batch_flags, 1.0f, raise );
 		}
 
 		// The flags App.Render_Game draws this shot's sprite batch with

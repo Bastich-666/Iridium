@@ -378,7 +378,7 @@ namespace Iridium
 			float  r = m_size.x + ( 0.1f );
 
 			if( m_picture != null )
-				m_picture.Show( s, 0, m_osp, new v2d(r,r), 0.0f, RGBA.RED, S_Centre, S_Addition|S_Filter|S_Clear, m_scale );
+				m_picture.Keep( s, 0, m_osp, new v2d(r,r), 0.0f, RGBA.RED, S_Centre, S_Addition|S_Filter|S_Clear );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

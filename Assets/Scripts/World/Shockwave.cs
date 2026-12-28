@@ -4,7 +4,7 @@
 // Original: Iridium (c) J.S.Roberts 2016 - 2019
 // Description: Shockwave effect
 //
-// Render shows the rings through their renderers (Effect_Looks.Frame); Update_Look sets the screen ripple over each.
+// Render shows the rings through their renderers (Effect_Looks.Keep); Update_Look sets the screen ripple over each.
 // --------------------------------------------------------------------------------------------------------------
 
 using static Iridium.SpriteDefs;
@@ -88,7 +88,7 @@ namespace Iridium
 
 				v2d sz = new v2d( m_size.x * s, -1 );
 
-				Effect_Looks.Frame( Effect_Set.Shockwaves, m_gfx, 0, m_osp, sz, 0.0f, clr, S_Centre,
+				Effect_Looks.Keep( Effect_Set.Shockwaves, m_gfx, 0, m_osp, sz, 0.0f, clr, S_Centre,
 				                    S_Addition|S_Filter|S_Clear, m_scale );
 			}
 		}

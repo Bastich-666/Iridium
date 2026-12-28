@@ -1,6 +1,6 @@
 # Ending the redraw-every-frame passes
 
-Plan written 2026-12-27, asked for by James. Started 2026-12-28: steps 1 to 5 are done in code (see below).
+Plan written 2026-12-27, asked for by James. Started 2026-12-28: steps 1 to 6 are done in code (see below).
 
 ## Where things stand
 
@@ -59,6 +59,11 @@ those families. When a part comes into view the parts after it move along one re
 **As built (step 5):** the player, its outriggers, jets and entrance picture use `Keep`; the shields and the charge use
 `Effect_Looks.Keep`, the same for a picture with no object, which is placed in the world every frame (the camera moves
 under it) and written only where it differs.
+
+**As built (step 6):** shots, awards, explosion glows, smoke, shockwaves, the background and the one-frame firing
+flash use `Keep`, so `Show` and the path that set a renderer up again each frame are gone. An effect's picture still
+takes its depth from the order it is shown in within the frame, as before (by when the renderer appeared, pictures of
+one sheet could change places, which shows on smoke). The stars were already still meshes that only move.
 
 ## Steps (one commit each, the game working after each)
 

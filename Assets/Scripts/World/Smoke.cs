@@ -80,7 +80,7 @@ namespace Iridium
 						// Effects upgrade: the puff flipbook, where its texture is there (it is not in git)
 						if( !Game_World.Active() || !Effect_Looks.Puff( pct, spr, m_osp, sz, rot, clr, S_Alpha|S_Centre, scl ) )
 						{
-							Effect_Looks.Frame( Effect_Set.Smoke, spr, 0, m_osp, new v2d(sz,-1), rot, clr, S_Alpha|S_Centre,
+							Effect_Looks.Keep( Effect_Set.Smoke, spr, 0, m_osp, new v2d(sz,-1), rot, clr, S_Alpha|S_Centre,
 							                    S_Alpha|S_Filter|S_Clear, scl );
 						}
 					}

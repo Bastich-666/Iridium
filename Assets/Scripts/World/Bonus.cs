@@ -4,7 +4,7 @@
 // Original: Iridium (c) J.S.Roberts 2016 - 2019
 // Description: Player bonus pickups
 //
-// Render shows the pickups through their renderers (Effect_Looks.Frame).
+// Render shows the pickups through their renderers (Effect_Looks.Keep).
 // --------------------------------------------------------------------------------------------------------------
 
 using static Iridium.MiscMath;
@@ -190,7 +190,7 @@ namespace Iridium
 			}
 
 			// Render (at the depth of game scale 1, as the position was projected)
-			Effect_Looks.Frame( Effect_Set.Awards, m_gfx, c+m_frame, m_osp, m_size, 0.0f, m_clr, S_Centre,
+			Effect_Looks.Keep( Effect_Set.Awards, m_gfx, c+m_frame, m_osp, m_size, 0.0f, m_clr, S_Centre,
 			                    S_Alpha|S_Filter|S_Clear, 1.0f );
 		}
 

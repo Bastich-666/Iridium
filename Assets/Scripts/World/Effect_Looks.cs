@@ -3,8 +3,8 @@
 //
 //   - one picture per kind of effect (Effect_Set), a pooled copy of the Effect Picture prefab (Object_Picture): the
 //     shots, shields, shockwaves, awards, explosion glows, smoke, charge and level background show their frames with
-//     it, a SpriteRenderer each. An effect calls Keep or Frame with what it shows, in its Render;
-//     out of a level (the name entry fireworks) Frame passes it to Screen_Pictures
+//     it, a SpriteRenderer each. An effect calls Keep with what it shows, in its Render;
+//     out of a level (the name entry fireworks) Keep passes it to Screen_Pictures
 //   - the background's star layers, a still mesh each that only moves (Star_Field): Stars
 //   - explosions (the Thrusters 2 upgrade): one pooled particle burst per live explosion (Effect_Burst):
 //     Take_Burst / Give_Back_Burst
@@ -94,22 +94,6 @@ namespace Iridium
 		// ----------------------------------------------------------------------------------------------------------
 		// One picture of a cell of gfx for an effect of kind set, blended as batch_flags say, at the depth of game
 		// scale scale. raise: places over the sheet's own in the draw order. Out of a level it is a screen picture
-		public static void Frame( Effect_Set set, Sprite gfx, int cell, v2d pos, v2d size, float angle, RGBA colour, uint flags,
-		                          uint batch_flags, float scale, int raise = 0 )
-		{
-			if( !Game_World.Active() )
-			{
-				Screen_Pictures.Add_Effect( gfx, cell, pos, size, angle, colour, flags );
-				return;
-			}
-
-			Object_Picture p = Picture( set );
-
-			if( p != null )
-				p.Show( gfx, cell, pos, size, angle, colour, flags, batch_flags, scale, raise );
-		}
-
-		// Frame for an effect whose renderers are set up once, and written only where they differ (Object_Picture.Keep)
 		public static void Keep( Effect_Set set, Sprite gfx, int cell, v2d pos, v2d size, float angle, RGBA colour, uint flags,
 		                         uint batch_flags, float scale, int raise = 0 )
 		{
@@ -125,14 +109,14 @@ namespace Iridium
 				p.Keep( gfx, cell, pos, size, angle, colour, flags, batch_flags, scale, raise );
 		}
 
-		// Frame for a cell the effect has moved over its texture (Sprite.Set_Cell); in a level only
-		public static void Scrolled( Effect_Set set, Sprite gfx, int cell, v2d pos, v2d size, float angle, RGBA colour, uint flags,
-		                             uint batch_flags, float scale )
+		// Keep for a cell the effect has moved over its texture (Sprite.Set_Cell); in a level only
+		public static void Keep_Scrolled( Effect_Set set, Sprite gfx, int cell, v2d pos, v2d size, float angle, RGBA colour, uint flags,
+		                                  uint batch_flags, float scale )
 		{
 			Object_Picture p = Picture( set );
 
 			if( p != null )
-				p.Show_Scrolled( gfx, cell, pos, size, angle, colour, flags, batch_flags, scale );
+				p.Keep_Scrolled( gfx, cell, pos, size, angle, colour, flags, batch_flags, scale );
 		}
 
 		// ----------------------------------------------------------------------------------------------------------
@@ -160,7 +144,7 @@ namespace Iridium
 
 			int frame = PUFF_FIRST + (int)(Mathf.Clamp01( progress ) * (PUFF_LAST - PUFF_FIRST) + 0.5f);
 
-			p.Show_Picture( Puff_Frames( texture )[ frame ], material, gfx, App.app.m_gfx[ GFX_Types.GFX_Explosion ], pos,
+			p.Keep_Picture( Puff_Frames( texture )[ frame ], material, gfx, App.app.m_gfx[ GFX_Types.GFX_Explosion ], pos,
 			                new v2d( size * PUFF_SIZE, -1 ), angle, colour, flags, Game_World.OVER, scale );
 			return( true );
 		}

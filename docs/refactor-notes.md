@@ -161,6 +161,11 @@ The look and the bitmap font stay; gameplay stays identical (the replacements ar
     blinking items. Smoke and tutorial tests pass. A first run caught mounted turrets and silos taking the lowest
     assembly's places: the ground view of an assembly part marked them again. Only the assembly view marks now.
     **Record from here: `Logs/playcheck/s35`.**
+    Benchmark (editor, all levels, 1080p, 2026-12-28) against the 2026-12-27 run above: average frame 3.3 ms (was 4.5),
+    95th percentile 4.4 (7.4); `Render` 0.11 (0.22), looks, which now take in the tile layers and effects being kept,
+    0.37 (0.51), effects 0.23 (0.39). The machine was quicker too (the untouched game update 0.18 against 0.23, cameras
+    1.6 against 2.0), so only part of that is this work. Renderers on screen unchanged (146 on average), memory taken a
+    frame about the same. Not measured on a handheld.
 
 - Stage 6 is done in code; its three parts still want James's play-test.
 

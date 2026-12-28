@@ -191,6 +191,7 @@ namespace Iridium
 		{
 			public Stage stage;
 			public int   assembly;
+			public int   mounted_on;	// shown after the passes by what is on an assembly: which, counted from 1 (0: none)
 		}
 
 		public static Moment Now { get; private set; }
@@ -445,7 +446,10 @@ namespace Iridium
 
 			if( (when.stage == Stage.After) || (when.stage == Stage.Air) )
 			{
-				if( !p.has_air && On_Assembly( sheet, p, int.MaxValue, out place, out found ) )
+				// What is mounted: on its own assembly. Anything else: on the top one
+				int from = (when.mounted_on > 0) ? when.mounted_on - 1 : int.MaxValue;
+
+				if( !p.has_air && On_Assembly( sheet, p, from, out place, out found ) )
 				{
 					body = place;
 					return( true );

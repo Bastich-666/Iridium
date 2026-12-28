@@ -12,6 +12,10 @@
 // so Unity moves and turns it with the object. Show sets a renderer up again from nothing each time, for the families
 // not yet moved to Keep and for the effects.
 //
+// What is mounted on an assembly draws as part of it: the assembly pass marks what is on each assembly it draws
+// (Drawn_On_Assembly), and what such a thing shows after the passes takes its places on that assembly. What was not
+// marked (its assembly is out of view) takes the lowest assembly's places, so it never covers another one.
+//
 // The prefabs get their renderers from Iridium > Add Object Pictures (more are made if something shows more).
 // Which sheets draw before which is Draw_Order's lists.
 // --------------------------------------------------------------------------------------------------------------
@@ -115,6 +119,10 @@ namespace Iridium
 
 		[System.NonSerialized] public int m_count;		// pictures the last Apply put out
 
+		// The assembly this was last drawn as part of, and in which frame
+		int m_assembly;
+		int m_assembly_frame = -1;
+
 		static int s_sequence;
 		static int s_sequence_frame;
 		static int s_appeared;
@@ -142,7 +150,8 @@ namespace Iridium
 			m_kept_shadow.Clear();
 			m_from.Clear();
 
-			m_count = 0;
+			m_count          = 0;
+			m_assembly_frame = -1;
 
 			m_shadow_reach = 1.0f;
 
@@ -168,6 +177,13 @@ namespace Iridium
 				m_shown.Add( new Shown { gfx = gfx, cell = cell, pos = pos, size = size, angle = angle, scale = scale,
 				                         colour = colour, flags = flags, batch_flags = batch_flags, when = Draw_Order.Now,
 				                         raise = raise, near = 1.0f } );
+		}
+
+		// Called by the assembly pass for what is mounted on the assembly it is drawing
+		public void Drawn_On_Assembly()
+		{
+			m_assembly       = Draw_Order.Now.assembly;
+			m_assembly_frame = Game_World.s_frame;
 		}
 
 		// A picture that stays with its object: as Show, at the depth of the object's m_scale, but the renderer is set
@@ -251,10 +267,19 @@ namespace Iridium
 
 			int  bodies      = 0;
 			int  shadows     = 0;
+			bool mounted     = Mounted( owner );
 
 			for( int i=0; i<m_shown.Count; i++ )
 			{
-				Shown              s       = m_shown[ i ];
+				Shown s = m_shown[ i ];
+
+				// What is on an assembly draws with it (as the original's assembly pass did), not on the top one
+				if( mounted && (s.when.stage == Draw_Order.Stage.After) )
+				{
+					s.when.mounted_on = (m_assembly_frame == Game_World.s_frame) ? m_assembly + 1 : 1;
+					m_shown[ i ]      = s;
+				}
+
 				UnityEngine.Sprite picture = s.own;
 				Sprite_Cell        cell    = s.gfx.Clamped_Cell( s.cell );
 				bool               flip_x  = false, flip_y = false;
@@ -374,6 +399,21 @@ namespace Iridium
 			m_count = bodies;
 
 			m_shown.Clear();
+		}
+
+		// On an assembly, directly or by way of what it hangs from (a silo's launcher)
+		static bool Mounted( Object owner )
+		{
+			if( ReferenceEquals( owner, null ) )
+				return( false );
+
+			for( Object p = owner.m_parent; p != null; p = p.m_parent )
+			{
+				if( p is NME_Asm_Object )
+					return( true );
+			}
+
+			return( false );
 		}
 
 		// A renderer written without going through Put_Kept no longer holds what was kept

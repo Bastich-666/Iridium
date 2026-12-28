@@ -650,6 +650,9 @@ namespace Iridium
 			if( Part_Hidden() )
 				return;
 
+			// What is mounted here is part of this assembly, with the part in view or not
+			Mark_Mounted();
+
 			if( m_gfx != null )
 			{
 				if( m_clipped )
@@ -670,6 +673,20 @@ namespace Iridium
 
 					silo.Render_Children();
 				}
+			}
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Tells the pictures of what is mounted here which assembly they are on
+		void Mark_Mounted()
+		{
+			for( int f=0; f<m_num_systems; f++ )
+			{
+				if( !ReferenceEquals( m_systems[ f ].m_picture, null ) )
+					m_systems[ f ].m_picture.Drawn_On_Assembly();
+
+				if( m_systems[ f ].m_type == O_NME_Silo )
+					((NME_Silo)m_systems[ f ]).Mark_Children();
 			}
 		}
 

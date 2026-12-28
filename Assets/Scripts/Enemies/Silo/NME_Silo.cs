@@ -623,6 +623,17 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// For a silo on an assembly: what it holds is on that assembly too
+		public void Mark_Children()
+		{
+			for( uint i=0; i<MAX_SDendancies; i++ )
+			{
+				if( (m_children[i] != null) && !ReferenceEquals( m_children[i].m_picture, null ) )
+					m_children[i].m_picture.Drawn_On_Assembly();
+			}
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public void Settle_Children()
 		{
 			for( uint i=0; i<MAX_SDendancies; i++ )

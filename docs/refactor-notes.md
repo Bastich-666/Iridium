@@ -126,6 +126,11 @@ The look and the bitmap font stay; gameplay stays identical (the replacements ar
     against sparks (debris places its pieces with its own random numbers, so its line can move between runs). Smoke and
     tutorial tests pass; screen captures differ only in clock-driven items. **Record for step 3: `Logs/playcheck/s23`.**
     Unity crashed once, in its own allocator while loading level 1-12's tilemap; the repeat run went through.
+  - [ ] Fix for James's report (2026-12-28: wreckage and attachments of one assembly showing over another): what is
+    mounted took the top assembly's places after the passes (since stage 7b). It now takes its own assembly's
+    (`Object_Picture.Drawn_On_Assembly`), and the lowest if that assembly is out of view. Game unchanged and nothing
+    starts or stops drawing; only the order moved (13 records). **Record for step 3 is now `Logs/playcheck/s25`.**
+    James to check by eye.
 
 - Stage 6 is done in code; its three parts still want James's play-test.
 

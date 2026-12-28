@@ -167,8 +167,17 @@ namespace Iridium
 			s_lookrand = seed;
 		}
 
+#if UNITY_EDITOR
+		// The checks can hold it still (-steadyLooks), so that their records compare whatever order things are drawn in
+		static readonly bool s_steady_looks = System.Array.IndexOf( System.Environment.GetCommandLineArgs(), "-steadyLooks" ) >= 0;
+#endif
+
 		public static int look_rand()
 		{
+#if UNITY_EDITOR
+			if( s_steady_looks )
+				return( 8142 );		// look_frand's middle
+#endif
 			s_lookrand = (s_lookrand * 214013u) + 2531011u;
 
 			return( (int)((s_lookrand >> 16) & 0x7fff) );

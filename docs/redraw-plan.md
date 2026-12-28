@@ -1,6 +1,6 @@
 # Ending the redraw-every-frame passes
 
-Plan written 2026-12-27, asked for by James. Started 2026-12-28: steps 1 to 3 are done in code (see below).
+Plan written 2026-12-27, asked for by James. Started 2026-12-28: steps 1 to 4 are done in code (see below).
 
 ## Where things stand
 
@@ -51,6 +51,10 @@ that goes in step 8.
 `Keep_Scrolled`, for a beam's moving texture. The one-frame flash as a turret or walker fires is still `Show`. Path
 walkers still draw two copies, as the original did, so what they cost the graphics chip is unchanged: only the work of
 setting them up each frame has gone.
+
+**As built (step 4):** an assembly's parts use `Keep`, which was all that was left: what is mounted on them moved in
+steps 2 and 3, the highlights over assembly systems are already on the UI, and what is drawn in two passes is drawn by
+those families. When a part comes into view the parts after it move along one renderer, and those are written again.
 
 ## Steps (one commit each, the game working after each)
 

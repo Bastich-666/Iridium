@@ -136,6 +136,10 @@ The look and the bitmap font stay; gameplay stays identical (the replacements ar
     debris line, and four with two pictures of one sheet changing places (mostly too far apart to overlap, at nearly
     the same distance from the camera). Smoke and tutorial tests pass; captures differ only in blinking and timed items. **Record for step 4:
     `Logs/playcheck/s26`.** James's play-test (wrecks, dying structures, engine flicker, laser walls, walkers).
+  - [ ] Step 4 done in code: assembly parts keep their renderers. Against `s26`: game 0 differences; draw order identical
+    in 184 of 189 records, the rest one debris line and pictures of one sheet changing places (mines mostly, not
+    overlapping). Smoke and tutorial tests pass; captures differ only in the blinking warning markers. **Record for step
+    5: `Logs/playcheck/s28`.** James's play-test (assemblies flying, crashing and coming apart).
 
 - Stage 6 is done in code; its three parts still want James's play-test.
 

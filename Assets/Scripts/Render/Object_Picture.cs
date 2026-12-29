@@ -238,6 +238,11 @@ namespace Iridium
 				                near = 1.0f } );
 		}
 
+		// How many pictures have been kept this frame, and the renderer each went to (Effect_Scorch)
+		public int Bodies_Used => (m_frame == Game_World.s_frame) ? m_bodies_used : 0;
+
+		public SpriteRenderer Body( int slot ) => m_bodies[ slot ];
+
 		// Every picture of the frame is in: what was not kept is switched off
 		public void End_Frame()
 		{

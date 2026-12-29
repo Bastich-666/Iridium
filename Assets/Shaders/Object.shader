@@ -1,5 +1,6 @@
 // --------------------------------------------------------------------------------------------------------------
-// The shader of an object's own SpriteRenderers (Object_Picture): texture times colour, lit by nearby blasts.
+// The shader of an object's own SpriteRenderers (Object_Picture): texture times colour, lit by nearby blasts. The
+// sections of an assembly with scorch marks (_Hull, set per renderer by Effect_Scorch) show those too.
 //
 // One pass; the render state comes from material properties, so there is one material per blend mode and use
 // (Assets/Materials/Objects). A shadow material sets _ShadowDepth: the shadow is put just in front of the far
@@ -22,6 +23,7 @@ Shader "Iridium/Object"
 		_Clamp       ( "Clamp the texture (else it repeats)", Float ) = 0
 		_ShadowDepth ( "Shadow depth (0 = not a shadow)", Float ) = 0
 		_UVTransform ( "Texture coordinate scale (xy) and offset (zw)", Vector ) = (1, 1, 0, 0)
+		_Hull        ( "Scorch mark owner (0 = none)", Float ) = 0
 	}
 
 	SubShader
@@ -39,6 +41,7 @@ Shader "Iridium/Object"
 
 			HLSLPROGRAM
 			#include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/Core2D.hlsl"
+			#include "Scorch.hlsl"
 
 			#pragma vertex   Vertex
 			#pragma fragment Fragment
@@ -50,6 +53,7 @@ Shader "Iridium/Object"
 				float _ShadowDepth;
 				float _Clamp;
 				float4 _UVTransform;		// set per renderer for a scrolled texture (Object_Picture)
+				float _Hull;				// set per renderer: which assembly's scorch marks it shows
 			CBUFFER_END
 
 			Texture2D    _MainTex;
@@ -62,6 +66,12 @@ Shader "Iridium/Object"
 			#define BLASTS 8
 			float4 _Blasts[ BLASTS ];	// x, y = screen pixels, z = radius in pixels, w = strength
 			int    _BlastCount;
+
+			// Scorch marks on the assemblies, where they are now (Effect_Scorch)
+			#define HULL_SCORCHES 32
+			float4 _HullScorches[ HULL_SCORCHES ];		// world x, y, seed, radius
+			float4 _HullStates[ HULL_SCORCHES ];		// strength, ember, turn, owner
+			int    _HullScorchCount;
 
 			struct Attributes
 			{
@@ -77,6 +87,7 @@ Shader "Iridium/Object"
 				float4 colour   : COLOR;
 				float2 uv       : TEXCOORD0;
 				float2 pixel    : TEXCOORD1;	// screen pixels, origin top left
+				float2 world    : TEXCOORD2;
 			};
 
 			Varyings Vertex( Attributes input )
@@ -89,6 +100,7 @@ Shader "Iridium/Object"
 				float3 position = UnityFlipSprite( input.position, unity_SpriteProps.xy );
 
 				o.position = TransformObjectToHClip( position );
+				o.world    = TransformObjectToWorld( position ).xy;
 				o.colour   = input.colour * unity_SpriteColor;
 				o.uv       = (input.uv * _UVTransform.xy) + _UVTransform.zw;
 
@@ -119,6 +131,31 @@ Shader "Iridium/Object"
 				return( o );
 			}
 
+			// The marks of this assembly, turned as it has turned since each was made
+			float4 Hull_Scorched( float4 colour, float2 world )
+			{
+				float soot = 0.0f, ember = 0.0f;
+
+				for( int i=0; i<_HullScorchCount; i++ )
+				{
+					if( abs( _HullStates[ i ].w - _Hull ) > 0.5f )
+						continue;
+
+					float2 d = world - _HullScorches[ i ].xy;
+					float  s, c;
+
+					sincos( -_HullStates[ i ].z, s, c );
+					d = float2( (c * d.x) - (s * d.y), (s * d.x) + (c * d.y) );
+
+					float f = Scorch_Shade( d, _HullScorches[ i ].w, _HullScorches[ i ].z );
+
+					soot  = max( soot,  f * _HullStates[ i ].x );
+					ember = max( ember, f * f * _HullStates[ i ].y );
+				}
+
+				return( Scorch_Apply( colour, soot, ember ) );
+			}
+
 			float4 Fragment( Varyings input ) : SV_TARGET
 			{
 				float4 texel  = (_Clamp > 0.5f) ? _MainTex.Sample( sampler_trilinear_clamp,  input.uv )
@@ -126,6 +163,9 @@ Shader "Iridium/Object"
 				float4 colour = texel * input.colour;
 
 				clip( colour.a <= _MinAlpha ? -1 : 1 );
+
+				if( _Hull > 0.5f )
+					colour = Hull_Scorched( colour, input.world );
 
 				// The light of nearby explosions, on what is solid (not on additive draws), as in Iridium/Tile
 				if( _DstBlend != 1.0f )

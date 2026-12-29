@@ -40,6 +40,7 @@ Shader "Iridium/Tile"
 			#pragma fragment Tile_PixelShader
 
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+			#include "Scorch.hlsl"
 
 			float  _DstBlend;
 			float4 _OutputSize;			// x, y = output size in pixels
@@ -126,54 +127,23 @@ Shader "Iridium/Tile"
 			}
 
 			// ==================================================================================================
-			// Scorch marks: rock only, at the depth of what blew up
-			float Hash( float2 p )
-			{
-				return( frac( sin( dot( p, float2( 127.1f, 311.7f ) ) ) * 43758.5453f ) );
-			}
-
-			// Smooth random blotches, 0..1, with no direction to them
-			float Blotch( float2 p )
-			{
-				float2 i = floor( p ), f = frac( p );
-
-				f = f * f * (3.0f - (2.0f * f));
-
-				return( lerp( lerp( Hash( i ),                          Hash( i + float2( 1.0f, 0.0f ) ), f.x ),
-				              lerp( Hash( i + float2( 0.0f, 1.0f ) ),   Hash( i + float2( 1.0f, 1.0f ) ), f.x ), f.y ) );
-			}
-
+			// Scorch marks: rock only, at the depth of what blew up (their look is in Scorch.hlsl)
 			float4 Scorched( float4 colour, float3 wpos )
 			{
 				float soot = 0.0f, ember = 0.0f;
 
 				for( int i=0; i<_ScorchCount; i++ )
 				{
-					float2 d = wpos.xy - _Scorches[ i ].xy;
-					float  r = length( d ) / _Scorches[ i ].w;
-
-					if( (r >= 1.4f) || (abs( wpos.z - _Scorches[ i ].z ) > 0.25f) )
+					if( abs( wpos.z - _Scorches[ i ].z ) > 0.25f )
 						continue;
 
-					// A ragged edge, different for each mark
-					float a    = atan2( d.y, d.x );
-					float seed = _Scorches[ i ].x * 7.3f;
-
-					r *= 1.0f + (0.18f * sin( (a * 5.0f) + seed )) + (0.12f * sin( (a * 11.0f) - (seed * 2.0f) )) + (0.45f * (Blotch( (d * 9.0f) + seed ) - 0.5f));
-
-					float f = 1.0f - smoothstep( 0.35f, 1.0f, r );
+					float f = Scorch_Shade( wpos.xy - _Scorches[ i ].xy, _Scorches[ i ].w, _Scorches[ i ].x * 7.3f );
 
 					soot  = max( soot,  f * _ScorchStates[ i ].x );
 					ember = max( ember, f * f * _ScorchStates[ i ].y );
 				}
 
-				// The glow follows the rock's own light and shade
-				float3 glow = float3( 1.0f, 0.4f, 0.09f ) * (((colour.rgb * 1.6f) + 0.05f) * ember);
-
-				colour.rgb *= 1.0f - (0.78f * soot);
-				colour.rgb += glow;
-
-				return( colour );
+				return( Scorch_Apply( colour, soot, ember ) );
 			}
 
 			// ==================================================================================================

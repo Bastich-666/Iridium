@@ -69,6 +69,8 @@ namespace Iridium
 		{
 			base.On_Make();
 
+			Effect_Scorch.Forget( this );		// (the marks of the part this object was before)
+
 			m_type          = O_NME_Asm_Object;
 			m_name          = null;
 			m_parent        = null;
@@ -661,8 +663,15 @@ namespace Iridium
 					return;
 
 				if( view == Draw_Order.View.Assembly )
-					m_assembly.m_picture.Keep( m_gfx, m_cell, m_osp, m_size * m_scale, m_rot, m_colour, Anchor.Centre,
-					                           Blend.Alpha_Clamp );
+				{
+					Object_Picture hull  = m_assembly.m_picture;
+					int            shown = hull.Bodies_Used;
+
+					hull.Keep( m_gfx, m_cell, m_osp, m_size * m_scale, m_rot, m_colour, Anchor.Centre, Blend.Alpha_Clamp );
+
+					if( hull.Bodies_Used > shown )
+						Effect_Scorch.Hull_Shown( this, hull.Body( shown ) );
+				}
 			}
 
 			for( f=0; f<m_num_systems; f++ )

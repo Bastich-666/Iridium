@@ -7,7 +7,6 @@
 
 using System;
 using static Iridium.MiscMath;
-using static Iridium.SpriteDefs;
 using static Iridium.SFX_Types;
 
 namespace Iridium
@@ -30,7 +29,6 @@ namespace Iridium
 		public uint       m_id;
 		public v2d        m_size;
 		public float      m_offset;
-		public Sprite     m_font;
 		public string     m_text;
 		public float      m_scale;
 		public Sprite     m_gfx;
@@ -54,7 +52,6 @@ namespace Iridium
 			m_id         = 0xffffffff;
 			m_size       = new v2d(0,0);
 			m_offset     = 0.0f;
-			m_font       = null;
 			m_text       = null;
 			m_scale      = 0.0f;
 			m_gfx        = null;
@@ -105,12 +102,11 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Setup( uint id, v2d size, Sprite font, string txt, float scale, Sprite sprite, uint cell, uint group, uint value, uint range, uint min, Sprite value_gfx, uint dik, float offset = 0.0f )
+		public void Setup( uint id, v2d size, string txt, float scale, Sprite sprite, uint cell, uint group, uint value, uint range, uint min, Sprite value_gfx, uint dik, float offset = 0.0f )
 		{
 			m_id         = id;
 			m_offset     = offset;
 			m_size       = size;
-			m_font       = font;
 			m_text       = txt;
 			m_scale      = scale;
 			m_gfx        = sprite;
@@ -281,7 +277,6 @@ namespace Iridium
 		public uint        m_id, m_last;
 
 		public v2d         m_pos, m_size, m_toffset;
-		public Sprite      m_font;
 		public string      m_title;
 		public float       m_scale;
 		public string      m_sub_text;
@@ -303,7 +298,6 @@ namespace Iridium
 
 			m_pos       = new v2d(0,0);
 			m_size      = new v2d(0,0);
-			m_font      = null;
 			m_scale     = 0.0f;
 			m_sub_scale = 0.0f;
 
@@ -326,12 +320,11 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Setup( v2d pos, v2d size, Sprite font, string txt, float scale, string sub_txt, float sub_scale, Sprite gfx, uint cell, v2d toffset, bool vbounce )
+		public void Setup( v2d pos, v2d size, string txt, float scale, string sub_txt, float sub_scale, Sprite gfx, uint cell, v2d toffset, bool vbounce )
 		{
 			m_pos        = pos;
 			m_size       = size;
 			m_toffset    = toffset;
-			m_font       = font;
 			m_title      = txt;
 			m_scale      = scale;
 			m_sub_text   = sub_txt;
@@ -447,11 +440,11 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public Menu_Item Add( uint id, v2d size, Sprite font, string txt, float scale, Sprite gfx, uint cell, uint group, uint value, uint range, uint min, Sprite value_gfx, uint dik, float offset = 0.0f )
+		public Menu_Item Add( uint id, v2d size, string txt, float scale, Sprite gfx, uint cell, uint group, uint value, uint range, uint min, Sprite value_gfx, uint dik, float offset = 0.0f )
 		{
 			Menu_Item item = new Menu_Item();
 
-			item.Setup( id, size, font, txt, scale, gfx, cell, group, value, range, min, value_gfx, dik, offset );
+			item.Setup( id, size, txt, scale, gfx, cell, group, value, range, min, value_gfx, dik, offset );
 
 			if( Add( item, true ) )
 				return( item );
@@ -645,16 +638,16 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public Menu_Group Add( v2d pos, v2d size, Sprite font, string txt, float scale, string sub_txt, float sub_scale, Sprite gfx, uint cell )
+		public Menu_Group Add( v2d pos, v2d size, string txt, float scale, string sub_txt, float sub_scale, Sprite gfx, uint cell )
 		{
-			return( Add( pos, size, font, txt, scale, sub_txt, sub_scale, gfx, cell, new v2d(0,0), true ) );
+			return( Add( pos, size, txt, scale, sub_txt, sub_scale, gfx, cell, new v2d(0,0), true ) );
 		}
 
-		public Menu_Group Add( v2d pos, v2d size, Sprite font, string txt, float scale, string sub_txt, float sub_scale, Sprite gfx, uint cell, v2d toffset, bool vbounce = true )
+		public Menu_Group Add( v2d pos, v2d size, string txt, float scale, string sub_txt, float sub_scale, Sprite gfx, uint cell, v2d toffset, bool vbounce = true )
 		{
 			Menu_Group group = new Menu_Group();
 
-			group.Setup( pos, size, font, txt, scale, sub_txt, sub_scale, gfx, cell, toffset, vbounce );
+			group.Setup( pos, size, txt, scale, sub_txt, sub_scale, gfx, cell, toffset, vbounce );
 
 			if( Add( group ) )
 				return( group );

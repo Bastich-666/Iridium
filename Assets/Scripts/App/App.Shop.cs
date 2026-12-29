@@ -5,7 +5,6 @@
 // --------------------------------------------------------------------------------------------------------------
 
 using static Iridium.AppDefs;
-using static Iridium.SpriteDefs;
 using static Iridium.GMode;
 using static Iridium.GFX_Types;
 using static Iridium.SFX_Types;
@@ -25,7 +24,7 @@ namespace Iridium
 
 		public void Render_Shop( Game_Window window )
 		{
-			uint    j, cost, i, lp, lu, ul;
+			uint    cost, i, lp, lu, ul;
 			Upgrade u;
 			UOption o;
 			RGBA    clr;

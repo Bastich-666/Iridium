@@ -10,7 +10,6 @@
 using System;
 using static Iridium.AppDefs;
 using static Iridium.MiscMath;
-using static Iridium.SpriteDefs;
 using static Iridium.IMode;
 using static Iridium.GMode;
 using static Iridium.FState;
@@ -502,22 +501,6 @@ namespace Iridium
 		public View_HUD m_hud;
 		View_Game_Over  m_over_view;
 		View_Level_Intro m_intro_view;
-
-		// The view for this frame, emptied and put over those shown before it
-		public static T Show_View<T>( ref T view ) where T : UI_View, new()
-		{
-			if( (view == null) || (view.panel == null) )
-			{
-				view = new T();
-
-				UI_Screen.Add( view );
-			}
-
-			view.Show();
-			view.BringToFront();
-
-			return( view );
-		}
 
 		// The HUD, built from its layout the first time
 		View_HUD HUD()

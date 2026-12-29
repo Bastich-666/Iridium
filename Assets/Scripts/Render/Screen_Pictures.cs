@@ -13,7 +13,6 @@ using UnityEngine.Rendering;
 
 namespace Iridium
 {
-	using static SpriteDefs;
 
 	public class Screen_Pictures : MonoBehaviour
 	{

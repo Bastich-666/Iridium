@@ -8,7 +8,6 @@ using DevTools;
 using System.Text;
 using System;
 using static Iridium.DIK;
-using static Iridium.SpriteDefs;
 
 namespace Iridium
 {

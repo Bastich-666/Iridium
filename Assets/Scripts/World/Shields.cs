@@ -8,7 +8,6 @@
 // --------------------------------------------------------------------------------------------------------------
 
 using System.Collections.Generic;
-using static Iridium.SpriteDefs;
 
 namespace Iridium
 {

@@ -10,7 +10,6 @@
 
 using static Iridium.MiscMath;
 using static Iridium.CRT;
-using static Iridium.SpriteDefs;
 using static Iridium.OType;
 using static Iridium.BType;
 using static Iridium.GFX_Types;

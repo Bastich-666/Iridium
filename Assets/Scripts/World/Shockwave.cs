@@ -7,7 +7,6 @@
 // Show shows the rings through their renderers (Effect_Looks.Keep); Update_Look sets the screen ripple over each.
 // --------------------------------------------------------------------------------------------------------------
 
-using static Iridium.SpriteDefs;
 
 namespace Iridium
 {

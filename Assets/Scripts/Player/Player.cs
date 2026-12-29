@@ -11,7 +11,6 @@
 using System;
 using static Iridium.AppDefs;
 using static Iridium.MiscMath;
-using static Iridium.SpriteDefs;
 using static Iridium.OType;
 using static Iridium.IMode;
 using static Iridium.GMode;

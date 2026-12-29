@@ -9,7 +9,6 @@ using UnityEngine;
 using static Iridium.AppDefs;
 using static Iridium.MenuDefs;
 using static Iridium.MiscMath;
-using static Iridium.SpriteDefs;
 using static Iridium.IMode;
 using static Iridium.GMode;
 using static Iridium.GFX_Types;
@@ -755,139 +754,139 @@ namespace Iridium
 			width        = 1.0f - (left * 2.0f);
 			scale        = 0.08f;
 			bkg          = m_gfx[ GFX_Menu_Background ];
-			g_main       = m_menu.Add( new v2d(left, 0.30f), new v2d(width,0.15f), m_menu_font, "Main Menu",       scale, "", 0.0f, bkg, 0 );
-			g_levels     = m_menu.Add( new v2d(left, 0.40f), new v2d(width,0.15f), m_menu_font, "Game Type",       scale, "", 0.0f, bkg, 0 );
-			g_tutorial   = m_menu.Add( new v2d(left, 0.40f), new v2d(width,0.15f), m_menu_font, "Tutorials",       scale, "", 0.0f, bkg, 0 );
-			g_difficulty = m_menu.Add( new v2d(left, 0.35f), new v2d(width,0.15f), m_menu_font, "Game Difficulty", scale, "", 0.0f, bkg, 0 );
-			g_exit       = m_menu.Add( new v2d(left, 0.40f), new v2d(width,0.15f), m_menu_font, "Exit",            scale, "", 0.0f, bkg, 0 );
-			g_continues  = m_menu.Add( new v2d(left, 0.35f), new v2d(width,0.10f), m_menu_font, "Continue From",   scale, "", 0.0f, bkg, 0 );
-			g_options    = m_menu.Add( new v2d(left, 0.12f), new v2d(width,0.10f), m_menu_font, "Options",         scale, "Screen mode and resolution changes will not take effect until Iridium is next loaded", 0.025f, bkg, 0 );
-			g_joypad     = m_menu.Add( new v2d(left, 0.11f), new v2d(width,0.10f), m_menu_font, "Joypad",          scale, "Select refresh list if your joypad has not been detected", 0.025f, bkg, 0 );
+			g_main       = m_menu.Add( new v2d(left, 0.30f), new v2d(width,0.15f), "Main Menu",       scale, "", 0.0f, bkg, 0 );
+			g_levels     = m_menu.Add( new v2d(left, 0.40f), new v2d(width,0.15f), "Game Type",       scale, "", 0.0f, bkg, 0 );
+			g_tutorial   = m_menu.Add( new v2d(left, 0.40f), new v2d(width,0.15f), "Tutorials",       scale, "", 0.0f, bkg, 0 );
+			g_difficulty = m_menu.Add( new v2d(left, 0.35f), new v2d(width,0.15f), "Game Difficulty", scale, "", 0.0f, bkg, 0 );
+			g_exit       = m_menu.Add( new v2d(left, 0.40f), new v2d(width,0.15f), "Exit",            scale, "", 0.0f, bkg, 0 );
+			g_continues  = m_menu.Add( new v2d(left, 0.35f), new v2d(width,0.10f), "Continue From",   scale, "", 0.0f, bkg, 0 );
+			g_options    = m_menu.Add( new v2d(left, 0.12f), new v2d(width,0.10f), "Options",         scale, "Screen mode and resolution changes will not take effect until Iridium is next loaded", 0.025f, bkg, 0 );
+			g_joypad     = m_menu.Add( new v2d(left, 0.11f), new v2d(width,0.10f), "Joypad",          scale, "Select refresh list if your joypad has not been detected", 0.025f, bkg, 0 );
 			// Without custom music the menu is only the volume and Back, so it sits lower like the other short menus
-			g_music      = m_menu.Add( new v2d(left, Music_Handler.CUSTOM_MUSIC ? 0.12f : 0.40f), new v2d(width,0.10f), m_menu_font, "Music", scale,
+			g_music      = m_menu.Add( new v2d(left, Music_Handler.CUSTOM_MUSIC ? 0.12f : 0.40f), new v2d(width,0.10f), "Music", scale,
 			                           Music_Handler.CUSTOM_MUSIC ? "User music can be added to the \"user_tracks.txt\" file" : "", 0.025f, bkg, 0 );
-			g_keyboard   = m_menu.Add( new v2d(left, 0.13f), new v2d(width,0.10f), m_menu_font, "Keyboard",        scale, "", 0.0f, bkg, 0 );
+			g_keyboard   = m_menu.Add( new v2d(left, 0.13f), new v2d(width,0.10f), "Keyboard",        scale, "", 0.0f, bkg, 0 );
 
 			bkg    = m_gfx[ GFX_Menu_Buttons ];
 			height = 0.1f;
 			scale  = 0.05f;
 
-			g_main      .Add( (uint)MI_Start,        new v2d(width,height), m_menu_font, "Start",             scale, bkg, 1, GI_None,             0,                           0,                     0, null, 0          );
-			g_main      .Add( (uint)MI_Continue,     new v2d(width,height), m_menu_font, "Continue",          scale, bkg, 1, g_continues.m_id,    0,                           0,                     0, null, 0          );
-			g_main      .Add( (uint)MI_Na,           new v2d(width,height), m_menu_font, "Options",           scale, bkg, 1, g_options.m_id,      0,                           0,                     0, null, 0          );
-			g_main      .Add( (uint)MI_Na,           new v2d(width,height), m_menu_font, "Exit",              scale, bkg, 1, g_exit.m_id,         0,                           0,                     0, null, DIK.DIK_ESCAPE );
+			g_main      .Add( (uint)MI_Start,        new v2d(width,height), "Start",             scale, bkg, 1, GI_None,             0,                           0,                     0, null, 0          );
+			g_main      .Add( (uint)MI_Continue,     new v2d(width,height), "Continue",          scale, bkg, 1, g_continues.m_id,    0,                           0,                     0, null, 0          );
+			g_main      .Add( (uint)MI_Na,           new v2d(width,height), "Options",           scale, bkg, 1, g_options.m_id,      0,                           0,                     0, null, 0          );
+			g_main      .Add( (uint)MI_Na,           new v2d(width,height), "Exit",              scale, bkg, 1, g_exit.m_id,         0,                           0,                     0, null, DIK.DIK_ESCAPE );
 
-			g_levels    .Add( (uint)MI_Tutorial,     new v2d(width,height), m_menu_font, "Tutorials",         scale, bkg, 1, g_tutorial.m_id,     0,                           0,                     0, null, 0          );
-			g_levels    .Add( (uint)MI_Standard,     new v2d(width,height), m_menu_font, "Standard",          scale, bkg, 1, g_difficulty.m_id,   0,                           0,                     0, null, 0          );
-			g_levels    .Add( (uint)MI_Time_Attack,  new v2d(width,height), m_menu_font, "Time Attack",       scale, bkg, 1, GI_None,             0,                           0,                     0, null, 0          );
-			g_levels    .Add( (uint)MI_Na,           new v2d(width,height), m_menu_font, "Back",              scale, bkg, 1, GI_Back,             0,                           0,                     0, null, DIK.DIK_ESCAPE );
+			g_levels    .Add( (uint)MI_Tutorial,     new v2d(width,height), "Tutorials",         scale, bkg, 1, g_tutorial.m_id,     0,                           0,                     0, null, 0          );
+			g_levels    .Add( (uint)MI_Standard,     new v2d(width,height), "Standard",          scale, bkg, 1, g_difficulty.m_id,   0,                           0,                     0, null, 0          );
+			g_levels    .Add( (uint)MI_Time_Attack,  new v2d(width,height), "Time Attack",       scale, bkg, 1, GI_None,             0,                           0,                     0, null, 0          );
+			g_levels    .Add( (uint)MI_Na,           new v2d(width,height), "Back",              scale, bkg, 1, GI_Back,             0,                           0,                     0, null, DIK.DIK_ESCAPE );
 
-			g_tutorial  .Add( (uint)MI_Tutorial_1,   new v2d(width,height), m_menu_font, "Avoiding Walls",    scale, bkg, 1, GI_None,             0,                           0,                     0, null, 0          );
-			g_tutorial  .Add( (uint)MI_Tutorial_2,   new v2d(width,height), m_menu_font, "Turning Around",    scale, bkg, 1, GI_None,             0,                           0,                     0, null, 0          );
-			g_tutorial  .Add( (uint)MI_Tutorial_3,   new v2d(width,height), m_menu_font, "Ship Upgrades",     scale, bkg, 1, GI_None,             0,                           0,                     0, null, 0          );
-			g_tutorial  .Add( (uint)MI_Na,           new v2d(width,height), m_menu_font, "Back",              scale, bkg, 1, GI_Back,             0,                           0,                     0, null, DIK.DIK_ESCAPE );
+			g_tutorial  .Add( (uint)MI_Tutorial_1,   new v2d(width,height), "Avoiding Walls",    scale, bkg, 1, GI_None,             0,                           0,                     0, null, 0          );
+			g_tutorial  .Add( (uint)MI_Tutorial_2,   new v2d(width,height), "Turning Around",    scale, bkg, 1, GI_None,             0,                           0,                     0, null, 0          );
+			g_tutorial  .Add( (uint)MI_Tutorial_3,   new v2d(width,height), "Ship Upgrades",     scale, bkg, 1, GI_None,             0,                           0,                     0, null, 0          );
+			g_tutorial  .Add( (uint)MI_Na,           new v2d(width,height), "Back",              scale, bkg, 1, GI_Back,             0,                           0,                     0, null, DIK.DIK_ESCAPE );
 
-			g_difficulty.Add( (uint)MI_Easy,         new v2d(width,height), m_menu_font, "Normal",            scale, bkg, 1, GI_None,             0,                           0,                     0, null, 0          );
-			g_difficulty.Add( (uint)MI_Normal,       new v2d(width,height), m_menu_font, "Hard",              scale, bkg, 1, GI_None,             0,                           0,                     0, null, 0          );
-			g_difficulty.Add( (uint)MI_Hard,         new v2d(width,height), m_menu_font, "Nightmare",         scale, bkg, 1, GI_None,             0,                           0,                     0, null, 0          );
-			g_difficulty.Add( (uint)MI_Na,           new v2d(width,height), m_menu_font, "Back",              scale, bkg, 1, GI_Back,             0,                           0,                     0, null, DIK.DIK_ESCAPE );
+			g_difficulty.Add( (uint)MI_Easy,         new v2d(width,height), "Normal",            scale, bkg, 1, GI_None,             0,                           0,                     0, null, 0          );
+			g_difficulty.Add( (uint)MI_Normal,       new v2d(width,height), "Hard",              scale, bkg, 1, GI_None,             0,                           0,                     0, null, 0          );
+			g_difficulty.Add( (uint)MI_Hard,         new v2d(width,height), "Nightmare",         scale, bkg, 1, GI_None,             0,                           0,                     0, null, 0          );
+			g_difficulty.Add( (uint)MI_Na,           new v2d(width,height), "Back",              scale, bkg, 1, GI_Back,             0,                           0,                     0, null, DIK.DIK_ESCAPE );
 
-			g_exit      .Add( (uint)MI_Na,           new v2d(width,height), m_menu_font, "No",                scale, bkg, 1, GI_Back,             0,                           0,                     0, null, DIK.DIK_ESCAPE );
-			g_exit      .Add( (uint)MI_Exit,         new v2d(width,height), m_menu_font, "Yes",               scale, bkg, 1, GI_None,             0,                           0,                     0, null, 0          );
+			g_exit      .Add( (uint)MI_Na,           new v2d(width,height), "No",                scale, bkg, 1, GI_Back,             0,                           0,                     0, null, DIK.DIK_ESCAPE );
+			g_exit      .Add( (uint)MI_Exit,         new v2d(width,height), "Yes",               scale, bkg, 1, GI_None,             0,                           0,                     0, null, 0          );
 
 			height = 0.06f;
 			scale  = 0.033f;
-			g_continues.Add( (uint)MI_Load_Slot_1,   new v2d(width,height), m_menu_font, "Slot 1",   scale, bkg, 1, GI_None,                0,                           0,                     0, null, 0          );
-			g_continues.Add( (uint)MI_Load_Slot_2,   new v2d(width,height), m_menu_font, "Slot 2",   scale, bkg, 1, GI_None,                0,                           0,                     0, null, 0          );
-			g_continues.Add( (uint)MI_Load_Slot_3,   new v2d(width,height), m_menu_font, "Slot 3",   scale, bkg, 1, GI_None,                0,                           0,                     0, null, 0          );
-			g_continues.Add( (uint)MI_Load_Slot_4,   new v2d(width,height), m_menu_font, "Slot 4",   scale, bkg, 1, GI_None,                0,                           0,                     0, null, 0          );
-			g_continues.Add( (uint)MI_Load_Slot_5,   new v2d(width,height), m_menu_font, "Slot 5",   scale, bkg, 1, GI_None,                0,                           0,                     0, null, 0          );
-			g_continues.Add( (uint)MI_Load_Slot_6,   new v2d(width,height), m_menu_font, "Slot 6",   scale, bkg, 1, GI_None,                0,                           0,                     0, null, 0          );
-			g_continues.Add( (uint)MI_Na,            new v2d(width,height), m_menu_font, "Back",     scale, bkg, 1, GI_Back,                0,                           0,                     0, null, DIK.DIK_ESCAPE );
+			g_continues.Add( (uint)MI_Load_Slot_1,   new v2d(width,height), "Slot 1",   scale, bkg, 1, GI_None,                0,                           0,                     0, null, 0          );
+			g_continues.Add( (uint)MI_Load_Slot_2,   new v2d(width,height), "Slot 2",   scale, bkg, 1, GI_None,                0,                           0,                     0, null, 0          );
+			g_continues.Add( (uint)MI_Load_Slot_3,   new v2d(width,height), "Slot 3",   scale, bkg, 1, GI_None,                0,                           0,                     0, null, 0          );
+			g_continues.Add( (uint)MI_Load_Slot_4,   new v2d(width,height), "Slot 4",   scale, bkg, 1, GI_None,                0,                           0,                     0, null, 0          );
+			g_continues.Add( (uint)MI_Load_Slot_5,   new v2d(width,height), "Slot 5",   scale, bkg, 1, GI_None,                0,                           0,                     0, null, 0          );
+			g_continues.Add( (uint)MI_Load_Slot_6,   new v2d(width,height), "Slot 6",   scale, bkg, 1, GI_None,                0,                           0,                     0, null, 0          );
+			g_continues.Add( (uint)MI_Na,            new v2d(width,height), "Back",     scale, bkg, 1, GI_Back,                0,                           0,                     0, null, DIK.DIK_ESCAPE );
 
 			bkg    = m_gfx[ GFX_Menu_Buttons_Wide ];
 			height = 0.055f;
 			scale  = 0.0375f;
 			// Enhancement: two more rows (Distortion, Rumble), so the rows are a little closer (0.055 in the original)
 			height = 0.048f;
-			      g_options  .Add( (uint)MI_Na,            new v2d(width,height), m_menu_font, "Keyboard", scale, bkg, 1, g_keyboard.m_id,        0,                           0,                     0, null, 0          );
-			      g_options  .Add( (uint)MI_Na,            new v2d(width,height), m_menu_font, "Joypad",   scale, bkg, 1, g_joypad.m_id,          0,                           0,                     0, null, 0          );
-			      g_options  .Add( (uint)MI_Na,            new v2d(width,height), m_menu_font, "Music",    scale, bkg, 1, g_music.m_id,           0,                           0,                     0, null, 0          );
-			prx = g_options  .Add( (uint)MI_Proximity,     new v2d(width,height), m_menu_font, "",         scale, bkg, 1, GI_None,                m_proximity,                 3,                     0, null, 0          );
-			sfx = g_options  .Add( (uint)MI_SFX,           new v2d(width,height), m_menu_font, "",         scale, bkg, 1, GI_None,                m_sfx_volume,                11,                    0, bar,  0          );
-			vbk = g_options  .Add( (uint)MI_VFX_Bank,      new v2d(width,height), m_menu_font, "",         scale, bkg, 1, GI_None,                m_voice.m_selected,          m_voice.m_num_banks,   1, bar,  0          );
-			vfx = g_options  .Add( (uint)MI_VFX,           new v2d(width,height), m_menu_font, "",         scale, bkg, 1, GI_None,                m_vfx_volume,                11,                    0, bar,  0          );
+			      g_options  .Add( (uint)MI_Na,            new v2d(width,height), "Keyboard", scale, bkg, 1, g_keyboard.m_id,        0,                           0,                     0, null, 0          );
+			      g_options  .Add( (uint)MI_Na,            new v2d(width,height), "Joypad",   scale, bkg, 1, g_joypad.m_id,          0,                           0,                     0, null, 0          );
+			      g_options  .Add( (uint)MI_Na,            new v2d(width,height), "Music",    scale, bkg, 1, g_music.m_id,           0,                           0,                     0, null, 0          );
+			prx = g_options  .Add( (uint)MI_Proximity,     new v2d(width,height), "",         scale, bkg, 1, GI_None,                m_proximity,                 3,                     0, null, 0          );
+			sfx = g_options  .Add( (uint)MI_SFX,           new v2d(width,height), "",         scale, bkg, 1, GI_None,                m_sfx_volume,                11,                    0, bar,  0          );
+			vbk = g_options  .Add( (uint)MI_VFX_Bank,      new v2d(width,height), "",         scale, bkg, 1, GI_None,                m_voice.m_selected,          m_voice.m_num_banks,   1, bar,  0          );
+			vfx = g_options  .Add( (uint)MI_VFX,           new v2d(width,height), "",         scale, bkg, 1, GI_None,                m_vfx_volume,                11,                    0, bar,  0          );
 			// ORIGINAL BUG: m_res is NULL (a crash here) when the configured screen size is not a display mode
-			      g_options  .Add( (uint)MI_Resolution,    new v2d(width,height), m_menu_font, "",         scale, bkg, 1, GI_None,                (m_res != null) ? m_res.m_index : 0, m_resolutions.m_count, 0, bar,  0          );
-			      g_options  .Add( (uint)MI_Mode,          new v2d(width,height), m_menu_font, "",         scale, bkg, 1, GI_None,                m_full?2u:m_borderless?1u:0u, 3,                    0, null, 0          );
-			crg = g_options  .Add( (uint)MI_Charged,       new v2d(width,height), m_menu_font, "",         scale, bkg, 1, GI_None,                m_charged_notification_type, 3,                     0, null, 0          );
-			shk = g_options  .Add( (uint)MI_Shake,         new v2d(width,height), m_menu_font, "",         scale, bkg, 1, GI_None,                m_shake_screen,              3,                     0, null, 0          );
-			smk = g_options  .Add( (uint)MI_Smoke,         new v2d(width,height), m_menu_font, "",         scale, bkg, 1, GI_None,                m_dynamic_smoke,             3,                     0, null, 0          );
-			dst = g_options  .Add( (uint)MI_Distortion,    new v2d(width,height), m_menu_font, "",         scale, bkg, 1, GI_None,                m_distortion,                2,                     0, null, 0          );
-			rmb = g_options  .Add( (uint)MI_Rumble,        new v2d(width,height), m_menu_font, "",         scale, bkg, 1, GI_None,                m_rumble,                    2,                     0, null, 0          );
-			      g_options  .Add( (uint)MI_Na,            new v2d(width,height), m_menu_font, "Back",     scale, bkg, 1, GI_Back,                0,                           0,                     0, null, DIK.DIK_ESCAPE );
+			      g_options  .Add( (uint)MI_Resolution,    new v2d(width,height), "",         scale, bkg, 1, GI_None,                (m_res != null) ? m_res.m_index : 0, m_resolutions.m_count, 0, bar,  0          );
+			      g_options  .Add( (uint)MI_Mode,          new v2d(width,height), "",         scale, bkg, 1, GI_None,                m_full?2u:m_borderless?1u:0u, 3,                    0, null, 0          );
+			crg = g_options  .Add( (uint)MI_Charged,       new v2d(width,height), "",         scale, bkg, 1, GI_None,                m_charged_notification_type, 3,                     0, null, 0          );
+			shk = g_options  .Add( (uint)MI_Shake,         new v2d(width,height), "",         scale, bkg, 1, GI_None,                m_shake_screen,              3,                     0, null, 0          );
+			smk = g_options  .Add( (uint)MI_Smoke,         new v2d(width,height), "",         scale, bkg, 1, GI_None,                m_dynamic_smoke,             3,                     0, null, 0          );
+			dst = g_options  .Add( (uint)MI_Distortion,    new v2d(width,height), "",         scale, bkg, 1, GI_None,                m_distortion,                2,                     0, null, 0          );
+			rmb = g_options  .Add( (uint)MI_Rumble,        new v2d(width,height), "",         scale, bkg, 1, GI_None,                m_rumble,                    2,                     0, null, 0          );
+			      g_options  .Add( (uint)MI_Na,            new v2d(width,height), "Back",     scale, bkg, 1, GI_Back,                0,                           0,                     0, null, DIK.DIK_ESCAPE );
 
 			height = 0.055f;
 			scale  = 0.0375f;
 			i = m_window.Get_Input().Get_Num_Controllers();
 			j = (uint)m_controls.m_joypad_index;
-			g_joypad   .Add( (uint)MI_Joypad,        new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          j,                   i,                     0, null, 0          );
-			g_joypad   .Add( (uint)MI_Joypad_Left,   new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          0,                   0,                     0, null, 0          );
-			g_joypad   .Add( (uint)MI_Joypad_Right,  new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          0,                   0,                     0, null, 0          );
-			g_joypad   .Add( (uint)MI_Joypad_Up,     new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          0,                   0,                     0, null, 0          );
-			g_joypad   .Add( (uint)MI_Joypad_Down,   new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          0,                   0,                     0, null, 0          );
-			g_joypad   .Add( (uint)MI_Joypad_Flip,   new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          0,                   0,                     0, null, 0          );
-			g_joypad   .Add( (uint)MI_Joypad_Buy,    new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          0,                   0,                     0, null, 0          );
-			g_joypad   .Add( (uint)MI_Joypad_Fire_1, new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          0,                   0,                     0, null, 0          );
-			g_joypad   .Add( (uint)MI_Joypad_Fire_2, new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          0,                   0,                     0, null, 0          );
-			g_joypad   .Add( (uint)MI_Joypad_Turbo,  new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          0,                   0,                     0, null, 0          );
-			g_joypad   .Add( (uint)MI_Joypad_Pause,  new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          0,                   0,                     0, null, 0          );
-			g_joypad   .Add( (uint)MI_Na,            new v2d(width,height), m_menu_font, "Back",           scale, bkg, 1, GI_Back,          0,                   0,                     0, null, DIK.DIK_ESCAPE );
+			g_joypad   .Add( (uint)MI_Joypad,        new v2d(width,height), "",               scale, bkg, 1, GI_None,          j,                   i,                     0, null, 0          );
+			g_joypad   .Add( (uint)MI_Joypad_Left,   new v2d(width,height), "",               scale, bkg, 1, GI_None,          0,                   0,                     0, null, 0          );
+			g_joypad   .Add( (uint)MI_Joypad_Right,  new v2d(width,height), "",               scale, bkg, 1, GI_None,          0,                   0,                     0, null, 0          );
+			g_joypad   .Add( (uint)MI_Joypad_Up,     new v2d(width,height), "",               scale, bkg, 1, GI_None,          0,                   0,                     0, null, 0          );
+			g_joypad   .Add( (uint)MI_Joypad_Down,   new v2d(width,height), "",               scale, bkg, 1, GI_None,          0,                   0,                     0, null, 0          );
+			g_joypad   .Add( (uint)MI_Joypad_Flip,   new v2d(width,height), "",               scale, bkg, 1, GI_None,          0,                   0,                     0, null, 0          );
+			g_joypad   .Add( (uint)MI_Joypad_Buy,    new v2d(width,height), "",               scale, bkg, 1, GI_None,          0,                   0,                     0, null, 0          );
+			g_joypad   .Add( (uint)MI_Joypad_Fire_1, new v2d(width,height), "",               scale, bkg, 1, GI_None,          0,                   0,                     0, null, 0          );
+			g_joypad   .Add( (uint)MI_Joypad_Fire_2, new v2d(width,height), "",               scale, bkg, 1, GI_None,          0,                   0,                     0, null, 0          );
+			g_joypad   .Add( (uint)MI_Joypad_Turbo,  new v2d(width,height), "",               scale, bkg, 1, GI_None,          0,                   0,                     0, null, 0          );
+			g_joypad   .Add( (uint)MI_Joypad_Pause,  new v2d(width,height), "",               scale, bkg, 1, GI_None,          0,                   0,                     0, null, 0          );
+			g_joypad   .Add( (uint)MI_Na,            new v2d(width,height), "Back",           scale, bkg, 1, GI_Back,          0,                   0,                     0, null, DIK.DIK_ESCAPE );
 
 			// Enable_User_Music
 			height = 0.055f;
 			scale  = 0.0375f;
-			msx = g_music    .Add( (uint)MI_Music,         new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          m_music.m_volume,    11,                    0, bar,  0          );
+			msx = g_music    .Add( (uint)MI_Music,         new v2d(width,height), "",               scale, bkg, 1, GI_None,          m_music.m_volume,    11,                    0, bar,  0          );
 			if( Music_Handler.CUSTOM_MUSIC )
 			{
-				      g_music    .Add( (uint)MI_Music_Title,   new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          m_music.m_links[0],  0,                     0, bar,  0          );
-				      g_music    .Add( (uint)MI_Music_Name,    new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          m_music.m_links[1],  0,                     0, bar,  0          );
-				      g_music    .Add( (uint)MI_Music_Dread,   new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          m_music.m_links[2],  0,                     0, bar,  0          );
-				      g_music    .Add( (uint)MI_Music_L1,      new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          m_music.m_links[3],  0,                     0, bar,  0          );
-				      g_music    .Add( (uint)MI_Music_L2,      new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          m_music.m_links[4],  0,                     0, bar,  0          );
-				      g_music    .Add( (uint)MI_Music_L3,      new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          m_music.m_links[5],  0,                     0, bar,  0          );
-				      g_music    .Add( (uint)MI_Music_L4,      new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          m_music.m_links[6],  0,                     0, bar,  0          );
-				      g_music    .Add( (uint)MI_Music_L5,      new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          m_music.m_links[7],  0,                     0, bar,  0          );
-				      g_music    .Add( (uint)MI_Music_L6,      new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          m_music.m_links[8],  0,                     0, bar,  0          );
-				      g_music    .Add( (uint)MI_Music_End,     new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          m_music.m_links[9],  0,                     0, bar,  0          );
+				      g_music    .Add( (uint)MI_Music_Title,   new v2d(width,height), "",               scale, bkg, 1, GI_None,          m_music.m_links[0],  0,                     0, bar,  0          );
+				      g_music    .Add( (uint)MI_Music_Name,    new v2d(width,height), "",               scale, bkg, 1, GI_None,          m_music.m_links[1],  0,                     0, bar,  0          );
+				      g_music    .Add( (uint)MI_Music_Dread,   new v2d(width,height), "",               scale, bkg, 1, GI_None,          m_music.m_links[2],  0,                     0, bar,  0          );
+				      g_music    .Add( (uint)MI_Music_L1,      new v2d(width,height), "",               scale, bkg, 1, GI_None,          m_music.m_links[3],  0,                     0, bar,  0          );
+				      g_music    .Add( (uint)MI_Music_L2,      new v2d(width,height), "",               scale, bkg, 1, GI_None,          m_music.m_links[4],  0,                     0, bar,  0          );
+				      g_music    .Add( (uint)MI_Music_L3,      new v2d(width,height), "",               scale, bkg, 1, GI_None,          m_music.m_links[5],  0,                     0, bar,  0          );
+				      g_music    .Add( (uint)MI_Music_L4,      new v2d(width,height), "",               scale, bkg, 1, GI_None,          m_music.m_links[6],  0,                     0, bar,  0          );
+				      g_music    .Add( (uint)MI_Music_L5,      new v2d(width,height), "",               scale, bkg, 1, GI_None,          m_music.m_links[7],  0,                     0, bar,  0          );
+				      g_music    .Add( (uint)MI_Music_L6,      new v2d(width,height), "",               scale, bkg, 1, GI_None,          m_music.m_links[8],  0,                     0, bar,  0          );
+				      g_music    .Add( (uint)MI_Music_End,     new v2d(width,height), "",               scale, bkg, 1, GI_None,          m_music.m_links[9],  0,                     0, bar,  0          );
 			}
-			      g_music    .Add( (uint)MI_Na,            new v2d(width,height), m_menu_font, "Back",           scale, bkg, 1, GI_Back,          0,                   0,                     0, null, DIK.DIK_ESCAPE );
+			      g_music    .Add( (uint)MI_Na,            new v2d(width,height), "Back",           scale, bkg, 1, GI_Back,          0,                   0,                     0, null, DIK.DIK_ESCAPE );
 
 			height = 0.055f;
 			scale  = 0.0375f;
-			g_keyboard .Add( (uint)MI_Key_Left,      new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          0,                   0,                     0, null, 0          );
-			g_keyboard .Add( (uint)MI_Key_Right,     new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          0,                   0,                     0, null, 0          );
-			g_keyboard .Add( (uint)MI_Key_Up,        new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          0,                   0,                     0, null, 0          );
-			g_keyboard .Add( (uint)MI_Key_Down,      new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          0,                   0,                     0, null, 0          );
-			g_keyboard .Add( (uint)MI_Key_Flip,      new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          0,                   0,                     0, null, 0          );
-			g_keyboard .Add( (uint)MI_Key_Buy,       new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          0,                   0,                     0, null, 0          );
-			g_keyboard .Add( (uint)MI_Key_Fire_1,    new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          0,                   0,                     0, null, 0          );
-			g_keyboard .Add( (uint)MI_Key_Fire_2,    new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          0,                   0,                     0, null, 0          );
-			g_keyboard .Add( (uint)MI_Key_Turbo,     new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          0,                   0,                     0, null, 0          );
-			g_keyboard .Add( (uint)MI_Key_Pause,     new v2d(width,height), m_menu_font, "",               scale, bkg, 1, GI_None,          0,                   0,                     0, null, 0          );
-			g_keyboard .Add( (uint)MI_Na,            new v2d(width,height), m_menu_font, "Back",           scale, bkg, 1, GI_Back,          0,                   0,                     0, null, DIK.DIK_ESCAPE );
+			g_keyboard .Add( (uint)MI_Key_Left,      new v2d(width,height), "",               scale, bkg, 1, GI_None,          0,                   0,                     0, null, 0          );
+			g_keyboard .Add( (uint)MI_Key_Right,     new v2d(width,height), "",               scale, bkg, 1, GI_None,          0,                   0,                     0, null, 0          );
+			g_keyboard .Add( (uint)MI_Key_Up,        new v2d(width,height), "",               scale, bkg, 1, GI_None,          0,                   0,                     0, null, 0          );
+			g_keyboard .Add( (uint)MI_Key_Down,      new v2d(width,height), "",               scale, bkg, 1, GI_None,          0,                   0,                     0, null, 0          );
+			g_keyboard .Add( (uint)MI_Key_Flip,      new v2d(width,height), "",               scale, bkg, 1, GI_None,          0,                   0,                     0, null, 0          );
+			g_keyboard .Add( (uint)MI_Key_Buy,       new v2d(width,height), "",               scale, bkg, 1, GI_None,          0,                   0,                     0, null, 0          );
+			g_keyboard .Add( (uint)MI_Key_Fire_1,    new v2d(width,height), "",               scale, bkg, 1, GI_None,          0,                   0,                     0, null, 0          );
+			g_keyboard .Add( (uint)MI_Key_Fire_2,    new v2d(width,height), "",               scale, bkg, 1, GI_None,          0,                   0,                     0, null, 0          );
+			g_keyboard .Add( (uint)MI_Key_Turbo,     new v2d(width,height), "",               scale, bkg, 1, GI_None,          0,                   0,                     0, null, 0          );
+			g_keyboard .Add( (uint)MI_Key_Pause,     new v2d(width,height), "",               scale, bkg, 1, GI_None,          0,                   0,                     0, null, 0          );
+			g_keyboard .Add( (uint)MI_Na,            new v2d(width,height), "Back",           scale, bkg, 1, GI_Back,          0,                   0,                     0, null, DIK.DIK_ESCAPE );
 
 			// In game menu - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 			left   = 0.15f;
 			width  = 1.0f - (left * 2.0f);
 			scale  = 0.08f;
 			bkg    = m_gfx[ GFX_Menu_Background ];
-			g_quit = m_menu.Add( new v2d(left, 0.18f), new v2d(width,0.10f), m_menu_font, "Game Options", scale, "", 0.0f, bkg, 0 );
+			g_quit = m_menu.Add( new v2d(left, 0.18f), new v2d(width,0.10f), "Game Options", scale, "", 0.0f, bkg, 0 );
 
 			bkg    = m_gfx[ GFX_Menu_Buttons_Wide ];
 			height = 0.06f;
 			scale  = 0.04f;
-			g_quit     .Add( (uint)MI_Na,            new v2d(width,height), m_menu_font, "Continue",       scale, bkg, 1, GI_None,          0,               0,                         0, null, 0          );
+			g_quit     .Add( (uint)MI_Na,            new v2d(width,height), "Continue",       scale, bkg, 1, GI_None,          0,               0,                         0, null, 0          );
 			g_quit     .Add( prx, false );		// Menu item reuse
 			g_quit     .Add( msx, false );		// Menu item reuse
 			g_quit     .Add( sfx, false );		// Menu item reuse
@@ -898,7 +897,7 @@ namespace Iridium
 			g_quit     .Add( smk, false );		// Menu item reuse
 			g_quit     .Add( dst, false );		// Menu item reuse
 			g_quit     .Add( rmb, false );		// Menu item reuse
-			g_quit     .Add( (uint)MI_Exit,          new v2d(width,height), m_menu_font, "Quit",           scale, bkg, 1, GI_None,          0,               0,                         0, null, 0          );
+			g_quit     .Add( (uint)MI_Exit,          new v2d(width,height), "Quit",           scale, bkg, 1, GI_None,          0,               0,                         0, null, 0          );
 
 			// Shop menu - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 			left    = -0.03f;
@@ -906,8 +905,8 @@ namespace Iridium
 			offset  =  0.1f;
 			scale   =  0.065f;
 			bkg     =  m_gfx[ GFX_Menu_Background ];
-			g_shop  =  m_menu.Add( new v2d(left, 0.347f), new v2d(width,0.10f), m_menu_font, "Shop",          scale, "", 0.0f, null, 0, new v2d( offset, 0.02f ) );
-			g_saves =  m_menu.Add( new v2d(left, 0.327f), new v2d(width,0.10f), m_menu_font, "Save Progress", scale, "", 0.0f, null, 0, new v2d( offset, 0.0f ) );
+			g_shop  =  m_menu.Add( new v2d(left, 0.347f), new v2d(width,0.10f), "Shop",          scale, "", 0.0f, null, 0, new v2d( offset, 0.02f ) );
+			g_saves =  m_menu.Add( new v2d(left, 0.327f), new v2d(width,0.10f), "Save Progress", scale, "", 0.0f, null, 0, new v2d( offset, 0.0f ) );
 
 			g_shop .m_slide_down = false;
 			g_saves.m_slide_down = false;
@@ -916,21 +915,21 @@ namespace Iridium
 			height = 0.14f;
 			scale  = 0.04f;
 			offset =  0.2f;
-			g_shop    .Add( (uint)MI_Item,          new v2d(width,height), m_menu_font, "< Select Upgrade >", scale, bkg, 1, GI_None,          0,               (uint)UTypes.UT_Max,   0, null, 0,           offset);
-			g_shop    .Add( (uint)MI_Buy,           new v2d(width,height), m_menu_font, "Buy Upgrade",        scale, bkg, 1, GI_None,          0,               0,                     0, null, 0,           offset);
-			g_shop    .Add( (uint)MI_Progress,      new v2d(width,height), m_menu_font, "Save Progress",      scale, bkg, 1, g_saves.m_id,     0,               0,                     0, null, 0,           offset);
-			g_shop    .Add( (uint)MI_Exit,          new v2d(width,height), m_menu_font, "Exit Shop",          scale, bkg, 1, GI_None,          0,               0,                     0, null, 0,           offset);
+			g_shop    .Add( (uint)MI_Item,          new v2d(width,height), "< Select Upgrade >", scale, bkg, 1, GI_None,          0,               (uint)UTypes.UT_Max,   0, null, 0,           offset);
+			g_shop    .Add( (uint)MI_Buy,           new v2d(width,height), "Buy Upgrade",        scale, bkg, 1, GI_None,          0,               0,                     0, null, 0,           offset);
+			g_shop    .Add( (uint)MI_Progress,      new v2d(width,height), "Save Progress",      scale, bkg, 1, g_saves.m_id,     0,               0,                     0, null, 0,           offset);
+			g_shop    .Add( (uint)MI_Exit,          new v2d(width,height), "Exit Shop",          scale, bkg, 1, GI_None,          0,               0,                     0, null, 0,           offset);
 
 			height = 0.077f;
 			scale  = 0.03f;
-			g_saves   .Add( (uint)MI_Save_Slot_1,   new v2d(width,height), m_menu_font, "Slot 1   >",   scale, bkg, 1, GI_None,                    0,               0,                     0, null, 0,           offset);
-			g_saves   .Add( (uint)MI_Save_Slot_2,   new v2d(width,height), m_menu_font, "Slot 2   >",   scale, bkg, 1, GI_None,                    0,               0,                     0, null, 0,           offset);
-			g_saves   .Add( (uint)MI_Save_Slot_3,   new v2d(width,height), m_menu_font, "Slot 3   >",   scale, bkg, 1, GI_None,                    0,               0,                     0, null, 0,           offset);
-			g_saves   .Add( (uint)MI_Save_Slot_4,   new v2d(width,height), m_menu_font, "Slot 4   >",   scale, bkg, 1, GI_None,                    0,               0,                     0, null, 0,           offset);
-			g_saves   .Add( (uint)MI_Save_Slot_5,   new v2d(width,height), m_menu_font, "Slot 5   >",   scale, bkg, 1, GI_None,                    0,               0,                     0, null, 0,           offset);
-			g_saves   .Add( (uint)MI_Save_Slot_6,   new v2d(width,height), m_menu_font, "Slot 6   >",   scale, bkg, 1, GI_None,                    0,               0,                     0, null, 0,           offset);
+			g_saves   .Add( (uint)MI_Save_Slot_1,   new v2d(width,height), "Slot 1   >",   scale, bkg, 1, GI_None,                    0,               0,                     0, null, 0,           offset);
+			g_saves   .Add( (uint)MI_Save_Slot_2,   new v2d(width,height), "Slot 2   >",   scale, bkg, 1, GI_None,                    0,               0,                     0, null, 0,           offset);
+			g_saves   .Add( (uint)MI_Save_Slot_3,   new v2d(width,height), "Slot 3   >",   scale, bkg, 1, GI_None,                    0,               0,                     0, null, 0,           offset);
+			g_saves   .Add( (uint)MI_Save_Slot_4,   new v2d(width,height), "Slot 4   >",   scale, bkg, 1, GI_None,                    0,               0,                     0, null, 0,           offset);
+			g_saves   .Add( (uint)MI_Save_Slot_5,   new v2d(width,height), "Slot 5   >",   scale, bkg, 1, GI_None,                    0,               0,                     0, null, 0,           offset);
+			g_saves   .Add( (uint)MI_Save_Slot_6,   new v2d(width,height), "Slot 6   >",   scale, bkg, 1, GI_None,                    0,               0,                     0, null, 0,           offset);
 			scale  = 0.04f;
-			g_saves   .Add( (uint)MI_Na,            new v2d(width,height), m_menu_font, "Back",     scale, bkg, 1, GI_Back,                    0,               0,                     0, null, DIK.DIK_ESCAPE,  offset);
+			g_saves   .Add( (uint)MI_Na,            new v2d(width,height), "Back",     scale, bkg, 1, GI_Back,                    0,               0,                     0, null, DIK.DIK_ESCAPE,  offset);
 
 			// Set text on dynamic items
 			Setup_Proximity();

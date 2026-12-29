@@ -12,7 +12,6 @@ using System;
 using System.IO;
 using UnityEngine;
 using static Iridium.AppDefs;
-using static Iridium.SpriteDefs;
 using static Iridium.IMode;
 using static Iridium.GMode;
 using static Iridium.FState;
@@ -94,8 +93,6 @@ namespace Iridium
 		public Timer            m_shake_timer;		// How long to shake the camera for
 		public v2d              m_shake;			// Magnitude of the shake (scaled by time)
 		public Controls         m_controls;
-		public Sprite           m_font;
-		public Sprite           m_menu_font;
 		public bool             m_pause;
 		public bool             m_disable;
 		public uint             m_cheats;
@@ -128,7 +125,6 @@ namespace Iridium
 		public Scroller         m_credits;
 		public Scroller         m_completion;
 		public Save_Manager     m_states;
-		public Sprite           m_task_font;
 		public uint             m_task_pos;
 		public Timer            m_task_text, m_task_flash;
 		public string           m_task_buffer;
@@ -476,8 +472,6 @@ namespace Iridium
 			m_shake_timer.Reset();
 			m_shake = new v2d(0,0);
 
-			m_font      = null;
-			m_menu_font = null;
 
 			m_pause   = false;
 			m_cheats  = 0;
@@ -490,7 +484,6 @@ namespace Iridium
 
 			m_stimer.Reset();
 
-			m_task_font = null;
 			m_task_pos  = 0;
 			m_task_text.Reset();
 			m_task_flash.Reset();
@@ -734,10 +727,6 @@ namespace Iridium
 			m_splash = Safe_GFX_Loader( "splash" );
 
 			m_controls.Load();
-
-			m_font      = Safe_GFX_Loader( "Iridium Font" );
-			m_menu_font = Safe_GFX_Loader( "Iridium Font" );
-			m_task_font = Safe_GFX_Loader( "Iridium Font" );
 
 			Init_GFX();
 

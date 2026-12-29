@@ -5,7 +5,6 @@
 // --------------------------------------------------------------------------------------------------------------
 
 using UnityEngine;
-using static Iridium.SpriteDefs;
 
 namespace Iridium
 {

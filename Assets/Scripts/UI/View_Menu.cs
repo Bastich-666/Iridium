@@ -77,10 +77,10 @@ namespace Iridium
 			}
 
 			// Title and the line under it
-			Text( m_title,     ref m_shown_title,     (group.m_font != null) && (group.m_scale     > 0.0f) ? group.m_title    : null,
+			Text( m_title,     ref m_shown_title,     (group.m_scale     > 0.0f) ? group.m_title    : null,
 			      centre.x, centre.y, group.m_scale );
 
-			Text( m_sub_title, ref m_shown_sub_title, (group.m_font != null) && (group.m_sub_scale > 0.0f) ? group.m_sub_text : null,
+			Text( m_sub_title, ref m_shown_sub_title, (group.m_sub_scale > 0.0f) ? group.m_sub_text : null,
 			      centre.x, centre.y + (group.m_scale * 0.7f), group.m_sub_scale );
 
 			// Items
@@ -121,7 +121,7 @@ namespace Iridium
 			}
 
 			// The text stands half the button's offset to the right of it
-			Text( slot.m_text, ref slot.m_shown, (item.m_font != null) ? item.m_text : null,
+			Text( slot.m_text, ref slot.m_shown, item.m_text,
 			      p.x + (item.m_offset * 0.5f), p.y, item.m_scale );
 
 			slot.m_text.style.opacity = selected ? 1.0f : 0.5f;

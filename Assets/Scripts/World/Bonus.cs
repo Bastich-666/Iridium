@@ -8,7 +8,6 @@
 // --------------------------------------------------------------------------------------------------------------
 
 using static Iridium.MiscMath;
-using static Iridium.SpriteDefs;
 using static Iridium.SFX_Types;
 using static Iridium.BType;
 

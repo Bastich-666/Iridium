@@ -9,7 +9,6 @@
 // --------------------------------------------------------------------------------------------------------------
 
 using static Iridium.MiscMath;
-using static Iridium.SpriteDefs;
 using static Iridium.OType;
 using static Iridium.GFX_Types;
 

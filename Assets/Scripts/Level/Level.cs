@@ -6,7 +6,6 @@
 // --------------------------------------------------------------------------------------------------------------
 
 using System;
-using static Iridium.SpriteDefs;
 using static Iridium.OType;
 using static Iridium.MId;
 using static Iridium.VFX_Types;

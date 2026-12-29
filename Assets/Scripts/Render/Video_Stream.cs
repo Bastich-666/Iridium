@@ -14,7 +14,6 @@
 
 using UnityEngine;
 using UnityEngine.Video;
-using static Iridium.SpriteDefs;
 
 namespace Iridium
 {

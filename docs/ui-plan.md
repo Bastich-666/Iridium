@@ -99,6 +99,18 @@ position only when it changes, and shows or hides a screen when the game's mode 
   they are on, and only the lines on the screen are drawn.
 - Checks: as before; the pages match the old apart from the lettering.
 
+## As built (step 7)
+
+- Deleted: `UI_Quads`, `UI_Sheets`, the per frame children of `UI_View`, `App.Show_View`, the sprite flags
+  (`SpriteDefs`), `Sprite.Length` and its font metric accessors, the loads of the `Iridium Font` sheet and the font
+  argument of the menus (every item had the same font). The font sheet itself stays as imported data, which the sprite
+  sheet check still compares.
+- Checks: play check as before, smoke and tutorial pass, the pictures match step 6 apart from blinking items.
+- Benchmark (editor, all levels, 1080p, 2026-12-29) against the 2026-12-28 run: average frame 3.42 ms (was 3.26), 95th
+  percentile 4.58 (4.17), `Render` 0.15 (0.11). Steps 4 to 7 only change front end screens, which the benchmark does not
+  run; the in game changes since the last run are the HUD (step 2) and the scorch marks. One run each, so how much is
+  the machine is not known.
+
 ## Files
 
 **New**
@@ -128,7 +140,7 @@ position only when it changes, and shows or hides a screen when the game's mode 
 4. **Shop (done).**
 5. **Hiscores and name entry (done).**
 6. **Level intro and the scrolling pages (done)** (story, instructions, credits, backers, completion).
-7. **Delete** what is left of the old UI drawing. Benchmark, notes, and a final **play-test**.
+7. **Delete (done)** what is left of the old UI drawing. Benchmark, notes, and a final **play-test** (to come).
 
 ## Checks
 

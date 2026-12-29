@@ -17,7 +17,6 @@ using static Iridium.BType;
 using static Iridium.GFX_Types;
 using static Iridium.SFX_Types;
 using static Iridium.GMode;
-using static Iridium.SpriteDefs;
 
 namespace Iridium
 {

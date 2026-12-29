@@ -1,44 +1,13 @@
 // --------------------------------------------------------------------------------------------------------------
 // A sprite sheet's data (from JEng5 Sprite.cpp / Sprite.h): its textures (Unity's own), its cells, a font's metrics and the most
-// pictures of it that are shown at once. Unity renderers do the drawing (Object_Picture, Effect_Looks, UI_Quads,
-// Screen_Pictures).
+// pictures of it that are shown at once. Unity renderers and the UI do the drawing (Object_Picture, Effect_Looks,
+// Screen_Pictures, UI_Pictures).
 //
 // Original: J-Eng-5 (c) J.S.Roberts 2002 - 2019
 // --------------------------------------------------------------------------------------------------------------
 
-using static Iridium.SpriteDefs;
-
 namespace Iridium
 {
-	// ==============================================================================================================
-	// Sprite control flags (Sprite.h)
-	// ==============================================================================================================
-	public static class SpriteDefs
-	{
-		// Centreing flags
-		public const uint S_Centre       = 0x1;
-		public const uint S_Base         = 0x2;
-
-		public const uint S_Left         = 0x4;
-		public const uint S_Right        = 0x8;
-		public const uint S_Top          = 0x10;
-		public const uint S_Bottom       = 0x20;
-
-		public const uint S_Top_Left     = S_Left|S_Top;
-		public const uint S_Top_Right    = S_Right|S_Top;
-
-		// Text and quad flags (the UI)
-		public const uint S_Pixels       = 0x100;
-
-		public const uint S_Mirror_X     = 0X20000;
-		public const uint S_Mirror_Y     = 0X40000;
-
-		public const uint S_Format       = 0x2000;
-		public const uint S_Fixed_Width  = 0X80000;
-
-		public const float S_Tab         = 0.03f;
-	}
-
 	// ==============================================================================================================
 	public class Sprite_Cell
 	{
@@ -283,14 +252,6 @@ namespace Iridium
 			return( (m_max_frame > 0) ? m_max_frame : 0 );
 		}
 
-		// A font sheet's metrics, in sheet pixels (UI_Quads.Text)
-		public float Base_Line   => m_base_line;
-		public float Centre_Line => m_centre_line;
-		public float Top_Line    => m_top_line;
-		public float Bottom_Line => m_bottom_line;
-		public float Widest      => m_widest;
-		public float Fixed_Width => m_fixed_width;
-
 		// --------------------------------------------------------------------------------------------------------------
 		// Disk
 		// --------------------------------------------------------------------------------------------------------------
@@ -317,108 +278,6 @@ namespace Iridium
 				Load_Set( set );
 
 			return( true );
-		}
-
-		// --------------------------------------------------------------------------------------------------------------
-		// String helpers: C string access (0 past the end, as the terminator), as u8
-		static byte Ch( string s, uint i )
-		{
-			return( (i < (uint)s.Length) ? (byte)s[ (int)i ] : (byte)0 );
-		}
-
-		// Returns scaled length in pixels, or as a share of the screen's width. screen: the output's size
-		public float Length( string str, float scale, v2d screen, bool pixels, bool fixed_width = false )
-		{
-			uint  l, i, ti;
-			float len, ts, st, w;
-			byte  c;
-			v2d   sz;
-
-			l   = (uint)str.Length;
-			i   = 0;
-			len = 0.0f;
-			sz  = screen;
-
-			{
-				// Adjust scale so 1.0 give a full screen height letter
-				// which also effects width due to aspect
-				scale *= sz.y / ((m_bottom_line - m_top_line) * 1.25f);
-
-				st = S_Tab;
-				if( pixels )
-				{
-					st *= sz.x;
-				}
-
-				while( i < l )
-				{
-					c = Ch( str, i++ );
-
-					switch( c )
-					{
-						case (byte)'|':
-							c = Ch( str, i++ );
-
-							switch( c )
-							{
-								case (byte)'C':
-								case (byte)'c':
-									i++;	// Red
-									i++;	// Red
-									i++;	// Red
-									i++;	// Green
-									i++;	// Green
-									i++;	// Green
-									i++;	// Blue
-									i++;	// Blue
-									i++;	// Blue
-									break;
-
-								case (byte)'T':
-								case (byte)'t':
-									ts = len / st;
-									ti = (uint)ts + 1;
-
-									len += (((float)ti * st) - len);
-									break;
-
-								// ORIGINAL BUG: "|A" (alpha) is not skipped here, so its three digits
-								// are counted as characters.
-							}
-							break;
-
-						case (byte)'\r':
-						case (byte)'\n':
-							break;
-
-						default:
-							if( c >= 32 )
-							{
-								if( fixed_width )
-								{
-									w = (m_fixed_width > 0) ? m_fixed_width : m_widest;
-									len += (w * scale);
-								}
-								else
-								{
-									c -= 32;
-
-									if( c < m_num_cells )
-										len += (scale * m_cells[ c ].psize.x);
-								}
-							}
-							break;
-					}
-				}
-			}
-
-			// Convert to % width from pixels
-			if( !pixels )
-			{
-				len /= sz.x;
-			}
-
-			return( len );
 		}
 
 		// --------------------------------------------------------------------------------------------------------------

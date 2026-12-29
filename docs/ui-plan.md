@@ -2,7 +2,7 @@
 
 Plan written 2026-12-29, asked for by James, and agreed the same day with Audiowide as the font and the game's own
 menu controls. Steps 1 to 3 are done. James play-tested
-the HUD; the menus wait for theirs.
+the HUD and the menus.
 
 ## Where things stand
 
@@ -100,7 +100,7 @@ position only when it changes, and shows or hides a screen when the game's mode 
 
 1. **Font and groundwork (done).** Audiowide, the text code converter, the panel scaled to the picture.
 2. **HUD (done, play-tested):** bars, score, lives, upgrade panels, task text, edge radar, highlights, game over. **Play-test.**
-3. **Menus (done, to be play-tested):** main, options, pause, key and pad setup, page arrows, version, splash fade. **Play-test** with mouse,
+3. **Menus (done, play-tested):** main, options, pause, key and pad setup, page arrows, version, splash fade. **Play-test** with mouse,
    keyboard and pad.
 4. **Shop.**
 5. **Hiscores and name entry.**

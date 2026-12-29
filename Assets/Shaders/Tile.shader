@@ -57,7 +57,7 @@ Shader "Iridium/Tile"
 			int    _BlastCount;
 
 			// Enhancement: scorch marks on the tile layers (Effect_Scorch)
-			#define SCORCHES 32
+			#define SCORCHES 64
 			float4 _Scorches[ SCORCHES ];		// world x, y, z, radius
 			float4 _ScorchStates[ SCORCHES ];	// x = strength, y = ember
 			int    _ScorchCount;

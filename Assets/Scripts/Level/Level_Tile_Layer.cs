@@ -38,6 +38,7 @@ namespace Iridium
 		public uint            m_num_h_sections;
 		public bool[]          m_section_used;		// the sections the C++ would have built (any quads)
 		public TilemapRenderer m_renderer;
+		public Tilemap         m_map;				// its tiles (Level_Tiles.Rock_Under)
 		public Vector4         m_tile_map;			// Tilemap local units to the section vertex space (xy scale, zw offset)
 		public Tile_Glow       m_halo;				// the glow halo (layers that glow)
 
@@ -173,6 +174,7 @@ namespace Iridium
 				tm.SetTilesBlock( b, new TileBase[ b.size.x * b.size.y ] );
 			}
 
+			m_map          = tm;
 			m_world        = world.transform;
 			m_world_frame  = -1;
 			m_world_placed = false;

@@ -181,6 +181,64 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// The rock drawn under a point of the screen, for a scorch mark: the depth factor of the nearest layer at or
+		// behind depth factor k with a tile there, or failing that within reach (screen widths) of it. Things stand up
+		// to ROCK_GAP in front of their rock. Additive layers are light, not rock
+		public bool Rock_Under( v2d osp, float k, float reach, out float rock_k )
+		{
+			const float ROCK_GAP = 0.26f;
+
+			rock_k = 0.0f;
+
+			if( !Game_World.Active() )
+				return( false );
+
+			float up = reach * App.app.m_window.Get_Aspect();
+
+			for( int pass = 0; pass < 2; pass++ )
+			{
+				bool found = false;
+
+				for( uint i=0; i<m_num_layers; i++ )
+				{
+					Level_Tile_Layer l = m_layers[ i ];
+
+					if( (l == null) || !l.m_visible || l.m_add || (l.m_map == null) )
+						continue;
+
+					float lk = l.m_scale + m_bottom_offset;
+
+					if( (lk > (k + 0.005f)) || (lk < (k - ROCK_GAP)) || (found && (lk <= rock_k)) )
+						continue;
+
+					bool here = (pass == 0) ? Tile_At( l, osp, lk )
+					                        : Tile_At( l, osp + new v2d(-reach, 0.0f), lk ) || Tile_At( l, osp + new v2d(reach, 0.0f), lk ) ||
+					                          Tile_At( l, osp + new v2d(0.0f, -up),    lk ) || Tile_At( l, osp + new v2d(0.0f, up),    lk );
+
+					if( here )
+					{
+						found  = true;
+						rock_k = lk;
+					}
+				}
+
+				if( found )
+					return( true );
+			}
+
+			return( false );
+		}
+
+		static bool Tile_At( Level_Tile_Layer layer, v2d osp, float k )
+		{
+			Vector3 at = Game_World.From_Screen( osp, k );
+
+			at.z = layer.m_map.transform.position.z;
+
+			return( layer.m_map.HasTile( layer.m_map.WorldToCell( at ) ) );
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		public void Show_Background()
 		{
 			uint             i;

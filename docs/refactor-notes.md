@@ -203,6 +203,8 @@ How an object's picture takes its place in the draw order (rendering stage 7b, `
 - [ ] **Devices (James):** AYN Odin 1 Lite, Odin 2 base and Odin 3. The Odin 1 Lite sets the bar.
 - Odin 3 result (James, 2026-12-25, before the walker change): a boss with many explosions, shots, smoke,
   asteroids and the space background ran smoothly. It slowed only with path walkers on or near the screen.
+- Odin 3 result (James, 2026-12-29, after the redraw and UI plans): "super smooth", no slowdown seen so far. No
+  readout figures noted. The Odin 1 Lite and Odin 2 base are not yet tried.
 - [ ] **Readout** (`Scripts/Frame_Readout.cs`, development builds only): frame rate, worst frame, main, render and
   GPU ms, walkers on screen. Note these on each device, with the walkers on screen and without.
 - [ ] If the GPU is the limit: 720p height cap, render scale, less bloom and explosion layering, ASTC 6x6 (all

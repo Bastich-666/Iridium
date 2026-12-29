@@ -1,0 +1,20 @@
+/* A menu. The panel is 1920 x 1080 units over the game's picture */
+
+.layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+/* A picture placed by its centre (the title's background, the buttons and value bars) */
+.centred {
+    position: absolute;
+    translate: -50% -50%;
+}
+
+/* Text placed by the middle of its line. View_Menu sets its place and size */
+.menu-text {
+    translate: -50% 0;
+}

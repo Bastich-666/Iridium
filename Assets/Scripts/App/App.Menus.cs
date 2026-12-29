@@ -1047,20 +1047,29 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		// Refactor Phase 6: the menus and pause menu on the UI, with the page arrows and the splash fade, which
-		// are drawn over them
-		UI_Sheets m_menu_view;
-		UI_View   m_arrow_view, m_splash_view, m_version_view;
+		// The menus and pause menu on the UI (View_Menu), with the page arrows, the version and the splash fade
+		View_Menu    m_menu_view;
+		View_Arrows  m_arrow_view;
+		View_Version m_version_view;
+		View_Splash  m_splash_view;
 
-		// The menu, a sheet's frames over those of the ones before it
+		// A frame of the menu, over the screens shown before it
 		void Draw_Menu()
 		{
-			UI_Sheets ui = Show_View( ref m_menu_view );
+			Menu_Group group = m_menu.Move();
 
-			ui.Layers( m_gfx[ GFX_Menu_Background ], m_gfx[ GFX_Menu_Buttons ], m_gfx[ GFX_Menu_Buttons_Wide ],
-			           m_gfx[ GFX_Menu_Value ], m_menu_font );
+			if( group == null )
+				return;
 
-			m_menu.Render( ui );
+			if( (m_menu_view == null) || (m_menu_view.panel == null) )
+			{
+				m_menu_view = new View_Menu( GameData.Get().m_menu_layout );
+
+				UI_Screen.Add( m_menu_view );
+			}
+
+			m_menu_view.Show_Frame();
+			m_menu_view.Set( group, m_menu.m_off );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -1068,14 +1077,16 @@ namespace Iridium
 		{
 			if( !m_splash_fade.Expired() )
 			{
-				float p   = m_splash_fade.Percent_Remaining();
-				RGBA  clr = new RGBA(1,1,1,p);
+				if( (m_splash_view == null) || (m_splash_view.panel == null) )
+				{
+					m_splash_view = new View_Splash( GameData.Get().m_front_layout );
 
-				// On the UI, over everything else: the loading picture (the sheet's second texture)
-				UI_Quads quads = Show_View( ref m_splash_view ).Next_Quads();
+					UI_Screen.Add( m_splash_view );
+				}
 
-				quads.Clear_Quads();
-				quads.Image( m_splash, 0, new v2d(0,0), new v2d(1,-1), 0.0f, clr, S_Top_Left, 1 );
+				// Over everything else
+				m_splash_view.Show_Frame();
+				m_splash_view.Set( m_splash_fade.Percent_Remaining() );
 			}
 		}
 
@@ -1144,10 +1155,15 @@ namespace Iridium
 			Screen_Pictures.Logo.Show( m_gfx[ GFX_Title ], m_logo_pos, new v2d(0.8f * 1.35f, -1.0f), clr, Anchor.Centre, Blend.Alpha_Clamp, wobble );
 
 			// version info
-			UI_Quads text = Show_View( ref m_version_view ).Next_Quads();
+			if( (m_version_view == null) || (m_version_view.panel == null) )
+			{
+				m_version_view = new View_Version( GameData.Get().m_front_layout );
 
-			text.Clear_Quads();
-			text.Text( m_font, new v2d(0.0f, 0.0f), new v2d(1.0f, 1.0f), 0.03f, clr*new RGBA(1,1,1,0.75f), S_Top_Right, version );
+				UI_Screen.Add( m_version_view );
+			}
+
+			m_version_view.Show_Frame();
+			m_version_view.Set( clr );
 		}
 
 		// ==========================================================================================================

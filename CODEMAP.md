@@ -22,7 +22,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **Video playback**: `new/App/App.Video.cs`: `Video_Playback`. C++: `App.cpp`
 - **Logging**: `new/App/App.Log.cs`: `App`. C++: `App.cpp`
 - **Menu item ids**: `new/App/App.MenuIds.cs`: `MI`. C++: `App.cpp`
-- **Menu widgets**: `new/UI/Menu.cs`: `Menu_Controller`, `Menu_Group`, `Menu_Item`. C++: `Menu.cpp`
+- **Menu widgets**: `new/UI/Menu.cs`: `Menu_Controller`, `Menu_Group`, `Menu_Item` (items, input, sliding, where things are). Shown by `View_Menu` (`new/UI/View_Menu.cs`, layout `Assets/UI/Screens/Menu.uxml` and `.uss`). C++: `Menu.cpp`
 - **Scrolling text pages**: `new/UI/Scroller.cs`: `Scroller`. C++: `Scroller.cpp`
 
 ## Gameplay (port)
@@ -144,7 +144,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 ## Refactor: front end and HUD (Phase 6, new)
 
 - `new/UI/UI_Text.cs` (Audiowide sizes and heights matching the bitmap font, text codes as rich text) and `Assets/UI/Iridium.uss`: the UI conversion, `docs/ui-plan.md`
-- `new/UI/UI_Screen.cs` (the UI Toolkit panel over the game's viewport; `App.LateUpdate` calls `Begin_Frame` / `End_Frame` round `Render`), `UI_View.cs` (one part of the screen, shown only on the frames it asks to be), `UI_Pictures.cs` (a sheet's cell on an element, and `UI_Layer`, a varying number of them), `View_HUD.cs` and `View_Game_Over.cs` (built once; `docs/ui-plan.md`), `UI_Quads.cs` (one sheet's frames as one mesh: images, rotated and mirrored, and bitmap font text), `UI_Sheets.cs` (`UI_Quads` for one front end screen, one per sheet: menus, shop, hiscores, name entry). The front end's pictures are not on the panel: `new/Render/Screen_Pictures.cs` (video, backgrounds, title logo, level intro art, name entry's fireworks: each a named object in the scene under "Iridium Screen", with its own place in the draw order; `Screen_Picture.cs` is one of them, shown by the screen that wants it, writing only changes, off when not shown).
+- `new/UI/UI_Screen.cs` (the UI Toolkit panel over the game's viewport; `App.LateUpdate` calls `Begin_Frame` / `End_Frame` round `Render`), `UI_View.cs` (one part of the screen, shown only on the frames it asks to be), `UI_Pictures.cs` (a sheet's cell on an element, and `UI_Layer`, a varying number of them), `View_HUD.cs`, `View_Game_Over.cs`, `View_Menu.cs` and `View_Front.cs` (page arrows, version and splash fade: `Front.uxml`), all built once (`docs/ui-plan.md`), `UI_Quads.cs` (one sheet's frames as one mesh: images, rotated and mirrored, and bitmap font text), `UI_Sheets.cs` (`UI_Quads` for one front end screen, one per sheet: the shop's details, hiscores, name entry). The front end's pictures are not on the panel: `new/Render/Screen_Pictures.cs` (video, backgrounds, title logo, level intro art, name entry's fireworks: each a named object in the scene under "Iridium Screen", with its own place in the draw order; `Screen_Picture.cs` is one of them, shown by the screen that wants it, writing only changes, off when not shown).
 - `Assets/UI/Game Panel.asset` (`GameData.m_ui_panel`) and its theme.
 
 ## Editor tools and checks

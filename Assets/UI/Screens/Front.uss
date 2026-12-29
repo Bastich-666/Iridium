@@ -1,0 +1,47 @@
+/* The page arrows, the version and the loading picture's fade. The panel is 1920 x 1080 units over the game's
+   picture */
+
+.layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+/* The arrows at the middle of each edge (their heights come from the pictures' shapes) */
+.arrow {
+    position: absolute;
+    width: 5%;
+}
+
+.arrow-up {
+    left: 50%;
+    top: 0;
+    translate: -50% 0;
+}
+
+.arrow-right {
+    right: 0;
+    top: 50%;
+    translate: 0 -50%;
+}
+
+.arrow-down {
+    left: 50%;
+    bottom: 0;
+    translate: -50% 0;
+}
+
+.arrow-left {
+    left: 0;
+    top: 50%;
+    translate: 0 -50%;
+}
+
+/* Top right */
+.version {
+    right: 0;
+    top: -6.32px;
+    font-size: 31.03px;
+}

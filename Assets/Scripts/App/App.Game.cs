@@ -878,30 +878,15 @@ namespace Iridium
 
 			if( t != 0 )
 			{
-				Sprite   spr    = m_gfx[ GFX_Directions ];
-				UI_Quads arrows = Show_View( ref m_arrow_view ).Next_Quads();
-
-				arrows.Clear_Quads();
-
-				if( up )
+				if( (m_arrow_view == null) || (m_arrow_view.panel == null) )
 				{
-					arrows.Image( spr, 0, new v2d(0.5f,0.0f), new v2d(0.05f, -1), 0.0f, RGBA.WHITE, S_Centre|S_Top );
+					m_arrow_view = new View_Arrows( GameData.Get().m_front_layout );
+
+					UI_Screen.Add( m_arrow_view );
 				}
 
-				if( down )
-				{
-					arrows.Image( spr, 2, new v2d(0.5f,1.0f), new v2d(0.05f, -1), 0.0f, RGBA.WHITE, S_Centre|S_Bottom );
-				}
-
-				if( left )
-				{
-					arrows.Image( spr, 3, new v2d(0.0f,0.5f), new v2d(0.05f, -1), 0.0f, RGBA.WHITE, S_Centre|S_Left );
-				}
-
-				if( right )
-				{
-					arrows.Image( spr, 1, new v2d(1.0f,0.5f), new v2d(0.05f, -1), 0.0f, RGBA.WHITE, S_Centre|S_Right );
-				}
+				m_arrow_view.Show_Frame();
+				m_arrow_view.Set( up, down, left, right );
 			}
 		}
 

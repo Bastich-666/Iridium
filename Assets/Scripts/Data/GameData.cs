@@ -61,6 +61,8 @@ namespace Iridium
 
 		public UnityEngine.UIElements.PanelSettings m_ui_panel;   // the front end and HUD (UI_Screen)
 		public UnityEngine.UIElements.VisualTreeAsset m_hud_layout;   // Assets/UI/Screens/HUD.uxml (View_HUD)
+		public UnityEngine.UIElements.VisualTreeAsset m_menu_layout;  // Assets/UI/Screens/Menu.uxml (View_Menu)
+		public UnityEngine.UIElements.VisualTreeAsset m_front_layout; // Assets/UI/Screens/Front.uxml (View_Front)
 
 		static GameData s_data;
 		Dictionary<string, SpriteSheet> m_sheet_lookup;

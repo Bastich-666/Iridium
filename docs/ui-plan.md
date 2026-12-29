@@ -1,7 +1,8 @@
 # A proper UI Toolkit front end and HUD
 
 Plan written 2026-12-29, asked for by James, and agreed the same day with Audiowide as the font and the game's own
-menu controls. Steps 1 and 2 are done; step 2 waits for James's play-test.
+menu controls. Steps 1 to 3 are done. James play-tested
+the HUD; the menus wait for theirs.
 
 ## Where things stand
 
@@ -66,6 +67,15 @@ position only when it changes, and shows or hides a screen when the game's mode 
   captures match the old HUD apart from the lettering and the blinking markers. No capture shows the upgrade
   highlight or flash.
 
+## As built (step 3)
+
+- `Menu.cs` keeps the model and lost its drawing: `Menu_Controller.Move` moves the slide on and `Menu_Group.Place`
+  puts the items where they were drawn before. `View_Menu` shows the group there.
+- The mouse is tested against the same rectangles as before (the item's place and size), not against the elements,
+  so it behaves exactly as it did.
+- The shop's menu is the same menu, so it is on `View_Menu` too. The rest of the shop is step 4.
+- The page arrows, version and splash fade are one layout, `Front.uxml`, with a view each (`View_Front.cs`).
+
 ## Files
 
 **New**
@@ -89,8 +99,8 @@ position only when it changes, and shows or hides a screen when the game's mode 
 ## Steps (one commit each, the game working after each)
 
 1. **Font and groundwork (done).** Audiowide, the text code converter, the panel scaled to the picture.
-2. **HUD (done, to be play-tested):** bars, score, lives, upgrade panels, task text, edge radar, highlights, game over. **Play-test.**
-3. **Menus:** main, options, pause, key and pad setup, page arrows, version, splash fade. **Play-test** with mouse,
+2. **HUD (done, play-tested):** bars, score, lives, upgrade panels, task text, edge radar, highlights, game over. **Play-test.**
+3. **Menus (done, to be play-tested):** main, options, pause, key and pad setup, page arrows, version, splash fade. **Play-test** with mouse,
    keyboard and pad.
 4. **Shop.**
 5. **Hiscores and name entry.**

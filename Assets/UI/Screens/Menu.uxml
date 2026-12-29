@@ -1,0 +1,13 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="../Iridium.uss" />
+    <Style src="Menu.uss" />
+
+    <!-- One menu, in draw order, bottom first. View_Menu fills the layers with its items and places everything
+         from the menu's own numbers (App.Menus.cs, Setup_Menu) -->
+    <ui:VisualElement name="background" picking-mode="Ignore" class="centred" />
+    <ui:VisualElement name="buttons" picking-mode="Ignore" class="layer" />
+    <ui:VisualElement name="values" picking-mode="Ignore" class="layer" />
+    <ui:Label name="title" picking-mode="Ignore" class="iridium-text menu-text" />
+    <ui:Label name="sub-title" picking-mode="Ignore" class="iridium-text menu-text" />
+    <ui:VisualElement name="texts" picking-mode="Ignore" class="layer" />
+</ui:UXML>

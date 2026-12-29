@@ -14,7 +14,7 @@ Each phase adds to this file. Sections:
 ## 0. Open work (2026-12-26)
 
 - [ ] **Proper UI Toolkit front end and HUD** (James, 2026-12-29; plan `docs/ui-plan.md`, Audiowide in place of the
-  bitmap font). Steps 1 (font and groundwork) and 2 (HUD, to be play-tested) done; next the menus. The other
+  bitmap font). Steps 1 (font and groundwork), 2 (HUD) and 3 (menus, to be play-tested) done; next the shop. The other
   screens still refill their elements every frame.
 
 ### Replacing the old drawing (James, 2026-12-26)

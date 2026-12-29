@@ -523,7 +523,7 @@ namespace Iridium.EditorTools
 			{
 				Thread.Sleep( 10 );
 				Timer.Update();
-				app.m_menu.Render( new UI_Sheets() );		// moves the slide on; drawn nowhere
+				app.m_menu.Move();		// moves the slide on
 			}
 		}
 

@@ -126,16 +126,6 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		// Shown this frame, over the screens shown before it (under those fading in over it: opacity)
-		public void Show_Frame()
-		{
-			m_shown_frame = UI_Screen.Frame;
-			style.opacity = 1.0f;
-
-			BringToFront();
-		}
-
-		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 		// The bars' lengths (0..1) and fade. The ammunition icon does not fade with the rest (as the original)
 		public void Set_Bars( float health, float shields, float overload, bool show_overload, float ammo, float alpha )
 		{

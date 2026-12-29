@@ -1,6 +1,7 @@
 // --------------------------------------------------------------------------------------------------------------
-// Refactor Phase 6: one part of the front end or HUD on UI_Screen. It covers the whole screen, and shows its
-// images in the order they are added. (The HUD is a view built from a layout, View_HUD.)
+// One part of the front end or HUD on UI_Screen, covering the whole screen and shown on the frames it asks to be.
+// Most are built once from a layout (View_HUD, View_Menu and so on); the screens still to be converted add their
+// sheet frames to one again each frame.
 // --------------------------------------------------------------------------------------------------------------
 
 using UnityEngine.UIElements;
@@ -34,6 +35,16 @@ namespace Iridium
 
 			for( int i = 0; i < childCount; i++ )
 				this[ i ].style.display = DisplayStyle.None;
+		}
+
+		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+		// Shown this frame as it is, over the screens shown before it
+		public void Show_Frame()
+		{
+			m_shown_frame = UI_Screen.Frame;
+			style.opacity = 1.0f;
+
+			BringToFront();
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

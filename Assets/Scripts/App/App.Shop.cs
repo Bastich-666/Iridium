@@ -34,15 +34,14 @@ namespace Iridium
 			SData   sd;
 
 
-			// The menu, the upgrade or save details and their text are on the UI, a sheet's frames over those of
-			// the ones before it
+			// The upgrade or save details and their text are on the UI, a sheet's frames over those of the ones
+			// before it
 			UI_Sheets ui = Show_View( ref m_shop_view );
 
-			ui.Layers( m_gfx[ GFX_Ugd_Icons ], m_gfx[ GFX_Menu_Background ], m_gfx[ GFX_Menu_Buttons ],
-			           m_gfx[ GFX_Shop_Levels ], m_gfx[ GFX_Menu_Value ], m_font, m_menu_font );
+			ui.Layers( m_gfx[ GFX_Ugd_Icons ], m_gfx[ GFX_Shop_Levels ], m_font );
 
-			// Menu
-			m_menu.Render( ui );
+			// Menu, over them
+			Draw_Menu();
 
 			// Background
 			Screen_Pictures.Shop_Background.Show( m_gfx[ GFX_Shop_Bkg ], 0, new v2d(0.5f,0.5f), new v2d(1.0f,1.0f), 0.0f, RGBA.WHITE, Anchor.Centre );

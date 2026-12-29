@@ -1,0 +1,17 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="../Iridium.uss" />
+    <Style src="Front.uss" />
+
+    <!-- What the front end's screens share. Each part is its own view (View_Front.cs), so it can stand over or
+         under a menu -->
+    <ui:VisualElement name="arrows" picking-mode="Ignore" class="layer">
+        <ui:VisualElement name="arrow-up" picking-mode="Ignore" class="arrow arrow-up" />
+        <ui:VisualElement name="arrow-right" picking-mode="Ignore" class="arrow arrow-right" />
+        <ui:VisualElement name="arrow-down" picking-mode="Ignore" class="arrow arrow-down" />
+        <ui:VisualElement name="arrow-left" picking-mode="Ignore" class="arrow arrow-left" />
+    </ui:VisualElement>
+
+    <ui:Label name="version" picking-mode="Ignore" class="iridium-text version" />
+
+    <ui:VisualElement name="splash" picking-mode="Ignore" class="layer" />
+</ui:UXML>

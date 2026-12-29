@@ -2,7 +2,7 @@
 // Port of Menu.h / Menu.cpp
 //
 // Original: Iridium (c) J.S.Roberts 2016 - 2019
-// Description: Generic menu system
+// Description: Generic menu system. It says where things are; View_Menu shows them
 // --------------------------------------------------------------------------------------------------------------
 
 using System;
@@ -125,36 +125,10 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public virtual void Render( bool selected, v2d pos, UI_Sheets ui )
+		public virtual void Place( bool selected, v2d pos )
 		{
-			RGBA clr;
-			v2d  p, sz;
-
 			m_cell = selected ? 0u : 1u;
-
-			if( m_gfx != null )
-			{
-				p = pos - new v2d(m_offset,0.0f);
-				ui.Image( m_gfx, (int)m_cell, p, new v2d(m_size.x, m_size.y*2.0f), 0.0f, RGBA.WHITE );
-
-				m_osp = p;
-			}
-
-			if( m_value_gfx != null )
-			{
-				clr = selected ? RGBA.WHITE : new RGBA( 1.0f, 1.0f, 1.0f, 0.25f );
-				p = pos + new v2d( -m_offset, m_size.y * 0.25f );
-				sz = new v2d( m_size.x, m_size.y*0.25f );
-				ui.Image( m_value_gfx, (int)m_value_cell, p, sz, 0.0f, clr );
-			}
-
-			if( (m_font != null) && (m_text != null) )
-			{
-				clr = selected ? RGBA.WHITE : new RGBA( 1.0f, 1.0f, 1.0f, 0.5f );
-				p = pos - (m_size*0.5f);
-				p -= new v2d(m_offset*0.5f,0.0f);
-				ui.Text( m_font, p, m_size, m_scale, clr, S_Centre|S_Format, m_text );
-			}
+			m_osp  = pos - new v2d(m_offset,0.0f);	// the middle of its button
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -368,37 +342,26 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Render( v2d pos, UI_Sheets ui )
+		public void Place( v2d pos )
 		{
 			uint i;
-			v2d  p = pos + m_pos + (m_size*0.5f) - m_toffset;
-
-			if( m_gfx != null )
-			{
-				ui.Image( m_gfx, (int)m_cell, p, m_size, 0.0f, RGBA.WHITE );
-//				p.y += m_size.y;
-			}
-
-			if( m_font != null )
-			{
-				if( (m_title != null) && (m_scale > 0.0f) )
-					ui.Text( m_font, pos + m_pos - m_toffset, m_size, m_scale, RGBA.WHITE, S_Centre|S_Format, m_title );
-
-				if( (m_sub_text != null) && (m_sub_scale > 0.0f) )
-					ui.Text( m_font, pos + m_pos - m_toffset + new v2d(0,m_scale*0.7f), m_size, m_sub_scale, RGBA.WHITE, S_Centre|S_Format, m_sub_text );
-			}
-
-			p = pos + m_pos + (m_size*0.5f) + new v2d(0, m_size.y);
+			v2d  p = pos + m_pos + (m_size*0.5f) + new v2d(0, m_size.y);
 
 			for( i=0; i<MenuDefs.MAX_MENU_ITEMS; i++ )
 			{
 				if( m_items[ i ] != null )
 				{
-					m_items[ i ].Render( (i == m_index) ? true : false, p, ui );
+					m_items[ i ].Place( (i == m_index) ? true : false, p );
 
 					p.y += m_items[ i ].m_size.y;
 				}
 			}
+		}
+
+		// The middle of the title and its background, slid by pos
+		public v2d Centre( v2d pos )
+		{
+			return( pos + m_pos + (m_size*0.5f) - m_toffset );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -580,7 +543,8 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public void Render( UI_Sheets ui )
+		// A frame of the menu: the slide moves on and the items are placed. The group to show, null for none
+		public Menu_Group Move()
 		{
 			App         app   = App.app;
 			Input_Devices       input = app.m_window.Get_Input();
@@ -589,7 +553,7 @@ namespace Iridium
 
 			if( (kb != null) && (kb.m_key[ DIK.DIK_LSHIFT ].Held() > 0) )
 			{
-				return;
+				return( null );
 			}
 
 			m_off = new v2d(0,0);
@@ -653,8 +617,12 @@ namespace Iridium
 				}
 			}
 
-			if( m_index < MenuDefs.MAX_MENU_GROUPS )
-				mg.Render( m_off, ui );
+			if( m_index >= MenuDefs.MAX_MENU_GROUPS )
+				return( null );
+
+			mg.Place( m_off );
+
+			return( mg );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

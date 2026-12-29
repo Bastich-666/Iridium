@@ -32,14 +32,6 @@ namespace Iridium
 			}
 		}
 
-		// Shown this frame, over the screens shown before it
-		public void Show_Frame()
-		{
-			m_shown_frame = UI_Screen.Frame;
-
-			BringToFront();
-		}
-
 		// One of the pictures (0 is the furthest back): its width, turn and opacity
 		public void Set( int i, float width, float angle, float alpha )
 		{

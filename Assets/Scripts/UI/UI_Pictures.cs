@@ -37,6 +37,15 @@ namespace Iridium
 			element.style.top  = Length.Percent( y * 100.0f );
 		}
 
+		// A label's line of text: x across and y down the picture (where on the line y is), scale as the game gives it.
+		// How it sits across x is the label's style
+		public static void Place_Text( this Label label, float x, float y, float scale, UI_Text.Line line )
+		{
+			label.style.left     = Length.Percent( x * 100.0f );
+			label.style.top      = UI_Text.Top( y * 1080.0f, scale, line );
+			label.style.fontSize = UI_Text.Font_Size( scale );
+		}
+
 		public static void Size( this VisualElement element, float width, float height )
 		{
 			element.style.width  = Length.Percent( width  * 100.0f );

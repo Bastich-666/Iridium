@@ -1,0 +1,108 @@
+/* The score and time tables. The panel is 1920 x 1080 units over the game's picture. Text sizes and places are
+   in units (UI_Text: the size and height the old lettering had) */
+
+.layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+/* The video and logo behind are dimmed */
+.dim {
+    opacity: 0.75;
+}
+
+/* The art along the top (its height comes from the picture's shape) */
+.header {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+}
+
+/* The table's name, on the header art */
+.title {
+    top: 3.88px;
+    font-size: 62.06px;
+    translate: -50% 0;
+}
+
+.mode {
+    left: 17.5%;
+}
+
+.kind {
+    left: 82.5%;
+}
+
+/* The column titles. Columns of figures end (or are centred) half a character left of where ordinary text would */
+.head {
+    top: 114.19px;
+    font-size: 41.37px;
+}
+
+.head-rank {
+    right: 1744.26px;
+}
+
+.head-level {
+    right: 1456.26px;
+}
+
+.head-score {
+    right: 784.26px;
+}
+
+.head-time {
+    left: 751.74px;
+    translate: -50% 0;
+}
+
+.head-name {
+    left: 65%;
+}
+
+/* The rows scroll under the header art: nothing of them is drawn above its foot. View_Hiscores sets their tops */
+.rows {
+    position: absolute;
+    left: 0;
+    top: 180px;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+}
+
+.row {
+    position: absolute;
+    left: 0;
+    right: 0;
+}
+
+.cell {
+    top: -18.87px;
+    font-size: 72.40px;
+}
+
+.rank {
+    left: 6%;
+    translate: -50% 0;
+}
+
+.level {
+    right: 1468.46px;
+}
+
+.score {
+    right: 796.46px;
+}
+
+.time {
+    left: 643.54px;
+    translate: -50% 0;
+}
+
+.name {
+    left: 63%;
+}

@@ -1,0 +1,16 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="../Iridium.uss" />
+    <Style src="NameEntry.uss" />
+
+    <!-- In draw order, bottom first. View_Name_Entry makes a label for each key of the game's letter grid -->
+    <ui:VisualElement name="name-entry" picking-mode="Ignore" class="layer">
+        <ui:VisualElement name="highlight" picking-mode="Ignore" class="highlight" />
+
+        <ui:Label name="congratulations" text="Congratulations" picking-mode="Ignore" class="iridium-text entry-text congratulations" />
+        <ui:Label name="ranking" picking-mode="Ignore" class="iridium-text entry-text ranking" />
+
+        <ui:VisualElement name="keys" picking-mode="Ignore" class="layer" />
+
+        <ui:Label name="entered" picking-mode="Ignore" enable-rich-text="false" class="iridium-text entry-text entered" />
+    </ui:VisualElement>
+</ui:UXML>

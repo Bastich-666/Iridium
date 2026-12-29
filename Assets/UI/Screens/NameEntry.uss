@@ -1,0 +1,39 @@
+/* The name entry's letters and text. The panel is 1920 x 1080 units over the game's picture. Text sizes and tops
+   are in units (UI_Text: the size and height the old lettering had) */
+
+.layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+/* The chosen key's frame, placed by its centre */
+.highlight {
+    position: absolute;
+    translate: -50% -50%;
+}
+
+/* All the text is centred on its place */
+.entry-text {
+    translate: -50% 0;
+}
+
+.congratulations {
+    left: 48.5%;
+    top: 65.41px;
+    font-size: 67.23px;
+}
+
+.ranking {
+    left: 48.5%;
+    top: 146.59px;
+    font-size: 41.37px;
+}
+
+.entered {
+    left: 48.5%;
+    top: 868.49px;
+    font-size: 129.29px;
+}

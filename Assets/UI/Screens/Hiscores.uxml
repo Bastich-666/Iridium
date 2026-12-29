@@ -1,0 +1,22 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="../Iridium.uss" />
+    <Style src="Hiscores.uss" />
+
+    <!-- In draw order, bottom first. View_Hiscores makes the few rows that show at once and refills them as the
+         list scrolls -->
+    <ui:VisualElement name="hiscores" picking-mode="Ignore" class="layer">
+        <ui:VisualElement name="dim" picking-mode="Ignore" class="layer dim" />
+        <ui:VisualElement name="header" picking-mode="Ignore" class="header" />
+
+        <ui:Label name="mode" picking-mode="Ignore" class="iridium-text title mode" />
+        <ui:Label name="kind" picking-mode="Ignore" class="iridium-text title kind" />
+
+        <ui:Label name="head-rank" picking-mode="Ignore" class="iridium-text head head-rank" />
+        <ui:Label name="head-level" picking-mode="Ignore" class="iridium-text head head-level" />
+        <ui:Label name="head-score" picking-mode="Ignore" class="iridium-text head head-score" />
+        <ui:Label name="head-time" picking-mode="Ignore" class="iridium-text head head-time" />
+        <ui:Label name="head-name" picking-mode="Ignore" class="iridium-text head head-name" />
+
+        <ui:VisualElement name="rows" picking-mode="Ignore" class="rows" />
+    </ui:VisualElement>
+</ui:UXML>

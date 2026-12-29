@@ -8,7 +8,6 @@ using System;
 using static Iridium.AppDefs;
 using static Iridium.HiscoreDefs;
 using static Iridium.MiscMath;
-using static Iridium.SpriteDefs;
 using static Iridium.IMode;
 using static Iridium.GMode;
 using static Iridium.GFX_Types;
@@ -20,10 +19,8 @@ namespace Iridium
 	public partial class App
 	{
 		// Refactor Phase 6: the hiscore table and the name entry on the UI
-		UI_Sheets m_table_view, m_entry_view;
-
-		// The foot of the header art (HiScore_Top, 180 of 1080 lines), 0..1 down the screen
-		const float HISCORE_HEADER_FOOT = 180.0f / 1080.0f;
+		View_Hiscores   m_table_view;
+		View_Name_Entry m_entry_view;
 
 		// ==========================================================================================================
 		// Hiscore tables
@@ -64,209 +61,163 @@ namespace Iridium
 			Render_Logo( new v2d(0.5f, 0.5f), RGBA.WHITE );
 
 			// The dim, the header art, the column titles and the rows are on the UI, over the video and logo
-			UI_Sheets view = Show_View( ref m_table_view );
+			if( (m_table_view == null) || (m_table_view.panel == null) )
+			{
+				m_table_view = new View_Hiscores( GameData.Get().m_hiscores_layout );
 
-			view.Layers( m_gfx[ GFX_Black ], m_gfx[ GFX_High_Score_Top ], m_font );
+				UI_Screen.Add( m_table_view );
+			}
 
-			UI_Quads rows = view.Layer( m_font );
+			View_Hiscores view = m_table_view;
 
-			RGBA   clr = new RGBA(1,1,1,0.75f);
-			view.Image( m_gfx[ GFX_Black ], 0, new v2d(0.0f,0.0f), new v2d( 1.0f, 1.0f), 0.0f, clr, S_Left|S_Top );
-			view.Image( m_gfx[ GFX_High_Score_Top ], 0, new v2d(0.5f,0.0f), new v2d(1.0f, -1.0f), 0.0f, RGBA.WHITE, S_Centre|S_Top );
+			view.Show_Frame();
 
 
 			// Foreground
-			int     i,l;
+			int     i,k,l;
 			uint    m, s, t, v;
-			string  txt;
-			float   y, scl, h;
+			string  txt, rank, level;
+			float   y, h;
 			HTable  tid;
 			HSdata  data;
 			RGBA    sclr = RGBA.WHITE;
-
-			scl = 0.06f;
-			clr = RGBA.WHITE;
 
 			Sparkle( ref sclr );
 
 			// NOTE: tid is uninitialised in the original for other modes (only the hiscore pages call here)
 			tid = HTable.HT_Easy;
 
+			bool times = false;
+
 			// mode type
 			switch( m_mode )
 			{
 				case C_Hiscores_Normal:
-					view.Text( m_font, new v2d(0.0f,  0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Normal mode" );
-					view.Text( m_font, new v2d(0.65f, 0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Scores" );
+					view.Set_Table( "Normal mode", "Scores" );
 					tid = HTable.HT_Easy;
 					break;
 
 				case C_Hiscores_Hard:
-					view.Text( m_font, new v2d(0.0f,  0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Hard mode" );
-					view.Text( m_font, new v2d(0.65f, 0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Scores" );
+					view.Set_Table( "Hard mode", "Scores" );
 					tid = HTable.HT_Normal;
 					break;
 
 				case C_Hiscores_Nightmare:
-					view.Text( m_font, new v2d(0.0f,  0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Nightmare mode" );
-					view.Text( m_font, new v2d(0.65f, 0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Scores" );
+					view.Set_Table( "Nightmare mode", "Scores" );
 					tid = HTable.HT_Hard;
 					break;
 
 				case C_Hiscores_Speed_1:
-					view.Text( m_font, new v2d(0.0f,  0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Level 1" );
-					view.Text( m_font, new v2d(0.65f, 0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Speed run" );
-					tid = HTable.HT_Speedrun_1;
+					view.Set_Table( "Level 1", "Speed run" );
+					tid   = HTable.HT_Speedrun_1;
+					times = true;
 					break;
 
 				case C_Hiscores_Speed_2:
-					view.Text( m_font, new v2d(0.0f,  0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Level 2" );
-					view.Text( m_font, new v2d(0.65f, 0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Speed run" );
-					tid = HTable.HT_Speedrun_2;
+					view.Set_Table( "Level 2", "Speed run" );
+					tid   = HTable.HT_Speedrun_2;
+					times = true;
 					break;
 
 				case C_Hiscores_Speed_3:
-					view.Text( m_font, new v2d(0.0f,  0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Level 3" );
-					view.Text( m_font, new v2d(0.65f, 0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Speed run" );
-					tid = HTable.HT_Speedrun_3;
+					view.Set_Table( "Level 3", "Speed run" );
+					tid   = HTable.HT_Speedrun_3;
+					times = true;
 					break;
 
 				case C_Hiscores_Speed_4:
-					view.Text( m_font, new v2d(0.0f,  0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Level 4" );
-					view.Text( m_font, new v2d(0.65f, 0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Speed run" );
-					tid = HTable.HT_Speedrun_4;
+					view.Set_Table( "Level 4", "Speed run" );
+					tid   = HTable.HT_Speedrun_4;
+					times = true;
 					break;
 
 				case C_Hiscores_Speed_5:
-					view.Text( m_font, new v2d(0.0f,  0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Level 5" );
-					view.Text( m_font, new v2d(0.65f, 0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Speed run" );
-					tid = HTable.HT_Speedrun_5;
+					view.Set_Table( "Level 5", "Speed run" );
+					tid   = HTable.HT_Speedrun_5;
+					times = true;
 					break;
 
 				case C_Hiscores_Speed_6:
-					view.Text( m_font, new v2d(0.0f,  0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Level 6" );
-					view.Text( m_font, new v2d(0.65f, 0.0f), new v2d(0.35f, 0.08f), scl, clr, S_Centre, "Speed run" );
-					tid = HTable.HT_Speedrun_6;
+					view.Set_Table( "Level 6", "Speed run" );
+					tid   = HTable.HT_Speedrun_6;
+					times = true;
 					break;
 
 				// C_Leaderboard_* (Steam_Integration) are out of scope
 			}
 
-			// Column titles
-			y   = 0.105f;
-			scl = 0.04f;
+			view.Set_Columns( times );
 
-			switch( m_mode )
+			// The rows that are on the screen
+			h = 0.08f;
+			int first = view.First_Row( 0.2f + m_hisc_y, h );
+
+			for( k=0; k<View_Hiscores.ROWS; k++ )
 			{
-				case C_Hiscores_Normal:
-				case C_Hiscores_Hard:
-				case C_Hiscores_Nightmare:
-					txt = "Rank";
-					view.Text( m_font, new v2d(0.0f, y), new v2d(0.1f, 0.05f), scl, clr, S_Right|S_Centre|S_Fixed_Width, txt );
+				i = first + k;
+				y = ((float)i * h) + 0.2f + m_hisc_y;
 
-					txt = "Level";
-					view.Text( m_font, new v2d(0.15f, y), new v2d(0.1f, 0.05f), scl, clr, S_Right|S_Centre|S_Fixed_Width, txt );
+				data = (i < MAX_HISCORES) ? m_hiscore.Get_Data( tid, (uint)i ) : null;
 
-					// Score
-					txt = "Score";
-					view.Text( m_font, new v2d(0.35f, y), new v2d(0.25f, 0.05f), scl, clr, S_Right|S_Centre|S_Fixed_Width, txt );
-					break;
-
-				default:
-					txt = "Rank";
-					view.Text( m_font, new v2d(0.0f, y), new v2d(0.1f, 0.05f), scl, clr, S_Right|S_Centre|S_Fixed_Width, txt );
-
-					txt = "Time";
-					view.Text( m_font, new v2d(0.1f, y), new v2d(0.6f, 0.05f), scl, clr, S_Centre|S_Fixed_Width, txt );
-					break;
-			}
-
-			txt = "Name";
-			view.Text( m_font, new v2d(0.65f, y), new v2d(0.3f, 0.05f), scl, clr, S_Left|S_Centre, txt );
-
-			h   = 0.08f;
-			scl = 0.07f;
-			clr = RGBA.WHITE;
-
-			for( i=0; i<MAX_HISCORES; i++ )
-			{
-				y = (float)i * h;
-
-				y += 0.2f;
-				y += m_hisc_y;
-
-				data = m_hiscore.Get_Data( tid, (uint)i );
-				if( data != null )
+				if( data == null )
 				{
-					// Time based
-					switch( m_mode )
+					view.Hide_Row( k );
+					continue;
+				}
+
+				rank = (i+1).ToString();
+
+				// Time based
+				if( !times )
+				{
+					// Level
+					l = (int)(data.info & 255);
+					if( l < 24)
 					{
-						case C_Hiscores_Normal:
-						case C_Hiscores_Hard:
-						case C_Hiscores_Nightmare:
-							// Rank
-							txt = (i+1).ToString();
-							rows.Text( m_font, new v2d(0.0f, y), new v2d(0.12f, 0.05f), scl, clr, S_Centre, txt );
-
-							// Level
-							l = (int)(data.info & 255);
-							if( l < 24)
-							{
-								t = (uint)(l / 4);
-								txt = (t+1) + ":" + (l-(t*4)+1);
-							}
-							else if(l == 24)
-							{
-								txt = "End";
-							}
-							else
-							{
-								txt = "-:-";
-							}
-							rows.Text( m_font, new v2d(0.15f, y), new v2d(0.1f, 0.05f), scl, clr, S_Right|S_Centre|S_Fixed_Width, txt );
-
-							// Score
-							v  = data.value;
-							m  = v / 1000000;
-							v -= m * 1000000;
-
-							if( m > 0 )
-								txt = (int)m + "," + ((int)v).ToString( "D6" );
-							else
-								txt = ((int)v).ToString();
-
-							rows.Text( m_font, new v2d(0.35f, y), new v2d(0.25f, 0.05f), scl, clr, S_Right|S_Centre|S_Fixed_Width, txt );
-							break;
-
-						default:
-							// Rank
-							txt = (i+1).ToString();
-							rows.Text( m_font, new v2d(0.0f, y), new v2d(0.12f, 0.05f), scl, clr, S_Centre, txt );
-
-							// Time
-							v  = data.value;
-
-							m  = v / 60000;
-							v -= m * 60000;
-							s  = v / 1000;
-							v -= s * 1000;
-							t  = v / 100;
-
-							// "% 3d:%02d:%02d"
-							txt = (" " + (int)m).PadLeft( 3 ) + ":" + ((int)s).ToString( "D2" ) + ":" + ((int)t).ToString( "D2" );
-							rows.Text( m_font, new v2d(0.1f, y), new v2d(0.5f, 0.05f), scl, clr, S_Centre|S_Fixed_Width, txt );
-							break;
+						t = (uint)(l / 4);
+						level = (t+1) + ":" + (l-(t*4)+1);
+					}
+					else if(l == 24)
+					{
+						level = "End";
+					}
+					else
+					{
+						level = "-:-";
 					}
 
-					// Name
-					rows.Text( m_font, new v2d(0.63f, y), new v2d(0.3f, 0.05f), scl, clr, S_Left|S_Centre, data.name );
+					// Score
+					v  = data.value;
+					m  = v / 1000000;
+					v -= m * 1000000;
+
+					if( m > 0 )
+						txt = (int)m + "," + ((int)v).ToString( "D6" );
+					else
+						txt = ((int)v).ToString();
+
+					view.Score_Row( k, y, rank, level, txt, data.name );
+				}
+				else
+				{
+					// Time
+					v  = data.value;
+
+					m  = v / 60000;
+					v -= m * 60000;
+					s  = v / 1000;
+					v -= s * 1000;
+					t  = v / 100;
+
+					// "% 3d:%02d:%02d"
+					txt = (" " + (int)m).PadLeft( 3 ) + ":" + ((int)s).ToString( "D2" ) + ":" + ((int)t).ToString( "D2" );
+					view.Time_Row( k, y, rank, txt, data.name );
 				}
 			}
 
 			// ORIGINAL BUG (fixed, James, 2026-12-25): the original sets a clip rectangle here to keep scrolled rows off
 			// the header, but its sprite shader has the clip commented out, so they were drawn over it. The rows are cut
-			// off at the foot of the header art
-			rows.Clip_Top( HISCORE_HEADER_FOOT );
+			// off at the foot of the header art (Hiscores.uss)
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -502,8 +453,6 @@ namespace Iridium
 		public void Render_Name_Entry()
 		{
 			string     txt, tmp;
-			float      scl;
-			RGBA       clr;
 			uint       i, n, b, j, m, bc;
 			v2d        p;
 			letter_def l;
@@ -522,15 +471,31 @@ namespace Iridium
 			Screen_Pictures.Show_Effects( m_gfx[ GFX_Glow ], m_gfx[ GFX_Explosion ], m_gfx[ GFX_Shockwave ] );
 
 			// The key highlight and the text are on the UI
-			UI_Sheets view = Show_View( ref m_entry_view );
+			if( (m_entry_view == null) || (m_entry_view.panel == null) )
+			{
+				m_entry_view = new View_Name_Entry( GameData.Get().m_name_entry_layout );
 
-			view.Layers( m_gfx[ GFX_Name_Entry_L1 ], m_gfx[ GFX_Name_Entry_L3 ], m_font );
+				for( i=0; i<grid_size; i++ )
+				{
+					l = lgrid[ i ];
+					p = let_offset + l.pos + (l.size * 0.5f);
 
-			// Title
-			scl = 0.065f;
-			clr = RGBA.WHITE;
+					// (the last three keys were words drawn small in the old lettering)
+					switch( l.code )
+					{
+						case def_delete:    m_entry_view.Add_Key( p.x, p.y, "Delete", 0.036f );                   break;
+						case def_space:     m_entry_view.Add_Key( p.x, p.y, "Space",  0.036f );                   break;
+						case def_end:       m_entry_view.Add_Key( p.x, p.y, "End",    0.036f );                   break;
+						default:            m_entry_view.Add_Key( p.x, p.y, ((char)l.code).ToString(), 0.065f );  break;
+					}
+				}
 
-			view.Text( m_font, new v2d(0.11f, 0.04f), new v2d(0.75f, 0.12f), scl, clr, S_Centre, "Congratulations" );
+				UI_Screen.Add( m_entry_view );
+			}
+
+			View_Name_Entry view = m_entry_view;
+
+			view.Show_Frame();
 
 			if( m_gmode == GM_Speed )
 			{
@@ -581,33 +546,16 @@ namespace Iridium
 					txt = "Improved rank to " + tmp;
 			}
 
-			scl = 0.04f;
-			view.Text( m_font, new v2d(0.11f, 0.1f), new v2d(0.75f, 0.12f), scl, clr, S_Centre, txt );
+			view.Set_Ranking( txt );
 
-			// Letter grid
-			scl = 0.065f;
-			clr = RGBA.WHITE;
+			// The chosen key's frame
+			l = lgrid[ m_hisc_idx ];
+			p = let_offset + l.pos + (l.size * 0.5f);
 
-			for( i=0; i<grid_size; i++ )
-			{
-				l = lgrid[ i ];
-				p = let_offset + l.pos;
-
-				if( i == m_hisc_idx )
-				{
-					view.Image( app.m_gfx[ l.gidx ], 0, p + (l.size * 0.5f), (l.size * 1.25f), 0.0f, RGBA.WHITE );
-				}
-
-				txt = ((char)l.code).ToString();
-
-				view.Text( m_font, p, l.size, scl, clr, S_Centre, txt );
-			}
+			view.Set_Highlight( m_gfx[ l.gidx ], p, l.size * 1.25f );
 
 			// Current name
-			scl = 0.125f;
-			clr = RGBA.WHITE;
-
-			view.Text( m_font, new v2d(0.11f, 0.82f), new v2d(0.75f, 0.12f), scl, clr, S_Centre, m_hisc_name );
+			view.Set_Name( m_hisc_name );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

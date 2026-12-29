@@ -64,6 +64,8 @@ namespace Iridium
 		public UnityEngine.UIElements.VisualTreeAsset m_menu_layout;  // Assets/UI/Screens/Menu.uxml (View_Menu)
 		public UnityEngine.UIElements.VisualTreeAsset m_front_layout; // Assets/UI/Screens/Front.uxml (View_Front)
 		public UnityEngine.UIElements.VisualTreeAsset m_shop_layout;  // Assets/UI/Screens/Shop.uxml (View_Shop)
+		public UnityEngine.UIElements.VisualTreeAsset m_hiscores_layout;   // Assets/UI/Screens/Hiscores.uxml (View_Hiscores)
+		public UnityEngine.UIElements.VisualTreeAsset m_name_entry_layout; // Assets/UI/Screens/NameEntry.uxml (View_Name_Entry)
 
 		static GameData s_data;
 		Dictionary<string, SpriteSheet> m_sheet_lookup;

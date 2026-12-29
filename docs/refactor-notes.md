@@ -108,15 +108,17 @@ The look and the bitmap font stay; gameplay stays identical (the replacements ar
     95th percentile 7.4 (7.4); `Render` passes 0.22 (0.37), looks 0.51 (0.47), effects 0.39 (0.47), cameras 2.0 (1.8).
     Memory taken a frame: `Render` 0.5 KB (15), transforms 7 KB (13). Renderers on screen 146 on average (94): worth
     watching on the Odin, where each draw costs more.
-- [ ] **After stage 7 (James, 2026-12-27):** replace the redraw-every-frame passes with renderers that are set up once
+- [x] **After stage 7 (James, 2026-12-27):** replace the redraw-every-frame passes with renderers that are set up once
   and change only when something changes. Plan: `docs/redraw-plan.md` (started 2026-12-28).
-  - [ ] Step 1, the game out of the drawing (done in code, James's play-test to come). What `Render()` set and the game
+  All done: James play-tested on the PC on 2026-12-29 and it looks great (play-tests marked below as to come were
+  written before that).
+  - [x] Step 1, the game out of the drawing (done in code, James's play-test to come). What `Render()` set and the game
     reads (what is off the screen, the player's invulnerability, the laser wall's hum, a turret's wreck) is in
     `Object.Settle()`, which `App.Settle_Objects` calls before the frame is drawn, in the order the passes reach the
     objects; `Render()` only reads. What only the picture uses at random (engine, structure, jet, shot and explosion
     flicker, smoke, wreck frames, hiscore colours) has its own stream, `look_rand()` / `look_frand()`, seeded with the
     level's, so the steps after this cannot move the game's `rand()`. New play check record: `Logs/playcheck/s15`.
-  - [ ] Step 2, the simple enemies (greebles, mines, silos, asteroids, engines, pushers, rockets), done in code,
+  - [x] Step 2, the simple enemies (greebles, mines, silos, asteroids, engines, pushers, rockets), done in code,
     James's play-test comes with step 3's. `Object_Picture.Keep` sets a renderer up as its picture appears, then writes
     only what differs, beside the object's transform. The draw order check now sorts by distance from the camera, as
     Unity does (tested), not by depth: records made before 2026-12-28 cannot be compared for draw order. The small
@@ -126,34 +128,34 @@ The look and the bitmap font stay; gameplay stays identical (the replacements ar
     against sparks (debris places its pieces with its own random numbers, so its line can move between runs). Smoke and
     tutorial tests pass; screen captures differ only in clock-driven items. **Record for step 3: `Logs/playcheck/s23`.**
     Unity crashed once, in its own allocator while loading level 1-12's tilemap; the repeat run went through.
-  - [ ] Fix for James's report (2026-12-28: wreckage and attachments of one assembly showing over another): what is
+  - [x] Fix for James's report (2026-12-28: wreckage and attachments of one assembly showing over another): what is
     mounted took the top assembly's places after the passes (since stage 7b). It now takes its own assembly's
     (`Object_Picture.Drawn_On_Assembly`), and the lowest if that assembly is out of view. Game unchanged and nothing
     starts or stops drawing; only the order moved (13 records). **Record for step 3 is now `Logs/playcheck/s25`.**
     James to check by eye.
-  - [ ] Step 3 done in code: turrets, launchers, structures, path walkers and laser walls keep their renderers. Against
+  - [x] Step 3 done in code: turrets, launchers, structures, path walkers and laser walls keep their renderers. Against
     `s25`: game 0 differences; draw order identical in 180 of 189 records. The other 9: four rounding 0.001 apart, one
     debris line, and four with two pictures of one sheet changing places (mostly too far apart to overlap, at nearly
     the same distance from the camera). Smoke and tutorial tests pass; captures differ only in blinking and timed items. **Record for step 4:
     `Logs/playcheck/s26`.** James's play-test (wrecks, dying structures, engine flicker, laser walls, walkers).
-  - [ ] Step 4 done in code: assembly parts keep their renderers. Against `s26`: game 0 differences; draw order identical
+  - [x] Step 4 done in code: assembly parts keep their renderers. Against `s26`: game 0 differences; draw order identical
     in 184 of 189 records, the rest one debris line and pictures of one sheet changing places (mines mostly, not
     overlapping). Smoke and tutorial tests pass; captures differ only in the blinking warning markers. **Record for step
     5: `Logs/playcheck/s28`.** James's play-test (assemblies flying, crashing and coming apart).
-  - [ ] Step 5 done in code: the player, its shields and charge keep their renderers. Against `s28`: game 0 differences;
+  - [x] Step 5 done in code: the player, its shields and charge keep their renderers. Against `s28`: game 0 differences;
     draw order identical in 171 of 189 records. The other 18: ten with the outrigger shadows one step of 255 fainter (an
     alpha of exactly 25.5 rounding the other way), and pictures of one sheet changing places (mines; the shields and the
     charge, both added light, so it cannot be seen) and one debris line. Smoke and tutorial tests pass; captures differ
     only in blinking items. **Record for step 6: `Logs/playcheck/s29`.** The smoke test's Unity hung at start-up once;
     `Logs/run_checks.ps1` now gives up on a run after ten minutes.
-  - [ ] Step 6 done in code: shots, awards, explosion glows, smoke, shockwaves, background and the firing flash keep
+  - [x] Step 6 done in code: shots, awards, explosion glows, smoke, shockwaves, background and the firing flash keep
     their renderers; `Object_Picture.Show` is gone. Against `s29`: game 0 differences; draw order identical in 182 of
     189 records, the rest pictures of one sheet changing places and one debris line. Smoke and tutorial tests pass;
     captures differ only in blinking items. **Record for step 7: `Logs/playcheck/s31`.**
-  - [ ] Step 7 done in code: the front end's pictures are objects in the scene (`Screen_Picture`, under "Iridium
+  - [x] Step 7 done in code: the front end's pictures are objects in the scene (`Screen_Picture`, under "Iridium
     Screen"). Against `s31`: game 0 differences; draw order identical but for one debris line; every front end capture
     pixel-identical apart from the blinking menu arrows. **Record for step 8: `Logs/playcheck/s33`.**
-  - [ ] Step 8 done in code, James's play-test to come: the `Render` passes, the picture's list, `Draw_Order`'s stages
+  - [x] Step 8 done in code, James's play-test to come: the `Render` passes, the picture's list, `Draw_Order`'s stages
     and the old picture flags are gone (`docs/redraw-plan.md`, as built). `s33` was recorded with the flicker's random
     numbers held still (`-steadyLooks`, `run_checks.ps1 -steady`), since taking the passes out changes which effect
     gets which number. Against it: game 0 differences (the dumps gain `m_flash_size`, `m_flash_frame` and `m_block`);

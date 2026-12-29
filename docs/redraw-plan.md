@@ -1,6 +1,6 @@
 # Ending the redraw-every-frame passes
 
-Plan written 2026-12-27, asked for by James. Started 2026-12-28: steps 1 to 8 are done in code (see below).
+Plan written 2026-12-27, asked for by James. Started 2026-12-28: all 8 steps done (see below), play-tested by James 2026-12-29.
 
 ## Where things stood when this was written
 

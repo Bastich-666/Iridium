@@ -25,6 +25,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **Menu widgets**: `new/UI/Menu.cs`: `Menu_Controller`, `Menu_Group`, `Menu_Item` (items, input, sliding, where things are). Shown by `View_Menu` (`new/UI/View_Menu.cs`, layout `Assets/UI/Screens/Menu.uxml` and `.uss`). C++: `Menu.cpp`
 - **Shop screen**: `new/App/App.Shop.cs` (`Render_Shop` decides what is shown), `new/UI/View_Shop.cs`, layout `Assets/UI/Screens/Shop.uxml` and `.uss`
 - **Hiscore tables and name entry**: `new/App/App.Hiscores.cs` (the tables' rows, the letter grid and its input), `new/UI/View_Hiscores.cs` and `View_Name_Entry.cs`, layouts `Assets/UI/Screens/Hiscores.uxml` and `NameEntry.uxml` (`.uss` beside each)
+- **Level intro and scrolling pages**: `App.Render_Level_Intro` (`new/App/App.HUD.cs`) with `new/UI/View_Level_Intro.cs`; `new/UI/Scroller.cs` (story, backers, instructions, credits, completion) with `View_Scroll.cs`; layouts `Assets/UI/Screens/LevelIntro.uxml` and `ScrollPage.uxml` (`.uss` beside each)
 - **Scrolling text pages**: `new/UI/Scroller.cs`: `Scroller`. C++: `Scroller.cpp`
 
 ## Gameplay (port)

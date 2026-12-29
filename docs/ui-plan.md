@@ -92,6 +92,13 @@ position only when it changes, and shows or hides a screen when the game's mode 
   words in the old font; they are now the words, smaller than the letters.
 - Checks: play check 0 differences, smoke and tutorial pass, pictures match apart from the lettering.
 
+## As built (step 6)
+
+- `LevelIntro.uxml`: `View_Level_Intro` shows the level's description over the preview map and art.
+- `ScrollPage.uxml`: each `Scroller` has a `View_Scroll`. Its lines are labels laid out once; scrolling moves the page
+  they are on, and only the lines on the screen are drawn.
+- Checks: as before; the pages match the old apart from the lettering.
+
 ## Files
 
 **New**
@@ -120,7 +127,7 @@ position only when it changes, and shows or hides a screen when the game's mode 
    keyboard and pad.
 4. **Shop (done).**
 5. **Hiscores and name entry (done).**
-6. **Level intro and the scrolling pages** (story, instructions, credits, backers, completion).
+6. **Level intro and the scrolling pages (done)** (story, instructions, credits, backers, completion).
 7. **Delete** what is left of the old UI drawing. Benchmark, notes, and a final **play-test**.
 
 ## Checks

@@ -1,0 +1,11 @@
+/* The front end and HUD (docs/ui-plan.md) */
+
+/* A line of the game's text. Its size and place come from UI_Text */
+.iridium-text {
+    position: absolute;
+    margin: 0;
+    padding: 0;
+    color: rgb(255, 255, 255);
+    white-space: nowrap;
+    -unity-font-definition: url("/Assets/DevConsole/Resources/DevConsole/Audiowide-Regular.ttf");
+}

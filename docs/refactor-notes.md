@@ -13,6 +13,10 @@ Each phase adds to this file. Sections:
 
 ## 0. Open work (2026-12-26)
 
+- [ ] **Proper UI Toolkit front end and HUD** (James, 2026-12-29; plan `docs/ui-plan.md`, Audiowide in place of the
+  bitmap font). The HUD and menus still refill their elements every frame. Step 1 (font and groundwork) done; next
+  the HUD.
+
 ### Replacing the old drawing (James, 2026-12-26)
 
 A proper Unity refactor: no old rendering left. This replaces the 2026-12-24 choice to keep the `Sprite` drawing calls.

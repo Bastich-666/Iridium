@@ -95,6 +95,10 @@ namespace Iridium
 			s_settings = UnityEngine.Object.Instantiate( GameData.Get().m_ui_panel );
 			s_settings.hideFlags = HideFlags.DontSave;
 
+			// The game's picture is always the output's full width, so scaling by width makes it 1920 x 1080 units,
+			// and font sizes are right in any window
+			s_settings.match = 0.0f;
+
 			GameObject go = new GameObject( "Iridium UI" );
 
 			go.hideFlags = HideFlags.DontSave;

@@ -76,6 +76,14 @@ position only when it changes, and shows or hides a screen when the game's mode 
 - The shop's menu is the same menu, so it is on `View_Menu` too. The rest of the shop is step 4.
 - The page arrows, version and splash fade are one layout, `Front.uxml`, with a view each (`View_Front.cs`).
 
+## As built (step 4)
+
+- `Shop.uxml` and `Shop.uss` hold the upgrade and save slot panels, `View_Shop` sets what they show and
+  `App.Render_Shop` keeps the rules (what is offered, the price, the blinking lamp).
+- The slots' figures and the description's lines are labels in the layout, placed by USS classes (a speed run has
+  fewer, taller rows).
+- Checks: as before; the shop and save pictures match the old apart from the lettering.
+
 ## Files
 
 **New**
@@ -102,7 +110,7 @@ position only when it changes, and shows or hides a screen when the game's mode 
 2. **HUD (done, play-tested):** bars, score, lives, upgrade panels, task text, edge radar, highlights, game over. **Play-test.**
 3. **Menus (done, play-tested):** main, options, pause, key and pad setup, page arrows, version, splash fade. **Play-test** with mouse,
    keyboard and pad.
-4. **Shop.**
+4. **Shop (done).**
 5. **Hiscores and name entry.**
 6. **Level intro and the scrolling pages** (story, instructions, credits, backers, completion).
 7. **Delete** what is left of the old UI drawing. Benchmark, notes, and a final **play-test**.

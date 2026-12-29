@@ -1,0 +1,44 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="../Iridium.uss" />
+    <Style src="Shop.uss" />
+
+    <!-- In draw order, bottom first. View_Shop shows what the menu has chosen: an upgrade, or a save slot -->
+    <ui:VisualElement name="shop" picking-mode="Ignore" class="shop">
+        <ui:VisualElement name="upgrade" picking-mode="Ignore" class="shop">
+            <ui:VisualElement name="icon" picking-mode="Ignore" class="icon" />
+            <ui:VisualElement name="level" picking-mode="Ignore" class="level" />
+            <ui:Label name="title" picking-mode="Ignore" class="iridium-text title" />
+            <ui:Label name="cost-head" picking-mode="Ignore" class="iridium-text cost-head" />
+            <ui:Label name="cost" picking-mode="Ignore" class="iridium-text cost" />
+            <ui:Label name="full" text="Fully Loaded" picking-mode="Ignore" class="iridium-text full" />
+            <ui:Label name="not-available" text="Na" picking-mode="Ignore" class="iridium-text na" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="save" picking-mode="Ignore" class="shop">
+            <ui:Label name="save-title" text="Save Details" picking-mode="Ignore" class="iridium-text title" />
+            <ui:Label name="row-name-0" picking-mode="Ignore" class="iridium-text row-name" />
+            <ui:Label name="row-value-0" picking-mode="Ignore" class="iridium-text row-value" />
+            <ui:Label name="row-name-1" picking-mode="Ignore" class="iridium-text row-name" />
+            <ui:Label name="row-value-1" picking-mode="Ignore" class="iridium-text row-value" />
+            <ui:Label name="row-name-2" picking-mode="Ignore" class="iridium-text row-name" />
+            <ui:Label name="row-value-2" picking-mode="Ignore" class="iridium-text row-value" />
+            <ui:Label name="row-name-3" picking-mode="Ignore" class="iridium-text row-name" />
+            <ui:Label name="row-value-3" picking-mode="Ignore" class="iridium-text row-value" />
+            <ui:Label name="row-name-4" picking-mode="Ignore" class="iridium-text row-name" />
+            <ui:Label name="row-value-4" picking-mode="Ignore" class="iridium-text row-value" />
+            <ui:Label name="row-name-5" picking-mode="Ignore" class="iridium-text row-name" />
+            <ui:Label name="row-value-5" picking-mode="Ignore" class="iridium-text row-value" />
+            <ui:Label name="empty" text="Empty" picking-mode="Ignore" class="iridium-text empty" />
+        </ui:VisualElement>
+
+        <ui:Label name="desc-head" text="Description" picking-mode="Ignore" class="iridium-text desc-head" />
+        <ui:Label name="desc-line-0" picking-mode="Ignore" class="iridium-text desc-line desc-line-0" />
+        <ui:Label name="desc-line-1" picking-mode="Ignore" class="iridium-text desc-line desc-line-1" />
+        <ui:Label name="desc-line-2" picking-mode="Ignore" class="iridium-text desc-line desc-line-2" />
+        <ui:Label name="desc-line-3" picking-mode="Ignore" class="iridium-text desc-line desc-line-3" />
+        <ui:Label name="desc-line-4" picking-mode="Ignore" class="iridium-text desc-line desc-line-4" />
+        <ui:Label name="desc-line-5" picking-mode="Ignore" class="iridium-text desc-line desc-line-5" />
+        <ui:Label name="desc-line-6" picking-mode="Ignore" class="iridium-text desc-line desc-line-6" />
+        <ui:Label name="desc-line-7" picking-mode="Ignore" class="iridium-text desc-line desc-line-7" />
+    </ui:VisualElement>
+</ui:UXML>

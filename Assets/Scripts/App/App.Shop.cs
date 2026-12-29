@@ -21,24 +21,28 @@ namespace Iridium
 		// ==========================================================================================================
 		// Shop
 		// ==========================================================================================================
-		UI_Sheets m_shop_view;
+		View_Shop m_shop_view;
 
 		public void Render_Shop( Game_Window window )
 		{
-			float   yp, h;
 			uint    j, cost, i, lp, lu, ul;
-			string  buf = "";
 			Upgrade u;
 			UOption o;
 			RGBA    clr;
 			SData   sd;
 
 
-			// The upgrade or save details and their text are on the UI, a sheet's frames over those of the ones
-			// before it
-			UI_Sheets ui = Show_View( ref m_shop_view );
+			// The upgrade or save details, on the UI under the menu
+			if( (m_shop_view == null) || (m_shop_view.panel == null) )
+			{
+				m_shop_view = new View_Shop( GameData.Get().m_shop_layout );
 
-			ui.Layers( m_gfx[ GFX_Ugd_Icons ], m_gfx[ GFX_Shop_Levels ], m_font );
+				UI_Screen.Add( m_shop_view );
+			}
+
+			View_Shop view = m_shop_view;
+
+			view.Show_Frame();
 
 			// Menu, over them
 			Draw_Menu();
@@ -57,15 +61,11 @@ namespace Iridium
 				else
 					clr.w = m_menu.m_timer.Percent_Remaining();
 
+			view.Fade( clr.w );
+
 			// Shop menu
 			if( m_menu.m_index == g_shop.m_id )
 			{
-				// Upgrade title and graphic
-				u  = m_player.m_upgrades.m_upgrade[ m_shop_sel ];
-
-				ui.Image( m_gfx[ GFX_Ugd_Icons ], (int)m_shop_sel, new v2d(0.6f,0.59f), new v2d(0.35f,-1.0f), 0.0f, clr );
-				ui.Text( m_font, new v2d(0.44f, 0.4f), new v2d(0.56f, 0.1f), 0.065f, clr, S_Base|S_Left, u.m_name );
-
 				// Cost for next level of upgrade
 				lp   = (uint)(m_player.m_level >> 2);
 				u    = m_player.m_upgrades.m_upgrade[ m_shop_sel ];
@@ -74,176 +74,99 @@ namespace Iridium
 				// ORIGINAL BUG: m_price and m_level hold m_max entries, so a fully upgraded option (lu == m_max) is read
 				// past the end. C++ read whatever followed; every value leads to "Fully Loaded", so read nothing (C# throws)
 				cost = (lu < u.m_max) ? u.m_price[ lu ] : 0;
-				h    = 0.06f;
 				ul   = (lu < u.m_max) ? u.m_level[ lu ] : 0;
 
 				// Ignore Lower level main weapons
 				bool plasma = (m_player.m_upgrades.Get_Option( UT_Plasma ) != null) ? true : false;
 				bool lasers = (m_player.m_upgrades.Get_Option( UT_Lasers ) != null) ? true : false;
 
-				if( (u.m_type == UT_Forward_Fire) && (plasma || lasers) )
+				View_Shop.Offer offer;
+				int             level      = (int)lu;
+				bool            affordable = false;
+
+				if( ((u.m_type == UT_Forward_Fire) && (plasma || lasers)) || ((u.m_type == UT_Plasma) && lasers) )
 				{
-					ui.Text( m_font, new v2d(0.7f, 0.625f), new v2d(0.3f, 0.1f), 0.15f, clr, S_Base|S_Centre|S_Format, "|c000255000Na" );
+					offer = View_Shop.Offer.Not_Fitted;
 				}
-				else if( (u.m_type == UT_Plasma) && lasers )
+				// Upgrade available at current level
+				else if( (lp >= ul) && (lu < u.m_max) )
 				{
-					ui.Text( m_font, new v2d(0.7f, 0.625f), new v2d(0.3f, 0.1f), 0.15f, clr, S_Base|S_Centre|S_Format, "|c000255000Na" );
+					offer      = View_Shop.Offer.Buy;
+					affordable = cost <= m_player.Get_Cash();
+
+					// Can afford it: the next level's lamp blinks
+					if( affordable && (((timeGetTime()>>3)&1) != 0) )
+						level++;
+				}
+				// Full power
+				else if( (lp >= ul) || (lu == u.m_max) )
+				{
+					offer = View_Shop.Offer.Full;
+					level = 3;
 				}
 				else
 				{
-					// Upgrade available at current level
-					if( lp >= ul )
-					{
-						// Can be upgraded
-						if( lu < u.m_max )
-						{
-							// Can afford it
-							if( cost <= m_player.Get_Cash() )
-							{
-								if( ((timeGetTime()>>3)&1) != 0 )
-									lu++;
-
-								buf = "|c050255050" + (int)cost;
-							}
-
-							// Not enough cash
-							else
-							{
-								buf = "|c255050050" + (int)cost;
-							}
-
-							ui.Text( m_font, new v2d(0.7f, 0.49f), new v2d(0.3f, 0.1f), 0.05f, clr, S_Base|S_Centre|S_Format, "Upgrade Cost" );
-
-							buf = "|c" + ((cost<=m_player.Get_Cash())?"050255050":"255050050") + (int)cost;
-							ui.Text( m_font, new v2d(0.7f, 0.55f), new v2d(0.3f, 0.1f), 0.05f, clr, S_Base|S_Centre|S_Format, buf );
-
-							ui.Image( m_gfx[ GFX_Shop_Levels ], (int)lu, new v2d(0.85f,0.65f), new v2d(0.15f,-1.0f), 0.0f, clr );
-						}
-
-						// Full power
-						else
-						{
-							buf = "Fully Loaded";
-							ui.Text( m_font, new v2d(0.7f, 0.52f), new v2d(0.3f, 0.1f), 0.05f, clr, S_Base|S_Centre, buf );
-
-							ui.Image( m_gfx[ GFX_Shop_Levels ], 3, new v2d(0.85f,0.6f), new v2d(0.15f,-1.0f), 0.0f, clr );
-						}
-					}
-					else
-					{
-						if( lu == u.m_max )
-						{
-							buf = "Fully Loaded";
-							ui.Text( m_font, new v2d(0.7f, 0.52f), new v2d(0.3f, 0.1f), 0.05f, clr, S_Base|S_Centre, buf );
-
-							ui.Image( m_gfx[ GFX_Shop_Levels ], 3, new v2d(0.85f,0.6f), new v2d(0.15f,-1.0f), 0.0f, clr );
-						}
-						else
-						{
-							ui.Text( m_font, new v2d(0.7f, 0.49f), new v2d(0.3f, 0.1f), 0.05f, clr, S_Base|S_Centre|S_Format, "Unavailable" );
-
-							buf = "|c255050000Current Level";
-							ui.Text( m_font, new v2d(0.7f, 0.55f), new v2d(0.3f, 0.1f), 0.05f, clr, S_Base|S_Centre|S_Format, buf );
-
-							ui.Image( m_gfx[ GFX_Shop_Levels ], (int)lu, new v2d(0.85f,0.65f), new v2d(0.15f,-1.0f), 0.0f, clr );
-						}
-					}
+					offer = View_Shop.Offer.Later;
 				}
 
-				// Description
-				ui.Text( m_font, new v2d(0.44f, 0.8f), new v2d(0.56f, 0.05f), 0.06f, clr, S_Base|S_Left, "Description" );
-				yp = 0.85f;
-				h  = 0.045f;
-				for( j=0; j<u.m_desc_count; j++ )
-				{
-					ui.Text( m_font, new v2d(0.44f, yp),  new v2d(1.0f, h), 0.04f, clr,  S_Base|S_Left, u.m_desc[j] );
-					yp+=h;
-				}
+				view.Set_Upgrade( (int)m_shop_sel, u.m_name, u.m_desc, u.m_desc_count, offer, level, cost, affordable );
 			}
 
 			// Save progress info
 			else
 			{
-				ui.Text( m_font, new v2d(0.44f, 0.4f), new v2d(0.56f, 0.1f), 0.065f, clr, S_Base|S_Left, "Save Details" );
+				i  = m_menu.m_groups[ m_menu.m_index ].m_index;
+				sd = null;
 
-				i = m_menu.m_groups[ m_menu.m_index ].m_index;
+				bool slot = i < MAX_Save_States;
 
-
-				if( i < MAX_Save_States )
+				if( slot )
 				{
 					Save_State ss = m_states.m_state[ i ];
 
 					if( (ss != null) && (ss.m_data != null) )
-					{
 						sd = ss.m_data;
+				}
 
-						if( sd.flags == (byte)GM_Speed )
-						{
-							yp = 0.5f;
-							h  = 0.0675f;
-							ui.Text( m_font, new v2d(0.44f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, "Mode" );
-							buf = "|c255255000" + "Speed run";
-							ui.Text( m_font, new v2d(0.64f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, buf );
-						}
-						else
-						{
-							yp = 0.485f;
-							h  = 0.045f;
+				bool speed = (sd != null) && (sd.flags == (byte)GM_Speed);
 
-							ui.Text( m_font, new v2d(0.44f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, "Mode" );
-							buf = "|c255255000" + "High score";
-							ui.Text( m_font, new v2d(0.64f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, buf );
-							yp+=h;
+				view.Begin_Save( speed );
 
-							ui.Text( m_font, new v2d(0.44f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, "Dificulty" );
-							switch( (GMode)sd.flags )
-							{
-								case GM_Easy:      buf = "|c255255000Normal";       break;
-								case GM_Normal:    buf = "|c255255000Hard";         break;
-								case GM_Hard:      buf = "|c255255000Nightmare";    break;
-							}
-							ui.Text( m_font, new v2d(0.64f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, buf );
-						}
-						yp+=h;
-
-						ui.Text( m_font, new v2d(0.44f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, "Level" );
-						buf = "|c255255000" + (((sd.level & 0xff)/4)+1);
-						ui.Text( m_font, new v2d(0.64f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, buf );
-						yp+=h;
-
-						ui.Text( m_font, new v2d(0.44f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, "Lives" );
-						buf = "|c255255000" + sd.lives;
-						ui.Text( m_font, new v2d(0.64f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, buf );
-						yp+=h;
-
-						ui.Text( m_font, new v2d(0.44f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, "Cash" );
-						buf = "|c255255000" + (int)sd.cash;
-						ui.Text( m_font, new v2d(0.64f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, buf );
-						yp+=h;
-
-						if( sd.flags != (byte)GM_Speed )
-						{
-							ui.Text( m_font, new v2d(0.44f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, "Score" );
-							buf = "|c255255000" + (int)sd.score;
-							ui.Text( m_font, new v2d(0.64f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, buf );
-						}
+				if( sd != null )
+				{
+					if( speed )
+					{
+						view.Row( "Mode", "Speed run" );
 					}
 					else
 					{
-						yp = 0.505f;
-						h = 0.08f;
-						ui.Text( m_font, new v2d(0.44f, yp), new v2d(0.56f, h), h, clr,  S_Base|S_Left|S_Format, "|c000255000Empty" );
+						view.Row( "Mode", "High score" );
+
+						string difficulty = "";
+
+						switch( (GMode)sd.flags )
+						{
+							case GM_Easy:      difficulty = "Normal";       break;
+							case GM_Normal:    difficulty = "Hard";         break;
+							case GM_Hard:      difficulty = "Nightmare";    break;
+						}
+
+						view.Row( "Dificulty", difficulty );
 					}
+
+					view.Row( "Level", (((sd.level & 0xff)/4)+1).ToString() );
+					view.Row( "Lives", sd.lives.ToString() );
+					view.Row( "Cash",  ((int)sd.cash).ToString() );
+
+					if( !speed )
+						view.Row( "Score", ((int)sd.score).ToString() );
+				}
+				else if( slot )
+				{
+					view.Set_Empty();
 				}
 
-				ui.Text( m_font, new v2d(0.44f, 0.8f), new v2d(0.56f, 0.05f), 0.06f, clr, S_Base|S_Left, "Description" );
-				yp = 0.85f;
-				h  = 0.045f;
-				ui.Text( m_font, new v2d(0.44f, yp),  new v2d(1.0f, h), 0.04f, clr,  S_Base|S_Left, "Save your game progress" );
-				yp+=h;
-				ui.Text( m_font, new v2d(0.44f, yp),  new v2d(1.0f, h), 0.04f, clr,  S_Base|S_Left, "This including score, lives, money," );
-				yp+=h;
-				ui.Text( m_font, new v2d(0.44f, yp),  new v2d(1.0f, h), 0.04f, clr,  S_Base|S_Left, "credits and weapon configuration settings" );
+				view.End_Save();
 			}
 		}
 

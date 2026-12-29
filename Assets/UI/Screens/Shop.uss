@@ -1,0 +1,170 @@
+/* The shop: the upgrade or save details under its menu. The panel is 1920 x 1080 units over the game's picture.
+   Text sizes and tops are in units (UI_Text: the size and height the old lettering had) */
+
+.shop {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+/* The upgrade's picture and its level lamps, placed by their centres (their heights come from the pictures' shapes) */
+.icon {
+    position: absolute;
+    left: 60%;
+    top: 59%;
+    width: 35%;
+    translate: -50% -50%;
+}
+
+.level {
+    position: absolute;
+    left: 85%;
+    width: 15%;
+    translate: -50% -50%;
+}
+
+.title {
+    left: 44%;
+    top: 367.94px;
+    font-size: 67.23px;
+}
+
+.cost-head {
+    left: 85%;
+    top: 511.68px;
+    font-size: 51.72px;
+    translate: -50% 0;
+}
+
+.cost {
+    left: 85%;
+    top: 576.48px;
+    font-size: 51.72px;
+    translate: -50% 0;
+}
+
+.full {
+    left: 85%;
+    top: 544.08px;
+    font-size: 51.72px;
+    translate: -50% 0;
+}
+
+.na {
+    left: 85%;
+    top: 514.45px;
+    font-size: 155.15px;
+    translate: -50% 0;
+    color: rgb(0, 255, 0);
+}
+
+.desc-head {
+    left: 44%;
+    top: 804.86px;
+    font-size: 62.06px;
+}
+
+/* The description's lines, one under another */
+.desc-line {
+    left: 44%;
+    font-size: 41.37px;
+}
+
+.desc-line-0 {
+    top: 878.58px;
+}
+
+.desc-line-1 {
+    top: 927.18px;
+}
+
+.desc-line-2 {
+    top: 975.78px;
+}
+
+.desc-line-3 {
+    top: 1024.38px;
+}
+
+.desc-line-4 {
+    top: 1072.98px;
+}
+
+.desc-line-5 {
+    top: 1121.58px;
+}
+
+.desc-line-6 {
+    top: 1170.18px;
+}
+
+.desc-line-7 {
+    top: 1218.78px;
+}
+
+/* The chosen save slot's figures, in two columns. A speed run has fewer rows, taller */
+.row-name {
+    left: 44%;
+}
+
+.row-value {
+    left: 64%;
+    color: rgb(255, 255, 0);
+}
+
+.score-row {
+    font-size: 46.54px;
+}
+
+.score-row-0 {
+    top: 479.45px;
+}
+
+.score-row-1 {
+    top: 528.05px;
+}
+
+.score-row-2 {
+    top: 576.65px;
+}
+
+.score-row-3 {
+    top: 625.25px;
+}
+
+.score-row-4 {
+    top: 673.85px;
+}
+
+.score-row-5 {
+    top: 722.45px;
+}
+
+.speed-row {
+    font-size: 69.82px;
+}
+
+.speed-row-0 {
+    top: 473.47px;
+}
+
+.speed-row-1 {
+    top: 546.37px;
+}
+
+.speed-row-2 {
+    top: 619.27px;
+}
+
+.speed-row-3 {
+    top: 692.17px;
+}
+
+.empty {
+    left: 44%;
+    top: 466.55px;
+    font-size: 82.75px;
+    color: rgb(0, 255, 0);
+}

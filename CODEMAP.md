@@ -23,6 +23,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **Logging**: `new/App/App.Log.cs`: `App`. C++: `App.cpp`
 - **Menu item ids**: `new/App/App.MenuIds.cs`: `MI`. C++: `App.cpp`
 - **Menu widgets**: `new/UI/Menu.cs`: `Menu_Controller`, `Menu_Group`, `Menu_Item` (items, input, sliding, where things are). Shown by `View_Menu` (`new/UI/View_Menu.cs`, layout `Assets/UI/Screens/Menu.uxml` and `.uss`). C++: `Menu.cpp`
+- **Shop screen**: `new/App/App.Shop.cs` (`Render_Shop` decides what is shown), `new/UI/View_Shop.cs`, layout `Assets/UI/Screens/Shop.uxml` and `.uss`
 - **Scrolling text pages**: `new/UI/Scroller.cs`: `Scroller`. C++: `Scroller.cpp`
 
 ## Gameplay (port)

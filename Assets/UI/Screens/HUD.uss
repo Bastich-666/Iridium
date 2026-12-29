@@ -1,0 +1,171 @@
+/* The in game HUD. The panel is 1920 x 1080 units over the game's picture. Percentages are of the picture; text
+   sizes and tops are in units (UI_Text: the size and height the old lettering had) */
+
+.layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+/* A picture placed by its centre (the radar, the highlights, the upgrade panels) */
+.centred {
+    position: absolute;
+    translate: -50% -50%;
+}
+
+/* The task's text, top left, with its flashing cursor after it */
+.task {
+    position: absolute;
+    left: 1%;
+    top: 23.98px;
+    flex-direction: row;
+}
+
+.task-label {
+    position: relative;
+    font-size: 41.37px;
+}
+
+.task-cursor {
+    translate: 0 -10.8px;
+}
+
+/* The panels along the bottom */
+.score-panel {
+    position: absolute;
+    left: 0;
+    top: 96.25%;
+    width: 15.2%;
+    height: 8%;
+    translate: 0 -50%;
+}
+
+.lives-panel {
+    position: absolute;
+    left: 100%;
+    top: 96.25%;
+    width: 6.5%;
+    height: 8%;
+    translate: -100% -50%;
+}
+
+.cash-panel {
+    position: absolute;
+    left: 21.8%;
+    top: 96.25%;
+    width: 12%;
+    height: 11%;
+    translate: -50% -50%;
+}
+
+/* Their text */
+.multiplier {
+    left: 1.6%;
+    top: 1026.39px;
+    font-size: 20.69px;
+    translate: -50% 0;
+    color: rgb(255, 255, 0);
+}
+
+.score {
+    right: 87.135%;
+    top: 1019.84px;
+    font-size: 31.03px;
+    color: rgb(0, 255, 255);
+}
+
+.lives {
+    left: 99%;
+    top: 1006.74px;
+    font-size: 51.71px;
+    translate: -50% 0;
+}
+
+.cash {
+    left: 23.5%;
+    top: 1019.84px;
+    font-size: 31.03px;
+    translate: -50% 0;
+    color: rgb(255, 255, 0);
+}
+
+/* The bars: health, shields, overload and ammunition. View_HUD sets the lengths */
+.bar {
+    position: absolute;
+    top: 0.148%;
+    height: 1.4815%;
+}
+
+.bar-end {
+    position: absolute;
+    top: 0.148%;
+    height: 1.4815%;
+    width: 1.8422%;
+}
+
+.health {
+    left: 4.375%;
+}
+
+.shields {
+    right: 54.6875%;
+}
+
+.overload {
+    left: 54.6875%;
+}
+
+.ammo {
+    right: 4.375%;
+}
+
+.bar-middle {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 9.375%;
+    height: 2.963%;
+    translate: -50% 0;
+}
+
+.bar-left {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 4.375%;
+    height: 2.963%;
+}
+
+.bar-right {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 4.375%;
+    height: 2.963%;
+}
+
+/* The icons on them (their heights come from the pictures' shapes) */
+.bar-icon {
+    position: absolute;
+    top: 1.2882%;
+    width: 2.5%;
+    translate: -50% -50%;
+}
+
+.shield-icon {
+    left: 48.4375%;
+}
+
+.overload-icon {
+    left: 51.5625%;
+}
+
+.health-icon {
+    left: 1.5625%;
+}
+
+.ammo-icon {
+    left: 98.4375%;
+}

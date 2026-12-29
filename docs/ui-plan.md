@@ -1,7 +1,7 @@
 # A proper UI Toolkit front end and HUD
 
 Plan written 2026-12-29, asked for by James, and agreed the same day with Audiowide as the font and the game's own
-menu controls. Step 1 is done.
+menu controls. Steps 1 and 2 are done; step 2 waits for James's play-test.
 
 ## Where things stand
 
@@ -54,6 +54,18 @@ position only when it changes, and shows or hides a screen when the game's mode 
 - The old lettering is stretched sideways in a window that is not 16:9 (by a third in the 4:3 captures), which the
   labels are not. Screen captures of old against new are only fair at 16:9.
 
+## As built (step 2)
+
+- `HUD.uxml` and `HUD.uss` hold the layout, `View_HUD` sets what changes, and `GameData.m_hud_layout` names the
+  layout. Elements are made once. Radar icons, highlights and upgrade panels vary in number, so each of those layers
+  (`UI_Layer`) keeps the elements it has made, up to the number the sheet allowed before.
+- Game over is `View_Game_Over` (sixteen pictures made once). `UI_Pictures` puts a sheet's cell on an element.
+- The task cursor is its own label after the text, not part of it, because it stands a little higher.
+- `UI_Hud` and `UI_Image` are deleted now. `UI_Quads` and `UI_View` stay until the other screens are done.
+- Checks: play check as before (one sparks line changes place in one draw order dump), smoke and tutorial pass,
+  captures match the old HUD apart from the lettering and the blinking markers. No capture shows the upgrade
+  highlight or flash.
+
 ## Files
 
 **New**
@@ -77,7 +89,7 @@ position only when it changes, and shows or hides a screen when the game's mode 
 ## Steps (one commit each, the game working after each)
 
 1. **Font and groundwork (done).** Audiowide, the text code converter, the panel scaled to the picture.
-2. **HUD:** bars, score, lives, upgrade panels, task text, edge radar, highlights, game over. **Play-test.**
+2. **HUD (done, to be play-tested):** bars, score, lives, upgrade panels, task text, edge radar, highlights, game over. **Play-test.**
 3. **Menus:** main, options, pause, key and pad setup, page arrows, version, splash fade. **Play-test** with mouse,
    keyboard and pad.
 4. **Shop.**

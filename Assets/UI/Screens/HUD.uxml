@@ -1,0 +1,50 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="../Iridium.uss" />
+    <Style src="HUD.uss" />
+
+    <!-- In draw order, bottom first. View_HUD fills the layers and sets what changes -->
+    <ui:VisualElement name="highlights" picking-mode="Ignore" class="layer" />
+    <ui:VisualElement name="edges" picking-mode="Ignore" class="layer" />
+
+    <ui:VisualElement name="task" picking-mode="Ignore" class="task">
+        <ui:Label name="task-text" picking-mode="Ignore" enable-rich-text="false" class="iridium-text task-label" />
+        <ui:Label name="task-cursor" text="_" picking-mode="Ignore" class="iridium-text task-label task-cursor" />
+    </ui:VisualElement>
+
+    <ui:VisualElement name="score-panel" picking-mode="Ignore" class="score-panel" />
+    <ui:VisualElement name="lives-panel" picking-mode="Ignore" class="lives-panel" />
+    <ui:VisualElement name="cash-panel" picking-mode="Ignore" class="cash-panel" />
+
+    <ui:VisualElement name="upgrade-backgrounds" picking-mode="Ignore" class="layer" />
+    <ui:VisualElement name="upgrade-progress" picking-mode="Ignore" class="layer" />
+    <ui:VisualElement name="upgrade-panels" picking-mode="Ignore" class="layer" />
+    <ui:VisualElement name="upgrade-levels" picking-mode="Ignore" class="layer" />
+    <ui:VisualElement name="upgrade-icons" picking-mode="Ignore" class="layer" />
+    <ui:VisualElement name="upgrade-highlight" picking-mode="Ignore" class="layer" />
+    <ui:VisualElement name="upgrade-flash" picking-mode="Ignore" class="layer" />
+
+    <ui:Label name="multiplier" picking-mode="Ignore" class="iridium-text multiplier" />
+    <ui:Label name="score" picking-mode="Ignore" class="iridium-text score" />
+    <ui:Label name="lives" picking-mode="Ignore" class="iridium-text lives" />
+    <ui:Label name="cash" picking-mode="Ignore" class="iridium-text cash" />
+
+    <!-- The bars along the top, over everything else -->
+    <ui:VisualElement name="bars" picking-mode="Ignore" class="layer">
+        <ui:VisualElement name="health" picking-mode="Ignore" class="bar health" />
+        <ui:VisualElement name="health-end" picking-mode="Ignore" class="bar-end" />
+        <ui:VisualElement name="shields" picking-mode="Ignore" class="bar shields" />
+        <ui:VisualElement name="shields-end" picking-mode="Ignore" class="bar-end" />
+        <ui:VisualElement name="overload" picking-mode="Ignore" class="bar overload" />
+        <ui:VisualElement name="overload-end" picking-mode="Ignore" class="bar-end" />
+        <ui:VisualElement name="ammo" picking-mode="Ignore" class="bar ammo" />
+        <ui:VisualElement name="ammo-end" picking-mode="Ignore" class="bar-end" />
+
+        <ui:VisualElement name="bar-middle" picking-mode="Ignore" class="bar-middle" />
+        <ui:VisualElement name="shield-icon" picking-mode="Ignore" class="bar-icon shield-icon" />
+        <ui:VisualElement name="overload-icon" picking-mode="Ignore" class="bar-icon overload-icon" />
+        <ui:VisualElement name="bar-left" picking-mode="Ignore" class="bar-left" />
+        <ui:VisualElement name="health-icon" picking-mode="Ignore" class="bar-icon health-icon" />
+        <ui:VisualElement name="bar-right" picking-mode="Ignore" class="bar-right" />
+        <ui:VisualElement name="ammo-icon" picking-mode="Ignore" class="bar-icon ammo-icon" />
+    </ui:VisualElement>
+</ui:UXML>

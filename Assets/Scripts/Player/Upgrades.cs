@@ -346,34 +346,22 @@ namespace Iridium
 		public void Generate( float y, float alpha )
 		{
 			App      app = App.app;
-			UI_Hud   hud = app.m_hud;
-			v2d      up, us, us2, us3, us4;
+			View_HUD hud = app.m_hud;
+			v2d      up;
 
 			int      i, credits, l, a, c, max, lvl;
 			int      found;
 			UOption  o;
 			v2d      hilight;
-			RGBA     clr, bclr;
-			string   txt;
+			float    shade;
 			bool     anounce, not_animating;
 			float    p, t;
 
-			up   = new v2d( 0.315f,  y  );
-			us   = new v2d( 0.085f, 0.11f );
-			us2  = new v2d( us.x, us.y * 0.5f );
-			us3  = new v2d( us.x * 0.7f, -1 );
-			us4  = us * 1.8f;
-			bclr = new RGBA( 1.0f, 1.0f, 1.0f, 0.5f*alpha );
+			up   = new v2d( View_HUD.UPGRADE_X, y );
 
 			hilight = new v2d(0,0);	// Note: uninitialised in the C++, only used when found >= 0 which sets it
 
-			// Cash background
-			hud.Image( GFX_Ugd_Cash, 0, new v2d(0.218f,y), new v2d(0.12f,us.y), 0.0f, bclr, S_Centre );
-
-			// Cash
-			clr = new RGBA( 1.0f, 1.0f, 0.0f, 1.0f*alpha );
-			txt = app.m_player.Get_Cash().ToString();
-			hud.Text.Text( app.m_font, new v2d(0.155f,y-0.03f), new v2d(0.16f,0.06f), 0.03f, clr, S_Centre, txt );
+			hud.Begin_Upgrades( app.m_player.Get_Cash().ToString(), alpha );
 
 			// Find active option
 			found         = Find_Available( false );
@@ -422,9 +410,7 @@ namespace Iridium
 				}
 
 				// Background
-				hud.Image( GFX_Ugd_Bkg, 0, up, us, 0.0f, bclr, S_Centre );
-
-				clr = new RGBA( 1.0f, 1.0f, 1.0f, alpha );
+				hud.Upgrade_Background( up.x, up.y, 0.5f*alpha );
 
 				if( a <= credits )
 				{
@@ -435,10 +421,10 @@ namespace Iridium
 					else
 						l = (int)(m_anim.Percent_Elapsed() * 20.0f);
 
-					hud.Image( GFX_Ugd_Progress, l, up, us, 0.0f, clr, S_Centre );
+					hud.Upgrade_Progress( l, up.x, up.y, alpha );
 				}
 
-				hud.Image( GFX_Ugd_Panel, 0, up, us, 0.0f, clr, S_Centre );
+				hud.Upgrade_Panel( up.x, up.y, alpha );
 
 				c = (lvl < max) ? (int)o.m_lvl : 3;
 
@@ -450,7 +436,7 @@ namespace Iridium
 				if( c > max )
 					c = max;
 
-				hud.Image( GFX_Ugd_Level, c, up, us2, 0.0f, clr, S_Bottom );
+				hud.Upgrade_Level( c, up.x, up.y, alpha );
 
 				// Fade out non available options
 
@@ -475,11 +461,11 @@ namespace Iridium
 				}
 
 				if( lvl >= max )
-					clr = new RGBA( 1.0f, 1.0f, 1.0f, 0.15f*alpha );
+					shade = 0.15f*alpha;
 				else
-					clr = new RGBA( 1.0f, 1.0f, 1.0f, alpha );
+					shade = alpha;
 
-				hud.Image( GFX_Ugd_Icons, (int)o.m_upgrade.m_type, up, us3, 0.0f, clr, S_Centre );
+				hud.Upgrade_Icon( (int)o.m_upgrade.m_type, up.x, up.y, shade );
 
 				if( i == found )
 				{
@@ -489,7 +475,7 @@ namespace Iridium
 						anounce = true;
 				}
 
-				up.x += us.x * 0.85f;
+				up.x += View_HUD.UPGRADE_STEP;
 
 				a++;
 				i++;
@@ -498,10 +484,9 @@ namespace Iridium
 			if( found >= 0 && not_animating)
 			{
 				t   = m_flash.Elapsed_Seconds();
-				clr = new RGBA( 1.0f, 1.0f, 1.0f, alpha );
 
 				if( t > 0.5f )
-					hud.Image( GFX_Ugd_Hilight, 0, hilight, us, 0.0f, clr, S_Centre );
+					hud.Upgrade_Highlight( hilight.x, hilight.y, alpha );
 
 				if( t > 1.0f )
 				{
@@ -582,10 +567,12 @@ namespace Iridium
 						p = m_new.Percent_Elapsed();
 						c = (int)(p * (float)(app.m_gfx[ GFX_Ugd_Flash ].Get_Num_Cells() - 1));
 
-						hud.Image( GFX_Ugd_Flash, c, hilight, us4, 0.0f, clr, S_Centre );
+						hud.Upgrade_Flash( c, hilight.x, hilight.y, alpha );
 					}
 				}
 			}
+
+			hud.End_Upgrades();
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

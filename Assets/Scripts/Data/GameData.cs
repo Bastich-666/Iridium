@@ -60,6 +60,7 @@ namespace Iridium
 		public UnityEngine.Video.VideoClip    m_completion_video;  // data/end.mp4
 
 		public UnityEngine.UIElements.PanelSettings m_ui_panel;   // the front end and HUD (UI_Screen)
+		public UnityEngine.UIElements.VisualTreeAsset m_hud_layout;   // Assets/UI/Screens/HUD.uxml (View_HUD)
 
 		static GameData s_data;
 		Dictionary<string, SpriteSheet> m_sheet_lookup;

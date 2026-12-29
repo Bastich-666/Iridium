@@ -13,7 +13,7 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 - **Game clock and self-update (Phase 5 step 5)**: `new/Game/Game_Clock.cs`: the frame's time step; `Object.Update` > `Step` > `Tick` (`new/Game/Object.cs`), with `Game_Objects.Finish_Frame` / `Release_Removed` run by `App.LateUpdate`; update order by `DefaultExecutionOrder`
 - **Enums and defines**: `new/App/AppDefs.cs`: `IMode`, `GMode`, `FState`, `OType`, `GFX_Types`, `AppDefs`. C++: `App.h`, `Object.h`
 - **Game flow, level setup, camera**: `new/App/App.Game.cs`: `App` (`Show_Game`: the level's picture, once the camera is in place; `Settle_Objects`). C++: `App.cpp`
-- **HUD, stat bars, radar, task info, game over**: `new/App/App.HUD.cs`: `App`, `Stat_Bars`. C++: `App.cpp`
+- **HUD, stat bars, radar, task info, game over**: `new/App/App.HUD.cs`: `App`, `Stat_Bars` (the bars' levels). What they show is on `View_HUD` (`new/UI/View_HUD.cs`, layout `Assets/UI/Screens/HUD.uxml` and `.uss`, `GameData.m_hud_layout`) and `View_Game_Over`. C++: `App.cpp`
 - **Menus, options, redefine, title, resolutions**: `new/App/App.Menus.cs`: `App`, `Mode`, `Resolutions`. C++: `App.cpp`
 - **Hiscore tables, name entry, Game_Finished**: `new/App/App.Hiscores.cs`: `App`. C++: `App.cpp`
 - **Shop and game completion**: `new/App/App.Shop.cs`: `App`. C++: `App.cpp`
@@ -144,8 +144,8 @@ C++ game files are in the original game folder; JEng5 files are in the JEng5 fol
 ## Refactor: front end and HUD (Phase 6, new)
 
 - `new/UI/UI_Text.cs` (Audiowide sizes and heights matching the bitmap font, text codes as rich text) and `Assets/UI/Iridium.uss`: the UI conversion, `docs/ui-plan.md`
-- `new/UI/UI_Screen.cs` (the UI Toolkit panel over the game's viewport; `App.LateUpdate` calls `Begin_Frame` / `End_Frame` round `Render`), `UI_View.cs` (one part of the screen, shown only on the frames it asks to be), `UI_Image.cs` (a sprite cell placed in screen coordinates), `UI_Quads.cs` (one sheet's frames as one mesh: images, rotated and mirrored, and bitmap font text), `UI_Hud.cs` (the HUD's `UI_Quads`, one per sheet, in draw order), `UI_Sheets.cs` (the same for one front end screen: menus, shop, hiscores, name entry). The front end's pictures are not on the panel: `new/Render/Screen_Pictures.cs` (video, backgrounds, title logo, level intro art, name entry's fireworks: each a named object in the scene under "Iridium Screen", with its own place in the draw order; `Screen_Picture.cs` is one of them, shown by the screen that wants it, writing only changes, off when not shown).
-- `Assets/UI/Game Panel.asset` (`GameData.m_ui_panel`) and its theme. The stat bars (`Stat_Bars` in `App.HUD.cs`) are the first on it.
+- `new/UI/UI_Screen.cs` (the UI Toolkit panel over the game's viewport; `App.LateUpdate` calls `Begin_Frame` / `End_Frame` round `Render`), `UI_View.cs` (one part of the screen, shown only on the frames it asks to be), `UI_Pictures.cs` (a sheet's cell on an element, and `UI_Layer`, a varying number of them), `View_HUD.cs` and `View_Game_Over.cs` (built once; `docs/ui-plan.md`), `UI_Quads.cs` (one sheet's frames as one mesh: images, rotated and mirrored, and bitmap font text), `UI_Sheets.cs` (`UI_Quads` for one front end screen, one per sheet: menus, shop, hiscores, name entry). The front end's pictures are not on the panel: `new/Render/Screen_Pictures.cs` (video, backgrounds, title logo, level intro art, name entry's fireworks: each a named object in the scene under "Iridium Screen", with its own place in the draw order; `Screen_Picture.cs` is one of them, shown by the screen that wants it, writing only changes, off when not shown).
+- `Assets/UI/Game Panel.asset` (`GameData.m_ui_panel`) and its theme.
 
 ## Editor tools and checks
 

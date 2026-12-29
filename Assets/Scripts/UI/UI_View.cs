@@ -1,6 +1,6 @@
 // --------------------------------------------------------------------------------------------------------------
 // Refactor Phase 6: one part of the front end or HUD on UI_Screen. It covers the whole screen, and shows its
-// images in the order they are added.
+// images in the order they are added. (The HUD is a view built from a layout, View_HUD.)
 // --------------------------------------------------------------------------------------------------------------
 
 using UnityEngine.UIElements;
@@ -37,12 +37,6 @@ namespace Iridium
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		// This frame's next image
-		public UI_Image Next_Image()
-		{
-			return( Next<UI_Image>() );
-		}
-
 		// This frame's next set of sheet frames
 		public UI_Quads Next_Quads()
 		{

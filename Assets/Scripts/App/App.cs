@@ -765,11 +765,11 @@ namespace Iridium
 
 			Log( "::Init - 5\n" );
 
-			m_instructions.Init( "Iridium Font", "data/instructions.txt", 0.035f, 0.045f );
-			m_story       .Init( "Iridium Font", "data/story.txt",        0.035f, 0.045f );
-			m_backer      .Init( "Iridium Font", "data/backer.txt",       0.045f, 0.055f );
-			m_credits     .Init( "Iridium Font", "data/credits.txt",      0.065f, 0.07f  );
-			m_completion  .Init( "Iridium Font", "data/completion.txt",   0.05f,  0.065f );
+			m_instructions.Init( "data/instructions.txt", 0.035f, 0.045f );
+			m_story       .Init( "data/story.txt",        0.035f, 0.045f );
+			m_backer      .Init( "data/backer.txt",       0.045f, 0.055f );
+			m_credits     .Init( "data/credits.txt",      0.065f, 0.07f  );
+			m_completion  .Init( "data/completion.txt",   0.05f,  0.065f );
 
 			// Clear level and reset background to default
 			m_level.m_current = null;

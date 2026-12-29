@@ -501,7 +501,7 @@ namespace Iridium
 		// ==========================================================================================================
 		public View_HUD m_hud;
 		View_Game_Over  m_over_view;
-		UI_View         m_intro_view;
+		View_Level_Intro m_intro_view;
 
 		// The view for this frame, emptied and put over those shown before it
 		public static T Show_View<T>( ref T view ) where T : UI_View, new()
@@ -741,8 +741,7 @@ namespace Iridium
 		// ==========================================================================================================
 		public void Render_Level_Intro()
 		{
-			string txt;
-			uint   l, s, i, j;
+			uint   i, j;
 			float  x, y, a, alpha, yo;
 			Sprite spr;
 			v2d    sz, p, msz;
@@ -770,29 +769,14 @@ namespace Iridium
 			Screen_Pictures.Intro_Background.Show( m_gfx[ GFX_Preview_Bkg ], 0, new v2d(0.5f,0.5f), new v2d(1.0f,1.0f), 0.0f, clr, Anchor.Centre );
 
 			// The text is on the UI, over the pictures
-			UI_Quads text = Show_View( ref m_intro_view ).Next_Quads();
+			if( (m_intro_view == null) || (m_intro_view.panel == null) )
+			{
+				m_intro_view = new View_Level_Intro( GameData.Get().m_level_intro_layout );
 
-			text.Clear_Quads();
+				UI_Screen.Add( m_intro_view );
+			}
 
-			// Setup level info
-			l = (uint)app.m_player.m_level / 4;
-			s = (uint)app.m_player.m_level - (l * 4);
-
-			// Level
-			txt = m_level.m_current.m_desc[ 0 ];
-			text.Text( m_font, new v2d(0.021f, 0.046f), 0.05f, clr, S_Left|S_Base|S_Format, txt );
-
-			// Mission
-			txt = m_level.m_current.m_desc[ 2 ];
-			text.Text( m_font, new v2d(0.41f, 0.046f), 0.05f, clr, S_Left|S_Base|S_Format, txt );
-
-			// System
-			txt = m_level.m_current.m_desc[ 1 ];
-			text.Text( m_font, new v2d(0.355f, 0.796f), 0.038f, clr, S_Left|S_Base|S_Format, txt );
-
-			// Stage
-			txt = m_level.m_current.m_desc[ 3 ];
-			text.Text( m_font, new v2d(0.66f, 0.796f), 0.038f, clr, S_Left|S_Base|S_Format, txt );
+			m_intro_view.Show_Frame();
 
 			j = m_level.m_current.m_desc_lines - 5;
 			yo = 0.145f / (float)j;
@@ -807,12 +791,8 @@ namespace Iridium
 				y = 0.845f;
 			}
 
-			for( i=4; i<m_level.m_current.m_desc_lines; i++ )
-			{
-				txt = m_level.m_current.m_desc[ i ];
-				text.Text( m_font, new v2d(0.03f, y), 0.034f, clr, S_Left|S_Base|S_Format, txt );
-				y += yo;
-			}
+			// Level, mission, system and stage, then the description's lines
+			m_intro_view.Set( m_level.m_current.m_desc, (int)m_level.m_current.m_desc_lines, y, yo, clr.w );
 
 			// Display / scroll level mini map
 			if( m_timer.Expired() )

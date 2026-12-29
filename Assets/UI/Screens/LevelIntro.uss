@@ -1,0 +1,44 @@
+/* The level intro's text, over the preview map and the art round it. The panel is 1920 x 1080 units over the game's
+   picture. Text sizes and tops are in units (UI_Text: the size and height the old lettering had) */
+
+.layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+/* The level and mission, along the top */
+.heading {
+    top: 0.40px;
+    font-size: 51.72px;
+}
+
+.level {
+    left: 2.1%;
+}
+
+.mission {
+    left: 41%;
+}
+
+/* The system and stage, over the description */
+.place {
+    top: 822.23px;
+    font-size: 39.30px;
+}
+
+.system {
+    left: 35.5%;
+}
+
+.stage {
+    left: 66%;
+}
+
+/* View_Level_Intro sets the lines' tops */
+.line {
+    left: 3%;
+    font-size: 35.17px;
+}

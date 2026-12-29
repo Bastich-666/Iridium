@@ -1,0 +1,10 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="../Iridium.uss" />
+    <Style src="ScrollPage.uss" />
+
+    <!-- View_Scroll makes a label for each line of the page -->
+    <ui:VisualElement name="scroll-page" picking-mode="Ignore" class="layer">
+        <ui:VisualElement name="dim" picking-mode="Ignore" class="dim" />
+        <ui:VisualElement name="page" picking-mode="Ignore" usage-hints="DynamicTransform" class="layer" />
+    </ui:VisualElement>
+</ui:UXML>

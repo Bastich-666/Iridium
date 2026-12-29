@@ -1,0 +1,24 @@
+/* A scrolling page of text (story, backers, instructions, credits, completion). The panel is 1920 x 1080 units over
+   the game's picture */
+
+.layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+/* The dim behind the text. View_Scroll sets where it starts and how far down it goes */
+.dim {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    opacity: 0.75;
+}
+
+/* A line of the page, centred. View_Scroll sets its top and size; the page is moved as a whole */
+.line {
+    left: 50%;
+    translate: -50% 0;
+}

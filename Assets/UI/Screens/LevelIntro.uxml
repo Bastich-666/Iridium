@@ -1,0 +1,14 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="../Iridium.uss" />
+    <Style src="LevelIntro.uss" />
+
+    <!-- View_Level_Intro fills these from the level's description -->
+    <ui:VisualElement name="level-intro" picking-mode="Ignore" class="layer">
+        <ui:Label name="level" picking-mode="Ignore" class="iridium-text heading level" />
+        <ui:Label name="mission" picking-mode="Ignore" class="iridium-text heading mission" />
+        <ui:Label name="system" picking-mode="Ignore" class="iridium-text place system" />
+        <ui:Label name="stage" picking-mode="Ignore" class="iridium-text place stage" />
+
+        <ui:VisualElement name="lines" picking-mode="Ignore" class="layer" />
+    </ui:VisualElement>
+</ui:UXML>

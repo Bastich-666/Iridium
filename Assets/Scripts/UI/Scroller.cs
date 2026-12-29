@@ -6,51 +6,36 @@
 //
 // Note: Make into a starwars scroller
 //
-// On the UI: the dim behind the text, then the text, laid out once and moved as it scrolls.
+// On the UI (View_Scroll): the dim behind the text, then the text, laid out once and moved as it scrolls.
 // --------------------------------------------------------------------------------------------------------------
 
 using System.Collections.Generic;
-using static Iridium.SpriteDefs;
-using static Iridium.GFX_Types;
 
 namespace Iridium
 {
 	public class Scroller
 	{
-		struct Line
+		public struct Line
 		{
 			public string text;
-			public float  scale, y;
+			public float  scale, y;			// size, and height below the page's top (screens)
 		}
 
-		public Sprite m_gfx;								// the font
-		public float  m_pos, m_spd, m_ispd, m_y, m_l, m_scale;
+		public float  m_pos, m_spd, m_ispd, m_y, m_l;
 
 		readonly List<Line> m_lines = new List<Line>();
 
-		UI_View  m_view;
-		UI_Quads m_laid_out;								// the element the lines are laid out in
-		v2d      m_laid_size;								// and the output size they were laid out for
+		View_Scroll m_view;
 
 		public Scroller()
 		{
-			m_gfx = null;
 			m_y   =
 			m_l   = 0.0f;
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-		public virtual void Init( string font, string Scroller, float scale, float line_h )
+		public virtual void Init( string Scroller, float scale, float line_h )
 		{
-			App app = App.app;
-
-			m_gfx = new Sprite();
-
-			if( (m_gfx == null) || !m_gfx.Load( font ) )
-			{
-				App.Error( false, "Faital Error!!!\nUnable to load Scroller font \"" + font + "\"\n" );
-			}
-
 			CFile f = new CFile();
 
 			if( !f.Load( Scroller ) )
@@ -62,8 +47,9 @@ namespace Iridium
 			float  s, l, v, y;
 
 			m_lines.Clear();
-			m_laid_out = null;
-			y          = 0.0f;
+			m_view?.RemoveFromHierarchy();
+			m_view = null;
+			y      = 0.0f;
 
 			while( f.Get_Line( out txt, 256 ) != 0 )
 			{
@@ -121,16 +107,18 @@ namespace Iridium
 				app.Render_Logo( new v2d(0.5f, y), RGBA.WHITE );
 			}
 
-			App.Show_View( ref m_view );
+			if( (m_view == null) || (m_view.panel == null) )
+			{
+				m_view = new View_Scroll( GameData.Get().m_scroll_layout, m_lines );
 
-			UI_Quads dim  = m_view.Next_Quads();
-			UI_Quads text = m_view.Next_Quads();
+				UI_Screen.Add( m_view );
+			}
 
-			dim.Clear_Quads();
+			m_view.Show_Frame();
 
+			// The dim reaches from just over the text to just under it
 			if( background )
 			{
-				RGBA  clr = new RGBA(1,1,1,0.75f);
 				float h, y;
 
 				y = m_y - 0.05f;
@@ -141,30 +129,14 @@ namespace Iridium
 				if( h > 1.0f ) h = 1.0f;
 				if( h < 0.0f ) h = 0.0f;
 
-				dim.Image( app.m_gfx[ GFX_Black ], 0, new v2d(0.0f,y), new v2d( 1.0f, h), 0.0f, clr, S_Left|S_Top );
+				m_view.Set_Dim( y, h );
 			}
+			else
+				m_view.Set_Dim( 0.0f, 0.0f );
 
 			m_y = m_pos;
 
-			Lay_Out( text );
-			text.Set_Offset( m_y );
-		}
-
-		// The lines, laid out from the top of the screen (again if the output changed size)
-		void Lay_Out( UI_Quads text )
-		{
-			v2d size = App.app.m_window.Get_Size();
-
-			if( (text == m_laid_out) && (size.x == m_laid_size.x) && (size.y == m_laid_size.y) )
-				return;
-
-			m_laid_out  = text;
-			m_laid_size = size;
-
-			text.Clear_Quads();
-
-			foreach( Line line in m_lines )
-				text.Text( m_gfx, new v2d(0.5f, line.y), line.scale, RGBA.WHITE, S_Top|S_Centre|S_Format, line.text );
+			m_view.Set_Position( m_y );
 		}
 
 		// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
